@@ -666,7 +666,6 @@ class DatabaseSeeder extends Seeder
             'description'   => 'Allan giving',
             'start_date'  => '2026-01-01',
             'end_date'    => '2029-08-01',
-            // 'tithe'         => true,
             'tithe'         => true,
             'notes'       => 'notes',
             'user_id'       => 1,
@@ -1107,6 +1106,58 @@ class DatabaseSeeder extends Seeder
             'amount'        => 625,
             'is_weekly_budget' => true,
         ]);
+
+
+        \App\Models\PlannedExpense::create([
+            'description'   => 'Tithe expense 1',
+            'start_date'  => '2026-01-01',
+            'end_date'    => '2029-08-01',
+            'tithe'         => true,
+            'notes'       => 'notes',
+            'user_id'       => 1,
+        ]);
+        \App\Models\PlannedExpenseDetail::create([
+            'planned_expense_id'    => '17',
+            'frequency'     => 'monthly',
+            'amount'        => 260,
+            'manual_or_automatic'  => 'manual',
+            'day_due_for_monthly'       => 26,
+            'effective_date'    => '2026-01-01',
+        ]);
+
+        \App\Models\PlannedExpense::create([
+            'description'   => 'Tithe expense 2',
+            'start_date'  => '2026-01-01',
+            'end_date'    => '2029-08-01',
+            'tithe'         => true,
+            'notes'       => 'notes',
+            'user_id'       => 1,
+        ]);
+        \App\Models\PlannedExpenseDetail::create([
+            'planned_expense_id'    => '18',
+            'frequency'     => 'monthly',
+            'amount'        => 260,
+            'manual_or_automatic'  => 'manual',
+            'day_due_for_monthly'       => 27,
+            'effective_date'    => '2026-01-01',
+        ]);
+
+        \App\Models\PlannedExpense::create([
+            'description'   => 'Tithe expense 3',
+            'start_date'  => '2026-01-01',
+            'end_date'    => '2029-08-01',
+            'tithe'         => true,
+            'notes'       => 'notes',
+            'user_id'       => 1,
+        ]);
+        \App\Models\PlannedExpenseDetail::create([
+            'planned_expense_id'    => '19',
+            'frequency'     => 'monthly',
+            'amount'        => 260,
+            'manual_or_automatic'  => 'manual',
+            'day_due_for_monthly'       => 28,
+            'effective_date'    => '2026-01-01',
+        ]);        
 
     }
 }

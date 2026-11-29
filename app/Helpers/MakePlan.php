@@ -38,7 +38,7 @@ function makePlan(Carbon $date)
                 'tithe' => true,
                 'automatically_generated_tithe' => true,
                 'amount' => $income->amount * 0.1,
-                'automatic_payment' => false,
+                'manual_or_automatic' => false,
                 // 'account_taken_from' => 'debit',
                 'income_id' => $income->id,
                 'user_id' => Auth::id(),
@@ -73,7 +73,7 @@ function makePlan(Carbon $date)
                 $budget->date->addMonth();
             }
 
-            $budget->automatic_payment = false;
+            $budget->manual_or_automatic = false;
             $budget->account_taken_from = 'debit';
             $budget->notes = null;
             $budget->tithe = false;
@@ -154,7 +154,7 @@ function makePlan(Carbon $date)
                 ->sum('amount'),
             'date' => $budgetDate,
             'day_due' => $budgetDate->day,
-            'automatic_payment' => false,
+            'manual_or_automatic' => false,
             'account_taken_from' => 'debit',
             'notes' => null,
             'tithe' => false,
@@ -194,7 +194,7 @@ function makePlan(Carbon $date)
                 'description' => $expense->description,
                 'tithe' => $expense->tithe,
                 'amount' => $expense->amount,
-                'automatic_payment' => $expense->automatic_payment,
+                'manual_or_automatic' => $expense->manual_or_automatic,
                 'account_taken_from' => $expense->account_taken_from,
                 'income_id' => $income->id,
                 // 'income_id' => $expense->planned_income_id,
@@ -234,7 +234,7 @@ function makePlan(Carbon $date)
               'description' => $expense->description,
               'tithe' => $expense->tithe,
               'amount' => $expense->amount,
-              'automatic_payment' => $expense->automatic_payment,
+              'manual_or_automatic' => $expense->manual_or_automatic,
               'account_taken_from' => $expense->account_taken_from,
               'income_id' => $income->id,
               'user_id' => Auth::id(),

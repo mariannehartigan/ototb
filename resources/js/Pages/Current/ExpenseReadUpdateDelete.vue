@@ -7,7 +7,7 @@
     <input v-model="form.description" />
     <input v-model="form.amount" />
     <input v-model="form.account_taken_from" />
-    <input v-model="form.automatic_payment" />
+    <input v-model="form.manual_or_automatic" />
     <input v-model="form.notes" />
   </form>
 </template>
@@ -48,7 +48,7 @@ const form = useForm({
   description: expense.description,
   amount: expense.amount,
   account_taken_from: expense.account_taken_from,
-  automatic_payment: expense.automatic_payment,
+  manual_or_automatic: expense.manual_or_automatic,
   notes: expense.notes,
   paid: expense.paid,
 })

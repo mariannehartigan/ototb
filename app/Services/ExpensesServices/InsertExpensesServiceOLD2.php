@@ -75,7 +75,7 @@ class InsertExpensesService
             'fixed_or_variable' => $detail->fixed_or_variable,
             'manual_or_automatic' => $detail->manual_or_automatic,
             'tithe' => $expense->tithe,
-            'automatic_payment' =>
+            'manual_or_automatic' =>
                 $detail->manual_or_automatic === 'automatic',
             'account_taken_from' => $detail->account_taken_from,
             'notes' => $expense->notes,

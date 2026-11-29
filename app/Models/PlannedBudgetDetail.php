@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class PlannedBudgetDetail extends Model
@@ -11,5 +12,9 @@ class PlannedBudgetDetail extends Model
 
     public function plannedBudget(): BelongsTo {
         return $this->belongsTo(\App\Models\PlannedBudget::class);
+    }
+
+    public function expenses() {
+        return $this->hasMany(Expense::class);
     }
 }

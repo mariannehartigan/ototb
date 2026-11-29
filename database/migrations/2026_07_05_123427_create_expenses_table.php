@@ -13,6 +13,8 @@ return new class extends Migration
     {
         Schema::create('expenses', function (Blueprint $table) {
             $table->id();
+            $table->foreignIdFor(\App\Models\PlannedBudget::class, 'planned_budget_id')->nullable()->references('id')->on('planned_budgets');
+            $table->foreignIdFor(\App\Models\PlannedBudgetDetail::class, 'planned_budget_detail_id')->nullable()->references('id')->on('planned_budget_details');
             $table->date('month_year')->nullable();
             $table->text('description')->nullable();
             $table->decimal('amount', 12, 2)->nullable();
