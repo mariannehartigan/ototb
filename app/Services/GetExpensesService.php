@@ -18,9 +18,10 @@ class GetExpensesService
 
         $expenses = [];
 
-        $this->generateBillsService->generateBillsArray($date, $expenses);
-
+        // Budgets first: GenerateBillsService needs them for the expense/income ratio.
         $this->generateBudgetsService->generateBudgetsArray($date, $expenses);
+
+        $this->generateBillsService->generateBillsArray($date, $expenses);
 
         return $expenses;
 

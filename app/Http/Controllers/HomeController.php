@@ -11,6 +11,7 @@ use App\Models\Income;
 use App\Models\Expense;
 
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Auth;
 use App\Services\MakePlanService;
 
 class HomeController extends Controller
@@ -44,6 +45,7 @@ class HomeController extends Controller
           $query->orderBy('position');
       }
     ])
+    ->where('user_id', Auth::id())
     ->orderBy('date', 'asc')
     ->get();
 
@@ -52,6 +54,7 @@ class HomeController extends Controller
 $today = now()->toDateString();
 
 $plannedFixedExpenses = PlannedExpense::with('plannedExpenseDetails')
+    ->where('user_id', Auth::id())
     ->get()
     ->map(function ($expense) use ($today) {
 
@@ -83,6 +86,7 @@ $plannedFixedExpenses = PlannedExpense::with('plannedExpenseDetails')
     });
 
     $plannedBudgets = PlannedBudget::with('plannedBudgetDetails')
+        ->where('user_id', Auth::id())
         ->get()
         ->map(function ($budget) use ($today) {
 
@@ -137,16 +141,16 @@ $plannedFixedExpenses = PlannedExpense::with('plannedExpenseDetails')
 
     
     return inertia('Home', [
-      'settings' => Setting::with('settingChanges')->get(),
-      'plannedIncomes' => PlannedIncome::with('plannedIncomeDetails')->get(),
+      'settings' => Setting::with('settingChanges')->where('user_id', Auth::id())->get(),
+      'plannedIncomes' => PlannedIncome::with('plannedIncomeDetails')->where('user_id', Auth::id())->get(),
       'plannedFixedExpenses' => $plannedFixedExpenses,
       'plannedBudgetsWeekly' => $plannedBudgetsWeekly,
       'plannedBudgetsMonthly' => $plannedBudgetsMonthly,
       'plannedBudgetsQuarterly' => $plannedBudgetsQuarterly,
       'plannedBudgetsYearly' => $plannedBudgetsYearly,
       'plannedBudgetsOneTime' => $plannedBudgetsOneTime,
-      'incomes' => Income::all(),
-      'expenses' => Expense::all(),
+      'incomes' => Income::where('user_id', Auth::id())->get(),
+      'expenses' => Expense::where('user_id', Auth::id())->get(),
       'incomesWithExpenses' => $incomesWithExpenses,
     ]);
   }

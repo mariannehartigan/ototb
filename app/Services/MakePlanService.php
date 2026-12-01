@@ -10,7 +10,7 @@ class MakePlanService
     public function __construct(      
         private InsertIncomesService $insertIncomesService,
         private GetExpensesService $getExpensesService,
-        private AddAutomaticTithesService $addAutomaticTithesService,
+        private AddTithesService $addTithesService,
         private InitialExpenseAssignmentService $initialExpenseAssignmentService,
         private BalanceExpensesService $balanceExpensesService,
         private InsertExpensesIntoDatabaseService $insertExpensesIntoDatabaseService,
@@ -19,7 +19,7 @@ class MakePlanService
     public function makePlan(Carbon $date): void {
         $this->insertIncomesService->insertIncomes($date);
         $expenses = $this->getExpensesService->getExpenses($date);
-        // $this->addAutomaticTithesService->addAutomaticTithes($date, $expenses); // code put into initialExpenseAssignmentService
+        $expenses = $this->addTithesService->addTithes($date, $expenses);
         $expenses = $this->initialExpenseAssignmentService->initialExpenseAssignment($date, $expenses);
         // $expenses = $this->balanceExpensesService->balanceExpenses($date, $expenses);
         $this->insertExpensesIntoDatabaseService->insertExpensesIntoDatabase($expenses);
