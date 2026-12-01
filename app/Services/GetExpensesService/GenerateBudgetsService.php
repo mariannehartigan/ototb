@@ -18,13 +18,10 @@ class GenerateBudgetsService {
 
         $previousBudgetsExist = Expense::where('user_id', Auth::id())
             ->where('is_weekly_budget', true)
-            ->whereBetween('date', [
-                $date->copy()->subMonthNoOverflow()->startOfMonth(),
-                $date->copy()->subMonthNoOverflow()->endOfMonth()
-            ])
+            ->whereDate('month_year', $date->copy()->subMonthNoOverflow()->startOfMonth())
             ->exists();
 
-        if (!$previousBudgetsExist) { // should end with no !... if ! then first runs
+        if ($previousBudgetsExist) {
             $firstBudgetDate = $this->findFirstBudgetDateExistingAccount($date);
         } else {
             $firstBudgetDate = $this->findFirstBudgetDateNewAccount($date);
