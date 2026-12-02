@@ -89,5 +89,5 @@ const tabs = [
   },
 ]
 
-const activeTab = ref(tabs[2])
+const activeTab = ref(tabs[3])
 </script>

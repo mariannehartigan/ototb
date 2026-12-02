@@ -824,7 +824,7 @@ class DatabaseSeeder extends Seeder
          
         \App\Models\PlannedBudget::create([
             'description'   => 'Groceries',
-            'tithe'         => true,
+            'tithe'         => false,
             'notes'       => 'notes',
             'user_id'       => 1,
         ]);
@@ -1108,7 +1108,7 @@ class DatabaseSeeder extends Seeder
         ]);
 
 
-        \App\Models\PlannedExpense::create([
+/*         \App\Models\PlannedExpense::create([
             'description'   => 'Tithe expense 1',
             'start_date'  => '2026-01-01',
             'end_date'    => '2029-08-01',
@@ -1157,7 +1157,7 @@ class DatabaseSeeder extends Seeder
             'manual_or_automatic'  => 'manual',
             'day_due_for_monthly'       => 28,
             'effective_date'    => '2026-01-01',
-        ]);        
+        ]);   */      
 
     }
 }
