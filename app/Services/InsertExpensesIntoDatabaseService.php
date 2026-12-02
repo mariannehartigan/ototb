@@ -18,6 +18,7 @@ class InsertExpensesIntoDatabaseService
                 'account_taken_from' => $expense['account_taken_from'] ?? null,
                 'manual_or_automatic' => $expense['manual_or_automatic'] ?? null,
                 'tithe' => $expense['tithe'] ?? null,
+                'automatically_generated_tithe' => $expense['automatically_generated_tithe'] ?? false,
                 'planned_budget_id' => $expense['planned_budget_id'] ?? null,
                 'planned_budget_detail_id' => $expense['planned_budget_detail_id'] ?? null,
                 'is_weekly_budget' => $expense['is_weekly_budget'] ?? false,

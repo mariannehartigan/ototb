@@ -47,7 +47,14 @@ class HomeController extends Controller
     ])
     ->where('user_id', Auth::id())
     ->orderBy('date', 'asc')
-    ->get();
+    ->get()
+    ->each(function ($income) {
+      // Remaining = income amount minus the expenses currently assigned to it.
+      $income->remaining = round(
+        (float) $income->amount - $income->expenses->sum(fn ($expense) => (float) $expense->amount),
+        2
+      );
+    });
 
 
 // get $plannedFixedExpenses
@@ -149,7 +156,12 @@ $plannedFixedExpenses = PlannedExpense::with('plannedExpenseDetails')
       'plannedBudgetsQuarterly' => $plannedBudgetsQuarterly,
       'plannedBudgetsYearly' => $plannedBudgetsYearly,
       'plannedBudgetsOneTime' => $plannedBudgetsOneTime,
-      'incomes' => Income::where('user_id', Auth::id())->get(),
+      'incomes' => Income::where('user_id', Auth::id())
+        ->withSum('expenses', 'amount')
+        ->get()
+        ->each(function ($income) {
+          $income->remaining = round((float) $income->amount - (float) $income->expenses_sum_amount, 2);
+        }),
       'expenses' => Expense::where('user_id', Auth::id())->get(),
       'incomesWithExpenses' => $incomesWithExpenses,
     ]);

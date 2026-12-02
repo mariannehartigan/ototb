@@ -7,10 +7,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Income extends Model
 {
-    protected $fillable = ['date', 'description', 'amount', 'remaining', 'received', 'planned_income_id', 'user_id'];
+    protected $fillable = ['date', 'description', 'amount', 'remaining', 'received', 'tithe', 'planned_income_id', 'user_id'];
 
     protected $casts = [
         'date' => 'date',
+        'tithe' => 'boolean',
     ];
 
     public function plannedIncome() {

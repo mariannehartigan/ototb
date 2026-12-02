@@ -5,181 +5,172 @@ namespace App\Services;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Income;
+use App\Models\Setting;
 
 class AddTithesService
 {
+    // Adds an automatic "Tithe" expense for each tithe income in the month.
+    //
+    // - Only when 'tithe' is on in the user's settings (as of the income's date),
+    //   and only for incomes with 'tithe' set.
+    // - Each income's tithe is 10% of it. Together they come to 10% of all tithe
+    //   incomes for the month.
+    // - Expenses already marked tithe (bills, and tithe items inside budgets) count
+    //   toward that 10%. Their total is taken off the earliest incomes' tithes first.
+    // - Each Tithe is assigned to its own income.
     public function addTithes(Carbon $date, array $expenses): array {
 
-        $expenses = $this->assignExcessTithe($date, $expenses);
+        $monthStart = $date->copy()->startOfMonth();
 
-        return $expenses;
-    }
+        $titheIncomes = $this->getTitheIncomes($monthStart);
 
-
-    private function assignExcessTithe(Carbon $date, array $expenses): array {
-
-        $totalIncome = Income::where('user_id', Auth::id())
-            ->whereBetween('date', [
-                $date->copy()->startOfMonth(),
-                $date->copy()->endOfMonth()
-            ])
-            ->sum('amount');
-
-        $requiredTithe = round($totalIncome * 0.1, 2);
-
-        $totalTithe = 0;
-        $totalBudgetTithe = 0;
-        $individualTithes = [];
-
-        foreach ($expenses as $index => $expense) {
-
-            $expenses[$index]['excess_tithe'] = false;
-
-            if ($expense['tithe'] ?? false) {
-
-                // Individual tithe expenses.
-
-                $totalTithe += (float) $expense['amount'];
-
-                $individualTithes[] = [
-                    'index' => $index,
-                    'amount' => (float) $expense['amount'],
-                    'date' => $expense['date'],
-                ];
-
-            } else {
-
-                // Tithes contained within combined budgets.
-
-                $budgetTithe = (float) (
-                    $expense['sum_of_tithe_items'] ?? 0
-                );
-
-                $totalBudgetTithe += $budgetTithe;
-                $totalTithe += $budgetTithe;
-            }
-        }
-
-        // Calculate how much tithe is still required after accounting for combined budget tithes.
-
-        $remainingRequiredTithe = max(0, round($requiredTithe - $totalBudgetTithe, 2));
-
-        // If total tithes are insufficient, none are excess.
-
-        if (round($totalTithe, 2) < $requiredTithe) {
+        if (empty($titheIncomes)) {
             return $expenses;
         }
 
-        // Sort individual tithes chronologically.
+        // 10% of all tithe incomes, in cents, split across the incomes so the
+        // pieces add up exactly (leftover cents from rounding go to the earliest).
+        $totalTitheIncome = array_sum(array_column($titheIncomes, 'cents'));
+        $requiredTithe = (int) round($totalTitheIncome * 0.1);
 
-        usort($individualTithes, function ($a, $b) {
-            return strcmp($a['date'], $b['date'])
-                ?: ($a['index'] <=> $b['index']);
-        });
-
-        // Find the best combination of individual tithes.
-
-        $selectedIndexes = $this->findBestTitheCombination(
-            $individualTithes,
-            $remainingRequiredTithe
-        );
-
-        // Mark individual tithes that were not selected as excess tithes.
-
-        foreach ($individualTithes as $tithe) {
-
-            $expenses[$tithe['index']]['excess_tithe'] =
-                !in_array(
-                    $tithe['index'],
-                    $selectedIndexes,
-                    true
-                );
+        $tithes = [];
+        foreach ($titheIncomes as $key => $income) {
+            $tithes[$key] = intdiv($income['cents'], 10);
         }
+
+        $leftover = $requiredTithe - array_sum($tithes);
+        foreach (array_keys($tithes) as $key) {
+            if ($leftover <= 0) {
+                break;
+            }
+            $tithes[$key]++;
+            $leftover--;
+        }
+
+        // Take expenses already marked tithe off the earliest tithes first.
+        $existingTithe = $this->sumExistingTithe($expenses);
+
+        foreach ($tithes as $key => $amount) {
+            $taken = min($amount, $existingTithe);
+            $tithes[$key] -= $taken;
+            $existingTithe -= $taken;
+        }
+
+        foreach ($titheIncomes as $key => $income) {
+
+            if ($tithes[$key] <= 0) {
+                continue;
+            }
+
+            $expenses[] = [
+                'description' => 'Tithe',
+                'amount' => $tithes[$key] / 100,
+                'date' => $income['date'],
+                'month_year' => $monthStart->toDateString(),
+                'manual_or_automatic' => null,
+                'account_taken_from' => null,
+                'notes' => null,
+                'tithe' => true,
+                'automatically_generated_tithe' => true,
+                'income_id' => $income['id'],
+                'is_weekly_budget' => false,
+                'user_id' => Auth::id(),
+            ];
+        }
+
+        usort($expenses, function ($a, $b) {
+            return strcmp($a['date'], $b['date']);
+        });
 
         return $expenses;
     }
 
 
-    private function findBestTitheCombination(array $individualTithes, float $requiredAmount): array {
+    // Tithe-marked expenses in this month's plan, in cents.
+    private function sumExistingTithe(array $expenses): int {
 
-        // If budget tithes already meet the requirement, all individual tithes are excess.
+        $total = 0;
 
-        if ($requiredAmount <= 0) {
+        foreach ($expenses as $expense) {
+
+            if ($expense['tithe'] ?? false) {
+                // Individual tithe expense (bill or tithe budget).
+                $total += $this->toCents($expense['amount'] ?? 0);
+            } else {
+                // Tithe items inside a combined weekly budget.
+                $total += $this->toCents($expense['sum_of_tithe_items'] ?? 0);
+            }
+        }
+
+        return $total;
+    }
+
+
+    // This month's incomes marked tithe, on dates when tithe is on in settings.
+    private function getTitheIncomes(Carbon $monthStart): array {
+
+        $setting = Setting::with(['settingChanges' => function ($query) {
+            $query->orderBy('id');
+        }])
+            ->where('user_id', Auth::id())
+            ->first();
+
+        if (!$setting) {
             return [];
         }
 
-        // Convert dollars to cents to avoid floating-point comparison problems.
+        return Income::where('user_id', Auth::id())
+            ->where('tithe', true)
+            ->where('amount', '>', 0)
+            ->whereBetween('date', [
+                $monthStart->toDateString(),
+                $monthStart->copy()->endOfMonth()->toDateString(),
+            ])
+            ->orderBy('date')
+            ->orderBy('id')
+            ->get(['id', 'date', 'amount'])
+            ->filter(fn ($income) =>
+                $this->activeSettingChange($setting->settingChanges, Carbon::parse($income->date))?->tithe
+            )
+            ->map(fn ($income) => [
+                'id' => $income->id,
+                'date' => Carbon::parse($income->date)->toDateString(),
+                'cents' => $this->toCents($income->amount),
+            ])
+            ->values()
+            ->all();
+    }
 
-        $requiredCents = (int) round($requiredAmount * 100);
 
-        $bestTotal = PHP_INT_MAX;
-        $bestCombination = [];
+    // The settings change in effect on $date (same rules GenerateBudgetsService uses).
+    private function activeSettingChange($changes, Carbon $date) {
 
-        $numberOfTithes = count($individualTithes);
+        foreach ($changes as $index => $change) {
 
-        $search = function (
-            int $position,
-            int $currentTotal,
-            array $selectedIndexes
-        ) use (
-            &$search,
-            &$bestTotal,
-            &$bestCombination,
-            $individualTithes,
-            $numberOfTithes,
-            $requiredCents
-        ) {
+            $nextChange = $changes->get($index + 1);
 
-            // Check whether this combination meets
-            // the required tithe amount.
-
-            if ($currentTotal >= $requiredCents) {
-
-                if ($currentTotal < $bestTotal) {
-
-                    $bestTotal = $currentTotal;
-                    $bestCombination = $selectedIndexes;
-                }
-
-                return;
+            if (
+                $nextChange?->last_date_before_change &&
+                $date->gt(Carbon::parse($nextChange->last_date_before_change))
+            ) {
+                continue;
             }
 
-            // Stop if there are no more tithes to consider.
-
-            if ($position >= $numberOfTithes) {
-                return;
+            if (
+                $change->first_date_of_change &&
+                $date->lt(Carbon::parse($change->first_date_of_change))
+            ) {
+                continue;
             }
 
-            $tithe = $individualTithes[$position];
+            return $change;
+        }
 
-            $amountCents = (int) round(
-                $tithe['amount'] * 100
-            );
+        return null;
+    }
 
-            // OPTION 1:
-            // Include this tithe in the combination.
 
-            $newSelectedIndexes = $selectedIndexes;
-            $newSelectedIndexes[] = $tithe['index'];
-
-            $search(
-                $position + 1,
-                $currentTotal + $amountCents,
-                $newSelectedIndexes
-            );
-
-            // OPTION 2:
-            // Do not include this tithe.
-
-            $search(
-                $position + 1,
-                $currentTotal,
-                $selectedIndexes
-            );
-        };
-
-        $search(0, 0, []);
-
-        return $bestCombination;
+    private function toCents($amount): int {
+        return (int) round(((float) $amount) * 100);
     }
 }

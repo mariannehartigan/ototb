@@ -15,9 +15,8 @@ class InitialExpenseAssignmentService
     //   (as close as possible, since an expense can't be split between incomes).
     // - Expenses flagged 'fund_from_previous_month', or with no income on or before
     //   their due date, are assigned to the last income of the previous month.
-    //
-    // Expects $expenses to have already been run through AddTithesService,
-    // which sets the 'excess_tithe' flag on each expense.
+    // - Expenses that already have an income_id (the automatic Tithes from
+    //   AddTithesService) keep it, and count toward that income's share.
     public function initialExpenseAssignment(Carbon $date, array $expenses): array {
 
         $monthStart = $date->copy()->startOfMonth();
@@ -30,28 +29,38 @@ class InitialExpenseAssignmentService
         );
         $previousMonthIncomeId = end($previousMonthIncomes)['id'] ?? null;
 
-        // FIRST: required tithe expenses. SECOND: ordinary expenses and excess tithes.
+        // FIRST: tithe expenses. SECOND: everything else.
         // Within each group, earliest due date first (fewest incomes to choose from),
         // then largest amount first.
-        $isRequiredTithe = fn ($expense) =>
-            ($expense['tithe'] ?? false) && !($expense['excess_tithe'] ?? false);
+        $isTithe = fn ($expense) => (bool) ($expense['tithe'] ?? false);
 
         $order = array_keys($expenses);
 
-        usort($order, function ($a, $b) use ($expenses, $isRequiredTithe) {
-            return ($isRequiredTithe($expenses[$b]) <=> $isRequiredTithe($expenses[$a]))
+        usort($order, function ($a, $b) use ($expenses, $isTithe) {
+            return ($isTithe($expenses[$b]) <=> $isTithe($expenses[$a]))
                 ?: strcmp($expenses[$a]['date'], $expenses[$b]['date'])
                 ?: ($this->toCents($expenses[$b]['amount'] ?? 0) <=> $this->toCents($expenses[$a]['amount'] ?? 0))
                 ?: ($a <=> $b);
         });
 
+        $incomeKeyById = array_flip(array_column($incomes, 'id'));
+
         // Which incomes each expense is allowed to use.
         $eligible = [];
         $toBalance = [];
+        $preAssigned = []; // expense index => income key
 
         foreach ($order as $index) {
 
             $expense = $expenses[$index];
+
+            // Already assigned (automatic Tithe): leave it, but count its load.
+            if (!empty($expense['income_id'])) {
+                if (isset($incomeKeyById[$expense['income_id']])) {
+                    $preAssigned[$index] = $incomeKeyById[$expense['income_id']];
+                }
+                continue;
+            }
 
             $eligible[$index] = array_keys(array_filter(
                 $incomes,
@@ -76,11 +85,16 @@ class InitialExpenseAssignmentService
             $cents[$index] = $this->toCents($expenses[$index]['amount'] ?? 0);
         }
 
+        $loads = array_fill_keys(array_keys($incomes), 0);
+
+        foreach ($preAssigned as $index => $incomeKey) {
+            $loads[$incomeKey] += $this->toCents($expenses[$index]['amount'] ?? 0);
+        }
+
         $totalIncome = array_sum(array_column($incomes, 'cents'));
-        $ratio = array_sum($cents) / $totalIncome;
+        $ratio = (array_sum($cents) + array_sum($loads)) / $totalIncome;
 
         $targets = array_map(fn ($income) => $ratio * $income['cents'], $incomes);
-        $loads = array_fill_keys(array_keys($incomes), 0);
 
         // How far an income is from its fair share. Divided by the income's amount
         // so being $50 over on a small income counts more than on a large one.

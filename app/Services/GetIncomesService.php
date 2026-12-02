@@ -190,6 +190,7 @@ class GetIncomesService
                         'frequency' => $detail->frequency,
                         'amount' => $detail->amount,
                         'remaining' => $detail->amount,
+                        'tithe' => (bool) $detail->tithe,
                         'user_id' => Auth::id(),
                     ];
 

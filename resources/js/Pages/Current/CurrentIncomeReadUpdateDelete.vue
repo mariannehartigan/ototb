@@ -53,7 +53,6 @@ const form = useForm({
   date: income.date.split('T')[0],
   description: income.description,
   amount: income.amount,
-  remaining: income.remaining,
   received: income.received,
 })
 
