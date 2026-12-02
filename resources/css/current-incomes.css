@@ -1,15 +1,23 @@
-.current-container {
+/* Current tab: Current (60%) on the left, Balances (40%) on the right, same height. */
+.current-tab {
   position: fixed;
   width: 75vw;
-  padding: 2vw 1vw;
   margin-top: 7vh;
   margin-bottom: 7vh;
   top: var(--header-height);
   left: calc(var(--column1-width) + ((var(--column2-width) - 75vw) / 2)); /* (col2 width - container width)/2, makes it centered */
   bottom: var(--footer-height);
+  display: flex;
+  gap: 1vw;
+}
+
+.current-container {
+  flex: 0 0 calc(60% - 0.5vw);
+  box-sizing: border-box;
+  padding: 2vw 1vw;
   background-color: white;
   border: 0.1vw solid #c2c2c2;
-  overflow-y: auto;
+  overflow: auto;
 }
 
 .currentIncomeHeading {

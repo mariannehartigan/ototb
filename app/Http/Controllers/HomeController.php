@@ -9,6 +9,7 @@ use App\Models\PlannedExpense;
 use App\Models\PlannedBudget;
 use App\Models\Income;
 use App\Models\Expense;
+use App\Models\Account;
 
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
@@ -164,6 +165,7 @@ $plannedFixedExpenses = PlannedExpense::with('plannedExpenseDetails')
         }),
       'expenses' => Expense::where('user_id', Auth::id())->get(),
       'incomesWithExpenses' => $incomesWithExpenses,
+      'accounts' => Account::where('user_id', Auth::id())->orderBy('date')->orderBy('id')->get(),
     ]);
   }
 }

@@ -24,7 +24,10 @@ class GenerateBillsService
         // (and next month's amount, if it changes).
         $nextMonthBills = $this->generateBills($monthStart->copy()->addMonthNoOverflow());
 
-        $isNewUser = !Expense::where('user_id', Auth::id())->exists();
+        // New user: no plan exists for any earlier month.
+        $isNewUser = !Expense::where('user_id', Auth::id())
+            ->whereDate('month_year', '<', $monthStart->toDateString())
+            ->exists();
 
         $covered = $isNewUser ? [] : $this->findCoveredPayments($monthStart);
 
@@ -97,13 +100,22 @@ class GenerateBillsService
             ])
             ->get(['planned_expense_id', 'date', 'amount']);
 
-        $covered = [];
+        // Add up pieces of split expenses (same bill and date) before comparing.
+        $totals = [];
 
         foreach ($previousPlanExpenses as $expense) {
+            $key = $expense->planned_expense_id . '|' . Carbon::parse($expense->date)->toDateString();
+            $totals[$key] = ($totals[$key] ?? 0) + $this->toCents($expense->amount);
+        }
+
+        $covered = [];
+
+        foreach ($totals as $key => $cents) {
+            [$plannedExpenseId, $date] = explode('|', $key);
             $covered[$this->paymentKey([
-                'planned_expense_id' => $expense->planned_expense_id,
-                'date' => Carbon::parse($expense->date)->toDateString(),
-                'amount' => $expense->amount,
+                'planned_expense_id' => $plannedExpenseId,
+                'date' => $date,
+                'amount' => $cents / 100,
             ])] = true;
         }
 

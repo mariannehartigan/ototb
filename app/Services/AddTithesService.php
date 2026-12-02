@@ -11,8 +11,7 @@ class AddTithesService
 {
     // Adds an automatic "Tithe" expense for each tithe income in the month.
     //
-    // - Only when 'tithe' is on in the user's settings (as of the income's date),
-    //   and only for incomes with 'tithe' set.
+    // - Only when the Tithe setting is on, and only for incomes with 'tithe' set.
     // - Each income's tithe is 10% of it. Together they come to 10% of all tithe
     //   incomes for the month.
     // - Expenses already marked tithe (bills, and tithe items inside budgets) count
@@ -106,16 +105,13 @@ class AddTithesService
     }
 
 
-    // This month's incomes marked tithe, on dates when tithe is on in settings.
+    // This month's incomes marked tithe, when tithe is on in settings.
     private function getTitheIncomes(Carbon $monthStart): array {
 
-        $setting = Setting::with(['settingChanges' => function ($query) {
-            $query->orderBy('id');
-        }])
-            ->where('user_id', Auth::id())
-            ->first();
+        $setting = Setting::where('user_id', Auth::id())->first();
 
-        if (!$setting) {
+        // The Tithe checkbox on the Settings tab turns automatic tithes on or off.
+        if (!$setting?->tithe) {
             return [];
         }
 
@@ -129,9 +125,6 @@ class AddTithesService
             ->orderBy('date')
             ->orderBy('id')
             ->get(['id', 'date', 'amount'])
-            ->filter(fn ($income) =>
-                $this->activeSettingChange($setting->settingChanges, Carbon::parse($income->date))?->tithe
-            )
             ->map(fn ($income) => [
                 'id' => $income->id,
                 'date' => Carbon::parse($income->date)->toDateString(),
@@ -139,34 +132,6 @@ class AddTithesService
             ])
             ->values()
             ->all();
-    }
-
-
-    // The settings change in effect on $date (same rules GenerateBudgetsService uses).
-    private function activeSettingChange($changes, Carbon $date) {
-
-        foreach ($changes as $index => $change) {
-
-            $nextChange = $changes->get($index + 1);
-
-            if (
-                $nextChange?->last_date_before_change &&
-                $date->gt(Carbon::parse($nextChange->last_date_before_change))
-            ) {
-                continue;
-            }
-
-            if (
-                $change->first_date_of_change &&
-                $date->lt(Carbon::parse($change->first_date_of_change))
-            ) {
-                continue;
-            }
-
-            return $change;
-        }
-
-        return null;
     }
 
 

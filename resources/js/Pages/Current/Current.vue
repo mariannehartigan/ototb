@@ -1,4 +1,5 @@
 <template>
+  <div class="current-tab">
   <div class="current-container">
 
     <div class="currentIncomeHeading currentIncomeRow">
@@ -61,6 +62,8 @@
     </div>
   </div>
 
+  <Balances />
+  </div>
 </template>
 
 <script setup>
@@ -69,6 +72,7 @@ import { router, usePage } from '@inertiajs/vue3'
 import Draggable from 'vuedraggable'
 import CurrentIncomeReadUpdateDelete from './CurrentIncomeReadUpdateDelete.vue'
 import ExpenseReadUpdateDelete from './ExpenseReadUpdateDelete.vue'
+import Balances from './Balances.vue'
 
 const incomesWithExpenses = ref(usePage().props.incomesWithExpenses.map(income => ({ ...income, expenses: [...income.expenses] })) )
 

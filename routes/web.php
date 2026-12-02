@@ -12,6 +12,7 @@ use App\Http\Controllers\PlannedFixedExpenseController;
 use App\Http\Controllers\PlannedFixedExpenseDetailController;
 use App\Http\Controllers\IncomeController;
 use App\Http\Controllers\ExpenseController;
+use App\Http\Controllers\SettingController;
 
 Route::get('/', [HomeController::class, 'index']);
 
@@ -36,3 +37,5 @@ Route::resource('/plannedfixedexpensedetail', PlannedFixedExpenseDetailControlle
 Route::resource('/income', IncomeController::class)->only(['store', 'update', 'destroy']);
 Route::resource('/expense', ExpenseController::class)->only(['store', 'update', 'destroy']);
 Route::put('/reorderexpenses', [ExpenseController::class, 'reorder']);
+
+Route::resource('/setting', SettingController::class)->only(['update']);

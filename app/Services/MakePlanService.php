@@ -4,10 +4,12 @@ namespace App\Services;
 
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use App\Models\Expense;
 
 class MakePlanService
 {
-    public function __construct(      
+    public function __construct(
         private InsertIncomesService $insertIncomesService,
         private GetExpensesService $getExpensesService,
         private AddTithesService $addTithesService,
@@ -21,7 +23,137 @@ class MakePlanService
         $expenses = $this->getExpensesService->getExpenses($date);
         $expenses = $this->addTithesService->addTithes($date, $expenses);
         $expenses = $this->initialExpenseAssignmentService->initialExpenseAssignment($date, $expenses);
-        // $expenses = $this->balanceExpensesService->balanceExpenses($date, $expenses);
+        $expenses = $this->balanceExpensesService->balanceExpenses($date, $expenses);
         $this->insertExpensesIntoDatabaseService->insertExpensesIntoDatabase($expenses);
+    }
+
+
+    // Re-runs the plan for the current month and every later month that already
+    // has a plan (in order, since each month depends on the one before).
+    public function rerunPlans(): void {
+
+        $currentMonth = Carbon::now()->startOfMonth();
+
+        $months = Expense::where('user_id', Auth::id())
+            ->whereDate('month_year', '>=', $currentMonth->toDateString())
+            ->distinct()
+            ->orderBy('month_year')
+            ->pluck('month_year')
+            ->map(fn ($monthYear) => Carbon::parse($monthYear)->startOfMonth()->toDateString())
+            ->unique();
+
+        foreach ($months as $month) {
+            $this->rerunPlan(Carbon::parse($month));
+        }
+    }
+
+
+    // Re-runs one month's plan:
+    // - incomes are kept as they are,
+    // - paid expenses are kept as they are (nothing happens to them),
+    // - unpaid expenses are deleted and generated again. Amounts already paid are
+    //   taken off what's generated, so a paid expense isn't planned twice.
+    public function rerunPlan(Carbon $date): void {
+
+        $monthStart = $date->copy()->startOfMonth();
+
+        DB::transaction(function () use ($monthStart) {
+
+            Expense::where('user_id', Auth::id())
+                ->whereDate('month_year', $monthStart->toDateString())
+                ->where('paid', false)
+                ->delete();
+
+            $paidExpenses = Expense::where('user_id', Auth::id())
+                ->whereDate('month_year', $monthStart->toDateString())
+                ->where('paid', true)
+                ->get();
+
+            $expenses = $this->getExpensesService->getExpenses($monthStart);
+            $expenses = $this->addTithesService->addTithes($monthStart, $expenses);
+            $expenses = $this->takeOffPaidAmounts($expenses, $paidExpenses);
+
+            // Paid expenses stay on their incomes and count toward their Remaining,
+            // but aren't moved, split or inserted again.
+            foreach ($paidExpenses as $paid) {
+                $expenses[] = [
+                    'description' => $paid->description,
+                    'amount' => (float) $paid->amount,
+                    'date' => Carbon::parse($paid->date)->toDateString(),
+                    'tithe' => (bool) $paid->tithe,
+                    'income_id' => $paid->income_id,
+                    'already_saved' => true,
+                ];
+            }
+
+            $expenses = $this->initialExpenseAssignmentService->initialExpenseAssignment($monthStart, $expenses);
+            $expenses = $this->balanceExpensesService->balanceExpenses($monthStart, $expenses);
+
+            $this->insertExpensesIntoDatabaseService->insertExpensesIntoDatabase(
+                array_values(array_filter($expenses, fn ($expense) => empty($expense['already_saved'])))
+            );
+        });
+    }
+
+
+    // Reduces generated expenses by what has already been paid for the same thing
+    // (same bill / budget / tithe and due date). Split pieces are added together.
+    private function takeOffPaidAmounts(array $expenses, $paidExpenses): array {
+
+        $paidCents = [];
+
+        foreach ($paidExpenses as $paid) {
+            $key = $this->matchKey([
+                'planned_expense_id' => $paid->planned_expense_id,
+                'planned_budget_id' => $paid->planned_budget_id,
+                'is_weekly_budget' => $paid->is_weekly_budget,
+                'automatically_generated_tithe' => $paid->automatically_generated_tithe,
+                'description' => $paid->description,
+                'date' => Carbon::parse($paid->date)->toDateString(),
+            ]);
+            $paidCents[$key] = ($paidCents[$key] ?? 0) + (int) round((float) $paid->amount * 100);
+        }
+
+        foreach ($expenses as $index => $expense) {
+
+            $key = $this->matchKey($expense);
+
+            if (empty($paidCents[$key])) {
+                continue;
+            }
+
+            $cents = (int) round((float) ($expense['amount'] ?? 0) * 100);
+            $taken = min($cents, $paidCents[$key]);
+            $paidCents[$key] -= $taken;
+
+            if ($cents - $taken <= 0) {
+                unset($expenses[$index]);
+            } else {
+                $expenses[$index]['amount'] = ($cents - $taken) / 100;
+            }
+        }
+
+        return array_values($expenses);
+    }
+
+
+    private function matchKey(array $expense): string {
+
+        $date = $expense['date'];
+
+        if (!empty($expense['planned_expense_id'])) {
+            return "bill|{$expense['planned_expense_id']}|$date";
+        }
+        if (!empty($expense['automatically_generated_tithe'])) {
+            return "tithe|$date";
+        }
+        if (!empty($expense['is_weekly_budget'])) {
+            return "weeklybudget|$date";
+        }
+        if (!empty($expense['planned_budget_id'])) {
+            return "budget|{$expense['planned_budget_id']}|$date";
+        }
+
+        return 'other|' . ($expense['description'] ?? '') . "|$date";
     }
 }

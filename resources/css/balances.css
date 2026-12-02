@@ -1,0 +1,24 @@
+.balances-container {
+  flex: 0 0 calc(40% - 0.5vw);
+  box-sizing: border-box;
+  padding: 2vw 1vw;
+  background-color: white;
+  border: 0.1vw solid #c2c2c2;
+  overflow: auto;
+}
+
+.balancesHeading {
+  padding-bottom: 0.5vw;
+  color: #558B2F;
+}
+
+.balancesRow {
+  display: grid;
+  grid-template-columns: 6vw 1fr 4vw 6vw;
+  column-gap: 0.5vw;
+  align-items: start;
+}
+
+.balancesAmountCol {
+  text-align: right;
+}

@@ -15,6 +15,7 @@
 @import 'upcoming-budgets.css';
 @import 'current-incomes.css';
 @import 'current-expenses.css';
+@import 'balances.css';
 
 @tailwind base;
 @tailwind components;
