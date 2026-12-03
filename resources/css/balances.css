@@ -7,18 +7,18 @@
   overflow: auto;
 }
 
-.balancesHeading {
-  padding-bottom: 0.5vw;
-  color: #558B2F;
-}
-
-.balancesRow {
+.budgetBalanceRow {
   display: grid;
-  grid-template-columns: 6vw 1fr 4vw 6vw;
+  grid-template-columns: 1fr 8vw;
   column-gap: 0.5vw;
   align-items: start;
 }
 
-.balancesAmountCol {
-  text-align: right;
+.balancesSectionGap {
+  height: 1.5vw;
+}
+
+.budgetBalanceRow input {
+  width: 100%;
+  box-sizing: border-box;
 }

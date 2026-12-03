@@ -124,7 +124,7 @@ class DatabaseSeeder extends Seeder
 
 
 
-          \App\Models\PlannedIncome::create([
+/*           \App\Models\PlannedIncome::create([
             'description'   => 'Silver Lining Ventures',
             'start_date'  => '2026-01-01',
             'end_date'    => '2029-08-01',
@@ -331,11 +331,11 @@ class DatabaseSeeder extends Seeder
             'effective_date'    => '2026-01-01',
             'tithe'         => true,
         ]);  
+ */
 
 
 
-
-/*         \App\Models\PlannedIncome::create([
+         \App\Models\PlannedIncome::create([
             'description'   => 'Hack the Box',
             'start_date'  => '2026-10-01',
             'end_date'    => '2029-11-15',
@@ -453,66 +453,8 @@ class DatabaseSeeder extends Seeder
             'deposit_date_for_biweekly_quarterly_yearly_onetime' => '2027-07-01',
             'effective_date'    => '2027-01-01',
             'tithe'         => true,
-        ]); */
+        ]); 
 
-
-
-
-
-/*          \App\Models\PlannedExpense::create([
-            'description'   => 'ExpenseOne',
-            'start_date'  => '2026-01-01',
-            'end_date'    => '2029-08-01',
-            'tithe'         => false,
-            'notes'       => 'notes',
-            'user_id'       => 1,
-        ]);
-        \App\Models\PlannedExpenseDetail::create([
-            'planned_expense_id'    => '1',
-            'planned_income_id'     => '2',
-            'frequency'     => 'monthly',
-            'amount'        => 200,
-            'manual_or_automatic'  => 'automatic',
-            'day_due_for_monthly'       => 3,
-            'account_taken_from'  => 'RBC',
-            'effective_date'    => '2026-01-01',
-        ]);
-
-         \App\Models\PlannedExpense::create([
-            'description'   => 'ExpenseTwo',
-            'start_date'  => '2026-01-01',
-            'end_date'    => '2029-08-01',
-            'tithe'         => false,
-            'notes'       => 'notes',
-            'user_id'       => 1,
-        ]);
-        \App\Models\PlannedExpenseDetail::create([
-            'planned_expense_id'    => '2',
-            'frequency'     => 'monthly',
-            'amount'        => 300,
-            'manual_or_automatic'  => 'automatic',
-            'day_due_for_monthly'       => 15,
-            'account_taken_from'  => 'RBC',
-            'effective_date'    => '2026-01-01',
-        ]);
-        
-         \App\Models\PlannedExpense::create([
-            'description'   => 'ExpenseThree',
-            'start_date'  => '2026-01-01',
-            'end_date'    => '2029-08-01',
-            'tithe'         => false,
-            'notes'       => 'notes',
-            'user_id'       => 1,
-        ]);
-        \App\Models\PlannedExpenseDetail::create([
-            'planned_expense_id'    => '3',
-            'frequency'     => 'monthly',
-            'amount'        => 500,
-            'manual_or_automatic'  => 'automatic',
-            'day_due_for_monthly'       => 28,
-            'account_taken_from'  => 'RBC',
-            'effective_date'    => '2026-01-01',
-        ]); */
 
 
 
@@ -1036,31 +978,6 @@ class DatabaseSeeder extends Seeder
         ]);
 
 
-/*         \App\Models\PlannedExpense::create([
-            'description'   => 'Weekly expense',
-            'amount'        => 350,
-            'frequency'     => 'weekly',
-            'day_of_week_for_weekly_fixed' => 'Wednesday',
-            'user_id'       => 1,
-        ]);
-        \App\Models\PlannedExpense::create([
-            'description'   => 'Quarterly expense',
-            'amount'        => 350,
-            'frequency'     => 'quarterly',
-            'user_id'       => 1,
-        ]);
-        \App\Models\PlannedExpense::create([
-            'description'   => 'Yearly expense',
-            'amount'        => 500,
-            'frequency'     => 'yearly',
-            'user_id'       => 1,
-        ]);
-        \App\Models\PlannedExpense::create([
-            'description'   => 'One-time expense',
-            'amount'        => 1000,
-            'frequency'     => 'one-time',
-            'user_id'       => 1,
-        ]);  */
 
 /*         \App\Models\Expense::create([
             'description'   => 'Budget Oct 16',
@@ -1108,56 +1025,57 @@ class DatabaseSeeder extends Seeder
         ]);
 
 
-/*         \App\Models\PlannedExpense::create([
-            'description'   => 'Tithe expense 1',
-            'start_date'  => '2026-01-01',
-            'end_date'    => '2029-08-01',
-            'tithe'         => true,
-            'notes'       => 'notes',
+       
+        \App\Models\Account::create([
+            'description'   => 'RBC',
+            'type'         => 'debit',
+            'amount'       => 1782.28,
             'user_id'       => 1,
         ]);
-        \App\Models\PlannedExpenseDetail::create([
-            'planned_expense_id'    => '17',
-            'frequency'     => 'monthly',
-            'amount'        => 260,
-            'manual_or_automatic'  => 'manual',
-            'day_due_for_monthly'       => 26,
-            'effective_date'    => '2026-01-01',
+        
+        \App\Models\Account::create([
+            'description'   => 'CIBC',
+            'type'         => 'debit',
+            'amount'       => 3256.87,
+            'user_id'       => 1,
+        ]);
+        \App\Models\Account::create([
+            'description'   => 'Walmart card',
+            'type'         => 'credit',
+            'amount'       => 5647.35,
+            'user_id'       => 1,
+        ]);
+        \App\Models\Account::create([
+            'description'   => 'PC MC',
+            'type'         => 'credit',
+            'amount'       => 328.74,
+            'user_id'       => 1,
+        ]);
+        \App\Models\Account::create([
+            'description'   => 'Home Depot',
+            'type'         => 'credit',
+            'amount'       => 0,
+            'user_id'       => 1,
+        ]);
+        \App\Models\Account::create([
+            'description'   => 'Costco MC',
+            'type'         => 'credit',
+            'amount'       => 670.23,
+            'user_id'       => 1,
+        ]);
+        \App\Models\Account::create([
+            'description'   => 'Triangle MC 1',
+            'type'         => 'credit',
+            'amount'       => 0,
+            'user_id'       => 1,
+        ]);
+        \App\Models\Account::create([
+            'description'   => 'Triangle MC 2',
+            'type'         => 'credit',
+            'amount'       => 271.56,
+            'user_id'       => 1,
         ]);
 
-        \App\Models\PlannedExpense::create([
-            'description'   => 'Tithe expense 2',
-            'start_date'  => '2026-01-01',
-            'end_date'    => '2029-08-01',
-            'tithe'         => true,
-            'notes'       => 'notes',
-            'user_id'       => 1,
-        ]);
-        \App\Models\PlannedExpenseDetail::create([
-            'planned_expense_id'    => '18',
-            'frequency'     => 'monthly',
-            'amount'        => 260,
-            'manual_or_automatic'  => 'manual',
-            'day_due_for_monthly'       => 27,
-            'effective_date'    => '2026-01-01',
-        ]);
-
-        \App\Models\PlannedExpense::create([
-            'description'   => 'Tithe expense 3',
-            'start_date'  => '2026-01-01',
-            'end_date'    => '2029-08-01',
-            'tithe'         => true,
-            'notes'       => 'notes',
-            'user_id'       => 1,
-        ]);
-        \App\Models\PlannedExpenseDetail::create([
-            'planned_expense_id'    => '19',
-            'frequency'     => 'monthly',
-            'amount'        => 260,
-            'manual_or_automatic'  => 'manual',
-            'day_due_for_monthly'       => 28,
-            'effective_date'    => '2026-01-01',
-        ]);   */      
 
     }
 }

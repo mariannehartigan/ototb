@@ -17,6 +17,8 @@ return new class extends Migration
             $table->enum('type', ['debit', 'credit']);
             $table->decimal('amount', 12, 2)->nullable();
             $table->date('date')->nullable();
+            // Changing an amount adds a new entry; later entries point to the account's first entry.
+            $table->foreignId('original_account_id')->nullable()->references('id')->on('accounts')->cascadeOnDelete();
             $table->foreignIdFor(\App\Models\User::class, 'user_id')->references('id')->on('users');
             $table->timestamps();
         });

@@ -10,7 +10,30 @@ class PlannedBudget extends Model
 {
     protected $fillable = ['description', 'is_five_budget_month_savings', 'tithe', 'notes'];
 
-    protected $casts = ['tithe' => 'boolean',];  
+    protected $casts = ['tithe' => 'boolean',];
+
+    protected static function booted(): void
+    {
+        // Every planned budget gets a budget balance with the same description.
+        static::created(function (PlannedBudget $plannedBudget) {
+            BudgetBalance::create([
+                'planned_budget_id' => $plannedBudget->id,
+                'description' => $plannedBudget->description,
+                'user_id' => $plannedBudget->user_id,
+            ]);
+        });
+
+        static::updated(function (PlannedBudget $plannedBudget) {
+            if ($plannedBudget->wasChanged('description')) {
+                $plannedBudget->budgetBalances()->update(['description' => $plannedBudget->description]);
+            }
+        });
+    }
+
+    // Every amount change adds an entry, so there can be many.
+    public function budgetBalances(): HasMany {
+        return $this->hasMany(\App\Models\BudgetBalance::class);
+    }
 
     public function plannedBudgetDetails(): HasMany {
         return $this->hasMany(\App\Models\PlannedBudgetDetail::class);

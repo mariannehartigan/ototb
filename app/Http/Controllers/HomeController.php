@@ -9,6 +9,7 @@ use App\Models\PlannedExpense;
 use App\Models\PlannedBudget;
 use App\Models\Income;
 use App\Models\Expense;
+use App\Models\BudgetBalance;
 use App\Models\Account;
 
 use Carbon\Carbon;
@@ -165,7 +166,47 @@ $plannedFixedExpenses = PlannedExpense::with('plannedExpenseDetails')
         }),
       'expenses' => Expense::where('user_id', Auth::id())->get(),
       'incomesWithExpenses' => $incomesWithExpenses,
-      'accounts' => Account::where('user_id', Auth::id())->orderBy('date')->orderBy('id')->get(),
+      'budgetBalances' => $this->budgetBalances(),
+      'creditAccounts' => $this->latestAccounts('credit'),
     ]);
+  }
+
+  // The most recent entry of each account of this type (latest date; on the
+  // same date, the one added last), in the order the accounts were added.
+  private function latestAccounts(string $type) {
+
+    return Account::where('user_id', Auth::id())
+      ->where('type', $type)
+      ->get()
+      ->groupBy(fn ($entry) => $entry->groupId())
+      ->sortKeys()
+      ->map(fn ($entries) => $entries
+        ->sortByDesc(fn ($entry) => sprintf('%s|%012d', $entry->date?->toDateString() ?? '0000-00-00', $entry->id))
+        ->first())
+      ->values();
+  }
+
+  // The most recent budget balance entry for each planned budget (latest date;
+  // on the same date, the one added last). Planned budgets made before budget
+  // balances existed get their first entry here.
+  private function budgetBalances() {
+
+    PlannedBudget::where('user_id', Auth::id())
+      ->whereDoesntHave('budgetBalances')
+      ->get()
+      ->each(fn ($plannedBudget) => BudgetBalance::create([
+        'planned_budget_id' => $plannedBudget->id,
+        'description' => $plannedBudget->description,
+        'user_id' => $plannedBudget->user_id,
+      ]));
+
+    return BudgetBalance::where('user_id', Auth::id())
+      ->orderBy('planned_budget_id')
+      ->get()
+      ->groupBy('planned_budget_id')
+      ->map(fn ($entries) => $entries
+        ->sortByDesc(fn ($entry) => sprintf('%s|%012d', $entry->date?->toDateString() ?? '0000-00-00', $entry->id))
+        ->first())
+      ->values();
   }
 }

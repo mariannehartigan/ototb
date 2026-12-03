@@ -19,6 +19,7 @@ return new class extends Migration
             $table->decimal('amount', 12, 2)->nullable();
             $table->decimal('remaining', 12, 2)->nullable();
             $table->boolean('received')->default(false);
+            $table->boolean('tithe')->default(false);
             $table->foreignIdFor(App\Models\PlannedIncome::class)->nullable()->references('id')->on('planned_incomes')->nullOnDelete();
             $table->timestamps();
         });

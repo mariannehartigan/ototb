@@ -13,6 +13,8 @@ use App\Http\Controllers\PlannedFixedExpenseDetailController;
 use App\Http\Controllers\IncomeController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\SettingController;
+use App\Http\Controllers\BudgetBalanceController;
+use App\Http\Controllers\AccountController;
 
 Route::get('/', [HomeController::class, 'index']);
 
@@ -39,3 +41,5 @@ Route::resource('/expense', ExpenseController::class)->only(['store', 'update', 
 Route::put('/reorderexpenses', [ExpenseController::class, 'reorder']);
 
 Route::resource('/setting', SettingController::class)->only(['update']);
+Route::resource('/budgetbalance', BudgetBalanceController::class)->only(['update']);
+Route::resource('/account', AccountController::class)->only(['update']);
