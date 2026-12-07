@@ -5,6 +5,10 @@
       <img class="logo" src="../../../public/logo.png" />
     </Link>
   </div>
+  <!-- A new account gets a welcome until it's set up (see Home.vue). -->
+  <div v-if="user && showWelcome" class="header-welcome">
+    Welcome to On Top of the Bills!
+  </div>
   <div class="links">
     <div v-if="user" class="links-user">
       <div class="account-menu" ref="menu">
@@ -59,6 +63,7 @@ function selectAccount(account) {
 
 // Asks Home.vue to show the Accounts page.
 const emit = defineEmits(['open-accounts'])
+defineProps({ showWelcome: Boolean })
 
 function openAccounts() {
   open.value = false

@@ -7,7 +7,7 @@
 
   <div v-if="user">
     <div class="header">
-      <Header @open-accounts="activeTab = accountsTab" />
+      <Header :show-welcome="!setupFinished" @open-accounts="activeTab = accountsTab" />
     </div>
 
     <div class="column1 tabs">
@@ -15,7 +15,7 @@
         v-for="tab in tabs"
         :key="tab.id"
         @click="activeTab = tab"
-        :class="{ active: activeTab.id === tab.id }"
+        :class="{ active: activeTab.id === tab.id, setupTab: tab.id in setupDone && !setupDone[tab.id] }"
       >{{ tab.label }}
       </button>
     </div>
@@ -47,7 +47,6 @@ import History from './History.vue'
 import Assets from './Assets.vue'
 import Debts from './Debts.vue'
 import Settings from './Settings.vue'
-import Welcome from './Welcome.vue'
 import Accounts from './Accounts.vue'
 
 const user = computed(() => usePage().props.user)
@@ -96,26 +95,76 @@ const tabs = [
   },
 ]
 
-// Not in the side tabs: shown first when the account has no income yet
-// (e.g. a new user's first login).
-const welcomeTab = { id: 'welcome', label: 'Welcome', component: markRaw(Welcome) }
-
 // Not in the side tabs either: opened from "Accounts" in the account menu.
 const accountsTab = { id: 'accounts', label: 'Accounts', component: markRaw(Accounts) }
 
 const hasNoIncome = (usePage().props.plannedIncomes ?? []).length === 0
 
 // The open tab is remembered for this browser tab, so a refresh comes back
-// to it. Otherwise: Welcome if there's no income yet, else Current.
-const savedTabKey = 'activeTabId'
-const savedTab = [...tabs, welcomeTab, accountsTab]
+// to it. Otherwise: Income if there's no income yet (e.g. a new user),
+// else Current.
+// It's remembered per user and account, so signing up or logging in as
+// someone else (in the same browser tab) doesn't reopen the last tab.
+const savedTabKey = `activeTabId:${user.value?.id ?? ''}:${usePage().props.activeAccount?.id ?? ''}`
+const savedTab = [...tabs, accountsTab]
   .find(tab => tab.id === sessionStorage.getItem(savedTabKey))
 
-const activeTab = ref(savedTab ?? (hasNoIncome ? welcomeTab : tabs[3]))
+const activeTab = ref(savedTab ?? (hasNoIncome ? tabs[0] : tabs[3]))
 
 watch(activeTab, tab => sessionStorage.setItem(savedTabKey, tab.id))
 
-// The Welcome page's buttons switch to a tab by id.
+// ---- Setting up a new account ----
+// Income, Bills, Budget and Current are highlighted until they're set up:
+//  - Income / Bills: once it has data and the user has gone to another tab.
+//  - Budget (optional): the same, or once setup is finished.
+//  - Current: 3 seconds after it's first opened.
+// Setup is finished (and the header's welcome goes away) once Income and
+// Bills both have data and Current is opened.
+// What's been done is remembered in this browser, per account.
+const page = usePage()
+const hasData = computed(() => ({
+  upcomingIncome: (page.props.plannedIncomes ?? []).length > 0,
+  upcomingFixedExpenses: (page.props.plannedFixedExpenses ?? []).length > 0,
+  upcomingBudget: ['Weekly', 'Monthly', 'Quarterly', 'Yearly', 'OneTime']
+    .some(f => (page.props['plannedBudgets' + f] ?? []).length > 0),
+}))
+
+const setupKey = `setupDone:${page.props.activeAccount?.id ?? ''}`
+const visited = ref(JSON.parse(localStorage.getItem(setupKey) ?? '{}'))
+
+function remember(marks) {
+  if (JSON.stringify(marks) !== JSON.stringify(visited.value)) {
+    visited.value = marks
+    localStorage.setItem(setupKey, JSON.stringify(marks))
+  }
+}
+
+watch([activeTab, hasData], () => {
+  const marks = { ...visited.value }
+  for (const id of ['upcomingIncome', 'upcomingFixedExpenses', 'upcomingBudget']) {
+    if (hasData.value[id] && activeTab.value.id !== id) marks[id] = true
+  }
+  if (activeTab.value.id === 'current' && hasData.value.upcomingIncome && hasData.value.upcomingFixedExpenses) {
+    marks.finished = true
+  }
+  remember(marks)
+
+  // Current keeps its highlight for 3 seconds after it's first opened.
+  if (activeTab.value.id === 'current' && !visited.value.currentOpened) {
+    setTimeout(() => remember({ ...visited.value, currentOpened: true }), 3000)
+  }
+}, { immediate: true })
+
+const setupDone = computed(() => ({
+  upcomingIncome: !!visited.value.upcomingIncome,
+  upcomingFixedExpenses: !!visited.value.upcomingFixedExpenses,
+  upcomingBudget: !!visited.value.upcomingBudget || !!visited.value.finished,
+  current: !!visited.value.currentOpened,
+}))
+
+const setupFinished = computed(() => !!visited.value.finished)
+
+// A page can switch to another tab by id.
 function goToTab(id) {
   activeTab.value = tabs.find(tab => tab.id === id) ?? activeTab.value
 }

@@ -58,3 +58,18 @@
 .account-menu-divider {
   border-top: 0.1vw solid #c2c2c2;
 }
+
+/* Welcome line for a new account, centred in the header. */
+.header-welcome {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--header-height);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #558B2F;
+  font-size: 1.1vw;
+  pointer-events: none; /* clicks pass through to the logo and account menu */
+}
