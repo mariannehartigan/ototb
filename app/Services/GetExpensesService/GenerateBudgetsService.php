@@ -16,7 +16,14 @@ class GenerateBudgetsService {
 
     public function generateBudgetsArray(Carbon $date, array &$expenses): void {
 
-        $previousBudgetsExist = Expense::where('user_id', Auth::id())
+        // No weekly budget items with an amount: make no weekly budgets,
+        // just the monthly, quarterly, yearly and one-time ones.
+        if (!$this->hasWeeklyBudgetAmounts()) {
+            $this->pushBudgets($date, [], $expenses);
+            return;
+        }
+
+        $previousBudgetsExist = Expense::where('account_id', activeAccountId())
             ->where('is_weekly_budget', true)
             ->whereDate('month_year', $date->copy()->subMonthNoOverflow()->startOfMonth())
             ->exists();
@@ -35,8 +42,16 @@ class GenerateBudgetsService {
 
     }
 
+    /** Whether the account has any weekly budget item with an amount above zero. */
+    private function hasWeeklyBudgetAmounts(): bool {
+        return \App\Models\PlannedBudgetDetail::where('frequency', 'weekly')
+            ->where('amount', '>', 0)
+            ->whereHas('plannedBudget', fn ($query) => $query->where('account_id', activeAccountId()))
+            ->exists();
+    }
+
     private function findFirstBudgetDateExistingAccount(Carbon $date) {
-        $lastBudgetDatePreviousMonth = Expense::where('user_id', Auth::id())
+        $lastBudgetDatePreviousMonth = Expense::where('account_id', activeAccountId())
             ->where('is_weekly_budget', true)
             ->whereDate('month_year', $date->copy()->subMonthNoOverflow()->startOfMonth())
             ->latest('date')
@@ -55,7 +70,7 @@ class GenerateBudgetsService {
             $setting = Setting::with(['settingChanges' => function ($query) {
                 $query->orderBy('id');
             }])
-                ->where('user_id', Auth::id())
+                ->where('account_id', activeAccountId())
                 ->first();
 
             if (!$setting) {
@@ -202,7 +217,7 @@ private function findNumberOfBudgetsInMonth(Carbon $date): int
     $setting = Setting::with(['settingChanges' => function ($query) {
         $query->orderBy('id');
     }])
-        ->where('user_id', Auth::id())
+        ->where('account_id', activeAccountId())
         ->first();
 
     if (!$setting) {
@@ -268,7 +283,7 @@ private function findNumberOfBudgetsInMonth(Carbon $date): int
     $weeklyBudgetAmount = \App\Models\PlannedBudgetDetail::whereHas(
         'plannedBudget',
         function ($query) {
-            $query->where('user_id', Auth::id());
+            $query->where('account_id', activeAccountId());
         }
     )
         ->where('frequency', 'weekly')
@@ -276,7 +291,7 @@ private function findNumberOfBudgetsInMonth(Carbon $date): int
 
     foreach ($budgetDates as $budgetDate) {
 
-        $expenses[] = [
+        $weeklyBudgets[] = [
             'description' => 'Budget ' . $budgetDate->format('F j'),
             'amount' => $weeklyBudgetAmount,
             'date' => $budgetDate->toDateString(),
@@ -288,8 +303,12 @@ private function findNumberOfBudgetsInMonth(Carbon $date): int
             'tithe' => false,
             'income_id' => null,
             'is_weekly_budget' => true,
-            'user_id' => Auth::id(),
+            'account_id' => activeAccountId(),
         ];
+    }
+
+    if (collect($weeklyBudgets)->sum('amount') > 0) {
+        array_push($expenses, ...$weeklyBudgets);
     }
 } */
 
@@ -303,11 +322,14 @@ private function findNumberOfBudgetsInMonth(Carbon $date): int
     $monthEnd = $date->copy()->endOfMonth();
 
     $plannedBudgets = \App\Models\PlannedBudget::with('plannedBudgetDetails')
-        ->where('user_id', Auth::id())
+        ->where('account_id', activeAccountId())
         ->get();
 
     // WEEKLY BUDGETS
     // Combine all weekly budgets into one amount for each budget date.
+    // If every one this month comes to zero, they are left out.
+
+    $weeklyBudgets = [];
 
     foreach ($budgetDates as $budgetDate) {
 
@@ -342,7 +364,7 @@ private function findNumberOfBudgetsInMonth(Carbon $date): int
             'tithe' => false,
             'income_id' => null,
             'is_weekly_budget' => true,
-            'user_id' => Auth::id(),
+            'account_id' => activeAccountId(),
         ];
     }
 
@@ -437,7 +459,7 @@ private function findNumberOfBudgetsInMonth(Carbon $date): int
                     'planned_budget_id' => $plannedBudget->id,
                     'planned_budget_detail_id' => $detail->id,
                     'is_weekly_budget' => false,
-                    'user_id' => Auth::id(),
+                    'account_id' => activeAccountId(),
                 ];
             }
 
@@ -457,7 +479,7 @@ private function pushBudgets(
     $monthEnd = $date->copy()->endOfMonth();
 
     $plannedBudgets = \App\Models\PlannedBudget::with('plannedBudgetDetails')
-        ->where('user_id', Auth::id())
+        ->where('account_id', activeAccountId())
         ->get();
 
     // WEEKLY BUDGETS
@@ -503,7 +525,7 @@ private function pushBudgets(
             'tithe' => false,
             'income_id' => null,
             'is_weekly_budget' => true,
-            'user_id' => Auth::id(),
+            'account_id' => activeAccountId(),
         ];
     }
 
@@ -605,7 +627,7 @@ private function pushBudgets(
                     'planned_budget_id' => $plannedBudget->id,
                     'planned_budget_detail_id' => $detail->id,
                     'is_weekly_budget' => false,
-                    'user_id' => Auth::id(),
+                    'account_id' => activeAccountId(),
                 ];
             }
 

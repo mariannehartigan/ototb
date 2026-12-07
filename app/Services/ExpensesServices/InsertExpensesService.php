@@ -57,7 +57,7 @@ class InsertExpensesService
                     'paid' => false,
                     'notes' => $plannedExpense->notes,
                     'income_id' => null,
-                    'user_id' => Auth::id(),
+                    'account_id' => activeAccountId(),
                 ]);
 
                 // Used by DistributeExpensesService.
@@ -83,8 +83,8 @@ class InsertExpensesService
         $monthEnd = $date->copy()->endOfMonth();
 
         $plannedExpenses = PlannedExpense::where(
-            'user_id',
-            Auth::id()
+            'account_id',
+            activeAccountId()
         )
             ->where(function ($query) use ($monthEnd) {
                 $query->whereDate('start_date', '<=', $monthEnd)
@@ -307,7 +307,7 @@ class InsertExpensesService
     ): void {
 
         // Do not generate an existing occurrence again.
-        $exists = Expense::where('user_id', Auth::id())
+        $exists = Expense::where('account_id', activeAccountId())
             ->where('planned_expense_id', $plannedExpense->id)
             ->whereDate('date', $date->toDateString())
             ->exists();
@@ -332,7 +332,7 @@ class InsertExpensesService
             'paid' => false,
             'notes' => $plannedExpense->notes,
             'income_id' => null,
-            'user_id' => Auth::id(),
+            'account_id' => activeAccountId(),
         ]);
     }
 }

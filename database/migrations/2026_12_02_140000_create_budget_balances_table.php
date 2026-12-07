@@ -17,7 +17,7 @@ return new class extends Migration
             $table->text('description')->nullable();
             $table->decimal('amount', 12, 2)->default(0);
             $table->date('date')->nullable();
-            $table->foreignIdFor(\App\Models\User::class, 'user_id')->references('id')->on('users');
+            $table->foreignIdFor(\App\Models\Account::class, 'account_id')->references('id')->on('accounts')->cascadeOnDelete();
             $table->timestamps();
         });
     }

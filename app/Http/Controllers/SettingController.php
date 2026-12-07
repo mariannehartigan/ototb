@@ -11,7 +11,7 @@ class SettingController extends Controller
 {
     public function update(Request $request, Setting $setting, MakePlanService $makePlanService)
     {
-        abort_unless($setting->user_id === Auth::id(), 403);
+        abort_unless($setting->account_id === activeAccountId(), 403);
 
         $validated = $request->validate([
             'tithe' => ['required', 'boolean'],

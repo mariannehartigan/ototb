@@ -16,7 +16,7 @@ class IncomeProjectionService
             ->addMonthsNoOverflow($months)
             ->subDay();
 
-        $plannedIncomes = PlannedIncome::where('user_id', Auth::id())
+        $plannedIncomes = PlannedIncome::where('account_id', activeAccountId())
             ->with(['plannedIncomeDetails' => function ($query) use ($endDate) {
                 $query->where(function ($query) use ($endDate) {
                     $query->whereDate('effective_date', '<=', $endDate)

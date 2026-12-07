@@ -73,7 +73,7 @@ class AddTithesService
                 'automatically_generated_tithe' => true,
                 'income_id' => $income['id'],
                 'is_weekly_budget' => false,
-                'user_id' => Auth::id(),
+                'account_id' => activeAccountId(),
             ];
         }
 
@@ -108,14 +108,14 @@ class AddTithesService
     // This month's incomes marked tithe, when tithe is on in settings.
     private function getTitheIncomes(Carbon $monthStart): array {
 
-        $setting = Setting::where('user_id', Auth::id())->first();
+        $setting = Setting::where('account_id', activeAccountId())->first();
 
         // The Tithe checkbox on the Settings tab turns automatic tithes on or off.
         if (!$setting?->tithe) {
             return [];
         }
 
-        return Income::where('user_id', Auth::id())
+        return Income::where('account_id', activeAccountId())
             ->where('tithe', true)
             ->where('amount', '>', 0)
             ->whereBetween('date', [

@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class PlannedBudget extends Model
 {
-    protected $fillable = ['description', 'is_five_budget_month_savings', 'tithe', 'notes'];
+    protected $fillable = ['description', 'is_five_budget_month_savings', 'tithe', 'notes', 'account_id'];
 
     protected $casts = ['tithe' => 'boolean',];
 
@@ -19,7 +19,7 @@ class PlannedBudget extends Model
             BudgetBalance::create([
                 'planned_budget_id' => $plannedBudget->id,
                 'description' => $plannedBudget->description,
-                'user_id' => $plannedBudget->user_id,
+                'account_id' => $plannedBudget->account_id,
             ]);
         });
 

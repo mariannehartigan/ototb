@@ -1,15 +1,15 @@
 .upcomingIncomeRow {
     display: grid;
     grid-template-columns:
-        12vw    /* Description */
-        5vw     /* Frequency */
-        4vw     /* Amount */
-        24vw    /* Deposited */
-        11vw    /* Start Date */
-        11vw    /* End Date */
-        3vw     /* Tithe */
-        7vw     /* Notes */
-        5vw;    /* Done */
+        13vw    /* Description (and a future change's takes-effect date) */
+        7.5vw   /* Frequency */
+        6vw     /* Amount */
+        15vw    /* Deposited */
+        10vw    /* End Date */
+        6vw     /* Tithe */
+        11vw    /* Notes */
+        4vw;    /* Add */
+    column-gap: 0.6vw;
     align-items: start;
 }
 
@@ -115,3 +115,279 @@
     display: inline-block;
 }
 
+
+/* The + button at the end of the add row. */
+.addIncomeButton {
+    padding: 0.2vh 0.6vw;
+    color: #558B2F;
+    background-color: #DCEDC8;
+    border-radius: 0.3vw;
+}
+
+.addIncomeButton:hover {
+    background-color: #C5E1A5;
+}
+
+/* ---- Income page and its add form (a label over each field) ---- */
+
+.incomePage {
+    padding: 2vh 1vw 4vh 0;
+}
+
+.addIncomeTitle {
+    font-size: 1.6vw;
+    color: #558B2F;
+    margin-bottom: 1vh;
+}
+
+/* The add form uses the same columns as the table above it, so the two
+   line up. */
+.upcomingIncomeRow.addIncomeCard {
+    row-gap: 2vh;
+    padding: 3vh 0;
+    margin-top: 3vh;
+    background-color: #F1F8E9;
+    border-radius: 0.6vw;
+}
+
+/* The Add income button (and any error) gets its own line. */
+.addIncomeCard .upcomingIncomeAddCol {
+    grid-column: 1 / -1;
+}
+
+/* Labels may wrap in the narrow columns. Each takes two lines' height with
+   its text at the bottom, so the boxes under them stay in one line. */
+.addIncomeLabel {
+    display: flex;
+    align-items: flex-end;
+    min-height: 2.6em;
+    margin-bottom: 0.6vh;
+    color: #558B2F;
+}
+
+.addIncomeLabelHidden {
+    visibility: hidden;
+}
+
+.addIncomeOptional {
+    color: #9E9E9E;
+}
+
+/* reset.css styles text inputs with !important, so these need it too. */
+.addIncomeCard input[type="text"],
+.addIncomeCard input.dp--input,
+.addIncomeCard select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.5vh 0.4vw;
+    background-color: #ffffff !important;
+    border: 1px solid #C5E1A5 !important;
+    border-radius: 0.3vw;
+}
+
+/* Date boxes: leave room for the calendar icon. */
+.addIncomeCard input.dp--input {
+    padding-left: 2vw;
+}
+
+.addIncomeCard .vueDatePicker,
+.addIncomeCard .dp--main {
+    display: block;
+    width: 100%;
+}
+
+.addIncomeCard .upcomingIncomeDepositedCol > div {
+    white-space: normal;
+}
+
+.addIncomeCard .upcomingIncomeDepositedCol > div > div + div,
+.addIncomeCard .upcomingIncomeAmountCol > div > div + div {
+    margin-top: 0.8vh;
+}
+
+.addIncomeMonthlyOptions {
+    margin-top: 0.8vh;
+}
+
+.addIncomeCheckbox {
+    display: block;
+    margin-top: 0.6vh;
+}
+
+.addIncomeNote {
+    display: block;
+    margin-top: 0.6vh;
+    color: #757575;
+}
+
+.addIncomeCard .addIncomeButton {
+    padding: 1vh 2vw;
+    border-radius: 0.4vw;
+}
+
+.addIncomeError {
+    margin-bottom: 1vh;
+    color: #C62828;
+}
+
+/* ---- Table of incomes ---- */
+
+.upcomingIncomeHeading {
+    margin-top: 2vh;
+    padding-bottom: 0.8vh;
+    border-bottom: 2px solid #C5E1A5;
+}
+
+/* One income with its future changes. */
+.incomeBlock {
+    padding: 1vh 0;
+    border-bottom: 1px solid #DCEDC8;
+}
+
+.incomeTableRow {
+    align-items: center;
+    padding: 0.3vh 0;
+}
+
+/* A future change's takes-effect date, indented under the description. */
+.futureChangeDate {
+    padding-left: 1.5vw;
+    box-sizing: border-box;
+}
+
+.incomeHint {
+    margin-top: 0.3vh;
+    padding-left: 0.4vw;
+    color: #757575;
+    font-size: 0.9em;
+}
+
+.futureChangeToggle {
+    margin-top: 0.6vh;
+    padding-left: 1vw;
+    color: #558B2F;
+    font-size: 0.9em;
+}
+
+.futureChangeToggle:hover {
+    text-decoration: underline;
+}
+
+/* Fields in the table look like text until hovered or clicked.
+   reset.css styles text inputs with !important, so these need it too. */
+.incomeTableRow input[type="text"],
+.incomeTableRow input:not([type]),
+.incomeTableRow select,
+.incomeTableRow input.dp--input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.4vh 0.4vw;
+    background-color: transparent !important;
+    border: 1px solid transparent !important;
+    border-radius: 0.3vw;
+    outline: none;
+}
+
+.incomeTableRow input[type="text"]:hover,
+.incomeTableRow input:not([type]):hover,
+.incomeTableRow select:hover,
+.incomeTableRow input.dp--input:hover {
+    border-color: #C5E1A5 !important;
+}
+
+.incomeTableRow input[type="text"]:focus,
+.incomeTableRow input:not([type]):focus,
+.incomeTableRow select:focus,
+.incomeTableRow input.dp--input:focus {
+    background-color: #ffffff !important;
+    border-color: #8BC34A !important;
+}
+
+.incomeTableRow select {
+    cursor: pointer;
+}
+
+.incomeTableRow .dp--main {
+    width: 100%;
+}
+
+.incomeTableRow input.dp--input {
+    padding-left: 2vw;
+}
+
+/* The future-change form always shows its boxes. */
+.futureChangeForm input[type="text"],
+.futureChangeForm input:not([type]),
+.futureChangeForm select,
+.futureChangeForm input.dp--input {
+    background-color: #ffffff !important;
+    border-color: #C5E1A5 !important;
+}
+
+.futureChangeForm {
+    margin-top: 0.4vh;
+    padding: 0.6vh 0;
+}
+
+/* Line the headings up with the text in the boxes below them. */
+.upcomingIncomeHeading {
+    align-items: end;
+}
+
+.upcomingIncomeHeading > div {
+    padding-left: calc(0.4vw + 1px);
+}
+
+/* A future change's field that is the same as the row above: blank until
+   hovered or clicked, so it can still be edited. */
+.sameAsPrevious > * {
+    opacity: 0;
+}
+
+.sameAsPrevious:hover > *,
+.sameAsPrevious:focus-within > * {
+    opacity: 1;
+}
+
+/* A hidden pay date only keeps its "every other Friday" line, so the row
+   stays short; hovering shows the sample date too. */
+.sameAsPrevious .incomeSampleDate {
+    display: none;
+}
+
+.sameAsPrevious:hover .incomeSampleDate,
+.sameAsPrevious:focus-within .incomeSampleDate {
+    display: flex;
+}
+
+/* Deposited: "every other Wednesday", then "sample deposit date" and the
+   date in smaller print. */
+.incomeSchedule {
+    padding-left: calc(0.4vw + 1px);
+}
+
+.incomeSampleDate {
+    display: flex;
+    align-items: center;
+    padding-left: calc(0.4vw + 1px);
+    gap: 0.3vw;
+    font-size: 0.8em;
+    color: #757575;
+}
+
+.incomeSampleLabel {
+    white-space: nowrap;
+}
+
+.incomeTableRow .incomeSampleDate .dp--main {
+    width: auto;
+    flex: 1;
+    min-width: 0;
+}
+
+.incomeTableRow .incomeSampleDate input.dp--input {
+    font-size: 1em;
+    color: #757575;
+    padding-left: 0;
+    padding-right: 0;
+}

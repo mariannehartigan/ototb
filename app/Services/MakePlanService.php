@@ -20,6 +20,17 @@ class MakePlanService
 
     public function makePlan(Carbon $date): void {
         $this->insertIncomesService->insertIncomes($date);
+
+        // No income this month (e.g. a new account with nothing entered yet):
+        // there's nothing to plan bills and budgets around, so stop here.
+        $hasIncome = \App\Models\Income::where('account_id', activeAccountId())
+            ->whereYear('date', $date->year)
+            ->whereMonth('date', $date->month)
+            ->exists();
+        if (!$hasIncome) {
+            return;
+        }
+
         $expenses = $this->getExpensesService->getExpenses($date);
         $expenses = $this->addTithesService->addTithes($date, $expenses);
         $expenses = $this->initialExpenseAssignmentService->initialExpenseAssignment($date, $expenses);
@@ -34,7 +45,7 @@ class MakePlanService
 
         $currentMonth = Carbon::now()->startOfMonth();
 
-        $months = Expense::where('user_id', Auth::id())
+        $months = Expense::where('account_id', activeAccountId())
             ->whereDate('month_year', '>=', $currentMonth->toDateString())
             ->distinct()
             ->orderBy('month_year')
@@ -59,12 +70,12 @@ class MakePlanService
 
         DB::transaction(function () use ($monthStart) {
 
-            Expense::where('user_id', Auth::id())
+            Expense::where('account_id', activeAccountId())
                 ->whereDate('month_year', $monthStart->toDateString())
                 ->where('paid', false)
                 ->delete();
 
-            $paidExpenses = Expense::where('user_id', Auth::id())
+            $paidExpenses = Expense::where('account_id', activeAccountId())
                 ->whereDate('month_year', $monthStart->toDateString())
                 ->where('paid', true)
                 ->get();

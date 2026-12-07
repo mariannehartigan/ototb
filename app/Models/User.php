@@ -6,6 +6,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use App\Notifications\CustomResetPasswordEmail;
 
 class User extends Authenticatable
@@ -44,6 +45,14 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    // Accounts this user shares. $account->pivot->readonly says whether
+    // this user can only view it.
+    public function accounts(): BelongsToMany {
+        return $this->belongsToMany(\App\Models\Account::class)
+            ->withPivot('readonly')
+            ->withTimestamps();
     }
 
     public function sendPasswordResetNotification($token)

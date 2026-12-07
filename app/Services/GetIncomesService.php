@@ -21,7 +21,7 @@ class GetIncomesService
                     ->orderBy('id');
             }
         ])
-            ->where('user_id', Auth::id())
+            ->where('account_id', activeAccountId())
             ->whereDate('start_date', '<=', $monthEnd)
             ->where(function ($query) use ($monthStart) {
                 $query->whereNull('end_date')
@@ -191,7 +191,8 @@ class GetIncomesService
                         'amount' => $detail->amount,
                         'remaining' => $detail->amount,
                         'tithe' => (bool) $detail->tithe,
-                        'user_id' => Auth::id(),
+                        'debit_credit_account_id' => $plannedIncome->debit_credit_account_id,
+                        'account_id' => activeAccountId(),
                     ];
 
                     // Allow multiple monthly pays on the same

@@ -17,7 +17,8 @@ return new class extends Migration
             $table->date('start_date')->default(now())->nullable();
             $table->date('end_date')->nullable();
             $table->text('notes')->nullable();
-            $table->foreignIdFor(\App\Models\User::class, 'user_id')->references('id')->on('users');
+            $table->foreignIdFor(\App\Models\DebitCreditAccount::class, 'debit_credit_account_id')->nullable()->references('id')->on('debit_credit_accounts')->nullOnDelete();
+            $table->foreignIdFor(\App\Models\Account::class, 'account_id')->references('id')->on('accounts')->cascadeOnDelete();
             $table->timestamps();
         });
     }

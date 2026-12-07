@@ -1,0 +1,76 @@
+/* Reconcile Expense (Current tab).
+   Everything is one grid row per line, sized in vw so it all fits on one line. */
+.reconcile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6vh;
+  font-size: 0.65vw;
+}
+
+.reconcile input,
+.reconcile select,
+.reconcile button {
+  font-size: 0.65vw;
+}
+
+.reconcileLine {
+  display: grid;
+  gap: 0.5vw;
+  align-items: center;
+}
+
+.reconcileLine input,
+.reconcileLine select {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.reconcileHeading {
+  color: #558B2F;
+  padding-bottom: 0.4vh;
+  white-space: nowrap;
+}
+
+/* Tax rate box in the heading, with the % after it. */
+.reconcileRate {
+  display: flex;
+  align-items: center;
+  gap: 0.2vw;
+}
+
+/* Just the number, no underline; it can still be clicked and changed. */
+.reconcileRate input {
+  width: 1.4vw;
+  color: #558B2F;
+  text-align: right;
+  border-bottom: none !important;
+}
+
+.reconcileTotal {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.reconcileRemaining {
+  margin-top: 1vh;
+  font-weight: bold;
+}
+
+.reconcileSave {
+  align-self: flex-start;
+  margin-top: 2vh;
+  padding: 0.6vh 1.5vw;
+  color: #558B2F;
+  background-color: #DCEDC8;
+}
+
+/* The messages shown instead of saving. Grows to fit them (the shared .error
+   style has a fixed height), so the Done button sits below them. */
+.reconcileErrors {
+  height: auto;
+  margin-top: 1vh;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4vh;
+}

@@ -8,18 +8,16 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
+     * One row per account. Its amounts over time are in account_balances.
+     * (Dated before incomes so incomes can link to it.)
      */
     public function up(): void
     {
-        Schema::create('accounts', function (Blueprint $table) {
+        Schema::create('debit_credit_accounts', function (Blueprint $table) {
             $table->id();
             $table->text('description')->nullable();
             $table->enum('type', ['debit', 'credit']);
-            $table->decimal('amount', 12, 2)->nullable();
-            $table->date('date')->nullable();
-            // Changing an amount adds a new entry; later entries point to the account's first entry.
-            $table->foreignId('original_account_id')->nullable()->references('id')->on('accounts')->cascadeOnDelete();
-            $table->foreignIdFor(\App\Models\User::class, 'user_id')->references('id')->on('users');
+            $table->foreignIdFor(\App\Models\Account::class, 'account_id')->references('id')->on('accounts')->cascadeOnDelete();
             $table->timestamps();
         });
     }
@@ -29,6 +27,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('accounts');
+        Schema::dropIfExists('debit_credit_accounts');
     }
 };

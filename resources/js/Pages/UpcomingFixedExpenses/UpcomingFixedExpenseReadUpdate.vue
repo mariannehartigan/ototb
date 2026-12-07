@@ -86,6 +86,7 @@
                     class="depositDateInput"
                 />
                 <VueDatePicker
+                    auto-apply
                     v-model="detail.deposit_date_for_biweekly_quarterly_yearly_onetime"
                     model-type="yyyy-MM-dd"
                     :time-config="{ enableTimePicker: false }"
@@ -149,6 +150,7 @@
         <!-- End date -->
         <div class="upcomingFixedExpenseEndDateCol">
             <VueDatePicker
+                auto-apply
                 v-if="type === 'readUpdateCurrentFixedExpense'"
                 v-model="plannedFixedExpenseForm.endDate"
                 model-type="yyyy-MM-dd"

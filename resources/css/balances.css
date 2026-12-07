@@ -18,7 +18,12 @@
   height: 1.5vw;
 }
 
+.bottomLine {
+  font-weight: bold;
+}
+
 .budgetBalanceRow input {
   width: 100%;
   box-sizing: border-box;
+  border-bottom: none !important; /* reset.css underlines text inputs */
 }

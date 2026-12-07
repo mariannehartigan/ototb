@@ -13,6 +13,7 @@
   height: var(--header-height);
   width: 100vw;
   position:fixed;
+  z-index: 10; /* so the Account dropdown shows over the columns */
 }
 
 .column1 {
@@ -48,4 +49,43 @@
   width: 100vw;
   bottom: 0;
   position: fixed;
+}
+/* Wraps the tab content so a read-only account can be disabled all at once.
+   No look of its own. */
+.account-fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+/* Welcome page (an account with no income yet). */
+.welcome {
+  max-width: 50vw;
+  margin: 10vh auto 0;
+  text-align: center;
+}
+
+.welcomeTitle {
+  font-size: 2vw;
+  color: #558B2F;
+  margin-bottom: 2vh;
+}
+
+.welcomeText {
+  font-size: 1.1vw;
+  margin-bottom: 4vh;
+}
+
+.welcomeButtons {
+  display: flex;
+  justify-content: center;
+  gap: 2vw;
+}
+
+.welcomeButtons button {
+  padding: 1vh 2vw;
+  font-size: 1vw;
+  color: #558B2F;
+  background-color: #DCEDC8;
 }

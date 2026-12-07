@@ -1,58 +1,31 @@
 <template>
-  <!--Heading-->
-  <div class="upcomingIncomeRow upcomingIncomeHeading">
+  <div class="incomePage">
+    <h2 class="addIncomeTitle">Income</h2>
 
-    <div class="upcomingIncomeDescriptionCol">
-        Description
-    </div>
+    <!-- Table of incomes, once there is at least one. -->
+    <template v-if="plannedIncomes.length">
+      <div class="upcomingIncomeRow upcomingIncomeHeading">
+        <div class="upcomingIncomeDescriptionCol">Source</div>
+        <div class="upcomingIncomeFrequencyCol">Frequency</div>
+        <div class="upcomingIncomeAmountCol">Amount</div>
+        <div class="upcomingIncomeDepositedCol">Deposited</div>
+        <div class="upcomingIncomeEndDateCol">End Date (if known)</div>
+        <div class="upcomingIncomeTitheCol">Tithe from this Income</div>
+        <div class="upcomingIncomeNotesCol">Notes</div>
+        <div class="upcomingIncomeAddCol"></div>
+      </div>
 
-    <div class="upcomingIncomeFrequencyCol">
-        Frequency
-    </div>
+      <UpcomingIncomeReadUpdate
+        v-for="plannedIncome in plannedIncomes"
+        :key="plannedIncome.id"
+        :plannedIncome="plannedIncome"
+        :details="plannedIncome.planned_income_details"
+      />
+    </template>
 
-    <div class="upcomingIncomeAmountCol">
-        Amount
-    </div>
-
-    <div class="upcomingIncomeDepositedCol">
-        Deposited
-    </div>
-
-    <div class="upcomingIncomeEffectiveDateCol">
-        
-    </div>
-
-    <div class="upcomingIncomeEndDateCol">
-        End Date
-    </div>
-
-    <div class="upcomingIncomeTitheCol">
-        Tithe
-    </div>
-
-    <div class="upcomingIncomeNotesCol">
-        Notes
-    </div>
-
-    <div class="upcomingIncomeAddCol">
-    </div>
-
+    <!-- Form for adding an income, with a label over each field. -->
+    <AddIncome type="addNewIncome" labelled />
   </div>
-
-    <UpcomingIncomeReadUpdate type="readUpdateCurrentIncome"
-      v-for="plannedIncome in plannedIncomes" 
-      :key="plannedIncome.id"
-      :plannedIncome="plannedIncome"
-      :details="plannedIncome.planned_income_details"
-    />
-    <br />
-
-
-    <div>add new income:</div>
-
-    <AddIncome type="addNewIncome" />
-
-
 </template>
 
 <script setup>
@@ -61,5 +34,5 @@ import { usePage } from '@inertiajs/vue3'
 import AddIncome from './AddIncome.vue'
 import UpcomingIncomeReadUpdate from './UpcomingIncomeReadUpdate.vue'
 
-const plannedIncomes = computed(() => usePage().props.plannedIncomes)
+const plannedIncomes = computed(() => usePage().props.plannedIncomes ?? [])
 </script>

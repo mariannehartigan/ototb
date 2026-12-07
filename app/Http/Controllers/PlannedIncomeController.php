@@ -57,16 +57,21 @@ class PlannedIncomeController extends Controller
         } else {
 
             // NEW income — create a brand-new PlannedIncome
+
+            // The form has no first-pay date, so a new income starts at the
+            // beginning of this month unless dates are sent.
+            $startDate = $request->startDate ?: now()->startOfMonth()->toDateString();
+            $effectiveDate = $request->effectiveDate ?: $startDate;
             if ($request->frequency === 'monthly') {
 
                 foreach ($request->monthlyPays as $pay) {
 
                     $plannedIncome = PlannedIncome::create([
                         'description' => $request->description,
-                        'start_date' => $request->startDate,
+                        'start_date' => $startDate,
                         'end_date' => $request->endDate,
                         'notes' => $request->notes,
-                        'user_id' => Auth::id(),
+                        'account_id' => activeAccountId(),
                     ]);
 
                     PlannedIncomeDetail::create([
@@ -76,7 +81,7 @@ class PlannedIncomeController extends Controller
                         'day_of_week_for_weekly' => $request->dayOfWeekForWeeklyBiweekly,
                         'same_each_pay_for_monthly' => $request->sameEachPayForMonthly,
                         'day_deposited_for_monthly' => $pay['dayDepositedForMonthly'],
-                        'effective_date' => $request->effectiveDate,
+                        'effective_date' => $effectiveDate,
                         'tithe' => $request->tithe,
                     ]);
                 }
@@ -85,10 +90,10 @@ class PlannedIncomeController extends Controller
 
                 $plannedIncome = PlannedIncome::create([
                     'description' => $request->description,
-                    'start_date' => $request->startDate,
+                    'start_date' => $startDate,
                     'end_date' => $request->endDate,
                     'notes' => $request->notes,
-                    'user_id' => Auth::id(),
+                    'account_id' => activeAccountId(),
                 ]);
 
                 PlannedIncomeDetail::create([
@@ -99,13 +104,13 @@ class PlannedIncomeController extends Controller
                     'deposit_date_for_biweekly_quarterly_yearly_onetime' =>
                         $request->depositDateForBiweeklyQuarterlyYearlyOnetime,
                     'tithe' => $request->tithe,
-                    'effective_date' => $request->effectiveDate,
+                    'effective_date' => $effectiveDate,
                 ]);
             }
         }
 
         $this->makePlanService->makePlan(
-            Carbon::parse($request->effectiveDate)
+            Carbon::parse($request->effectiveDate ?: ($effectiveDate ?? null))
         );
 
         return redirect('/');
@@ -119,7 +124,7 @@ class PlannedIncomeController extends Controller
                     'start_date' => $request->startDate,
                     'end_date' => $request->endDate,
                     'notes' => $request->notes,
-                    'user_id' => Auth::id(),
+                    'account_id' => activeAccountId(),
                 ]);
 
                 PlannedIncomeDetail::create([
@@ -140,7 +145,7 @@ class PlannedIncomeController extends Controller
                 'start_date' => $request->startDate,
                 'end_date' => $request->endDate,
                 'notes' => $request->notes,
-                'user_id' => Auth::id(),
+                'account_id' => activeAccountId(),
             ]);
 
             PlannedIncomeDetail::create([
@@ -168,6 +173,8 @@ class PlannedIncomeController extends Controller
 
 public function update(Request $request, PlannedIncome $plannedincome)
 {
+    abort_unless((int) $plannedincome->account_id === activeAccountId(), 403);
+
     $plannedincome->update([
         'description' => $request->description,
         'start_date' => $request->startDate,
@@ -175,7 +182,9 @@ public function update(Request $request, PlannedIncome $plannedincome)
         'notes' => $request->notes,
     ]);
 
-    foreach ($request->details as $detailData) {
+    // Details are normally saved one at a time (PlannedIncomeDetailController),
+    // so the Income page doesn't send them here.
+    foreach ($request->input('details', []) as $detailData) {
 
         $detail = $plannedincome->plannedIncomeDetails()
             ->find($detailData['id']);

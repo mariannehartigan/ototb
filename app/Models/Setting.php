@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Setting extends Model
 {
-    protected $fillable = ['tithe', 'split_expenses', 'split_expenses_minimum', 'user_id'];
+    protected $fillable = ['tithe', 'split_expenses', 'split_expenses_minimum', 'account_id'];
 
     // Tithe and split expenses are on by default.
     protected $attributes = [

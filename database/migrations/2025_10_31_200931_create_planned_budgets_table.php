@@ -19,7 +19,7 @@ return new class extends Migration
             $table->boolean('tithe')->default(false);         
             $table->text('notes')->nullable();            $table->boolean('is_five_budget_month_savings')->default(false);
             $table->unsignedInteger('budget_position')->default(0);           
-            $table->foreignIdFor(\App\Models\User::class, 'user_id')->references('id')->on('users'); 
+            $table->foreignIdFor(\App\Models\Account::class, 'account_id')->references('id')->on('accounts')->cascadeOnDelete(); 
             $table->timestamps();
         });
     }

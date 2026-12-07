@@ -23,6 +23,11 @@ class CreateAccountController extends Controller
       'password' => 'required|min:8'
     ]));
     $user->save();
+
+    // Every new user gets their own account (named after them by default) to
+    // keep data in, with default settings.
+    createAccountFor($user);
+
     Auth::login($user);
 
     return redirect('/');

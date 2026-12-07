@@ -12,7 +12,7 @@ class BudgetBalanceController extends Controller
     // are kept; the page shows only the most recent one.
     public function update(Request $request, BudgetBalance $budgetbalance)
     {
-        abort_unless($budgetbalance->user_id === Auth::id(), 403);
+        abort_unless($budgetbalance->account_id === activeAccountId(), 403);
 
         $validated = $request->validate([
             'amount' => ['required', 'numeric'],
@@ -27,7 +27,7 @@ class BudgetBalanceController extends Controller
             'description' => $budgetbalance->description,
             'amount' => $validated['amount'],
             'date' => now()->toDateString(),
-            'user_id' => Auth::id(),
+            'account_id' => activeAccountId(),
         ]);
 
         return back();

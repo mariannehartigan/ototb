@@ -203,7 +203,7 @@ class InitialExpenseAssignmentService
     // Incomes with an amount, in date order, re-indexed from 0.
     private function getIncomes(Carbon $from, Carbon $to): array {
 
-        return Income::where('user_id', Auth::id())
+        return Income::where('account_id', activeAccountId())
             ->whereBetween('date', [$from->toDateString(), $to->toDateString()])
             ->where('amount', '>', 0)
             ->orderBy('date')

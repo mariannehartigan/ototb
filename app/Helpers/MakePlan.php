@@ -6,7 +6,7 @@ use Carbon\Carbon;
 function makePlan(Carbon $date)
 {
     // POPULATE INCOME TABLE FROM PLANNED INCOMES
-    // $plannedIncomes = App\Models\PlannedIncome::where('user_id', Auth::id())->get();
+    // $plannedIncomes = App\Models\PlannedIncome::where('account_id', activeAccountId())->get();
 
     // foreach ($plannedIncomes as $plannedIncome) {
     //     $day = min($plannedIncome->day_deposited, $date->daysInMonth); // constrain to last day of month instead of 31st
@@ -16,11 +16,11 @@ function makePlan(Carbon $date)
     //         'description' => $plannedIncome->description,
     //         'amount' => $plannedIncome->amount,
     //         'remaining' => $plannedIncome->amount,
-    //         'user_id' => Auth::id(),
+    //         'account_id' => activeAccountId(),
     //     ]);
     // }
 
-    //     $incomes = App\Models\Income::where('user_id', Auth::id())
+    //     $incomes = App\Models\Income::where('account_id', activeAccountId())
     //         ->whereMonth('date', $date->month)
     //         ->whereYear('date', $date->year)
     //         ->orderBy('date')
@@ -28,7 +28,7 @@ function makePlan(Carbon $date)
 
     // POPULATE EXPENSE TABLE WITH TITHES
 
-    $settings = App\Models\Setting::where('user_id', Auth::id())->first();
+    $settings = App\Models\Setting::where('account_id', activeAccountId())->first();
 
     if ($settings && $settings->tithe) {
         foreach ($incomes as $income) {
@@ -41,14 +41,14 @@ function makePlan(Carbon $date)
                 'manual_or_automatic' => false,
                 // 'account_taken_from' => 'debit',
                 'income_id' => $income->id,
-                'user_id' => Auth::id(),
+                'account_id' => activeAccountId(),
             ]);
         }
     }
 
 // POPULATE EXPENSE TABLE FROM MONTHLY, WEEKLY BUDGETS AND PLANNED EXPENSES
 
-    $firstIncomeInMonth = App\Models\Income::where('user_id', Auth::id())
+    $firstIncomeInMonth = App\Models\Income::where('account_id', activeAccountId())
     ->whereMonth('date', $date->month)
     ->whereYear('date', $date->year)
     ->orderBy('date')
@@ -56,7 +56,7 @@ function makePlan(Carbon $date)
 
     // MAKE ARRAY OF MONTHLY BUDGETS
 
-    $monthlyBudgets = App\Models\Budget::where('user_id', Auth::id())
+    $monthlyBudgets = App\Models\Budget::where('account_id', activeAccountId())
         ->where('frequency', 'monthly')
         ->get()
         ->map(function ($budget) use ($date, $firstIncomeInMonth) {
@@ -92,23 +92,23 @@ function makePlan(Carbon $date)
         // divide by 4, each week has to account for 0.348125/4 = 0.08703125 (there are 4 budgets in a month)
 
         $futureBudget = App\Models\Budget::where('frequency', 'weekly')->sum('amount') * $budgetConversionFactor;
-        $budgetDayOfWeek = App\Models\Setting::where('user_id', Auth::id())->value('budget_day_of_week');
+        $budgetDayOfWeek = App\Models\Setting::where('account_id', activeAccountId())->value('budget_day_of_week');
 
         App\Models\Budget::firstOrCreate(
             [
                 'description' => '5-'.$budgetDayOfWeek,
                 'frequency' => 'weekly',
-                'user_id' => Auth::id(),
+                'account_id' => activeAccountId(),
             ], [
                 'amount' => $futureBudget,
-                'user_id' => Auth::id(),
+                'account_id' => activeAccountId(),
             ]
         );
 
         // MAKE ARRAY OF WEEKLY BUDGETS
 
         // find day_deposited first budget will be assigned to
-        $totalPlannedIncomes = App\Models\PlannedIncome::where('user_id', Auth::id())->sum('amount');
+        $totalPlannedIncomes = App\Models\PlannedIncome::where('account_id', activeAccountId())->sum('amount');
         $orderedPlannedIncomes = App\Models\PlannedIncome::orderBy('day_deposited')->get();
         $cumulative = 0;
 
@@ -122,7 +122,7 @@ function makePlan(Carbon $date)
         }
         
         // get date of first budget
-        $budgetDayOfWeek = App\Models\Setting::where('user_id', Auth::id())->value('budget_day_of_week');
+        $budgetDayOfWeek = App\Models\Setting::where('account_id', activeAccountId())->value('budget_day_of_week');
         $firstBudgetDate = Carbon::create($date->year, $date->month, $firstBudgetDayOfMonth);
 
         while ($firstBudgetDate->format('l') !== $budgetDayOfWeek) {
@@ -149,7 +149,7 @@ function makePlan(Carbon $date)
 
         $weeklyBudgets->push((object) [
             'description' => 'Budget ' . $budgetDate->format('F j'),
-            'amount' => App\Models\Budget::where('user_id', Auth::id())
+            'amount' => App\Models\Budget::where('account_id', activeAccountId())
                 ->where('frequency', 'weekly')
                 ->sum('amount'),
             'date' => $budgetDate,
@@ -158,7 +158,7 @@ function makePlan(Carbon $date)
             'account_taken_from' => 'debit',
             'notes' => null,
             'tithe' => false,
-            'user_id' => Auth::id(),
+            'account_id' => activeAccountId(),
         ]);
     }
 
@@ -166,7 +166,7 @@ function makePlan(Carbon $date)
 
     // POPULATE EXPENSE TABLE
 
-    $plannedExpenses = App\Models\PlannedExpense::where('user_id', Auth::id())
+    $plannedExpenses = App\Models\PlannedExpense::where('account_id', activeAccountId())
         ->get()
         ->map(function ($expense) use ($date, $firstIncomeInMonth) {
             $expense->date = Carbon::create(
@@ -198,7 +198,7 @@ function makePlan(Carbon $date)
                 'account_taken_from' => $expense->account_taken_from,
                 'income_id' => $income->id,
                 // 'income_id' => $expense->planned_income_id,
-                'user_id' => Auth::id(),
+                'account_id' => activeAccountId(),
             ]);
 
             $income->remaining -= $expense->amount;
@@ -237,7 +237,7 @@ function makePlan(Carbon $date)
               'manual_or_automatic' => $expense->manual_or_automatic,
               'account_taken_from' => $expense->account_taken_from,
               'income_id' => $income->id,
-              'user_id' => Auth::id(),
+              'account_id' => activeAccountId(),
           ]);
 
           $income->remaining -= $expense->amount;
@@ -248,7 +248,7 @@ function makePlan(Carbon $date)
     // CHECK IF DUPLICATE VALUES ARE ASSIGNED UNCHRONOLOGICALLY
     // THIS CODE WAS COMMENTED OUT BECAUSE CAUSING PROBLEMS WITH REDUCING AUTOMATIC TITHES WITH EXPENSE TITHES
 // $expenseAmounts = App\Models\Expense::with('income')
-//     ->where('user_id', Auth::id())
+//     ->where('account_id', activeAccountId())
 //     ->orderBy('amount')
 //     ->orderBy('date')
 //     ->get()
@@ -299,8 +299,8 @@ function makePlan(Carbon $date)
 
     if ($settings && $settings->tithe) {
 
-        // $incomesSortedLastDayFirst = App\Models\Income::where('user_id', Auth::id())->latest()->get();
-        $incomesSortedLastDayFirst = App\Models\Income::where('user_id', Auth::id())
+        // $incomesSortedLastDayFirst = App\Models\Income::where('account_id', activeAccountId())->latest()->get();
+        $incomesSortedLastDayFirst = App\Models\Income::where('account_id', activeAccountId())
             ->whereYear('date', $date->year)
             ->whereMonth('date', $date->month)
             ->orderByDesc('date')
@@ -311,7 +311,7 @@ function makePlan(Carbon $date)
         foreach ($incomesSortedLastDayFirst as $income) {
 
             $expenses = App\Models\Expense::where([
-                'user_id' => Auth::id(),
+                'account_id' => activeAccountId(),
                 'income_id' => $income->id,
             ])->get();
 

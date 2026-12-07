@@ -1,0 +1,34 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class DebitCreditAccount extends Model
+{
+    // Table: debit_credit_accounts. Linked from account_balances, incomes and
+    // planned_incomes by their debit_credit_account_id column.
+    protected $fillable = ['description', 'type', 'account_id'];
+
+    // Every amount change adds an entry.
+    public function balances(): HasMany {
+        return $this->hasMany(\App\Models\AccountBalance::class, 'debit_credit_account_id');
+    }
+
+    // The most recent entry: latest date (no date counts as oldest);
+    // on the same date, the one added last.
+    public function latestBalance(): ?AccountBalance {
+        return $this->balances
+            ->sortByDesc(fn ($balance) => sprintf('%s|%012d', $balance->date?->toDateString() ?? '0000-00-00', $balance->id))
+            ->first();
+    }
+
+    public function incomes(): HasMany {
+        return $this->hasMany(\App\Models\Income::class, 'debit_credit_account_id');
+    }
+
+    public function plannedIncomes(): HasMany {
+        return $this->hasMany(\App\Models\PlannedIncome::class, 'debit_credit_account_id');
+    }
+}

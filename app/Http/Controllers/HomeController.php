@@ -10,7 +10,7 @@ use App\Models\PlannedBudget;
 use App\Models\Income;
 use App\Models\Expense;
 use App\Models\BudgetBalance;
-use App\Models\Account;
+use App\Models\DebitCreditAccount;
 
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
@@ -23,6 +23,18 @@ class HomeController extends Controller
   ) {}
 
   public function index() {
+
+    // Logged out: just show the sign-in page. There's no plan to build.
+    if (!Auth::check()) {
+      return inertia('Home');
+    }
+
+    // A user with no account yet (e.g. made before sign-up created one) gets
+    // their own, so they have somewhere to put their data.
+    if (userAccounts()->isEmpty()) {
+      createAccountFor(Auth::user());
+      request()->attributes->remove('activeAccount:' . Auth::id());
+    }
 
     $service = app(MakePlanService::class);
 
@@ -47,7 +59,7 @@ class HomeController extends Controller
           $query->orderBy('position');
       }
     ])
-    ->where('user_id', Auth::id())
+    ->where('account_id', activeAccountId())
     ->orderBy('date', 'asc')
     ->get()
     ->each(function ($income) {
@@ -63,7 +75,7 @@ class HomeController extends Controller
 $today = now()->toDateString();
 
 $plannedFixedExpenses = PlannedExpense::with('plannedExpenseDetails')
-    ->where('user_id', Auth::id())
+    ->where('account_id', activeAccountId())
     ->get()
     ->map(function ($expense) use ($today) {
 
@@ -95,7 +107,7 @@ $plannedFixedExpenses = PlannedExpense::with('plannedExpenseDetails')
     });
 
     $plannedBudgets = PlannedBudget::with('plannedBudgetDetails')
-        ->where('user_id', Auth::id())
+        ->where('account_id', activeAccountId())
         ->get()
         ->map(function ($budget) use ($today) {
 
@@ -150,40 +162,103 @@ $plannedFixedExpenses = PlannedExpense::with('plannedExpenseDetails')
 
     
     return inertia('Home', [
-      'settings' => Setting::with('settingChanges')->where('user_id', Auth::id())->get(),
-      'plannedIncomes' => PlannedIncome::with('plannedIncomeDetails')->where('user_id', Auth::id())->get(),
+      'settings' => Setting::with('settingChanges')->where('account_id', activeAccountId())->get(),
+      'plannedIncomes' => PlannedIncome::with('plannedIncomeDetails')->where('account_id', activeAccountId())->get(),
       'plannedFixedExpenses' => $plannedFixedExpenses,
       'plannedBudgetsWeekly' => $plannedBudgetsWeekly,
       'plannedBudgetsMonthly' => $plannedBudgetsMonthly,
       'plannedBudgetsQuarterly' => $plannedBudgetsQuarterly,
       'plannedBudgetsYearly' => $plannedBudgetsYearly,
       'plannedBudgetsOneTime' => $plannedBudgetsOneTime,
-      'incomes' => Income::where('user_id', Auth::id())
+      'incomes' => Income::where('account_id', activeAccountId())
         ->withSum('expenses', 'amount')
         ->get()
         ->each(function ($income) {
           $income->remaining = round((float) $income->amount - (float) $income->expenses_sum_amount, 2);
         }),
-      'expenses' => Expense::where('user_id', Auth::id())->get(),
+      'expenses' => Expense::where('account_id', activeAccountId())->get(),
       'incomesWithExpenses' => $incomesWithExpenses,
       'budgetBalances' => $this->budgetBalances(),
       'creditAccounts' => $this->latestAccounts('credit'),
+      // All the debit and credit accounts (debit first), for the From Account dropdown.
+      'debitCreditAccounts' => DebitCreditAccount::where('account_id', activeAccountId())
+        ->orderByRaw("type = 'credit'")
+        ->orderBy('id')
+        ->get(['id', 'description', 'type']),
+      'bottomLine' => $this->bottomLine(),
+      // Accounts the logged-in user can see, for the Account menu
+      // (editable first, read-only last).
+      'accounts' => userAccounts()->map(fn ($account) => [
+        'id' => $account->id,
+        'description' => $account->description,
+        'readonly' => (bool) $account->pivot->readonly,
+      ]),
+      // The account whose data is shown. Read only: nothing can be changed.
+      'activeAccount' => activeAccount() ? [
+        'id' => activeAccount()->id,
+        'description' => activeAccount()->description,
+        'readonly' => activeAccountIsReadonly(),
+      ] : null,
     ]);
   }
 
-  // The most recent entry of each account of this type (latest date; on the
-  // same date, the one added last), in the order the accounts were added.
+  // The debit account's balance, and what's left of it after:
+  // - unpaid expenses (other than budgets) on incomes marked received,
+  // - every budget's current amount,
+  // - every credit account's current amount.
+  // "Just bills" takes off only the unpaid expenses.
+  // For now there's only one debit account: the first one.
+  private function bottomLine(): ?array {
+
+    $debitAccount = $this->latestAccounts('debit')->first();
+
+    if (!$debitAccount) {
+      return null;
+    }
+
+    $debitAccount = (object) $debitAccount;
+
+    $unpaidBills = Expense::where('account_id', activeAccountId())
+      ->where('paid', false)
+      ->whereNull('planned_budget_id')
+      ->where('is_weekly_budget', false)
+      ->whereHas('income', fn ($query) => $query->where('received', true))
+      ->sum('amount');
+
+    $budgets = $this->budgetBalances()->sum('amount');
+    $credit = $this->latestAccounts('credit')->sum('amount');
+
+    return [
+      'accountId' => $debitAccount->id,
+      'description' => $debitAccount->description,
+      'balance' => round((float) $debitAccount->amount, 2),
+      'balanceAfterBillsAndBudget' => round(
+        (float) $debitAccount->amount - (float) $unpaidBills - (float) $budgets - (float) $credit,
+        2
+      ),
+      'justBills' => round((float) $debitAccount->amount - (float) $unpaidBills, 2),
+    ];
+  }
+
+  // Each account of this type with its most recent amount and date,
+  // in the order the accounts were added.
   private function latestAccounts(string $type) {
 
-    return Account::where('user_id', Auth::id())
+    return DebitCreditAccount::with('balances')
+      ->where('account_id', activeAccountId())
       ->where('type', $type)
+      ->orderBy('id')
       ->get()
-      ->groupBy(fn ($entry) => $entry->groupId())
-      ->sortKeys()
-      ->map(fn ($entries) => $entries
-        ->sortByDesc(fn ($entry) => sprintf('%s|%012d', $entry->date?->toDateString() ?? '0000-00-00', $entry->id))
-        ->first())
-      ->values();
+      ->map(function ($account) {
+        $latest = $account->latestBalance();
+        return [
+          'id' => $account->id,
+          'description' => $account->description,
+          'type' => $account->type,
+          'amount' => $latest ? (float) $latest->amount : 0.0,
+          'date' => $latest?->date?->toDateString(),
+        ];
+      });
   }
 
   // The most recent budget balance entry for each planned budget (latest date;
@@ -191,16 +266,16 @@ $plannedFixedExpenses = PlannedExpense::with('plannedExpenseDetails')
   // balances existed get their first entry here.
   private function budgetBalances() {
 
-    PlannedBudget::where('user_id', Auth::id())
+    PlannedBudget::where('account_id', activeAccountId())
       ->whereDoesntHave('budgetBalances')
       ->get()
       ->each(fn ($plannedBudget) => BudgetBalance::create([
         'planned_budget_id' => $plannedBudget->id,
         'description' => $plannedBudget->description,
-        'user_id' => $plannedBudget->user_id,
+        'account_id' => $plannedBudget->account_id,
       ]));
 
-    return BudgetBalance::where('user_id', Auth::id())
+    return BudgetBalance::where('account_id', activeAccountId())
       ->orderBy('planned_budget_id')
       ->get()
       ->groupBy('planned_budget_id')

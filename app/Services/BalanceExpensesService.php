@@ -21,7 +21,7 @@ class BalanceExpensesService
     //   and pieces of the same expense share a 'split_group'.
     public function balanceExpenses(Carbon $date, array $expenses): array {
 
-        $setting = Setting::where('user_id', Auth::id())->first();
+        $setting = Setting::where('account_id', activeAccountId())->first();
 
         if (!$setting?->split_expenses) {
             return $expenses;
@@ -31,7 +31,7 @@ class BalanceExpensesService
 
         $monthStart = $date->copy()->startOfMonth();
 
-        $incomes = Income::where('user_id', Auth::id())
+        $incomes = Income::where('account_id', activeAccountId())
             ->where('amount', '>', 0)
             ->whereBetween('date', [
                 $monthStart->toDateString(),

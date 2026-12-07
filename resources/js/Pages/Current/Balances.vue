@@ -15,6 +15,10 @@
       :account="account"
     />
 
+    <div class="balancesSectionGap"></div>
+
+    <BottomLine />
+
   </div>
 </template>
 
@@ -23,6 +27,7 @@ import { computed } from 'vue'
 import { usePage } from '@inertiajs/vue3'
 import BudgetBalanceUpdate from './BudgetBalanceUpdate.vue'
 import AccountUpdate from './AccountUpdate.vue'
+import BottomLine from './BottomLine.vue'
 
 const budgetBalances = computed(() => usePage().props.budgetBalances ?? [])
 const creditAccounts = computed(() => usePage().props.creditAccounts ?? [])

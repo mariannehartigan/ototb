@@ -31,7 +31,7 @@ return new class extends Migration
             $table->foreignIdFor(\App\Models\PlannedExpense::class, 'planned_expense_id')->nullable()->references('id')->on('planned_expenses');
             $table->unsignedInteger('position')->default(0);
             $table->string('split_group')->nullable(); // pieces of one split expense share this
-            $table->foreignIdFor(\App\Models\User::class, 'user_id')->references('id')->on('users');
+            $table->foreignIdFor(\App\Models\Account::class, 'account_id')->references('id')->on('accounts')->cascadeOnDelete();
             $table->timestamps();
         });
     }

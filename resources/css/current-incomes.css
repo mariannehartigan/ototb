@@ -11,8 +11,40 @@
   gap: 1vw;
 }
 
-.current-container {
+/* Left side: the Current / Reconcile Expense tabs, with the selected page below. */
+.current-left {
   flex: 0 0 calc(60% - 0.5vw);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  position: relative;
+}
+
+/* Sits just above the box, so the box lines up with Balances. */
+.current-subtabs {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  display: flex;
+  gap: 0.4vw;
+}
+
+.current-subtabs button {
+  padding: 0.8vh 1.2vw;
+  color: #558B2F;
+  background-color: #DCEDC8;
+  border: 0.1vw solid #c2c2c2;
+  border-bottom: none;
+}
+
+.current-subtabs button.active {
+  background-color: #ffffff;
+}
+
+/* The box for Current.vue and ReconcileExpense.vue: fills the space below the tabs. */
+.current-container {
+  flex: 1 1 auto;
+  min-height: 0;
   box-sizing: border-box;
   padding: 2vw 1vw;
   background-color: white;

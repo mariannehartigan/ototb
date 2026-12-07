@@ -10,7 +10,7 @@ function isPlanGenerated()
     $now = Carbon::now();
 
     $planExists = function (Carbon $date) {
-        return Income::where('user_id', Auth::id())
+        return Income::where('account_id', activeAccountId())
             ->whereYear('date', $date->year)
             ->whereMonth('date', $date->month)
             ->exists();

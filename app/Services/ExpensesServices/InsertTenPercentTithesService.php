@@ -25,7 +25,7 @@ class InsertTenPercentTithesService
                 'account_taken_from' => null,
                 'notes' => null,
                 'income_id' => $income->id,
-                'user_id' => $income->user_id,
+                'account_id' => $income->account_id,
             ]);
         }
     }

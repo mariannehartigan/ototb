@@ -26,8 +26,8 @@ class AppServiceProvider extends ServiceProvider
     {
         //
         // autologin:
-        if (app()->environment('local')) {
+/*         if (app()->environment('local')) {
             Auth::loginUsingId(1);
-        }
+        } */
     }
 }

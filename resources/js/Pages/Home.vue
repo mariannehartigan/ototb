@@ -7,9 +7,9 @@
 
   <div v-if="user">
     <div class="header">
-      <Header />
+      <Header @open-accounts="activeTab = accountsTab" />
     </div>
-    
+
     <div class="column1 tabs">
       <button v-if="user"
         v-for="tab in tabs"
@@ -21,7 +21,11 @@
     </div>
 
     <div class="column2">
-        <component v-if="user" :is="activeTab.component" />
+      <!-- A disabled fieldset disables every input and button inside it,
+           so a read-only account can be viewed but not changed. -->
+      <fieldset class="account-fieldset" :disabled="readonly">
+        <component v-if="user" :is="activeTab.component" @go="goToTab" />
+      </fieldset>
     </div>
 
     <div class="column3"></div>
@@ -31,20 +35,23 @@
 </template>
 
 <script setup>
-import { computed, markRaw, ref } from 'vue'
+import { computed, markRaw, ref, watch } from 'vue'
 import { Head, usePage } from '@inertiajs/vue3'
 import Header from '../Pages/Header.vue'
 import NotLoggedIn from '../Pages/NotLoggedIn.vue'
 import UpcomingIncome from './UpcomingIncome/UpcomingIncome.vue'
 import UpcomingFixedExpenses from './UpcomingFixedExpenses/UpcomingFixedExpenses.vue'
 import Budget from './UpcomingBudget/UpcomingBudgets.vue'
-import Current from './Current/Current.vue'
+import Current from './Current/CurrentTab.vue'
 import History from './History.vue'
 import Assets from './Assets.vue'
 import Debts from './Debts.vue'
 import Settings from './Settings.vue'
+import Welcome from './Welcome.vue'
+import Accounts from './Accounts.vue'
 
 const user = computed(() => usePage().props.user)
+const readonly = computed(() => !!usePage().props.activeAccount?.readonly)
 
 const tabs = [
   {
@@ -89,5 +96,27 @@ const tabs = [
   },
 ]
 
-const activeTab = ref(tabs[3])
+// Not in the side tabs: shown first when the account has no income yet
+// (e.g. a new user's first login).
+const welcomeTab = { id: 'welcome', label: 'Welcome', component: markRaw(Welcome) }
+
+// Not in the side tabs either: opened from "Accounts" in the account menu.
+const accountsTab = { id: 'accounts', label: 'Accounts', component: markRaw(Accounts) }
+
+const hasNoIncome = (usePage().props.plannedIncomes ?? []).length === 0
+
+// The open tab is remembered for this browser tab, so a refresh comes back
+// to it. Otherwise: Welcome if there's no income yet, else Current.
+const savedTabKey = 'activeTabId'
+const savedTab = [...tabs, welcomeTab, accountsTab]
+  .find(tab => tab.id === sessionStorage.getItem(savedTabKey))
+
+const activeTab = ref(savedTab ?? (hasNoIncome ? welcomeTab : tabs[3]))
+
+watch(activeTab, tab => sessionStorage.setItem(savedTabKey, tab.id))
+
+// The Welcome page's buttons switch to a tab by id.
+function goToTab(id) {
+  activeTab.value = tabs.find(tab => tab.id === id) ?? activeTab.value
+}
 </script>

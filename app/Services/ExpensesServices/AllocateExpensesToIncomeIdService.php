@@ -31,7 +31,7 @@ class AllocateExpensesToIncomeIdService
                     'manual_or_automatic' => $expense->manual_or_automatic === 'automatic',
                     'account_taken_from' => $expense->account_taken_from,
                     'income_id' => $income->id,
-                    'user_id' => Auth::id(),
+                    'account_id' => activeAccountId(),
                 ]); */
 
                 $expense->income_id = $income->id;
@@ -73,7 +73,7 @@ class AllocateExpensesToIncomeIdService
                     'manual_or_automatic' => $expense->manual_or_automatic === 'automatic',
                     'account_taken_from' => $expense->account_taken_from,
                     'income_id' => $income->id,
-                    'user_id' => Auth::id(),
+                    'account_id' => activeAccountId(),
                 ]); */
 
                 $income->remaining -= $expense->amount;

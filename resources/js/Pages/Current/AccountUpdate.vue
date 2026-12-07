@@ -7,17 +7,25 @@
 </template>
 
 <script setup>
+import { watch } from 'vue'
 import { useForm } from '@inertiajs/vue3'
 
-const { account } = defineProps({
+const props = defineProps({
   account: Object
 })
+const account = props.account
 
 const form = useForm({
   amount: account.amount,
 })
 
+// Show the new amount when it changes elsewhere (e.g. Done on Reconcile Expense).
+watch(() => props.account.amount, (amount) => {
+  form.amount = amount
+  form.defaults({ amount })
+})
+
 const update = () => {
-  form.put(`/account/${account.id}`, { preserveScroll: true })
+  form.put(`/account/${props.account.id}`, { preserveScroll: true })
 }
 </script>

@@ -11,21 +11,21 @@ class AdjustTithesService
 {
     public function adjustTithes(Carbon $date, Collection $incomes): void
     {
-        $titheExpenses = Expense::where('user_id', Auth::id())
+        $titheExpenses = Expense::where('account_id', activeAccountId())
             ->where('tithe', true)
             ->where('automatically_generated_tithe', false)
             ->where('paid', false)
             ->orderBy('date')
             ->get();
 
-        $automaticallyGeneratedTithes = Expense::where('user_id', Auth::id())
+        $automaticallyGeneratedTithes = Expense::where('account_id', activeAccountId())
             ->where('automatically_generated_tithe', true)
             ->where('paid', false)
             ->orderBy('date')
             ->get();
 
         foreach($titheExpenses as $titheExpense) {
-            $automaticallyGeneratedTithes = Expense::where('user_id', Auth::id())
+            $automaticallyGeneratedTithes = Expense::where('account_id', activeAccountId())
                 ->where('income_id', $titheExpense->income_id)
                 ->where('automatically_generated_tithe', true)
                 ->where('paid', false)

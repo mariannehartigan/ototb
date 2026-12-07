@@ -21,7 +21,7 @@ class ExpenseProjectionService
             ->addMonthsNoOverflow($months)
             ->subDay();
 
-        $plannedExpenses = PlannedExpense::where('user_id', Auth::id())
+        $plannedExpenses = PlannedExpense::where('account_id', activeAccountId())
             ->with(['plannedExpenseDetails' => function ($query) use ($endDate) {
                 $query->where(function ($query) use ($endDate) {
                     $query->whereDate('effective_date', '<=', $endDate)

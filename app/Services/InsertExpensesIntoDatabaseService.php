@@ -25,7 +25,7 @@ class InsertExpensesIntoDatabaseService
                 'income_id' => $expense['income_id'] ?? null,
                 'split_group' => $expense['split_group'] ?? null,
                 'planned_expense_id' => $expense['planned_expense_id'] ?? null,
-                'user_id' => $expense['user_id'],
+                'account_id' => $expense['account_id'],
                 'notes' => $expense['notes'] ?? null,
             ]);
         }

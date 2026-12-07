@@ -25,7 +25,7 @@ class GenerateBillsService
         $nextMonthBills = $this->generateBills($monthStart->copy()->addMonthNoOverflow());
 
         // New user: no plan exists for any earlier month.
-        $isNewUser = !Expense::where('user_id', Auth::id())
+        $isNewUser = !Expense::where('account_id', activeAccountId())
             ->whereDate('month_year', '<', $monthStart->toDateString())
             ->exists();
 
@@ -91,7 +91,7 @@ class GenerateBillsService
     // (so a changed bill gets a new payment as well as the old one).
     private function findCoveredPayments(Carbon $monthStart): array {
 
-        $previousPlanExpenses = Expense::where('user_id', Auth::id())
+        $previousPlanExpenses = Expense::where('account_id', activeAccountId())
             ->whereNotNull('planned_expense_id')
             ->whereDate('month_year', $monthStart->copy()->subMonthNoOverflow()->toDateString())
             ->whereBetween('date', [
@@ -147,7 +147,7 @@ class GenerateBillsService
 
     private function getIncomeItems(Carbon $monthStart): array {
 
-        return Income::where('user_id', Auth::id())
+        return Income::where('account_id', activeAccountId())
             ->whereBetween('date', [
                 $monthStart->toDateString(),
                 $monthStart->copy()->endOfMonth()->toDateString(),
@@ -260,7 +260,7 @@ class GenerateBillsService
                     ->orderBy('id');
             }
         ])
-        ->where('user_id', Auth::id())
+        ->where('account_id', activeAccountId())
         ->whereDate('start_date', '<=', $endOfMonth)
         ->where(function ($query) use ($startOfMonth) {
             $query->whereNull('end_date')

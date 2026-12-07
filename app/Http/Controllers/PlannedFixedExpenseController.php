@@ -70,7 +70,8 @@ class PlannedFixedExpenseController extends Controller
                         'start_date' => $request->startDate,
                         'end_date' => $request->endDate,
                         'notes' => $request->notes,
-                        'user_id' => Auth::id(),
+                        'tithe' => (bool) $request->tithe, // tithe is on the bill, not its details
+                        'account_id' => activeAccountId(),
                     ]);
 
                     PlannedExpenseDetail::create([
@@ -94,7 +95,8 @@ class PlannedFixedExpenseController extends Controller
                     'start_date' => $request->startDate,
                     'end_date' => $request->endDate,
                     'notes' => $request->notes,
-                    'user_id' => Auth::id(),
+                    'tithe' => (bool) $request->tithe, // tithe is on the bill, not its details
+                    'account_id' => activeAccountId(),
                 ]);
 
                 PlannedExpenseDetail::create([

@@ -63,6 +63,7 @@
                 <span v-if="type === 'addNewFixedExpense'">
                   sample due date:
                   <VueDatePicker
+                      auto-apply
                       v-model="plannedFixedExpenseForm.dueDateForBiweeklyQuarterlyYearlyOnetime"
                       model-type="yyyy-MM-dd"
                       :time-config="{ enableTimePicker: false }"
@@ -101,6 +102,7 @@
                 sample due date:
 
                 <VueDatePicker
+                    auto-apply
                     v-model="plannedFixedExpenseForm.dueDateForBiweeklyQuarterlyYearlyOnetime"
                     model-type="yyyy-MM-dd"
                     :time-config="{ enableTimePicker: false }"
@@ -117,6 +119,7 @@
                 due date:
 
                 <VueDatePicker
+                    auto-apply
                     v-model="plannedFixedExpenseForm.dueDateForBiweeklyQuarterlyYearlyOnetime"
                     model-type="yyyy-MM-dd"
                     :time-config="{ enableTimePicker: false }"
@@ -133,6 +136,7 @@
                 due date:
 
                 <VueDatePicker
+                    auto-apply
                     v-model="plannedFixedExpenseForm.dueDateForBiweeklyQuarterlyYearlyOnetime"
                     model-type="yyyy-MM-dd"
                     :time-config="{ enableTimePicker: false }"
@@ -174,6 +178,7 @@
             first pay:
             </span>
             <VueDatePicker
+                auto-apply
                 v-if="type === 'addNewFixedExpense'"
                 v-model="plannedFixedExpenseForm.startDate"
                 model-type="yyyy-MM-dd"
@@ -183,6 +188,7 @@
             <span v-if="type === 'addFutureChangeToCurrentFixedExpense'">
                 takes effect:
                   <VueDatePicker
+                      auto-apply
                       v-model="plannedFixedExpenseForm.effectiveDate"
                       model-type="yyyy-MM-dd"
                       :time-config="{ enableTimePicker: false }"
@@ -195,6 +201,7 @@
         <!-- End date -->
         <div class="upcomingFixedExpenseEndDateCol">
             <VueDatePicker
+                auto-apply
                 v-if="type === 'addNewFixedExpense'" 
                 v-model="plannedFixedExpenseForm.endDate"
                 model-type="yyyy-MM-dd"

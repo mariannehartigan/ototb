@@ -15,6 +15,9 @@ use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\BudgetBalanceController;
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\ActiveAccountController;
+use App\Http\Controllers\ReceiptController;
+use App\Http\Middleware\EnsureAccountIsEditable;
 
 Route::get('/', [HomeController::class, 'index']);
 
@@ -28,18 +31,25 @@ Route::post('/forgotpassword', [ForgotPasswordController::class, 'store'])->name
 Route::get('/resetpassword/{token}', [ResetPasswordController::class, 'create'])->name('password.reset');
 Route::post('/resetpassword', [ResetPasswordController::class, 'store']);
 
-Route::resource('/plannedincome', PlannedIncomeController::class)->only(['store', 'update']);
-Route::resource('/plannedincomedetail', PlannedIncomeDetailController::class)
-    ->only(['update']);
+// Switch which account is shown (Account menu).
+Route::post('/activeaccount', [ActiveAccountController::class, 'update']);
 
-Route::resource('/plannedfixedexpense', PlannedFixedExpenseController::class)->only(['store', 'update']);
-Route::resource('/plannedfixedexpensedetail', PlannedFixedExpenseDetailController::class)
-    ->only(['update']);
+// Everything below changes data, so it is blocked when the active account is read only.
+Route::middleware(EnsureAccountIsEditable::class)->group(function () {
+    Route::resource('/plannedincome', PlannedIncomeController::class)->only(['store', 'update']);
+    Route::resource('/plannedincomedetail', PlannedIncomeDetailController::class)
+        ->only(['update']);
 
-Route::resource('/income', IncomeController::class)->only(['store', 'update', 'destroy']);
-Route::resource('/expense', ExpenseController::class)->only(['store', 'update', 'destroy']);
-Route::put('/reorderexpenses', [ExpenseController::class, 'reorder']);
+    Route::resource('/plannedfixedexpense', PlannedFixedExpenseController::class)->only(['store', 'update']);
+    Route::resource('/plannedfixedexpensedetail', PlannedFixedExpenseDetailController::class)
+        ->only(['update']);
 
-Route::resource('/setting', SettingController::class)->only(['update']);
-Route::resource('/budgetbalance', BudgetBalanceController::class)->only(['update']);
-Route::resource('/account', AccountController::class)->only(['update']);
+    Route::resource('/income', IncomeController::class)->only(['store', 'update', 'destroy']);
+    Route::resource('/expense', ExpenseController::class)->only(['store', 'update', 'destroy']);
+    Route::put('/reorderexpenses', [ExpenseController::class, 'reorder']);
+
+    Route::resource('/setting', SettingController::class)->only(['update']);
+    Route::resource('/budgetbalance', BudgetBalanceController::class)->only(['update']);
+    Route::resource('/account', AccountController::class)->only(['update']);
+    Route::resource('/receipt', ReceiptController::class)->only(['store']);
+});

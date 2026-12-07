@@ -1,7 +1,7 @@
 <template>
   <select :value="modelValue" @change="$emit('update:modelValue', $event.target.value)"
   >
-    <option value="">--select frequency--</option>
+    <option value="">{{ placeholder }}</option>
     <option value="weekly">weekly</option>
     <option value="biweekly">biweekly</option>
     <option value="monthly">monthly</option>
@@ -13,7 +13,9 @@
 
 <script setup>
 defineProps({
-  modelValue: String
+  modelValue: String,
+  // Text for the blank choice.
+  placeholder: { type: String, default: '--select frequency--' },
 })
 
 defineEmits(['update:modelValue'])
