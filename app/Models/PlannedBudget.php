@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class PlannedBudget extends Model
 {
-    protected $fillable = ['description', 'is_five_budget_month_savings', 'tithe', 'notes', 'account_id'];
+    protected $fillable = ['description', 'end_date', 'is_five_budget_month_savings', 'budget_position', 'tithe', 'notes', 'account_id'];
 
     protected $casts = ['tithe' => 'boolean',];
 

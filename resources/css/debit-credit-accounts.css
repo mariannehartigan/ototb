@@ -1,0 +1,54 @@
+/* Debit and Credit Accounts page: same look as the Income page (upcoming-income.css has the
+   shared table and add-box styles). */
+.assetRow {
+    display: grid;
+    grid-template-columns:
+        15vw    /* Account */
+        8vw     /* Balance */
+        8vw;    /* As of */
+    column-gap: 0.6vw;
+    align-items: start;
+}
+
+.assetRow.addIncomeCard {
+    row-gap: 2vh;
+    padding: 3vh 0;
+    margin-top: 3vh;
+    background-color: #F1F8E9;
+    border-radius: 0.6vw;
+}
+
+/* The Add account button (and any error) gets its own line. */
+.addIncomeCard .assetAddCol {
+    grid-column: 1 / -1;
+}
+
+.assetRow.incomeTableRow {
+    align-items: center;
+}
+
+/* Balances line up on the right, heading too. */
+.assetRow.upcomingIncomeHeading > div:nth-child(2) {
+    text-align: right;
+    padding-right: calc(0.4vw + 1px);
+}
+
+.assetRow.incomeTableRow > div:nth-child(2) input {
+    text-align: right;
+}
+
+.assetDate {
+    padding-left: calc(0.4vw + 1px);
+    color: #757575;
+}
+
+/* "(bank accounts)" after a section's title. */
+.accountSectionHint {
+    font-size: 0.6em;
+    color: #757575;
+}
+
+/* Space between the Debit and Credit sections. */
+.accountSectionGap {
+    margin-top: 6vh;
+}

@@ -5,10 +5,13 @@
       <img class="logo" src="../../../public/logo.png" />
     </Link>
   </div>
-  <!-- A new account gets a welcome until it's set up (see Home.vue). -->
-  <div v-if="user && showWelcome" class="header-welcome">
-    Welcome to On Top of the Bills!
-  </div>
+  <!-- A new account gets a welcome until it's set up (see Home.vue).
+       It shows for 2 seconds each time the page opens, then fades away. -->
+  <Transition name="header-welcome-fade">
+    <div v-if="user && showWelcome && welcomeVisible" class="header-welcome">
+      Welcome to On Top of the Bills!
+    </div>
+  </Transition>
   <div class="links">
     <div v-if="user" class="links-user">
       <div class="account-menu" ref="menu">
@@ -64,6 +67,9 @@ function selectAccount(account) {
 // Asks Home.vue to show the Accounts page.
 const emit = defineEmits(['open-accounts'])
 defineProps({ showWelcome: Boolean })
+
+const welcomeVisible = ref(true)
+onMounted(() => setTimeout(() => { welcomeVisible.value = false }, 2000))
 
 function openAccounts() {
   open.value = false

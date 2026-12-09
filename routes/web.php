@@ -14,6 +14,8 @@ use App\Http\Controllers\IncomeController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\BudgetBalanceController;
+use App\Http\Controllers\PlannedBudgetController;
+use App\Http\Controllers\PlannedBudgetDetailController;
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\ActiveAccountController;
 use App\Http\Controllers\ReceiptController;
@@ -49,7 +51,10 @@ Route::middleware(EnsureAccountIsEditable::class)->group(function () {
     Route::put('/reorderexpenses', [ExpenseController::class, 'reorder']);
 
     Route::resource('/setting', SettingController::class)->only(['update']);
+    Route::resource('/plannedbudget', PlannedBudgetController::class)->only(['store', 'update']);
+    Route::resource('/plannedbudgetdetail', PlannedBudgetDetailController::class)->only(['update']);
+
     Route::resource('/budgetbalance', BudgetBalanceController::class)->only(['update']);
-    Route::resource('/account', AccountController::class)->only(['update']);
+    Route::resource('/account', AccountController::class)->only(['store', 'update']);
     Route::resource('/receipt', ReceiptController::class)->only(['store']);
 });

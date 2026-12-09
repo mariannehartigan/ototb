@@ -106,70 +106,18 @@ $plannedFixedExpenses = PlannedExpense::with('plannedExpenseDetails')
         return $expense;
     });
 
-    $plannedBudgets = PlannedBudget::with('plannedBudgetDetails')
-        ->where('account_id', activeAccountId())
-        ->get()
-        ->map(function ($budget) use ($today) {
-
-            $details = $budget->plannedBudgetDetails;
-
-            $validDetails = $details->filter(function ($detail) use ($today) {
-                return $detail->first_date_of_change === null ||
-                    $detail->first_date_of_change <= $today;
-            });
-
-            $currentDetails = collect();
-
-            if ($validDetails->isNotEmpty()) {
-                $currentDetails->push(
-                    $validDetails->sortByDesc('first_date_of_change')->first()
-                );
-            }
-
-            $futureDetails = $details
-                ->filter(function ($detail) use ($today) {
-                    return $detail->first_date_of_change !== null &&
-                        $detail->first_date_of_change > $today;
-                })
-                ->sortBy('first_date_of_change')
-                ->values();
-
-            $budget->setAttribute('current_details', $currentDetails->values());
-            $budget->setAttribute('future_details', $futureDetails);
-
-            return $budget;
-        });
-
-    $plannedBudgetsWeekly = $plannedBudgets
-        ->filter(fn ($budget) => $budget->current_details->first()?->frequency === 'weekly')
-        ->values();
-
-    $plannedBudgetsMonthly = $plannedBudgets
-        ->filter(fn ($budget) => $budget->current_details->first()?->frequency === 'monthly')
-        ->values();
-
-    $plannedBudgetsQuarterly = $plannedBudgets
-        ->filter(fn ($budget) => $budget->current_details->first()?->frequency === 'quarterly')
-        ->values();
-
-    $plannedBudgetsYearly = $plannedBudgets
-        ->filter(fn ($budget) => $budget->current_details->first()?->frequency === 'yearly')
-        ->values();
-
-    $plannedBudgetsOneTime = $plannedBudgets
-        ->filter(fn ($budget) => $budget->current_details->first()?->frequency === 'onetime')
-        ->values();
 
     
     return inertia('Home', [
       'settings' => Setting::with('settingChanges')->where('account_id', activeAccountId())->get(),
       'plannedIncomes' => PlannedIncome::with('plannedIncomeDetails')->where('account_id', activeAccountId())->get(),
       'plannedFixedExpenses' => $plannedFixedExpenses,
-      'plannedBudgetsWeekly' => $plannedBudgetsWeekly,
-      'plannedBudgetsMonthly' => $plannedBudgetsMonthly,
-      'plannedBudgetsQuarterly' => $plannedBudgetsQuarterly,
-      'plannedBudgetsYearly' => $plannedBudgetsYearly,
-      'plannedBudgetsOneTime' => $plannedBudgetsOneTime,
+      // Every budget item with all its details, for the Budget tab.
+      'plannedBudgets' => PlannedBudget::with('plannedBudgetDetails')
+        ->where('account_id', activeAccountId())
+        ->orderBy('budget_position')
+        ->orderBy('id')
+        ->get(),
       'incomes' => Income::where('account_id', activeAccountId())
         ->withSum('expenses', 'amount')
         ->get()
@@ -180,6 +128,7 @@ $plannedFixedExpenses = PlannedExpense::with('plannedExpenseDetails')
       'incomesWithExpenses' => $incomesWithExpenses,
       'budgetBalances' => $this->budgetBalances(),
       'creditAccounts' => $this->latestAccounts('credit'),
+      'debitAccounts' => $this->latestAccounts('debit'),
       // All the debit and credit accounts (debit first), for the From Account dropdown.
       'debitCreditAccounts' => DebitCreditAccount::where('account_id', activeAccountId())
         ->orderByRaw("type = 'credit'")

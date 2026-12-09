@@ -492,6 +492,11 @@ private function pushBudgets(
 
         foreach ($plannedBudgets as $plannedBudget) {
 
+            // Past its end date: no more budget.
+            if ($plannedBudget->end_date && $budgetDate->gt(Carbon::parse($plannedBudget->end_date))) {
+                continue;
+            }
+
             $detail = $plannedBudget->plannedBudgetDetails
                 ->filter(function ($detail) use ($budgetDate) {
                     return (
@@ -548,7 +553,8 @@ private function pushBudgets(
                 ->sortByDesc('first_date_of_change')
                 ->first();
 
-            if (!$detail) {
+            // No details yet, or past its end date: nothing due.
+            if (!$detail || ($plannedBudget->end_date && $currentDate->gt(Carbon::parse($plannedBudget->end_date)))) {
                 $currentDate->addDay();
                 continue;
             }

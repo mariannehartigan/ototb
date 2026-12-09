@@ -1,18 +1,45 @@
+/* Same look as the Income page (upcoming-income.css has the shared table and
+   add-box styles). The columns add up to about 77vw so they fit beside the tabs. */
 .upcomingFixedExpenseRow {
     display: grid;
     grid-template-columns:
-        10vw    /* Description */
-        5vw     /* Frequency */
-        4vw     /* Amount */
-        14vw    /* Due */
-        10vw    /* From Account */
-        10vw    /* Assigned to Income */
-        9vw    /* Start Date */
-        9vw    /* End Date */
-        3vw     /* Tithe */
+        10vw    /* Description (and a future change's takes-effect date) */
+        7vw     /* Frequency */
+        5.5vw   /* Amount */
+        12vw    /* Due */
+        7vw     /* From Account */
+        8.5vw   /* Assigned to Income */
+        8.5vw   /* End Date */
+        3.5vw   /* Tithe */
         7vw     /* Notes */
-        5vw;    /* Done */
+        3vw;    /* Add */
+    column-gap: 0.6vw;
     align-items: start;
+}
+
+/* The add box under the table. */
+.upcomingFixedExpenseRow.addIncomeCard {
+    row-gap: 2vh;
+    padding: 3vh 0;
+    margin-top: 3vh;
+    background-color: #F1F8E9;
+    border-radius: 0.6vw;
+}
+
+/* The Add bill button (and any error) gets its own line. */
+.addIncomeCard .upcomingFixedExpenseAddCol {
+    grid-column: 1 / -1;
+}
+
+.upcomingFixedExpenseAssignedToIncomeCol select,
+.upcomingFixedExpenseFromAccountCol input {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.addIncomeCard .upcomingFixedExpenseDueCol .dp--main {
+    display: block;
+    width: 100%;
 }
 
 /* .upcomingFixedExpenseRow > div {

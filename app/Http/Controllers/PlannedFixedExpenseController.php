@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Auth;
 use App\Models\PlannedExpense;
 use App\Models\PlannedExpenseDetail;
 use App\Models\Income;
+use App\Models\Expense;
 
 use Carbon\Carbon;
 use App\Services\MakePlanService;
@@ -21,53 +22,39 @@ class PlannedFixedExpenseController extends Controller
     {
         if ($request->type === 'addFutureChangeToCurrentFixedExpense') {
 
-            // Use the existing PlannedFixedExpense
-            $plannedExpense = PlannedExpense::findOrFail($request->plannedExpenseId);
+            // A change to an existing bill, starting on its takes-effect date.
+            // (The page fills in anything left blank from the details in effect.)
+            $plannedExpense = PlannedExpense::findOrFail($request->plannedFixedExpenseId);
+            abort_unless((int) $plannedExpense->account_id === activeAccountId(), 403);
 
-            if ($request->frequency === 'monthly') {
-
-                foreach ($request->monthlyPays as $pay) {
-
-                    PlannedExpenseDetail::create([
-                        'planned_expense_id' => $plannedExpense->id,
-                        'planned_income_id' => $plannedExpense->plannedIncomeId,
-                        'amount' => $pay['amount'],
-                        'account_taken_from'    => $plannedExpense->accountTakenFrom,
-                        'frequency' => $request->frequency,
-                        'day_of_week_for_weekly' => $request->dayOfWeekForWeeklyBiweekly,
-                        'same_each_pay_for_monthly' => $request->sameEachPayForMonthly,
-                        'day_due_for_monthly' => $pay['dayDueForMonthly'],
-                        'effective_date' => $request->effectiveDate,
-                        'tithe' => $request->tithe,
-                    ]);
-                }
-
-            } else {
-
-                PlannedExpenseDetail::create([
-                    'planned_expense_id' => $plannedExpense->id,
-                    'planned_income_id' => $plannedExpense->plannedIncomeId,
-                    'amount' => $request->amount,
-                    'account_taken_from'    => $plannedExpense->accountTakenFrom,
-                    'frequency' => $request->frequency,
-                    'day_of_week_for_weekly_biweekly' => $request->dayOfWeekForWeeklyBiweekly,
-                    'due_date_for_biweekly_quarterly_yearly_onetime' =>
-                        $request->dueDateForBiweeklyQuarterlyYearlyOnetime,
-                    'tithe' => $request->tithe,
-                    'effective_date' => $request->effectiveDate,
-                ]);
-            }
+            PlannedExpenseDetail::create([
+                'planned_expense_id' => $plannedExpense->id,
+                'planned_income_id' => $request->plannedIncomeId ?: null,
+                'amount' => $request->amount,
+                'account_taken_from' => $request->accountTakenFrom,
+                'frequency' => $request->frequency,
+                'day_of_week_for_weekly_biweekly' => $request->dayOfWeekForWeeklyBiweekly ?: null,
+                'day_due_for_monthly' => $request->frequency === 'monthly' ? ($request->dayDueForMonthly ?: null) : null,
+                'due_date_for_biweekly_quarterly_yearly_onetime' =>
+                    $request->dueDateForBiweeklyQuarterlyYearlyOnetime ?: null,
+                'effective_date' => $request->effectiveDate,
+            ]);
 
         } else {
 
             // NEW FixedExpense — create a brand-new PlannedFixedExpense
+
+            // The form has no start date, so a new bill starts at the
+            // beginning of this month unless dates are sent.
+            $startDate = $request->startDate ?: now()->startOfMonth()->toDateString();
+            $effectiveDate = $request->effectiveDate ?: $startDate;
             if ($request->frequency === 'monthly') {
 
                 foreach ($request->monthlyPays as $pay) {
 
                     $plannedExpense = PlannedExpense::create([
                         'description' => $request->description,
-                        'start_date' => $request->startDate,
+                        'start_date' => $startDate,
                         'end_date' => $request->endDate,
                         'notes' => $request->notes,
                         'tithe' => (bool) $request->tithe, // tithe is on the bill, not its details
@@ -76,15 +63,15 @@ class PlannedFixedExpenseController extends Controller
 
                     PlannedExpenseDetail::create([
                         'planned_expense_id' => $plannedExpense->id,
-                        'planned_income_id' => $plannedExpense->plannedIncomeId,
+                        'planned_income_id' => $request->plannedIncomeId,
                         'amount' => $pay['amount'],
-                        'account_taken_from'    => $plannedExpense->accountTakenFrom,
+                        'account_taken_from' => $request->accountTakenFrom,
                         'frequency' => $request->frequency,
                         'day_of_week_for_weekly_biweekly' => $request->dayOfWeekForWeeklyBiweekly,
                         'same_each_pay_for_monthly' => $request->sameEachPayForMonthly,
                         'day_due_for_monthly' => $pay['dayDueForMonthly'],
                         'tithe' => $request->tithe,
-                        'effective_date' => $request->effectiveDate,
+                        'effective_date' => $effectiveDate,
                     ]);
                 }
 
@@ -92,7 +79,7 @@ class PlannedFixedExpenseController extends Controller
 
                 $plannedExpense = PlannedExpense::create([
                     'description' => $request->description,
-                    'start_date' => $request->startDate,
+                    'start_date' => $startDate,
                     'end_date' => $request->endDate,
                     'notes' => $request->notes,
                     'tithe' => (bool) $request->tithe, // tithe is on the bill, not its details
@@ -101,56 +88,53 @@ class PlannedFixedExpenseController extends Controller
 
                 PlannedExpenseDetail::create([
                     'planned_expense_id' => $plannedExpense->id,
-                    'planned_income_id' => $plannedExpense->plannedIncomeId,
+                    'planned_income_id' => $request->plannedIncomeId,
                     'amount' => $request->amount,
-                    'account_taken_from'    => $plannedExpense->accountTakenFrom,
+                    'account_taken_from' => $request->accountTakenFrom,
                     'frequency' => $request->frequency,
                     'day_of_week_for_weekly_biweekly' => $request->dayOfWeekForWeeklyBiweekly,
                     'due_date_for_biweekly_quarterly_yearly_onetime' =>
                         $request->dueDateForBiweeklyQuarterlyYearlyOnetime,
                     'tithe' => $request->tithe,
-                    'effective_date' => $request->effectiveDate,
+                    'effective_date' => $effectiveDate,
                 ]);
             }
         }
 
-        $this->makePlanService->makePlan(
-            Carbon::parse($request->effectiveDate)
-        );
+        // Re-plan the months that already have a plan (making a plan again on
+        // top of one would add every bill twice). With no plan yet, make one.
+        $hasPlan = Expense::where('account_id', activeAccountId())
+            ->whereDate('month_year', '>=', now()->startOfMonth()->toDateString())
+            ->exists();
+
+        if ($hasPlan) {
+            $this->makePlanService->rerunPlans();
+        } else {
+            $this->makePlanService->makePlan(
+                Carbon::parse($request->effectiveDate ?: ($effectiveDate ?? null))
+            );
+        }
 
         return redirect('/');
     }
 
 
-public function update(Request $request, PlannedExpense $plannedexpense)
+// Saves the bill's own fields (description, end date, tithe, notes) and
+// re-plans the bills not paid yet. Its details are saved one at a time by
+// PlannedFixedExpenseDetailController.
+public function update(Request $request, PlannedExpense $plannedfixedexpense)
 {
-    $plannedexpense->update([
+    abort_unless((int) $plannedfixedexpense->account_id === activeAccountId(), 403);
+
+    $plannedfixedexpense->update([
         'description' => $request->description,
-        'start_date' => $request->startDate,
-        'end_date' => $request->endDate,
+        'start_date' => $request->startDate ?: $plannedfixedexpense->start_date,
+        'end_date' => $request->endDate ?: null,
+        'tithe' => (bool) $request->tithe,
         'notes' => $request->notes,
     ]);
 
-    foreach ($request->details as $detailData) {
-
-        $detail = $plannedexpense->plannedExpenseDetails()
-            ->find($detailData['id']);
-
-        if ($detail) {
-            $detail->update([
-                'amount' => $detailData['amount'],
-                'frequency' => $detailData['frequency'],
-                'effective_date' => $detailData['effective_date'],
-                'day_of_week_for_weekly' => $detailData['day_of_week_for_weekly'],
-                'day_deposited_for_monthly' => $detailData['day_deposited_for_monthly'],
-                'tithe' => $detailData['tithe'],
-            ]);
-        }
-    }
-
-        $this->makePlanService->makePlan(
-            Carbon::parse($request->effectiveDate)
-        );
+    $this->makePlanService->rerunPlans();
 
     return back();
 }

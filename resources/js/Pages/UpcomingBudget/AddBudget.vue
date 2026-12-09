@@ -1,3 +1,226 @@
 <template>
-    
+    <!-- Adds a budget item (labelled box under the table) or a future change
+         to one (a row in the table). Both use the table's columns, so they
+         line up. -->
+    <div class="upcomingBudgetRow" :class="labelled ? 'addIncomeCard' : 'incomeTableRow futureChangeForm'">
+
+        <!-- Description -->
+        <div>
+            <label v-if="labelled" class="addIncomeLabel">Description</label>
+            <input
+                v-if="!isFutureChange"
+                type="text"
+                v-model="budgetForm.description"
+            >
+            <!-- A future change's takes-effect date goes here, indented. -->
+            <VueDatePicker
+                v-else
+                class="futureChangeDate"
+                auto-apply
+                placeholder="takes effect"
+                v-model="budgetForm.effectiveDate"
+                model-type="yyyy-MM-dd"
+                :time-config="{ enableTimePicker: false }"
+                :formats="{ input: 'MMM d, yyyy' }"
+            />
+        </div>
+
+        <!-- Frequency -->
+        <div>
+            <label v-if="labelled" class="addIncomeLabel">Frequency</label>
+            <FrequencyDropdown
+                no-biweekly
+                v-model="budgetForm.frequency"
+                :placeholder="isFutureChange ? '' : '--select--'"
+            />
+        </div>
+
+        <!-- Amount -->
+        <div>
+            <label v-if="labelled" class="addIncomeLabel">Amount</label>
+            <input
+                type="text"
+                v-model="budgetForm.amount"
+                :placeholder="isFutureChange ? '' : 'amount'">
+        </div>
+
+        <!-- Due -->
+        <div>
+            <label v-if="labelled" :class="{ addIncomeLabelHidden: !budgetForm.frequency }" class="addIncomeLabel">{{ dueLabel }}</label>
+
+            <!-- Weekly items are added together into each week's budget. -->
+            <span v-if="budgetForm.frequency === 'weekly'" class="addIncomeNote budgetWeeklyNote">
+                each budget day
+            </span>
+
+            <DayOfMonthDropdown
+                v-if="budgetForm.frequency === 'monthly'"
+                v-model="budgetForm.dayForMonthly"
+            />
+
+            <VueDatePicker
+                v-if="usesDate"
+                auto-apply
+                v-model="budgetForm.dateForQuarterlyYearlyOnetime"
+                :placeholder="isFutureChange ? '' : undefined"
+                model-type="yyyy-MM-dd"
+                :time-config="{ enableTimePicker: false }"
+                :formats="{ input: 'MMM d, yyyy' }"
+                class="vueDatePicker"
+            />
+        </div>
+
+        <!-- From account -->
+        <div>
+            <label v-if="labelled" class="addIncomeLabel">From account</label>
+            <input
+                type="text"
+                v-model="budgetForm.accountTakenFrom">
+        </div>
+
+        <!-- End date -->
+        <div>
+            <label v-if="labelled" class="addIncomeLabel">End date (if known)</label>
+            <VueDatePicker
+                v-if="!isFutureChange"
+                auto-apply
+                v-model="budgetForm.endDate"
+                model-type="yyyy-MM-dd"
+                :time-config="{ enableTimePicker: false }"
+                :formats="{ input: 'MMM d, yyyy' }" />
+        </div>
+
+        <!-- Tithe (set on the budget item, not on a future change) -->
+        <div>
+            <label v-if="labelled" class="addIncomeLabel">Tithe</label>
+            <input
+                v-if="!isFutureChange"
+                v-model="budgetForm.tithe"
+                type="checkbox"
+            >
+        </div>
+
+        <!-- Notes -->
+        <div>
+            <label v-if="labelled" class="addIncomeLabel">Notes</label>
+            <input
+                v-if="!isFutureChange"
+                type="text"
+                v-model="budgetForm.notes"
+            >
+        </div>
+
+        <div class="upcomingBudgetAddCol">
+            <div v-if="formError" class="addIncomeError">{{ formError }}</div>
+            <button type="button" class="addIncomeButton" @click="submitBudget">
+              {{ labelled ? 'Add budget item' : 'Add' }}
+            </button>
+        </div>
+
+    </div>
 </template>
+
+
+<script setup>
+import { computed, ref } from 'vue'
+import { useForm } from '@inertiajs/vue3'
+import DayOfMonthDropdown from '../Components/DayOfMonthDropdown.vue'
+import FrequencyDropdown from '../Components/FrequencyDropdown.vue'
+
+const props = defineProps({
+  type: String,
+  plannedBudget: Object,
+  details: Array,
+  // Show a label above each field (the add box under the table).
+  labelled: Boolean,
+})
+
+// "added" tells the budget row to close the future-change form.
+const emit = defineEmits(['added'])
+
+// A future change only needs what's different (e.g. just the amount) plus the
+// takes-effect date. Fields left blank keep the values in effect on that date.
+const isFutureChange = props.type === 'addFutureChangeToCurrentBudget'
+
+const budgetForm = useForm({
+  type: props.type,
+  plannedBudgetId: isFutureChange ? props.plannedBudget.id : null,
+  description: '',
+  amount: '',
+  accountTakenFrom: '',
+  endDate: '',
+  frequency: '',
+  dayForMonthly: '',
+  dateForQuarterlyYearlyOnetime: '',
+  effectiveDate: '',
+  // Ticked only for budget items that are tithes themselves (e.g. giving).
+  tithe: false,
+  notes: '',
+})
+
+const usesDate = computed(() => ['quarterly', 'yearly', 'onetime'].includes(budgetForm.frequency))
+
+// Label over the "Due" field in the labelled box, by frequency.
+const dueLabel = computed(() => ({
+  weekly: 'Due',
+  monthly: 'Day of the month',
+  quarterly: 'A recent due date',
+  yearly: 'Due date',
+  onetime: 'Due date',
+}[budgetForm.frequency] ?? 'Due'))
+
+function detailInEffectOn(date) {
+  const sorted = [...(props.details ?? [])]
+    .sort((a, b) => (a.first_date_of_change ?? '').localeCompare(b.first_date_of_change ?? ''))
+  return sorted.filter(detail => (detail.first_date_of_change ?? '') <= date).at(-1) ?? sorted[0] ?? null
+}
+
+// A future change with its blank fields filled in from the details in effect
+// on the takes-effect date. A new frequency needs its own due date or day.
+function futureChangeWithUnchangedFilledIn() {
+  const f = JSON.parse(JSON.stringify(budgetForm.data()))
+  const base = f.effectiveDate && detailInEffectOn(f.effectiveDate)
+  if (!base) return f
+
+  const sameFrequency = !f.frequency || f.frequency === base.frequency
+  f.frequency = f.frequency || base.frequency
+  if (f.amount === '') f.amount = base.amount
+  if (f.accountTakenFrom === '') f.accountTakenFrom = base.account_taken_from ?? ''
+
+  if (sameFrequency) {
+    f.dayForMonthly ||= base.day_for_monthly == null ? '' : String(base.day_for_monthly)
+    f.dateForQuarterlyYearlyOnetime ||= base.date_for_biweekly_quarterly_yearly_onetime ?? ''
+  }
+
+  return f
+}
+
+// What still needs filling in before the item can be added, or "".
+const formError = ref('')
+
+function missingField(f) {
+  if (isFutureChange && !f.effectiveDate) return 'Choose when it takes effect.'
+  if (!isFutureChange && !f.description) return 'Enter a description.'
+  if (!f.frequency) return 'Choose the frequency.'
+  if (f.amount === '') return 'Enter the amount.'
+  if (isNaN(Number(f.amount))) return 'The amount must be a number.'
+  if (f.frequency === 'monthly' && !f.dayForMonthly) return 'Choose the day of the month.'
+  if (['quarterly', 'yearly', 'onetime'].includes(f.frequency) && !f.dateForQuarterlyYearlyOnetime) return 'Choose a due date.'
+  return ''
+}
+
+function submitBudget() {
+  const data = isFutureChange ? futureChangeWithUnchangedFilledIn() : budgetForm.data()
+  formError.value = missingField(data)
+  if (formError.value) return
+
+  budgetForm.transform(() => data).post('/plannedbudget', {
+    preserveScroll: true,
+    onSuccess: () => {
+      budgetForm.reset()
+      formError.value = ''
+      emit('added')
+    },
+  })
+}
+</script>

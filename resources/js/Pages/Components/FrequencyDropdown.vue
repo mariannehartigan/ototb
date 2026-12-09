@@ -3,7 +3,7 @@
   >
     <option value="">{{ placeholder }}</option>
     <option value="weekly">weekly</option>
-    <option value="biweekly">biweekly</option>
+    <option v-if="!noBiweekly" value="biweekly">biweekly</option>
     <option value="monthly">monthly</option>
     <option value="quarterly">quarterly</option>
     <option value="yearly">yearly</option>
@@ -16,6 +16,8 @@ defineProps({
   modelValue: String,
   // Text for the blank choice.
   placeholder: { type: String, default: '--select frequency--' },
+  // Budgets can't be biweekly.
+  noBiweekly: Boolean,
 })
 
 defineEmits(['update:modelValue'])

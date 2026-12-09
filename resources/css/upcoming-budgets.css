@@ -1,128 +1,56 @@
+/* Same look as the Income and Bills pages (upcoming-income.css has the shared
+   table and add-box styles). */
 .upcomingBudgetRow {
     display: grid;
     grid-template-columns:
-        10vw    /* Description */
+        12vw    /* Description (and a future change's takes-effect date) */
+        7vw     /* Frequency */
         6vw     /* Amount */
-        8vw    /* Day Available */
-        10vw    /* Assigned to Income */
-        5vw     /* Tithe */
-        10vw    /* Last date before change */
-        10vw    /* First date of change */
-        10vw    /* End Date */
-        7vw     /* Notes */
-        5vw;    /* Done */
+        11vw    /* Due */
+        8vw     /* From Account */
+        9vw     /* End Date */
+        4vw     /* Tithe */
+        10vw    /* Notes */
+        3vw;    /* Add */
+    column-gap: 0.6vw;
     align-items: start;
 }
 
-/* .upcomingBudgetRow > div {
-    border: 1px solid red;
-} */
-
-.upcomingBudgetHeading {
-    padding-bottom: 0.5vw;
-    color: #558B2F;
+.upcomingBudgetRow.incomeTableRow {
+    align-items: center;
 }
 
-.upcomingBudgetDescriptionCol {
-    width: 100%;
-}
-
-.upcomingBudgetFrequencyCol {
-    width: 100%;
-}
-
-.upcomingBudgetAmountCol {
-    width: 100%;
-}
-
-.upcomingBudgetDueCol {
-    width: 100%;
+.upcomingBudgetRow > div {
     min-width: 0;
 }
 
-.upcomingBudgetFromAccountCol {
-    width: 100%;
-    min-width: 0;
+/* The add box under the table. */
+.upcomingBudgetRow.addIncomeCard {
+    row-gap: 2vh;
+    padding: 3vh 0;
+    margin-top: 3vh;
+    background-color: #F1F8E9;
+    border-radius: 0.6vw;
 }
 
-.upcomingBudgetAssignedToIncomeCol {
-    width: 100%;
-    min-width: 0;
+/* The Add budget item button (and any error) gets its own line. */
+.addIncomeCard .upcomingBudgetAddCol {
+    grid-column: 1 / -1;
 }
 
-.upcomingBudgetEffectiveDateCol {
-    width: 100%;
-    white-space: nowrap;
-}
-
-.upcomingBudgetEndDateCol {
-    width: 100%;
-}
-
-.upcomingBudgetTitheCol {
-    width: 100%;
-}
-
-.upcomingBudgetNotesCol {
-    width: 100%;
-}
-
-.upcomingBudgetAddCol {
-    width: 100%;
-}
-
-.upcomingBudgetDescriptionCol input {
+.upcomingBudgetRow input:not([type="checkbox"]),
+.upcomingBudgetRow select {
     width: 100%;
     box-sizing: border-box;
 }
 
-.upcomingBudgetFrequencyCol input,
-.upcomingBudgetFrequencyCol select {
+.addIncomeCard.upcomingBudgetRow .dp--main {
+    display: block;
     width: 100%;
-    box-sizing: border-box;
 }
 
-.upcomingBudgetAmountCol input {
-    width: 100%;
-    box-sizing: border-box;
+/* "each budget day" for weekly items. */
+.budgetWeeklyNote {
+    margin-top: 0;
+    color: #757575;
 }
-
-.upcomingBudgetDepositedCol > input {
-    width: 5vw;
-    box-sizing: border-box;
-}
-.depositDateInput {
-    width: 5vw;
-}
-
-.upcomingBudgetEffectiveDateCol input {
-    box-sizing: border-box;
-    max-width: 100%;
-}
-
-.upcomingBudgetEndDateCol input {
-    box-sizing: border-box;
-    max-width: 100%;
-}
-
-.upcomingBudgetTitheCol input {
-    width: auto;
-}
-
-.upcomingBudgetNotesCol input {
-    width: 100%;
-    box-sizing: border-box;
-}
-
-.upcomingBudgetRow input {
-    overflow: hidden;
-}
-
-.upcomingBudgetDepositedCol > div {
-    white-space: nowrap;
-}
-
-.vueDatePicker {
-    display: inline-block;
-}
-

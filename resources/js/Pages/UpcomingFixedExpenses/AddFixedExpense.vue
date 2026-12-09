@@ -1,165 +1,93 @@
 <template>
-
-    <div class="upcomingFixedExpenseRow">
+    <!-- Adds a bill (labelled box under the table) or a future change to one
+         (a row in the table). Both use the table's columns, so they line up. -->
+    <div class="upcomingFixedExpenseRow" :class="labelled ? 'addIncomeCard' : 'incomeTableRow futureChangeForm'">
 
         <!-- Description -->
         <div class="upcomingFixedExpenseDescriptionCol">
+            <label v-if="labelled" class="addIncomeLabel">Description</label>
             <input
-                v-if="type === 'addNewFixedExpense'"
+                v-if="!isFutureChange"
                 type="text"
-                v-model="plannedFixedExpenseForm.description"
-                @blur="descriptionBlurred"
-                placeholder="Description">
-            <input v-else disabled placeholder="add future change">
+                v-model="billForm.description"
+            >
+            <!-- A future change's takes-effect date goes here, indented. -->
+            <VueDatePicker
+                v-else
+                class="futureChangeDate"
+                auto-apply
+                placeholder="takes effect"
+                v-model="billForm.effectiveDate"
+                model-type="yyyy-MM-dd"
+                :time-config="{ enableTimePicker: false }"
+                :formats="{ input: 'MMM d, yyyy' }"
+            />
         </div>
 
         <!-- Frequency -->
         <div class="upcomingFixedExpenseFrequencyCol">
-            <FrequencyDropdown v-model="plannedFixedExpenseForm.frequency" />
+            <label v-if="labelled" class="addIncomeLabel">Frequency</label>
+            <FrequencyDropdown
+                v-model="billForm.frequency"
+                :placeholder="isFutureChange ? '' : '--select--'"
+            />
         </div>
 
         <!-- Amount -->
         <div class="upcomingFixedExpenseAmountCol">
-
-            <!-- Monthly -->
-            <div v-if="plannedFixedExpenseForm.frequency === 'monthly'">
-                <div
-                    v-for="(pay, index) in plannedFixedExpenseForm.monthlyPays"
-                    :key="index">
-                    <input
-                        type="text"
-                        v-model="pay.amount"
-                        @input="sameAmountForAllPays(pay.amount)"
-                        placeholder="amount">
-                </div>
-            </div>
-
-            <!-- Everything but monthly -->
-            <div v-else>
-                <input
-                    type="text"
-                    v-model="plannedFixedExpenseForm.amount"
-                    placeholder="amount">
-            </div>
-
+            <label v-if="labelled" class="addIncomeLabel">Amount</label>
+            <input
+                type="text"
+                v-model="billForm.amount"
+                :placeholder="isFutureChange ? '' : 'amount'">
         </div>
 
         <!-- Due -->
         <div class="upcomingFixedExpenseDueCol">
+            <label v-if="labelled" :class="{ addIncomeLabelHidden: !billForm.frequency }" class="addIncomeLabel">{{ dueLabel }}</label>
 
-            <!-- Weekly -->
-            <div v-if="plannedFixedExpenseForm.frequency === 'weekly'">
+            <DayOfWeekDropdown
+                v-if="billForm.frequency === 'weekly'"
+                v-model="billForm.dayOfWeekForWeeklyBiweekly"
+            />
 
-                <DayOfWeekDropdown
-                    v-model="plannedFixedExpenseForm.dayOfWeekForWeeklyBiweekly"
+            <DayOfMonthDropdown
+                v-if="billForm.frequency === 'monthly'"
+                v-model="billForm.dayDueForMonthly"
+            />
+
+            <template v-if="usesDueDate">
+                <VueDatePicker
+                    auto-apply
+                    v-model="billForm.dueDateForBiweeklyQuarterlyYearlyOnetime"
+                    :placeholder="isFutureChange ? '' : undefined"
+                    model-type="yyyy-MM-dd"
+                    :time-config="{ enableTimePicker: false }"
+                    :formats="{ input: 'MMMM d, yyyy' }"
+                    class="vueDatePicker"
                 />
-
-            </div>
-
-
-            <!-- Biweekly -->
-            <div v-if="plannedFixedExpenseForm.frequency === 'biweekly'">
-
-                <span v-if="type === 'addNewFixedExpense'">
-                  sample due date:
-                  <VueDatePicker
-                      auto-apply
-                      v-model="plannedFixedExpenseForm.dueDateForBiweeklyQuarterlyYearlyOnetime"
-                      model-type="yyyy-MM-dd"
-                      :time-config="{ enableTimePicker: false }"
-                      :formats="{ input: 'MMMM d, yyyy' }"
-                      class="vueDatePicker"
-                  />
-                </span>                
-
-                <span v-if="plannedFixedExpenseForm.dueDateForBiweeklyQuarterlyYearlyOnetime">
-                    every other
-                    {{ getDayOfWeek(plannedFixedExpenseForm.dueDateForBiweeklyQuarterlyYearlyOnetime) }}
-                </span>
-
-            </div>
-
-
-            <!-- Monthly -->
-            <div v-if="plannedFixedExpenseForm.frequency === 'monthly'">
-
-                <div
-                    v-for="(pay, index) in plannedFixedExpenseForm.monthlyPays"
-                    :key="index"
+                <span
+                    v-if="billForm.frequency === 'biweekly' && billForm.dueDateForBiweeklyQuarterlyYearlyOnetime"
+                    class="addIncomeNote"
                 >
-                    <DayOfMonthDropdown
-                        v-model="pay.dayDueForMonthly"
-                    />
-
-                </div>
-
-            </div>
-
-
-            <!-- Quarterly -->
-            <div v-if="plannedFixedExpenseForm.frequency === 'quarterly'">
-
-                sample due date:
-
-                <VueDatePicker
-                    auto-apply
-                    v-model="plannedFixedExpenseForm.dueDateForBiweeklyQuarterlyYearlyOnetime"
-                    model-type="yyyy-MM-dd"
-                    :time-config="{ enableTimePicker: false }"
-                    :formats="{ input: 'MMMM d, yyyy' }"
-                    class="vueDatePicker"
-                />
-
-            </div>
-
-
-            <!-- Yearly -->
-            <div v-if="plannedFixedExpenseForm.frequency === 'yearly'">
-
-                due date:
-
-                <VueDatePicker
-                    auto-apply
-                    v-model="plannedFixedExpenseForm.dueDateForBiweeklyQuarterlyYearlyOnetime"
-                    model-type="yyyy-MM-dd"
-                    :time-config="{ enableTimePicker: false }"
-                    :formats="{ input: 'MMMM d, yyyy' }"
-                    class="vueDatePicker"
-                />
-
-            </div>
-
-
-            <!-- One-time -->
-            <div v-if="plannedFixedExpenseForm.frequency === 'onetime'">
-
-                due date:
-
-                <VueDatePicker
-                    auto-apply
-                    v-model="plannedFixedExpenseForm.dueDateForBiweeklyQuarterlyYearlyOnetime"
-                    model-type="yyyy-MM-dd"
-                    :time-config="{ enableTimePicker: false }"
-                    :formats="{ input: 'MMMM d, yyyy' }"
-                    class="vueDatePicker"                    
-                />
-
-            </div>
-
+                    every other {{ getDayOfWeek(billForm.dueDateForBiweeklyQuarterlyYearlyOnetime) }}
+                </span>
+            </template>
         </div>
 
-        <!--From account-->
+        <!-- From account -->
         <div class="upcomingFixedExpenseFromAccountCol">
+            <label v-if="labelled" class="addIncomeLabel">From account</label>
             <input
                 type="text"
-                v-model="plannedFixedExpenseForm.accountTakenFrom" >
+                v-model="billForm.accountTakenFrom">
         </div>
 
-        <!--Assigned to income-->
+        <!-- Assigned to income -->
         <div class="upcomingFixedExpenseAssignedToIncomeCol">
-            <select v-model="plannedFixedExpenseForm.plannedIncomeId">
-                <option :value="null">-- Select --</option>
-
+            <label v-if="labelled" class="addIncomeLabel">Assigned to income</label>
+            <select v-model="billForm.plannedIncomeId">
+                <option :value="null">{{ isFutureChange ? '' : 'Not assigned' }}</option>
                 <option
                     v-for="income in plannedIncomes"
                     :key="income.id"
@@ -170,130 +98,51 @@
             </select>
         </div>
 
-
-
-        <!-- Start date -->
-        <div class="upcomingFixedExpenseEffectiveDateCol">
-            <span v-if="type === 'addNewFixedExpense'">
-            first pay:
-            </span>
-            <VueDatePicker
-                auto-apply
-                v-if="type === 'addNewFixedExpense'"
-                v-model="plannedFixedExpenseForm.startDate"
-                model-type="yyyy-MM-dd"
-                :time-config="{ enableTimePicker: false }"
-                :formats="{ input: 'MMMM d, yyyy' }"/>
-
-            <span v-if="type === 'addFutureChangeToCurrentFixedExpense'">
-                takes effect:
-                  <VueDatePicker
-                      auto-apply
-                      v-model="plannedFixedExpenseForm.effectiveDate"
-                      model-type="yyyy-MM-dd"
-                      :time-config="{ enableTimePicker: false }"
-                      :formats="{ input: 'MMMM d, yyyy' }"
-                      class="vueDatePicker"
-                  />
-            </span>
-        </div>
-
         <!-- End date -->
         <div class="upcomingFixedExpenseEndDateCol">
+            <label v-if="labelled" class="addIncomeLabel">End date <span class="addIncomeOptional">(if known)</span></label>
             <VueDatePicker
+                v-if="!isFutureChange"
                 auto-apply
-                v-if="type === 'addNewFixedExpense'" 
-                v-model="plannedFixedExpenseForm.endDate"
+                v-model="billForm.endDate"
                 model-type="yyyy-MM-dd"
                 :time-config="{ enableTimePicker: false }"
                 :formats="{ input: 'MMMM d, yyyy' }" />
         </div>
 
-        <!-- Tithe -->
+        <!-- Tithe (set on the bill, not on a future change) -->
         <div class="upcomingFixedExpenseTitheCol">
+            <label v-if="labelled" class="addIncomeLabel">Tithe</label>
             <input
-                v-if="type === 'addNewFixedExpense'"
-                v-model="plannedFixedExpenseForm.tithe"
+                v-if="!isFutureChange"
+                v-model="billForm.tithe"
                 type="checkbox"
             >
         </div>
 
         <!-- Notes -->
         <div class="upcomingFixedExpenseNotesCol">
-
+            <label v-if="labelled" class="addIncomeLabel">Notes <span class="addIncomeOptional">(optional)</span></label>
             <input
-                v-if="type === 'addNewFixedExpense'" 
+                v-if="!isFutureChange"
                 type="text"
-                v-model="plannedFixedExpenseForm.notes"
-                placeholder="notes"
+                v-model="billForm.notes"
             >
-
         </div>
 
         <div class="upcomingFixedExpenseAddCol">
-            <button type="button" @click="submitFixedExpense">
-              +
+            <div v-if="formError" class="addIncomeError">{{ formError }}</div>
+            <button type="button" class="addIncomeButton" @click="submitBill">
+              {{ labelled ? 'Add bill' : 'Add' }}
             </button>
         </div>
 
     </div>
-
-
-    <!-- Monthly options row -->
-    <div class="upcomingFixedExpenseRow monthlyOptionsRow">
-
-        <div class="upcomingFixedExpenseDescriptionCol"></div>
-
-        <div class="upcomingFixedExpenseFrequencyCol">
-
-            <div v-if="plannedFixedExpenseForm.frequency === 'monthly'">
-
-                <select
-                    v-model="plannedFixedExpenseForm.numberPaysPerMonthForMonthly"
-                >
-                    <option value="1">1 pay per month</option>
-                    <option value="2">2 pays per month</option>
-                    <option value="3">3 pays per month</option>
-                    <option value="4">4 pays per month</option>
-                    <option value="5">5 pays per month</option>
-                    <option value="6">6 pays per month</option>
-                </select>
-
-                <br>
-
-                <span
-                    v-if="
-                        Number(plannedFixedExpenseForm.numberPaysPerMonthForMonthly) > 1
-                    "
-                >
-
-                    <input
-                        type="checkbox"
-                        v-model="sameEachPayForMonthly"
-                    >
-
-                    same amount each pay
-
-                </span>
-
-            </div>
-
-        </div>
-
-        <div class="upcomingFixedExpenseAmountCol"></div>
-        <div class="upcomingFixedExpenseDueCol"></div>
-        <div class="upcomingFixedExpenseEffectiveDateCol"></div>
-        <div class="upcomingFixedExpenseEndDateCol"></div>
-        <div class="upcomingFixedExpenseTitheCol"></div>
-        <div class="upcomingFixedExpenseNotesCol"></div>
-
-    </div><!--upcomingFixedExpenseRow monthlyOptionsRow-->
-
 </template>
 
 
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 import { useForm, usePage } from '@inertiajs/vue3'
 import DayOfWeekDropdown from '../Components/DayOfWeekDropdown.vue'
 import DayOfMonthDropdown from '../Components/DayOfMonthDropdown.vue'
@@ -302,136 +151,110 @@ import FrequencyDropdown from '../Components/FrequencyDropdown.vue'
 const props = defineProps({
   type: String,
   plannedFixedExpense: Object,
-  details: Array
+  details: Array,
+  // Show a label above each field (the add box under the table).
+  labelled: Boolean,
 })
-const plannedIncomes = computed(() => usePage().props.plannedIncomes)
 
-const descriptionFilled = ref('')
+// "added" tells the bill row to close the future-change form.
+const emit = defineEmits(['added'])
 
-function descriptionBlurred() {
-  if (plannedFixedExpenseForm.description) {
-    descriptionFilled.value = true
-  }
-}
+const plannedIncomes = computed(() => usePage().props.plannedIncomes ?? [])
 
-const sameEachPayForMonthly = ref(false)
+// A future change only needs what's different (e.g. just the amount) plus the
+// takes-effect date. Fields left blank keep the values in effect on that date.
+const isFutureChange = props.type === 'addFutureChangeToCurrentFixedExpense'
 
-const plannedFixedExpenseForm = useForm({
+const billForm = useForm({
   type: props.type,
-  plannedFixedExpenseId: props.type === 'addFutureChangeToCurrentFixedExpense' ? props.plannedFixedExpense.id : null,
+  plannedFixedExpenseId: isFutureChange ? props.plannedFixedExpense.id : null,
   description: '',
   amount: '',
   accountTakenFrom: '',
   plannedIncomeId: null,
-  startDate: '',
   endDate: '',
-  frequency: props.type === 'addFutureChangeToCurrentFixedExpense' ? props.details[0]?.frequency : '',
+  frequency: '',
   dueDateForBiweeklyQuarterlyYearlyOnetime: '',
-  effectiveDate: '',
   dayOfWeekForWeeklyBiweekly: '',
-  numberPaysPerMonthForMonthly: 1,
-  tithe: true,
+  dayDueForMonthly: '',
+  effectiveDate: '',
+  // Ticked only for bills that are tithes themselves (e.g. a church donation).
+  tithe: false,
   notes: '',
-  monthlyPays: [
-    {
-      amount: '',
-      dayDueForMonthly: '',
-    }
-  ],
 })
 
+const usesDueDate = computed(() => ['biweekly', 'quarterly', 'yearly', 'onetime'].includes(billForm.frequency))
 
-// make extra lines show up for monthly if number of pays > 1
-watch(
-  () => plannedFixedExpenseForm.numberPaysPerMonthForMonthly,
-  (numberOfPays) => {
-
-    const number = Number(numberOfPays)
-
-    while (plannedFixedExpenseForm.monthlyPays.length < number) {
-      plannedFixedExpenseForm.monthlyPays.push({
-        amount: '',
-        dayDueForMonthly: '',
-        notes: '',
-      })
-    }
-
-    while (plannedFixedExpenseForm.monthlyPays.length > number) {
-      plannedFixedExpenseForm.monthlyPays.pop()
-    }
-
-    // If "same amount each pay" is checked,
-    // give any new pays the same amount.
-    if (sameEachPayForMonthly.value) {
-
-      const amount = plannedFixedExpenseForm.monthlyPays.find(
-        pay => pay.amount !== ''
-      )?.amount
-
-      if (amount !== undefined) {
-        plannedFixedExpenseForm.monthlyPays.forEach(pay => {
-          pay.amount = amount
-        })
-      }
-    }
-  }
-)
-
-
-// same amount for all pays
-function sameAmountForAllPays(amount) {
-
-  if (!sameEachPayForMonthly.value) {
-    return
-  }
-
-  plannedFixedExpenseForm.monthlyPays.forEach(pay => {
-    pay.amount = amount
-  })
-}
-
-
-// if box is checked after entering an amount
-watch(
-  sameEachPayForMonthly,
-  (checked) => {
-
-    if (!checked) {
-      return
-    }
-
-    const amount = plannedFixedExpenseForm.monthlyPays.find(
-      pay => pay.amount !== ''
-    )?.amount
-
-    if (amount === undefined) {
-      return
-    }
-
-    plannedFixedExpenseForm.monthlyPays.forEach(pay => {
-      pay.amount = amount
-    })
-  }
-)
+// Label over the "Due" field in the labelled box, by frequency.
+const dueLabel = computed(() => ({
+  weekly: 'Day due',
+  biweekly: 'A recent due date',
+  monthly: 'Day of the month',
+  quarterly: 'A recent due date',
+  yearly: 'Due date',
+  onetime: 'Due date',
+}[billForm.frequency] ?? 'Due'))
 
 function getDayOfWeek(date) {
-  const dateObject = date instanceof Date
-    ? date
-    : new Date(date + 'T00:00:00')
-
-  return dateObject.toLocaleDateString('en-US', {
-    weekday: 'long'
-  })
+  return new Date(date + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'long' })
 }
 
+function detailInEffectOn(date) {
+  const sorted = [...(props.details ?? [])].sort((a, b) => a.effective_date.localeCompare(b.effective_date))
+  return sorted.filter(detail => detail.effective_date <= date).at(-1) ?? sorted[0] ?? null
+}
 
-function submitFixedExpense() {
-  plannedFixedExpenseForm.post('/plannedFixedExpense', {
+// A future change with its blank fields filled in from the details in effect
+// on the takes-effect date. A new frequency needs its own due date or day.
+function futureChangeWithUnchangedFilledIn() {
+  const f = JSON.parse(JSON.stringify(billForm.data()))
+  const base = f.effectiveDate && detailInEffectOn(f.effectiveDate)
+  if (!base) return f
+
+  const sameFrequency = !f.frequency || f.frequency === base.frequency
+  f.frequency = f.frequency || base.frequency
+  if (f.amount === '') f.amount = base.amount
+  if (f.accountTakenFrom === '') f.accountTakenFrom = base.account_taken_from ?? ''
+  if (f.plannedIncomeId === null) f.plannedIncomeId = base.planned_income_id ?? null
+
+  if (sameFrequency) {
+    f.dueDateForBiweeklyQuarterlyYearlyOnetime ||= base.due_date_for_biweekly_quarterly_yearly_onetime ?? ''
+    f.dayOfWeekForWeeklyBiweekly ||= base.day_of_week_for_weekly_biweekly ?? ''
+    f.dayDueForMonthly ||= base.day_due_for_monthly == null ? '' : String(base.day_due_for_monthly)
+  }
+
+  return f
+}
+
+// What still needs filling in before the bill can be added, or "".
+const formError = ref('')
+
+function missingField(f) {
+  if (isFutureChange && !f.effectiveDate) return 'Choose when it takes effect.'
+  if (!isFutureChange && !f.description) return 'Enter a description.'
+  if (!f.frequency) return 'Choose the frequency.'
+  if (f.amount === '') return 'Enter the amount.'
+  if (f.frequency === 'weekly' && !f.dayOfWeekForWeeklyBiweekly) return 'Choose the day due.'
+  if (f.frequency === 'monthly' && !f.dayDueForMonthly) return 'Choose the day of the month.'
+  if (['biweekly', 'quarterly', 'yearly', 'onetime'].includes(f.frequency) && !f.dueDateForBiweeklyQuarterlyYearlyOnetime) return 'Choose a due date.'
+  return ''
+}
+
+function submitBill() {
+  const data = isFutureChange ? futureChangeWithUnchangedFilledIn() : billForm.data()
+  formError.value = missingField(data)
+  if (formError.value) return
+
+  // The server takes a monthly bill's amount and day as a one-item list.
+  data.monthlyPays = [{ amount: data.amount, dayDueForMonthly: data.dayDueForMonthly }]
+
+  billForm.transform(() => data).post('/plannedfixedexpense', {
+    preserveScroll: true,
     onSuccess: () => {
-      plannedFixedExpenseForm.reset()
-      sameEachPayForMonthly.value = false
-      descriptionFilled.value = false
-    }
+      billForm.reset()
+      formError.value = ''
+      emit('added')
+    },
   })
 }
 </script>

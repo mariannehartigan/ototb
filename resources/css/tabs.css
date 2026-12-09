@@ -27,18 +27,20 @@
 
 /* Tabs still to set up on a new account (see Home.vue): a pale sun behind
    the tab, a little right of centre. The text stays as it is. */
-.tabs button.setupTab {
+.tabs button.setupStep {
   position: relative;
   z-index: 0; /* so the sun can sit behind the text */
   overflow: hidden;
 }
 
 /* The sun: a round middle and rays in one washed-out pale yellow, cropped to an oval. */
-.tabs button.setupTab::after {
+.tabs button.setupStep::after {
   content: "";
+  opacity: 0;
+  transition: opacity 1.5s; /* fades out when the tab is set up */
   position: absolute;
   z-index: -1;
-  left: calc(55% - 2.6vw); /* centred just right of the middle */
+  left: calc(63% - 2.6vw); /* centred just right of the middle */
   top: 50%;
   width: 5.2vw;
   height: 3.6vh;
@@ -53,4 +55,8 @@
   -webkit-mask: radial-gradient(closest-side, #000 15%, transparent 100%);
   mask: radial-gradient(closest-side, #000 15%, transparent 100%);
   pointer-events: none;
+}
+
+.tabs button.setupTab::after {
+  opacity: 1;
 }

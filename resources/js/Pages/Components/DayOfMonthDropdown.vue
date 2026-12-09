@@ -1,6 +1,6 @@
 <template>
   <select v-model="model">
-    <option value="">--select day deposited--</option>
+    <option value="">--select day--</option>
     <option v-for="day in 31" :key="day" :value="String(day)">{{ ordinal(day) }}</option>
     <option value="100">last day of month</option>
   </select>

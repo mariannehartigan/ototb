@@ -1,294 +1,269 @@
 <template>
-    <div
-        class="upcomingBudgetRow"
-        v-for="detail in details"
-        :key="detail.id"
-    >
-        <!-- Description -->
-        <div class="upcomingBudgetDescriptionCol">
-            <input
-                v-if="type === 'readUpdateCurrentBudget'"
-                v-model="plannedBudgetForm.description"
-                @change="updateBudget"
-            />
+    <!-- One budget item: its current details, any future changes, and a way
+         to add a change. -->
+    <div class="incomeBlock">
 
-            <input
-                v-if="type === 'readUpdateFutureBudget'"
-                disabled
-                placeholder="Future change"
-            />
-        </div>
+        <div
+            v-for="row in rows"
+            :key="row.detail.id"
+            class="upcomingBudgetRow incomeTableRow"
+            :class="{ futureChangeRow: row.future }"
+        >
 
-        <!-- Amount -->
-        <div class="upcomingBudgetAmountCol">
-            <input
-                v-model="detail.amount"
-                @change="updateDetail(detail)"
-            />
-        </div>
-
-        <!-- Due -->
-        <div class="upcomingBudgetDueCol">
-
-            <!-- weekly -->
-            <input
-                v-if="detail.frequency === 'weekly'"
-                v-model="detail.day_of_week_for_weekly"
-                @change="updateDetail(detail)"
-            />
-
-            <!-- monthly -->
-            <span v-if="detail.frequency === 'monthly'">
-                <label>deposit day </label>
-
+            <!-- Description -->
+            <div>
                 <input
-                    v-model="detail.day_due_for_monthly"
-                    :style="{
-                        width: `${String(detail.day_for_monthly).length}ch`
-                    }"
-                    @change="updateDetail(detail)"
+                    v-if="!row.future"
+                    v-model="budgetForm.description"
+                    @change="updateBudget"
                 />
-
-                <LettersAfterDateLikeTH
-                    :number="Number(detail.day_for_monthly)"
-                />
-            </span>
-
-            <!-- biweekly, quarterly, yearly, onetime -->
-            <span
-                v-if="
-                    detail.frequency === 'biweekly' ||
-                    detail.frequency === 'quarterly' ||
-                    detail.frequency === 'yearly' ||
-                    detail.frequency === 'onetime'
-                "
-            >
-                <label
-                    v-if="
-                        detail.frequency === 'biweekly' ||
-                        detail.frequency === 'quarterly' ||
-                        detail.frequency === 'yearly'
-                    ">
-                    sample date:
-                </label>
-
-                <input
-                    v-model="detail.deposit_date_for_biweekly_quarterly_yearly_onetime"
-                    @change="updateDetail(detail)"
-                    class="depositDateInput"
-                />
+                <!-- A future change shows its takes-effect date here, indented. -->
                 <VueDatePicker
+                    v-else
+                    class="futureChangeDate"
                     auto-apply
-                    v-model="detail.deposit_date_for_biweekly_quarterly_yearly_onetime"
+                    v-model="row.detail.first_date_of_change"
                     model-type="yyyy-MM-dd"
                     :time-config="{ enableTimePicker: false }"
-                    :formats="{ input: 'MMMM d, yyyy' }"
-                    @update:model-value="updateDetail(detail)"
-                />
-
-                <span v-if="detail.frequency === 'biweekly'">
-                    every other
-                    {{ getDayOfWeek(detail.deposit_date_for_biweekly_quarterly_yearly_onetime) }}
-                </span>
-
-                <span v-else-if="detail.frequency === 'quarterly'">
-                    every 3 months:
-                    {{ getQuarterlyMonths(detail.deposit_date_for_biweekly_quarterly_yearly_onetime) }}
-                </span>
-            </span>
-        </div>
-
-        <!-- From account -->
-        <div class="upcomingBudgetFromAccountCol">
-            <input
-                v-model="detail.account_taken_from"
-                @change="updateDetail(detail)"
-            />
-        </div>
-        
-        <!-- Assigned to income -->
-        <div class="upcomingBudgetAssignedToIncomeCol">
-            <select
-                v-model="detail.planned_income_id"
-                @change="updateDetail(detail)"
-            >
-                <option :value="null">Not assigned</option>
-
-                <option
-                    v-for="income in plannedIncomes"
-                    :key="income.id"
-                    :value="income.id"
-                >
-                    {{ income.description }}
-                </option>
-            </select>
-        </div>
-
-        <!-- Start date -->
-        <div class="upcomingBudgetEffectiveDateCol">
-            <div
-                v-if="type === 'readUpdateFutureBudget'"
-                class="upcomingBudgetNotesCol">
-                takes effect
-                <input
-                    v-model="detail.effective_date"
-                    @change="updateDetail(detail)"
+                    :formats="{ input: 'MMM d, yyyy' }"
+                    :input-attrs="{ clearable: false }"
+                    @update:model-value="updateDetail(row.detail, row.future)"
                 />
             </div>
+
+            <!-- Frequency -->
+            <div :class="{ sameAsPrevious: row.same.frequency }">
+                <FrequencyDropdown
+                    no-biweekly
+                    :model-value="row.detail.frequency"
+                    @update:model-value="value => { row.detail.frequency = value; updateDetail(row.detail, row.future) }"
+                />
+            </div>
+
+            <!-- Amount -->
+            <div :class="{ sameAsPrevious: row.same.amount }">
+                <input
+                    v-model="row.detail.amount"
+                    @change="updateDetail(row.detail, row.future)"
+                />
+            </div>
+
+            <!-- Due -->
+            <div :class="{ sameAsPrevious: row.same.due }">
+
+                <!-- Weekly items are added together into each week's budget. -->
+                <div v-if="row.detail.frequency === 'weekly'" class="incomeSchedule budgetWeeklyNote">
+                    each budget day
+                </div>
+
+                <DayOfMonthDropdown
+                    v-if="row.detail.frequency === 'monthly'"
+                    :model-value="row.detail.day_for_monthly == null ? '' : String(row.detail.day_for_monthly)"
+                    @update:model-value="value => { row.detail.day_for_monthly = value; updateDetail(row.detail, row.future) }"
+                />
+
+                <template v-if="usesDate(row.detail.frequency)">
+                    <!-- e.g. "every 3 months: Feb, May, Aug, Nov", then the date in small print. -->
+                    <div
+                        v-if="row.detail.date_for_biweekly_quarterly_yearly_onetime && dueHint(row.detail)"
+                        class="incomeSchedule"
+                    >
+                        {{ dueHint(row.detail) }}
+                    </div>
+                    <div class="incomeSampleDate">
+                        <span
+                            v-if="row.detail.frequency === 'quarterly'"
+                            class="incomeSampleLabel"
+                        >sample due date</span>
+                        <VueDatePicker
+                            auto-apply
+                            v-model="row.detail.date_for_biweekly_quarterly_yearly_onetime"
+                            placeholder="choose a date"
+                            :input-attrs="{ clearable: false, hideInputIcon: true }"
+                            model-type="yyyy-MM-dd"
+                            :time-config="{ enableTimePicker: false }"
+                            :formats="{ input: 'MMM d, yyyy' }"
+                            @update:model-value="updateDetail(row.detail, row.future)"
+                        />
+                    </div>
+                </template>
+            </div>
+
+            <!-- From account -->
+            <div :class="{ sameAsPrevious: row.same.account }">
+                <input
+                    v-model="row.detail.account_taken_from"
+                    @change="updateDetail(row.detail, row.future)"
+                />
+            </div>
+
+            <!-- End date (set on the budget item, so only on its first row) -->
+            <div>
+                <VueDatePicker
+                    v-if="!row.future"
+                    auto-apply
+                    v-model="budgetForm.endDate"
+                    placeholder="none"
+                    model-type="yyyy-MM-dd"
+                    :time-config="{ enableTimePicker: false }"
+                    :formats="{ input: 'MMM d, yyyy' }"
+                    @update:model-value="updateBudget"
+                />
+            </div>
+
+            <!-- Tithe -->
+            <div>
+                <input
+                    v-if="!row.future"
+                    v-model="budgetForm.tithe"
+                    type="checkbox"
+                    @change="updateBudget"
+                />
+            </div>
+
+            <!-- Notes -->
+            <div>
+                <input
+                    v-if="!row.future"
+                    v-model="budgetForm.notes"
+                    @change="updateBudget"
+                />
+            </div>
+
+            <div></div>
         </div>
 
-        
+        <!-- Add a future change (e.g. a new amount starting on a later date). -->
+        <AddBudget
+            v-if="addingChange"
+            type="addFutureChangeToCurrentBudget"
+            :planned-budget="plannedBudget"
+            :details="details"
+            @added="addingChange = false"
+        />
 
-        <!-- End date -->
-        <div class="upcomingBudgetEndDateCol">
-            <VueDatePicker
-                auto-apply
-                v-if="type === 'readUpdateCurrentBudget'"
-                v-model="plannedBudgetForm.endDate"
-                model-type="yyyy-MM-dd"
-                :time-config="{ enableTimePicker: false }"
-                :formats="{ input: 'MMMM d, yyyy' }"
-                style="display: inline-block"
-                @update:model-value="updateBudget"
-            />
-        </div>
-
-        <!-- Tithe -->
-        <div class="upcomingBudgetTitheCol">
-            <input
-                v-if="type === 'readUpdateCurrentBudget'"
-                v-model="plannedBudgetForm.tithe"
-                type="checkbox"
-                @change="updateBudget"
-            />
-        </div>
-
-        <!-- Notes -->
-        <div
-            v-if="type === 'readUpdateCurrentBudget'"
-            class="upcomingBudgetNotesCol"
+        <button
+            type="button"
+            class="futureChangeToggle"
+            @click="addingChange = !addingChange"
         >
-            <input
-                v-model="plannedBudgetForm.notes"
-                @change="updateBudget"
-            />
-        </div>
-
+            {{ addingChange ? 'Cancel' : '+ Add a future change' }}
+        </button>
     </div>
-
-
-    <!-- Add future change -->
-    <AddBudget
-        v-if="type === 'readUpdateFutureBudget'"
-        type="addFutureChangeToCurrentBudget"
-        :planned-Budget="plannedBudget"
-        :details="details"
-    />
-
-
-    <!-- Render future changes -->
-    <UpcomingBudgetReadUpdate
-        v-if="type === 'readUpdateCurrentBudget'"
-        type="readUpdateFutureBudget"
-        :plannedBudget="plannedBudget"
-        :details="plannedBudget.future_details"
-    />
-
-
 </template>
 
 <script setup>
-import { computed } from 'vue'
-import { router, useForm, usePage } from '@inertiajs/vue3'
-import AddBudget from './AddBudget.vue';
-import LettersAfterDateLikeTH from '../Components/LettersAfterDateLikeTH.vue'
+import { computed, ref } from 'vue'
+import { router, useForm } from '@inertiajs/vue3'
+import AddBudget from './AddBudget.vue'
+import FrequencyDropdown from '../Components/FrequencyDropdown.vue'
+import DayOfMonthDropdown from '../Components/DayOfMonthDropdown.vue'
+
 const props = defineProps({
-  type: String,
   plannedBudget: Object,
   details: Array
 })
-const plannedIncomes = computed(() => usePage().props.plannedIncomes)
 
+const addingChange = ref(false)
 
+const today = () => new Date().toISOString().split('T')[0]
 
-// effective date
-function displayEffectiveDate(date) {
-    const today = new Date().toISOString().split('T')[0]
+// When a detail starts. (One with no date has always been in effect.)
+const startOf = detail => detail.first_date_of_change ?? ''
 
-    if (date <= today) {
-        return 'now'
+// The details in effect now (the most recent one that has started).
+const currentDetails = computed(() => {
+    const started = (props.details ?? []).filter(detail => startOf(detail) <= today())
+
+    if (!started.length) {
+        return []
     }
 
-    const [year, month, day] = date.split('-')
+    return [started.reduce((latest, detail) =>
+        startOf(detail) > startOf(latest) ? detail : latest
+    )]
+})
 
-    return `${month}-${day}-${year}`
-}
-function startEditingDate(event, detail) {
-    event.target.value = detail.effective_date
-    event.target.select()
-}
-function changeEffectiveDate(event, detail) {
-    const value = event.target.value
+// Changes that start later, soonest first.
+const futureDetails = computed(() =>
+    (props.details ?? [])
+        .filter(detail => startOf(detail) > today())
+        .sort((a, b) => startOf(a).localeCompare(startOf(b)))
+)
 
-    const [month, day, year] = value.split('-')
+// Each future change only shows what differs from the row above it.
+const rows = computed(() => {
+    const list = [
+        ...currentDetails.value.map(detail => ({ detail, future: false })),
+        ...futureDetails.value.map(detail => ({ detail, future: true })),
+    ]
 
-    if (month && day && year) {
-        detail.effective_date = `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`
+    return list.map((row, index) => {
+        const previous = index > 0 ? list[index - 1].detail : null
+        const sameFrequency = !!previous && row.detail.frequency === previous.frequency
 
-        updateDetail(detail)
-    }
-}
-
-function getDayOfWeek(date) {
-        return new Date(date + 'T00:00:00').toLocaleDateString('en-US', {
-            weekday: 'long'
-        })
-    }
-
-    function getQuarterlyMonths(date) {
-        const startDate = new Date(date + 'T00:00:00')
-        const startMonth = startDate.getMonth()
-        const months = []
-
-        for (let i = 0; i < 4; i++) {
-            const month = new Date(2026, startMonth + (i * 3), 1)
-
-            months.push(
-                month.toLocaleDateString('en-US', {
-                    month: 'short'
-                })
-            )
+        return {
+            ...row,
+            same: {
+                frequency: sameFrequency,
+                amount: !!previous && Number(row.detail.amount) === Number(previous.amount),
+                due: sameFrequency && sameDue(row.detail, previous),
+                account: !!previous && (row.detail.account_taken_from ?? '') === (previous.account_taken_from ?? ''),
+            },
         }
+    })
+})
 
-        return months.join(', ')
+// Whether two details (with the same frequency) are due on the same schedule.
+function sameDue(a, b) {
+    switch (a.frequency) {
+        case 'weekly':
+            return true
+        case 'monthly':
+            return String(a.day_for_monthly) === String(b.day_for_monthly)
+        default:
+            return a.date_for_biweekly_quarterly_yearly_onetime === b.date_for_biweekly_quarterly_yearly_onetime
+    }
+}
+
+function usesDate(frequency) {
+    return ['quarterly', 'yearly', 'onetime'].includes(frequency)
+}
+
+// e.g. "every 3 months: Feb, May, Aug, Nov".
+function dueHint(detail) {
+    if (detail.frequency !== 'quarterly') {
+        return ''
     }
 
-const plannedBudgetForm = useForm({
+    const date = new Date(detail.date_for_biweekly_quarterly_yearly_onetime + 'T00:00:00')
+    const months = []
+    for (let i = 0; i < 4; i++) {
+        months.push(new Date(2026, date.getMonth() + i * 3, 1).toLocaleDateString('en-US', { month: 'short' }))
+    }
+    return 'every 3 months: ' + months.join(', ')
+}
+
+const budgetForm = useForm({
   description: props.plannedBudget.description,
-  startDate: props.plannedBudget.start_date,
   endDate: props.plannedBudget.end_date,
-  tithe: props.plannedBudget.tithe,
+  tithe: Boolean(props.plannedBudget.tithe),
   notes: props.plannedBudget.notes,
-  details: props.details,
 })
 
 const updateBudget = () => {
-  plannedBudgetForm.put(`/plannedBudget/${props.plannedBudget.id}`)
+  budgetForm.put(`/plannedbudget/${props.plannedBudget.id}`, { preserveScroll: true })
 }
 
-function updateDetail(detail) {
-    router.put(`/plannedBudgetdetail/${detail.id}`, {
+function updateDetail(detail, future) {
+    router.put(`/plannedbudgetdetail/${detail.id}`, {
         amount: detail.amount,
         frequency: detail.frequency,
-        day_of_week_for_weekly_biweekly: detail.day_of_week_for_weekly_biweekly,
-        day_due_for_monthly: detail.day_due_for_monthly,
+        day_for_monthly: detail.day_for_monthly,
+        date_for_biweekly_quarterly_yearly_onetime: detail.date_for_biweekly_quarterly_yearly_onetime,
         account_taken_from: detail.account_taken_from,
-        planned_income_id: detail.planned_income_id,
-        deposit_date_for_biweekly_quarterly_yearly_onetime: detail.deposit_date_for_biweekly_quarterly_yearly_onetime,
-        effective_date: detail.effective_date,
-        tithe: detail.tithe,
-        notes: detail.notes,
-    })
+        // Only a future change's takes-effect date can be moved here.
+        first_date_of_change: future ? detail.first_date_of_change : null,
+    }, { preserveScroll: true })
 }
-
 </script>

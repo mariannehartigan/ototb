@@ -73,3 +73,11 @@
   font-size: 1.1vw;
   pointer-events: none; /* clicks pass through to the logo and account menu */
 }
+
+.header-welcome-fade-leave-active {
+  transition: opacity 0.8s;
+}
+
+.header-welcome-fade-leave-to {
+  opacity: 0;
+}

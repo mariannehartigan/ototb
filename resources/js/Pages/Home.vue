@@ -15,7 +15,7 @@
         v-for="tab in tabs"
         :key="tab.id"
         @click="activeTab = tab"
-        :class="{ active: activeTab.id === tab.id, setupTab: tab.id in setupDone && !setupDone[tab.id] }"
+        :class="{ active: activeTab.id === tab.id, setupStep: tab.id in setupDone, setupTab: tab.id in setupDone && !setupDone[tab.id] }"
       >{{ tab.label }}
       </button>
     </div>
@@ -43,9 +43,9 @@ import UpcomingIncome from './UpcomingIncome/UpcomingIncome.vue'
 import UpcomingFixedExpenses from './UpcomingFixedExpenses/UpcomingFixedExpenses.vue'
 import Budget from './UpcomingBudget/UpcomingBudgets.vue'
 import Current from './Current/CurrentTab.vue'
+import Mortgage from './Mortgage.vue'
 import History from './History.vue'
-import Assets from './Assets.vue'
-import Debts from './Debts.vue'
+import DebitCreditAccounts from './DebitCreditAccounts/DebitCreditAccounts.vue'
 import Settings from './Settings.vue'
 import Accounts from './Accounts.vue'
 
@@ -53,6 +53,13 @@ const user = computed(() => usePage().props.user)
 const readonly = computed(() => !!usePage().props.activeAccount?.readonly)
 
 const tabs = [
+  {
+    // (Its id is still 'assets' from when it was the Assets tab, so the
+    // setup marks saved in browsers still apply.)
+    id: 'assets',
+    label: 'Debit and Credit Accounts',
+    component: markRaw(DebitCreditAccounts)
+  },
   {
     id: 'upcomingIncome',
     label: 'Income',
@@ -74,19 +81,14 @@ const tabs = [
     component: markRaw(Current)
   },
   {
+    id: 'mortgage',
+    label: 'Mortgage',
+    component: markRaw(Mortgage)
+  },
+  {
     id: 'history',
     label: 'History',
     component: markRaw(History)
-  },
-  {
-    id: 'assets',
-    label: 'Assets',
-    component: markRaw(Assets)
-  },
-  {
-    id: 'debts',
-    label: 'Debts',
-    component: markRaw(Debts)
   },
   {
     id: 'settings',
@@ -109,15 +111,19 @@ const savedTabKey = `activeTabId:${user.value?.id ?? ''}:${usePage().props.activ
 const savedTab = [...tabs, accountsTab]
   .find(tab => tab.id === sessionStorage.getItem(savedTabKey))
 
-const activeTab = ref(savedTab ?? (hasNoIncome ? tabs[0] : tabs[3]))
+const tabById = id => tabs.find(tab => tab.id === id)
+const activeTab = ref(savedTab ?? tabById(hasNoIncome ? 'upcomingIncome' : 'current'))
 
 watch(activeTab, tab => sessionStorage.setItem(savedTabKey, tab.id))
 
 // ---- Setting up a new account ----
 // Income, Bills, Budget and Current are highlighted until they're set up:
-//  - Income / Bills: once it has data and the user has gone to another tab.
+//  - Income / Bills / Debit and Credit Accounts: once it has data (for
+//    accounts, a debit or a credit account) and the user has gone to
+//    another tab.
 //  - Budget (optional): the same, or once setup is finished.
-//  - Current: 3 seconds after it's first opened.
+//  - Current: 3 seconds after it's opened while Income and Bills both
+//    have data.
 // Setup is finished (and the header's welcome goes away) once Income and
 // Bills both have data and Current is opened.
 // What's been done is remembered in this browser, per account.
@@ -125,12 +131,22 @@ const page = usePage()
 const hasData = computed(() => ({
   upcomingIncome: (page.props.plannedIncomes ?? []).length > 0,
   upcomingFixedExpenses: (page.props.plannedFixedExpenses ?? []).length > 0,
-  upcomingBudget: ['Weekly', 'Monthly', 'Quarterly', 'Yearly', 'OneTime']
-    .some(f => (page.props['plannedBudgets' + f] ?? []).length > 0),
+  upcomingBudget: (page.props.plannedBudgets ?? []).length > 0,
+  // Debit and Credit Accounts: either kind counts.
+  assets: (page.props.debitAccounts ?? []).length + (page.props.creditAccounts ?? []).length > 0,
 }))
 
 const setupKey = `setupDone:${page.props.activeAccount?.id ?? ''}`
 const visited = ref(JSON.parse(localStorage.getItem(setupKey) ?? '{}'))
+
+// Debit and Credit Accounts only gets a sun on a new account: one with no income and
+// no bills the first time it's opened in this browser. Either way, that's
+// recorded, so an existing account doesn't get the sun later.
+if (!('assets' in visited.value)) {
+  const isNew = !hasData.value.upcomingIncome && !hasData.value.upcomingFixedExpenses
+  visited.value = { ...visited.value, assets: !isNew }
+  localStorage.setItem(setupKey, JSON.stringify(visited.value))
+}
 
 function remember(marks) {
   if (JSON.stringify(marks) !== JSON.stringify(visited.value)) {
@@ -141,7 +157,7 @@ function remember(marks) {
 
 watch([activeTab, hasData], () => {
   const marks = { ...visited.value }
-  for (const id of ['upcomingIncome', 'upcomingFixedExpenses', 'upcomingBudget']) {
+  for (const id of ['upcomingIncome', 'upcomingFixedExpenses', 'upcomingBudget', 'assets']) {
     if (hasData.value[id] && activeTab.value.id !== id) marks[id] = true
   }
   if (activeTab.value.id === 'current' && hasData.value.upcomingIncome && hasData.value.upcomingFixedExpenses) {
@@ -149,17 +165,20 @@ watch([activeTab, hasData], () => {
   }
   remember(marks)
 
-  // Current keeps its highlight for 3 seconds after it's first opened.
-  if (activeTab.value.id === 'current' && !visited.value.currentOpened) {
-    setTimeout(() => remember({ ...visited.value, currentOpened: true }), 3000)
+  // Current keeps its sun for 3 seconds once it's open with Income and
+  // Bills both filled in.
+  if (marks.finished && activeTab.value.id === 'current' && !visited.value.currentDone) {
+    setTimeout(() => remember({ ...visited.value, currentDone: true }), 3000)
   }
+
 }, { immediate: true })
 
 const setupDone = computed(() => ({
   upcomingIncome: !!visited.value.upcomingIncome,
   upcomingFixedExpenses: !!visited.value.upcomingFixedExpenses,
   upcomingBudget: !!visited.value.upcomingBudget || !!visited.value.finished,
-  current: !!visited.value.currentOpened,
+  current: !!visited.value.currentDone,
+  assets: !!visited.value.assets,
 }))
 
 const setupFinished = computed(() => !!visited.value.finished)
