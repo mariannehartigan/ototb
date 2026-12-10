@@ -1,0 +1,46 @@
+/* ---- History tab (prototype) ---- */
+/* The Income and Expense dropdowns side by side. */
+.historyPickers {
+    display: flex;
+    align-items: flex-end;
+    gap: 1.5vw;
+    margin: 1vh 0 3vh;
+}
+
+.historyPicker {
+    display: flex;
+    flex-direction: column;
+    width: 16vw;
+}
+
+.historyRow {
+    display: grid;
+    grid-template-columns:
+        7vw     /* Date */
+        12vw    /* Description */
+        7vw     /* Amount */
+        4vw     /* Paid */
+        8vw     /* From account */
+        13vw    /* Paid from income */
+        14vw;   /* Notes */
+    column-gap: 1vw;
+}
+
+.historyRow.historyIncomeRow {
+    grid-template-columns: 7vw 12vw 7vw 7vw 5vw 4vw;
+}
+
+.historyAmount {
+    text-align: right;
+}
+
+.historyTotal,
+.historyEmpty {
+    margin-top: 2vh;
+    color: #558B2F;
+}
+
+/* Plain text (not inputs), so indent it like the headings. */
+.historyRow.incomeTableRow > div {
+    padding-left: calc(0.4vw + 1px);
+}

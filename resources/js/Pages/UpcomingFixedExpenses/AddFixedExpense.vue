@@ -120,6 +120,16 @@
             >
         </div>
 
+        <!-- Mortgage (set on the bill, not on a future change) -->
+        <div class="upcomingFixedExpenseMortgageCol">
+            <label v-if="labelled" class="addIncomeLabel">Mortgage?</label>
+            <input
+                v-if="!isFutureChange"
+                v-model="billForm.isMortgage"
+                type="checkbox"
+            >
+        </div>
+
         <!-- Notes -->
         <div class="upcomingFixedExpenseNotesCol">
             <label v-if="labelled" class="addIncomeLabel">Notes <span class="addIncomeOptional">(optional)</span></label>
@@ -180,6 +190,8 @@ const billForm = useForm({
   effectiveDate: '',
   // Ticked only for bills that are tithes themselves (e.g. a church donation).
   tithe: false,
+  // Ticked for the bill that is the mortgage payment.
+  isMortgage: false,
   notes: '',
 })
 

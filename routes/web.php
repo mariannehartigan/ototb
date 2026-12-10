@@ -19,6 +19,7 @@ use App\Http\Controllers\PlannedBudgetDetailController;
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\ActiveAccountController;
 use App\Http\Controllers\ReceiptController;
+use App\Http\Controllers\MortgageController;
 use App\Http\Middleware\EnsureAccountIsEditable;
 
 Route::get('/', [HomeController::class, 'index']);
@@ -57,4 +58,5 @@ Route::middleware(EnsureAccountIsEditable::class)->group(function () {
     Route::resource('/budgetbalance', BudgetBalanceController::class)->only(['update']);
     Route::resource('/account', AccountController::class)->only(['store', 'update']);
     Route::resource('/receipt', ReceiptController::class)->only(['store']);
+    Route::resource('/mortgage', MortgageController::class)->only(['store', 'update']);
 });

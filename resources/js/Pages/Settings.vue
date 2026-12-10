@@ -1,12 +1,4 @@
 <template>
-    Day of week budget renews
-    <br />
-    Budget: <br />
-    - biweekly (if income is mostly biweekly or weekly)<br />
-    - averaged (if income is mostly monthly)<br />
-    - weighted average of both (if income is both biweekly,or weekly, AND monthly)
-    <br />
-
     <form v-if="setting" class="splitExpenses" @change="update" @submit.prevent="update">
       <label>
         <input v-model="form.tithe" type="checkbox" />
@@ -37,11 +29,18 @@
       <div v-if="form.errors.split_expenses_minimum" class="error">
         {{ form.errors.split_expenses_minimum }}
       </div>
+
+      <div class="settingLine">
+        <label>
+          <input v-model="form.show_mortgage" type="checkbox" />
+          Show Mortgage tab
+        </label>
+      </div>
     </form>
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import { useForm, usePage } from '@inertiajs/vue3'
 
 const setting = computed(() => usePage().props.settings?.[0])
@@ -53,6 +52,13 @@ const form = useForm({
   tithe: Boolean(setting.value?.tithe),
   split_expenses: Boolean(setting.value?.split_expenses),
   split_expenses_minimum: minimum > 0 ? minimum : '',
+  show_mortgage: Boolean(setting.value?.show_mortgage),
+})
+
+// Show or hide the Mortgage tab straight away, without waiting for the
+// server (which saves it too).
+watch(() => form.show_mortgage, value => {
+  if (setting.value) setting.value.show_mortgage = value
 })
 
 const update = () => {
@@ -79,6 +85,10 @@ const update = () => {
 .minimum input {
   margin-left: 0.5rem;
   width: 7rem;
+}
+
+.settingLine {
+  margin-top: 0.75rem;
 }
 
 .error {

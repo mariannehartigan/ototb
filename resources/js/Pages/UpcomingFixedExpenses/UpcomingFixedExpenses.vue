@@ -14,6 +14,7 @@
         <div class="upcomingFixedExpenseAssignedToIncomeCol">Assigned to Income</div>
         <div class="upcomingFixedExpenseEndDateCol">End Date (if known)</div>
         <div class="upcomingFixedExpenseTitheCol">Tithe</div>
+        <div class="upcomingFixedExpenseMortgageCol">Mortgage</div>
         <div class="upcomingFixedExpenseNotesCol">Notes</div>
         <div class="upcomingFixedExpenseAddCol"></div>
       </div>

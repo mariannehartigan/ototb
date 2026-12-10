@@ -1,19 +1,20 @@
 /* Same look as the Income page (upcoming-income.css has the shared table and
-   add-box styles). The columns add up to about 77vw so they fit beside the tabs. */
+   add-box styles). The columns add up to about 79vw so they fit beside the tabs. */
 .upcomingFixedExpenseRow {
     display: grid;
     grid-template-columns:
-        10vw    /* Description (and a future change's takes-effect date) */
+        9.5vw   /* Description (and a future change's takes-effect date) */
         7vw     /* Frequency */
         5.5vw   /* Amount */
-        12vw    /* Due */
+        10.5vw  /* Due */
         7vw     /* From Account */
-        8.5vw   /* Assigned to Income */
-        8.5vw   /* End Date */
+        8vw     /* Assigned to Income */
+        8vw     /* End Date */
         3.5vw   /* Tithe */
-        7vw     /* Notes */
+        5vw     /* Mortgage */
+        6.5vw   /* Notes */
         3vw;    /* Add */
-    column-gap: 0.6vw;
+    column-gap: 0.5vw;
     align-items: start;
 }
 
@@ -133,6 +134,7 @@
     max-width: 100%;
 }
 
+.upcomingFixedExpenseMortgageCol input,
 .upcomingFixedExpenseTitheCol input {
     width: auto;
 }

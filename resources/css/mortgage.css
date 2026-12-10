@@ -1,0 +1,59 @@
+/* ---- Mortgage tab: one line per mortgage, like the Bills table ---- */
+.mortgageRow {
+    display: grid;
+    grid-template-columns:
+        9vw     /* Description */
+        6.5vw   /* Frequency */
+        5.5vw   /* Amount */
+        9vw     /* Due */
+        7.5vw   /* Notes */
+        7vw     /* Current amount owing */
+        4.5vw   /* Interest rate */
+        5vw     /* Amortization period */
+        2vw     /* OR */
+        9.5vw   /* Amortization date */
+        3.5vw;  /* Add */
+    column-gap: 0.5vw;
+    align-items: center;
+}
+
+.mortgageRow input,
+.mortgageRow select {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.mortgageRow .dp--main {
+    display: block;
+    width: 100%;
+}
+
+.mortgageRow.upcomingIncomeHeading {
+    align-items: end;
+}
+
+/* The add line under the mortgages. */
+.mortgageRow.mortgageAddRow {
+    margin-top: 2vh;
+    padding: 2vh 0;
+    background-color: #F1F8E9;
+    border-radius: 0.6vw;
+}
+
+/* "or" between the amortization period and date. */
+.mortgageOr {
+    text-align: center;
+    color: #558B2F;
+    font-weight: bold;
+}
+
+.mortgageError {
+    grid-column: 1 / -1;
+    margin: 1vh 0 0;
+}
+
+/* Line the add row's text up with the text in the rows above. */
+.mortgageAddRow input[type=text]:not(.dp--input),
+.mortgageAddRow select {
+    padding-left: 0.4vw;
+}

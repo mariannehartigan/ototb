@@ -12,7 +12,7 @@
 
     <div class="column1 tabs">
       <button v-if="user"
-        v-for="tab in tabs"
+        v-for="tab in visibleTabs"
         :key="tab.id"
         @click="activeTab = tab"
         :class="{ active: activeTab.id === tab.id, setupStep: tab.id in setupDone, setupTab: tab.id in setupDone && !setupDone[tab.id] }"
@@ -97,6 +97,10 @@ const tabs = [
   },
 ]
 
+// The Mortgage tab only shows if it's turned on in Settings.
+const showMortgage = computed(() => !!usePage().props.settings?.[0]?.show_mortgage)
+const visibleTabs = computed(() => tabs.filter(tab => tab.id !== 'mortgage' || showMortgage.value))
+
 // Not in the side tabs either: opened from "Accounts" in the account menu.
 const accountsTab = { id: 'accounts', label: 'Accounts', component: markRaw(Accounts) }
 
@@ -108,7 +112,7 @@ const hasNoIncome = (usePage().props.plannedIncomes ?? []).length === 0
 // It's remembered per user and account, so signing up or logging in as
 // someone else (in the same browser tab) doesn't reopen the last tab.
 const savedTabKey = `activeTabId:${user.value?.id ?? ''}:${usePage().props.activeAccount?.id ?? ''}`
-const savedTab = [...tabs, accountsTab]
+const savedTab = [...visibleTabs.value, accountsTab]
   .find(tab => tab.id === sessionStorage.getItem(savedTabKey))
 
 const tabById = id => tabs.find(tab => tab.id === id)

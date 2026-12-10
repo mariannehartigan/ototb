@@ -48,18 +48,23 @@ class PlannedFixedExpenseController extends Controller
             // beginning of this month unless dates are sent.
             $startDate = $request->startDate ?: now()->startOfMonth()->toDateString();
             $effectiveDate = $request->effectiveDate ?: $startDate;
+
+            // The bill's own fields.
+            $billFields = [
+                'description' => $request->description,
+                'start_date' => $startDate,
+                'end_date' => $request->endDate,
+                'notes' => $request->notes,
+                'tithe' => (bool) $request->tithe, // tithe is on the bill, not its details
+                'is_mortgage' => (bool) $request->isMortgage,
+                'account_id' => activeAccountId(),
+            ];
+
             if ($request->frequency === 'monthly') {
 
                 foreach ($request->monthlyPays as $pay) {
 
-                    $plannedExpense = PlannedExpense::create([
-                        'description' => $request->description,
-                        'start_date' => $startDate,
-                        'end_date' => $request->endDate,
-                        'notes' => $request->notes,
-                        'tithe' => (bool) $request->tithe, // tithe is on the bill, not its details
-                        'account_id' => activeAccountId(),
-                    ]);
+                    $plannedExpense = PlannedExpense::create($billFields);
 
                     PlannedExpenseDetail::create([
                         'planned_expense_id' => $plannedExpense->id,
@@ -77,14 +82,7 @@ class PlannedFixedExpenseController extends Controller
 
             } else {
 
-                $plannedExpense = PlannedExpense::create([
-                    'description' => $request->description,
-                    'start_date' => $startDate,
-                    'end_date' => $request->endDate,
-                    'notes' => $request->notes,
-                    'tithe' => (bool) $request->tithe, // tithe is on the bill, not its details
-                    'account_id' => activeAccountId(),
-                ]);
+                $plannedExpense = PlannedExpense::create($billFields);
 
                 PlannedExpenseDetail::create([
                     'planned_expense_id' => $plannedExpense->id,
@@ -131,6 +129,7 @@ public function update(Request $request, PlannedExpense $plannedfixedexpense)
         'start_date' => $request->startDate ?: $plannedfixedexpense->start_date,
         'end_date' => $request->endDate ?: null,
         'tithe' => (bool) $request->tithe,
+        'is_mortgage' => (bool) $request->isMortgage,
         'notes' => $request->notes,
     ]);
 

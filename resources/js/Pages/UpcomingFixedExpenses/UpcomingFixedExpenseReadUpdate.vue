@@ -123,7 +123,7 @@
                     placeholder="none"
                     model-type="yyyy-MM-dd"
                     :time-config="{ enableTimePicker: false }"
-                    :formats="{ input: 'MMMM d, yyyy' }"
+                    :formats="{ input: 'MMM d, yyyy' }"
                     @update:model-value="updateBill"
                 />
             </div>
@@ -133,6 +133,16 @@
                 <input
                     v-if="!row.future"
                     v-model="billForm.tithe"
+                    type="checkbox"
+                    @change="updateBill"
+                />
+            </div>
+
+            <!-- Mortgage (set on the bill, so only on its first row) -->
+            <div class="upcomingFixedExpenseMortgageCol">
+                <input
+                    v-if="!row.future"
+                    v-model="billForm.isMortgage"
                     type="checkbox"
                     @change="updateBill"
                 />
@@ -170,7 +180,7 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { router, useForm, usePage } from '@inertiajs/vue3'
 import AddFixedExpense from './AddFixedExpense.vue'
 import FrequencyDropdown from '../Components/FrequencyDropdown.vue'
@@ -278,7 +288,14 @@ const billForm = useForm({
   startDate: props.plannedFixedExpense.start_date,
   endDate: props.plannedFixedExpense.end_date,
   tithe: Boolean(props.plannedFixedExpense.tithe),
+  isMortgage: Boolean(props.plannedFixedExpense.is_mortgage),
   notes: props.plannedFixedExpense.notes,
+})
+
+// Marking another bill as the mortgage unmarks this one on the server, so
+// follow what it sends back.
+watch(() => props.plannedFixedExpense.is_mortgage, value => {
+  billForm.isMortgage = Boolean(value)
 })
 
 const updateBill = () => {

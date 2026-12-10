@@ -8,9 +8,15 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class PlannedExpense extends Model
 {
-    protected $fillable = ['description', 'start_date', 'end_date', 'tithe', 'notes', 'account_id'];
+    // amount_owing, interest_rate and amortization_years are only filled in
+    // for bills marked is_mortgage (from the Mortgage tab). A mortgage's
+    // amortization date is its end_date.
+    protected $fillable = [
+        'description', 'start_date', 'end_date', 'tithe', 'is_mortgage', 'notes', 'account_id',
+        'amount_owing', 'interest_rate', 'amortization_years',
+    ];
 
-    protected $casts = ['tithe' => 'boolean',];    
+    protected $casts = ['tithe' => 'boolean', 'is_mortgage' => 'boolean'];
 
     public function plannedExpenseDetails(): HasMany {
         return $this->hasMany(\App\Models\PlannedExpenseDetail::class)

@@ -415,6 +415,7 @@ class DatabaseSeeder extends Seeder
                 'start_date'    => '2026-01-01',
                 'end_date'      => '2029-08-01',
                 'tithe'         => $tithe,
+                'is_mortgage'   => $description === 'Mortgage',
                 'notes'         => 'notes',
                 'account_id'       => 1,
             ]);

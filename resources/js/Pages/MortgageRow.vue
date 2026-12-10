@@ -1,0 +1,169 @@
+<template>
+  <!-- One mortgage on one line. An existing one saves as soon as a box is
+       changed; the add row (no mortgage given) saves with its Add button. -->
+  <div class="mortgageRow" :class="isNew ? 'mortgageAddRow' : 'incomeTableRow'">
+    <div>
+      <input type="text" v-model="form.description" :placeholder="isNew ? 'e.g. Mortgage' : ''" @change="changed">
+    </div>
+
+    <div>
+      <FrequencyDropdown v-model="form.frequency" :placeholder="isNew ? '--select--' : ''" @update:model-value="changed" />
+    </div>
+
+    <div>
+      <input type="text" v-model="form.amount" :placeholder="isNew ? 'amount' : ''" @change="changed">
+    </div>
+
+    <div>
+      <DayOfWeekDropdown v-if="form.frequency === 'weekly'" v-model="form.dayOfWeekForWeeklyBiweekly" @update:model-value="changed" />
+      <DayOfMonthDropdown v-else-if="form.frequency === 'monthly'" v-model="form.dayDueForMonthly" @update:model-value="changed" />
+      <VueDatePicker
+        v-else-if="form.frequency"
+        auto-apply
+        v-model="form.dueDateForBiweeklyQuarterlyYearlyOnetime"
+        model-type="yyyy-MM-dd"
+        :time-config="{ enableTimePicker: false }"
+        :formats="{ input: 'MMM d, yyyy' }"
+        @update:model-value="changed"
+      />
+    </div>
+
+    <div>
+      <input type="text" v-model="form.notes" @change="changed">
+    </div>
+
+    <div>
+      <input type="text" v-model="form.amountOwing" placeholder="0.00" @change="changed">
+    </div>
+
+    <div>
+      <input type="text" v-model="form.interestRate" placeholder="e.g. 4.25" @change="changed">
+    </div>
+
+    <!-- The amortization is a period OR a date: filling in one clears the other. -->
+    <div>
+      <input
+        type="text"
+        v-model="form.amortizationYears"
+        placeholder="e.g. 20"
+        @input="form.amortizationYears && (form.amortizationDate = '')"
+        @change="changed"
+      >
+    </div>
+
+    <div class="mortgageOr">or</div>
+
+    <div>
+      <!-- With a period, the date box shows the end date worked out from it. -->
+      <VueDatePicker
+        auto-apply
+        v-model="form.amortizationDate"
+        :placeholder="calculatedEnd"
+        model-type="yyyy-MM-dd"
+        :time-config="{ enableTimePicker: false }"
+        :formats="{ input: 'MMM d, yyyy' }"
+        @update:model-value="value => { if (value) form.amortizationYears = ''; changed() }"
+      />
+    </div>
+
+    <div>
+      <button v-if="isNew" type="button" class="addIncomeButton" @click="save">Add</button>
+    </div>
+
+    <div v-if="formError" class="mortgageError addIncomeError">{{ formError }}</div>
+  </div>
+</template>
+
+<script setup>
+import { computed, ref } from 'vue'
+import { useForm } from '@inertiajs/vue3'
+import DayOfWeekDropdown from './Components/DayOfWeekDropdown.vue'
+import DayOfMonthDropdown from './Components/DayOfMonthDropdown.vue'
+import FrequencyDropdown from './Components/FrequencyDropdown.vue'
+
+const props = defineProps({
+  // A planned_expenses row marked is_mortgage, or none for the add row.
+  mortgage: { type: Object, default: null },
+})
+
+const isNew = !props.mortgage
+
+// The payment in effect now (or its first one).
+const payment = props.mortgage?.current_details?.[0] ?? props.mortgage?.planned_expense_details?.[0] ?? {}
+
+// Show stored numbers without trailing zeros (4.250 → 4.25), blank if none.
+const plain = value => (value == null || value === '' ? '' : String(Number(value)))
+const money = value => (value == null || value === '' ? '' : Number(value).toFixed(2))
+const day = value => String(value ?? '').slice(0, 10)
+
+const form = useForm({
+  description: props.mortgage?.description ?? '',
+  frequency: payment.frequency ?? '',
+  amount: money(payment.amount),
+  dayOfWeekForWeeklyBiweekly: payment.day_of_week_for_weekly_biweekly ?? '',
+  dayDueForMonthly: payment.day_due_for_monthly == null ? '' : String(payment.day_due_for_monthly),
+  dueDateForBiweeklyQuarterlyYearlyOnetime: day(payment.due_date_for_biweekly_quarterly_yearly_onetime),
+  notes: props.mortgage?.notes ?? '',
+  amountOwing: money(props.mortgage?.amount_owing),
+  interestRate: plain(props.mortgage?.interest_rate),
+  amortizationYears: plain(props.mortgage?.amortization_years),
+  // A period's end date is worked out, so only a date given directly shows here.
+  amortizationDate: props.mortgage?.amortization_years ? '' : day(props.mortgage?.end_date),
+})
+
+// The end date worked out from the period (e.g. "Mar 30, 2046"), greyed in the date box.
+const calculatedEnd = computed(() => {
+  const end = props.mortgage?.end_date
+  if (!form.amortizationYears || !end || !props.mortgage?.amortization_years) return ''
+  return new Date(day(end) + 'T00:00:00').toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' })
+})
+
+const formError = ref('')
+
+function missingField(f) {
+  if (!f.description) return 'Enter a description.'
+  if (!f.frequency) return 'Choose the frequency.'
+  if (f.amount === '') return 'Enter the amount.'
+  if (f.frequency === 'weekly' && !f.dayOfWeekForWeeklyBiweekly) return 'Choose the day due.'
+  if (f.frequency === 'monthly' && !f.dayDueForMonthly) return 'Choose the day of the month.'
+  if (['biweekly', 'quarterly', 'yearly', 'onetime'].includes(f.frequency) && !f.dueDateForBiweeklyQuarterlyYearlyOnetime) return 'Choose a due date.'
+  return ''
+}
+
+// "$1,234" → "1234", "4.25%" → "4.25".
+const number = value => String(value ?? '').replace(/[$,\s%]/g, '')
+
+// An existing mortgage saves on every change, once its payment is complete.
+function changed() {
+  if (!isNew) save()
+}
+
+function save() {
+  const data = {
+    ...form.data(),
+    amount: number(form.amount),
+    amountOwing: number(form.amountOwing) || null,
+    interestRate: number(form.interestRate) || null,
+    amortizationYears: number(form.amortizationYears) || null,
+    amortizationDate: form.amortizationDate || null,
+  }
+
+  formError.value = missingField(data)
+  if (formError.value) return
+
+  const options = {
+    preserveScroll: true,
+    onSuccess: () => {
+      formError.value = ''
+      if (isNew) form.reset()
+    },
+    onError: errors => { formError.value = Object.values(errors)[0] ?? '' },
+  }
+
+  if (isNew) {
+    form.transform(() => data).post('/mortgage', options)
+  } else {
+    form.transform(() => data).put('/mortgage/' + props.mortgage.id, options)
+  }
+}
+</script>

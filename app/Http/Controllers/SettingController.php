@@ -17,6 +17,7 @@ class SettingController extends Controller
             'tithe' => ['required', 'boolean'],
             'split_expenses' => ['required', 'boolean'],
             'split_expenses_minimum' => ['nullable', 'numeric', 'min:0'],
+            'show_mortgage' => ['sometimes', 'boolean'],
         ]);
 
         $setting->update([
@@ -24,6 +25,7 @@ class SettingController extends Controller
             'split_expenses' => $validated['split_expenses'],
             // Blank means no minimum.
             'split_expenses_minimum' => $validated['split_expenses_minimum'] ?? 0,
+            'show_mortgage' => $validated['show_mortgage'] ?? $setting->show_mortgage,
         ]);
 
         // Tithes and splitting both change the plan's expenses, so re-run the plan.
