@@ -17,3 +17,6 @@ yarn-error.log
 /.fleet
 /.idea
 /.vscode
+
+# Server login for deploy.ps1 (kept out of the public repo)
+/.deploy-server
