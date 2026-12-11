@@ -45,6 +45,7 @@ import Budget from './UpcomingBudget/UpcomingBudgets.vue'
 import Current from './Current/CurrentTab.vue'
 import Mortgage from './Mortgage.vue'
 import History from './History.vue'
+import Trends from './Trends.vue'
 import DebitCreditAccounts from './DebitCreditAccounts/DebitCreditAccounts.vue'
 import Settings from './Settings.vue'
 import Accounts from './Accounts.vue'
@@ -52,14 +53,10 @@ import Accounts from './Accounts.vue'
 const user = computed(() => usePage().props.user)
 const readonly = computed(() => !!usePage().props.activeAccount?.readonly)
 
+// (Some ids are from older tab names — 'assets' was Assets, 'current' was
+// Current — and are kept so the open tab and setup marks saved in browsers
+// still apply.)
 const tabs = [
-  {
-    // (Its id is still 'assets' from when it was the Assets tab, so the
-    // setup marks saved in browsers still apply.)
-    id: 'assets',
-    label: 'Debit and Credit Accounts',
-    component: markRaw(DebitCreditAccounts)
-  },
   {
     id: 'upcomingIncome',
     label: 'Income',
@@ -76,14 +73,25 @@ const tabs = [
     component: markRaw(Budget)
   },
   {
+    // Debit and credit accounts.
+    id: 'assets',
+    label: 'Accounts',
+    component: markRaw(DebitCreditAccounts)
+  },
+  {
     id: 'current',
-    label: 'Current',
+    label: 'Plan',
     component: markRaw(Current)
   },
   {
     id: 'mortgage',
     label: 'Mortgage',
     component: markRaw(Mortgage)
+  },
+  {
+    id: 'trends',
+    label: 'Trends',
+    component: markRaw(Trends)
   },
   {
     id: 'history',
@@ -108,7 +116,7 @@ const hasNoIncome = (usePage().props.plannedIncomes ?? []).length === 0
 
 // The open tab is remembered for this browser tab, so a refresh comes back
 // to it. Otherwise: Income if there's no income yet (e.g. a new user),
-// else Current.
+// else Plan.
 // It's remembered per user and account, so signing up or logging in as
 // someone else (in the same browser tab) doesn't reopen the last tab.
 const savedTabKey = `activeTabId:${user.value?.id ?? ''}:${usePage().props.activeAccount?.id ?? ''}`
@@ -121,29 +129,29 @@ const activeTab = ref(savedTab ?? tabById(hasNoIncome ? 'upcomingIncome' : 'curr
 watch(activeTab, tab => sessionStorage.setItem(savedTabKey, tab.id))
 
 // ---- Setting up a new account ----
-// Income, Bills, Budget and Current are highlighted until they're set up:
-//  - Income / Bills / Debit and Credit Accounts: once it has data (for
+// Income, Bills, Budget, Accounts and Plan are highlighted until they're set up:
+//  - Income / Bills / Accounts: once it has data (for
 //    accounts, a debit or a credit account) and the user has gone to
 //    another tab.
 //  - Budget (optional): the same, or once setup is finished.
-//  - Current: 3 seconds after it's opened while Income and Bills both
+//  - Plan: 3 seconds after it's opened while Income and Bills both
 //    have data.
 // Setup is finished (and the header's welcome goes away) once Income and
-// Bills both have data and Current is opened.
+// Bills both have data and Plan is opened.
 // What's been done is remembered in this browser, per account.
 const page = usePage()
 const hasData = computed(() => ({
   upcomingIncome: (page.props.plannedIncomes ?? []).length > 0,
   upcomingFixedExpenses: (page.props.plannedFixedExpenses ?? []).length > 0,
   upcomingBudget: (page.props.plannedBudgets ?? []).length > 0,
-  // Debit and Credit Accounts: either kind counts.
+  // Accounts: a debit or a credit account counts.
   assets: (page.props.debitAccounts ?? []).length + (page.props.creditAccounts ?? []).length > 0,
 }))
 
 const setupKey = `setupDone:${page.props.activeAccount?.id ?? ''}`
 const visited = ref(JSON.parse(localStorage.getItem(setupKey) ?? '{}'))
 
-// Debit and Credit Accounts only gets a sun on a new account: one with no income and
+// Accounts only gets a sun on a new account: one with no income and
 // no bills the first time it's opened in this browser. Either way, that's
 // recorded, so an existing account doesn't get the sun later.
 if (!('assets' in visited.value)) {
@@ -169,7 +177,7 @@ watch([activeTab, hasData], () => {
   }
   remember(marks)
 
-  // Current keeps its sun for 3 seconds once it's open with Income and
+  // Plan keeps its sun for 3 seconds once it's open with Income and
   // Bills both filled in.
   if (marks.finished && activeTab.value.id === 'current' && !visited.value.currentDone) {
     setTimeout(() => remember({ ...visited.value, currentDone: true }), 3000)
