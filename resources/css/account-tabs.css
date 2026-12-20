@@ -1,0 +1,129 @@
+/* ---- Account tabs: the row under the header (see AccountTabs.vue) ---- */
+.account-tabs {
+  position: fixed;
+  top: var(--header-height);
+  left: 0;
+  width: 100vw;
+  height: var(--account-tabs-height);
+  padding-left: calc(var(--column1-width) + 0.4vw);
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.4vw;
+  background-color: #DCEDC8;
+  z-index: 5;
+}
+
+.account-tab {
+  height: calc(var(--account-tabs-height) - 0.6vh);
+  padding: 0 1.2vw;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  color: #558B2F;
+  border-radius: 0.4vw 0.4vw 0 0;
+}
+
+.account-tab:hover {
+  background-color: #E8F3DC;
+}
+
+/* The name fills the tab, so the whole tab is clickable. */
+.account-tab-name {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  color: inherit;
+}
+
+/* Cog in the current account's tab: that account's Settings. */
+.account-tab-cog {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.7vw;
+  height: 1.7vw;
+  margin-left: 0.5vw;
+  margin-right: -0.6vw;
+  border-radius: 50%;
+  color: #558B2F;
+}
+
+.account-tab-cog svg {
+  width: 1.1vw;
+  height: 1.1vw;
+  fill: currentColor;
+}
+
+.account-tab-cog:hover,
+.account-tab-cog.active {
+  background-color: #DCEDC8;
+}
+
+/* The account being shown joins the white page below it. */
+.account-tab.active {
+  background-color: #ffffff;
+}
+
+.account-tab-readonly {
+  font-size: 0.85em;
+  color: #8BAA6E;
+}
+
+.account-tab-add {
+  padding: 0 1vw;
+  font-size: 1.3vw;
+  font-weight: bold;
+}
+
+/* ---- New account page ---- */
+.newAccountCard {
+  display: flex;
+  align-items: flex-end;
+  gap: 1.5vw;
+  width: fit-content;
+  margin-top: 1vh;
+  padding: 3vh 1.5vw !important;
+  background-color: #F1F8E9;
+  border-radius: 0.6vw;
+  flex-wrap: wrap;
+}
+
+.newAccountField {
+  display: flex;
+  flex-direction: column;
+  width: 20vw;
+}
+
+.newAccountError {
+  flex-basis: 100%;
+}
+
+.newAccountHint {
+  margin-top: 2vh;
+  color: #558B2F;
+}
+
+.requestAccessTitle {
+  margin-top: 5vh;
+}
+
+/* Read/write or Read only, side by side. */
+.accessRadios {
+  display: flex;
+  gap: 1.2vw;
+  padding-bottom: 0.6vh;
+  white-space: nowrap;
+}
+
+.accessRadios label {
+  display: flex;
+  align-items: center;
+  gap: 0.4vw;
+  cursor: pointer;
+}
+
+.accessRadios input {
+  width: auto !important;
+  margin: 0 !important;
+}

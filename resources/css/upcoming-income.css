@@ -175,6 +175,7 @@
 
 /* reset.css styles text inputs with !important, so these need it too. */
 .addIncomeCard input[type="text"],
+.addIncomeCard input[type="email"],
 .addIncomeCard input.dp--input,
 .addIncomeCard select {
     width: 100%;

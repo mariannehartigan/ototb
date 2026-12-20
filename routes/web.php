@@ -34,8 +34,10 @@ Route::post('/forgotpassword', [ForgotPasswordController::class, 'store'])->name
 Route::get('/resetpassword/{token}', [ResetPasswordController::class, 'create'])->name('password.reset');
 Route::post('/resetpassword', [ResetPasswordController::class, 'store']);
 
-// Switch which account is shown (Account menu).
+// Switch which account is shown (account tabs), or add a new one (the + tab).
+// Adding is allowed even while a read-only account is shown.
 Route::post('/activeaccount', [ActiveAccountController::class, 'update']);
+Route::post('/newaccount', [ActiveAccountController::class, 'store']);
 
 // Everything below changes data, so it is blocked when the active account is read only.
 Route::middleware(EnsureAccountIsEditable::class)->group(function () {

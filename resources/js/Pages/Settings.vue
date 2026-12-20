@@ -1,4 +1,7 @@
 <template>
+  <div class="incomePage">
+    <h2 class="addIncomeTitle">Settings</h2>
+
     <form v-if="setting" class="splitExpenses" @change="update" @submit.prevent="update">
       <label>
         <input v-model="form.tithe" type="checkbox" />
@@ -37,6 +40,7 @@
         </label>
       </div>
     </form>
+  </div>
 </template>
 
 <script setup>

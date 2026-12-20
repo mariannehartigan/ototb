@@ -5,31 +5,37 @@
       <img class="logo" src="../../../public/logo.png" />
     </Link>
   </div>
-  <!-- A new account gets a welcome until it's set up (see Home.vue).
-       It shows for 2 seconds each time the page opens, then fades away. -->
+  <!-- While a new account is being set up (see Home.vue), the steps show
+       here. Each word opens its tab and gets a check once it's done (the
+       same as the sun on the tab going away). Once every step but Budget is
+       done, the line fades away. -->
   <Transition name="header-welcome-fade">
-    <div v-if="user && showWelcome && welcomeVisible" class="header-welcome">
-      Welcome to On Top of the Bills!
+    <div v-if="user && guideVisible" class="header-welcome">
+      <!-- (The {{ ' ' }} keep the spaces around the buttons.) -->
+      <span class="header-guide">
+        Welcome to On Top of the Bills!<br />
+        To get started, start entering{{ ' ' }}
+        <button v-bind="step('upcomingIncome')">income<GuideCheck /></button>,{{ ' ' }}
+        <button v-bind="step('upcomingFixedExpenses')">bills<GuideCheck /></button>
+        {{ ' ' }}and your{{ ' ' }}
+        <button v-bind="step('assets')">accounts<GuideCheck /></button>,
+        maybe add{{ ' ' }}
+        <button v-bind="step('upcomingBudget')">budget<GuideCheck /></button>,
+        then check out the{{ ' ' }}
+        <button v-bind="step('current')">plan<GuideCheck /></button>!
+      </span>
     </div>
   </Transition>
   <div class="links">
     <div v-if="user" class="links-user">
       <div class="account-menu" ref="menu">
-        <!-- The account being shown; click it to switch accounts or log out. -->
+        <!-- The logged-in user; click for Manage Accounts and Log Out. (Switching
+             accounts is in the account tabs under the header.) -->
         <button class="account-menu-toggle" @click="open = !open">
-          {{ activeAccountName }}<span v-if="activeAccountReadonly"> (Read Only)</span> &#9662;
+          {{ user.name }} &#9662;
         </button>
         <div v-if="open" class="account-menu-dropdown">
-          <button
-            v-for="account in accounts"
-            :key="account.id"
-            class="account-menu-item"
-            :class="{ active: activeAccountId === account.id }"
-            @click="selectAccount(account)"
-          >
-            {{ account.description }}<span v-if="account.readonly"> (read only)</span>
-          </button>
-          <button type="button" class="account-menu-item account-menu-divider" @click="openAccounts">Accounts</button>
+          <button type="button" class="account-menu-item" @click="openAccounts">Manage Accounts</button>
           <button type="button" class="account-menu-item" @click="logOut">Log Out</button>
         </div>
       </div>
@@ -43,33 +49,44 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, h, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Link, router, usePage } from '@inertiajs/vue3'
 
 const user = computed(() => usePage().props.user)
 
-// Accounts the logged-in user has access to, and the one whose data is shown.
-const accounts = computed(() => usePage().props.accounts ?? [])
-const activeAccountId = computed(() => usePage().props.activeAccount?.id ?? null)
-// Falls back to the user's name if they have no accounts.
-const activeAccountName = computed(() => usePage().props.activeAccount?.description ?? user.value?.name)
-const activeAccountReadonly = computed(() => !!usePage().props.activeAccount?.readonly)
-
 const open = ref(false)
 const menu = ref(null)
 
-function selectAccount(account) {
-  open.value = false
-  if (account.id === activeAccountId.value) return
-  router.post('/activeaccount', { account_id: account.id })
-}
+// Asks Home.vue to show the New Account page (Manage Accounts), or a tab by id.
+const emit = defineEmits(['open-accounts', 'go'])
+const props = defineProps({
+  // Which setup steps are done, by tab id (see Home.vue).
+  setupDone: { type: Object, default: () => ({}) },
+})
 
-// Asks Home.vue to show the Accounts page.
-const emit = defineEmits(['open-accounts'])
-defineProps({ showWelcome: Boolean })
+// A step in the header's getting-started line: opens its tab, and is
+// marked done once that step is finished.
+const step = id => ({
+  type: 'button',
+  class: ['header-guide-step', { done: !!props.setupDone[id] }],
+  onClick: () => emit('go', id),
+})
 
-const welcomeVisible = ref(true)
-onMounted(() => setTimeout(() => { welcomeVisible.value = false }, 2000))
+// A small check under a finished step (shown by CSS once it's done).
+const GuideCheck = () => h('svg', { class: 'header-guide-check', viewBox: '0 0 16 16', 'aria-hidden': 'true' }, [
+  h('circle', { cx: 8, cy: 8, r: 8 }),
+  h('path', { d: 'M4.5 8.3l2.2 2.2 4.8-4.8' }),
+])
+
+// The line shows until every step except Budget (which is optional) is
+// done, then stays 2.5 seconds so the last check can be seen, and fades away.
+const requiredDone = computed(() =>
+  ['upcomingIncome', 'upcomingFixedExpenses', 'assets', 'current'].every(id => props.setupDone[id])
+)
+const guideVisible = ref(!requiredDone.value)
+watch(requiredDone, done => {
+  if (done) setTimeout(() => { guideVisible.value = false }, 2500)
+})
 
 function openAccounts() {
   open.value = false

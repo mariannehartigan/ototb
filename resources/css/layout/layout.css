@@ -1,7 +1,11 @@
 :root {
-  --header-height: 6vh;
+  --header-height: 7.5vh;
+  /* The row of account tabs under the header. */
+  --account-tabs-height: 4.5vh;
+  /* Where the columns start: below the header and the account tabs. */
+  --top-height: calc(var(--header-height) + var(--account-tabs-height));
   --footer-height: 8vh;
-  --columns-height: calc(100vh - var(--header-height) - var(--footer-height));
+  --columns-height: calc(100vh - var(--top-height) - var(--footer-height));
 
   --column1-width: 10vw;
   --column2-width: calc(100vw - var(--column1-width) - var(--column3-width));
@@ -20,7 +24,7 @@
   background-color: #DCEDC8;
   height: var(--columns-height);
   width: var(--column1-width);
-  top: var(--header-height);
+  top: var(--top-height);
   position: fixed;
 }
 
@@ -28,7 +32,7 @@
   background-color: #ffffff;
   height: var(--columns-height);
   width: var(--column2-width);
-  top: var(--header-height);
+  top: var(--top-height);
   left: var(--column1-width);
   position: fixed;
   overflow-y: auto;
@@ -37,7 +41,7 @@
 .column3 {
   background-color: #DCEDC8;
   height: var(--columns-height);
-  top: var(--header-height);
+  top: var(--top-height);
   width: var(--column3-width);
   right: 0;
   position: fixed;

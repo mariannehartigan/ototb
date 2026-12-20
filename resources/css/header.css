@@ -71,6 +71,9 @@
   justify-content: center;
   color: #558B2F;
   font-size: 1.1vw;
+  line-height: 1.2;
+  padding-bottom: 1.4vh; /* room for the checkmarks under the steps */
+  box-sizing: border-box;
   pointer-events: none; /* clicks pass through to the logo and account menu */
 }
 
@@ -80,4 +83,66 @@
 
 .header-welcome-fade-leave-to {
   opacity: 0;
+}
+
+/* ---- Getting-started line in the header (while a new account is set up) ---- */
+.header-guide {
+  display: block; /* a line of text, not flex items (spaces would be dropped) */
+  font-size: 1vw;
+  color: #33691E;
+  white-space: nowrap;
+  pointer-events: auto; /* the words are clickable (the rest of the bar isn't) */
+}
+
+/* A step: bold and underlined until it's done. */
+.header-guide-step {
+  display: inline-block;
+  position: relative;
+  font-size: inherit;
+  font-weight: bold;
+  color: #558B2F;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+  transition: color 0.4s, font-weight 0.4s;
+}
+
+.header-guide-step:hover {
+  color: #33691E;
+}
+
+/* Done: plain, lighter, with a check underneath. */
+.header-guide-step.done {
+  font-weight: normal;
+  color: #8BAA6E;
+  text-decoration: none;
+}
+
+.header-guide-check {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 0.85vw;
+  height: 0.85vw;
+  margin-top: 0.15vh;
+  transform: translateX(-50%) scale(0);
+  opacity: 0;
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.35s;
+}
+
+.header-guide-check circle {
+  fill: #7CB342;
+}
+
+.header-guide-check path {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.header-guide-step.done .header-guide-check {
+  transform: translateX(-50%) scale(1);
+  opacity: 1;
 }

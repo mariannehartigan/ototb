@@ -147,6 +147,9 @@ $plannedFixedExpenses = PlannedExpense::with('plannedExpenseDetails')
         'id' => activeAccount()->id,
         'description' => activeAccount()->description,
         'readonly' => activeAccountIsReadonly(),
+        // When it was made (seconds), so the browser's set-up progress for
+        // an old account with the same id isn't used for this one.
+        'created' => activeAccount()->created_at?->timestamp,
       ] : null,
     ]);
   }

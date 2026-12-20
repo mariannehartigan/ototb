@@ -26,12 +26,13 @@ function userAccounts()
 }
 
 /**
- * A new account for a user, named after them by default, with default
- * settings (tithe on, weekly budget on Fridays). The user can edit it.
+ * A new account for a user, named after them unless a description is given,
+ * with default settings (tithe on, weekly budget on Fridays). The user can
+ * edit it.
  */
-function createAccountFor(\App\Models\User $user): Account
+function createAccountFor(\App\Models\User $user, ?string $description = null): Account
 {
-    $account = Account::create(['description' => $user->name]);
+    $account = Account::create(['description' => $description ?: $user->name]);
     $account->users()->attach($user->id, ['readonly' => false]);
 
     $setting = \App\Models\Setting::create(['account_id' => $account->id]);
