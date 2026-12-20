@@ -1,6 +1,8 @@
 <template>
-  <div class="incomePage">
-    <h2 class="addIncomeTitle">Settings</h2>
+  <!-- The account's settings, in the dropdown under the cog on its tab
+       (see AccountTabs.vue). Each change saves straight away. -->
+  <div class="settingsMenu">
+    <div class="settingsMenuTitle">Settings for {{ accountName }}</div>
 
     <form v-if="setting" class="splitExpenses" @change="update" @submit.prevent="update">
       <label>
@@ -48,6 +50,7 @@ import { computed, watch } from 'vue'
 import { useForm, usePage } from '@inertiajs/vue3'
 
 const setting = computed(() => usePage().props.settings?.[0])
+const accountName = computed(() => usePage().props.activeAccount?.description ?? 'this account')
 
 // 0 is stored when there is no minimum; show it as blank.
 const minimum = Number(setting.value?.split_expenses_minimum ?? 0)
@@ -71,13 +74,29 @@ const update = () => {
       ...data,
       split_expenses_minimum: data.split_expenses_minimum === '' ? null : data.split_expenses_minimum,
     }))
-    .put(`/setting/${setting.value.id}`, { preserveScroll: true })
+    .put(`/setting/${setting.value.id}`, {
+      preserveScroll: true,
+      // Keep the dropdown open (and what's typed) while it saves.
+      preserveState: true,
+    })
 }
 </script>
 
 <style scoped>
+.settingsMenuTitle {
+  font-weight: bold;
+  color: #33691E;
+}
+
 .splitExpenses {
-  margin-top: 1rem;
+  margin-top: 0.75rem;
+}
+
+.splitExpenses label {
+  display: flex;
+  align-items: center;
+  gap: 0.4vw;
+  cursor: pointer;
 }
 
 .hint {
@@ -87,7 +106,7 @@ const update = () => {
 }
 
 .minimum input {
-  margin-left: 0.5rem;
+  margin-left: 0.2rem;
   width: 7rem;
 }
 

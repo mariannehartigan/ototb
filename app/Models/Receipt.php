@@ -2,12 +2,19 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\LogsChanges;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Receipt extends Model
 {
+    // Changes show on the Change Log tab.
+    use LogsChanges;
+
+    public function changeLogSection(): string { return 'Plan'; }
+    public function changeLogItem(): string { return 'Receipt'; }
+
     protected $fillable = ['account_id', 'receipt_total', 'from_account'];
 
     // The debit or credit account it was paid from.

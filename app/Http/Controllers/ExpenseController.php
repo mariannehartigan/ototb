@@ -24,8 +24,11 @@ class ExpenseController extends Controller
     }
 
     public function reorder(Request $request) {
+      // Saved one by one (not as a bulk update) so a bill moved to another
+      // income shows in the Change Log. (Its position alone isn't logged.)
       foreach ($request->input('expenses') as $expenseData) {
-        Expense::where('id', $expenseData['id'])->update([
+        $expense = Expense::where('account_id', activeAccountId())->find($expenseData['id']);
+        $expense?->update([
           'position' => $expenseData['position'],
           'income_id' => $expenseData['income_id']
           ]);

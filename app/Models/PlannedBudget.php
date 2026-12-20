@@ -2,12 +2,18 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\LogsChanges;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class PlannedBudget extends Model
 {
+    // Changes show on the Change Log tab.
+    use LogsChanges;
+
+    public function changeLogSection(): string { return 'Budget'; }
+
     protected $fillable = ['description', 'end_date', 'is_five_budget_month_savings', 'budget_position', 'tithe', 'notes', 'account_id'];
 
     protected $casts = ['tithe' => 'boolean',];

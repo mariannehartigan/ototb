@@ -6,6 +6,7 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use App\Models\Expense;
+use App\Support\ChangeRecorder;
 
 class MakePlanService
 {
@@ -18,7 +19,13 @@ class MakePlanService
         private InsertExpensesIntoDatabaseService $insertExpensesIntoDatabaseService,
     ) {}
 
+    // Making or re-running the plan writes incomes and expenses by itself, so
+    // none of it goes in the Change Log (only what the user changed does).
     public function makePlan(Carbon $date): void {
+        ChangeRecorder::paused(fn () => $this->makePlanUnrecorded($date));
+    }
+
+    private function makePlanUnrecorded(Carbon $date): void {
         $this->insertIncomesService->insertIncomes($date);
 
         // No income this month (e.g. a new account with nothing entered yet):
@@ -42,6 +49,10 @@ class MakePlanService
     // Re-runs the plan for the current month and every later month that already
     // has a plan (in order, since each month depends on the one before).
     public function rerunPlans(): void {
+        ChangeRecorder::paused(fn () => $this->rerunPlansUnrecorded());
+    }
+
+    private function rerunPlansUnrecorded(): void {
 
         $currentMonth = Carbon::now()->startOfMonth();
 
@@ -65,6 +76,10 @@ class MakePlanService
     // - unpaid expenses are deleted and generated again. Amounts already paid are
     //   taken off what's generated, so a paid expense isn't planned twice.
     public function rerunPlan(Carbon $date): void {
+        ChangeRecorder::paused(fn () => $this->rerunPlanUnrecorded($date));
+    }
+
+    private function rerunPlanUnrecorded(Carbon $date): void {
 
         $monthStart = $date->copy()->startOfMonth();
 

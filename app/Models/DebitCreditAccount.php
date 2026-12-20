@@ -2,11 +2,17 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\LogsChanges;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class DebitCreditAccount extends Model
 {
+    // Changes show on the Change Log tab.
+    use LogsChanges;
+
+    public function changeLogSection(): string { return 'Accounts'; }
+
     // Table: debit_credit_accounts. Linked from account_balances, incomes and
     // planned_incomes by their debit_credit_account_id column.
     protected $fillable = ['description', 'type', 'account_id'];

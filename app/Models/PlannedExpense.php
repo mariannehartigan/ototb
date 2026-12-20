@@ -2,12 +2,19 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\LogsChanges;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class PlannedExpense extends Model
 {
+    // Changes show on the Change Log tab.
+    use LogsChanges;
+
+    // A mortgage is a bill too, but it's changed on the Mortgage tab.
+    public function changeLogSection(): string { return $this->is_mortgage ? 'Mortgage' : 'Bills'; }
+
     // amount_owing, interest_rate and amortization_years are only filled in
     // for bills marked is_mortgage (from the Mortgage tab). A mortgage's
     // amortization date is its end_date.

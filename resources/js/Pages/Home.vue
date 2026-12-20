@@ -16,9 +16,7 @@
 
     <AccountTabs
       :new-account-open="activeTab.id === 'newAccount'"
-      :settings-open="activeTab.id === 'settings'"
       @new-account="openPage(newAccountTab)"
-      @open-settings="openPage(settingsTab)"
       @back="closePage"
     />
 
@@ -36,7 +34,13 @@
       <!-- A disabled fieldset disables every input and button inside it,
            so a read-only account can be viewed but not changed. -->
       <!-- (Adding a new account works even while a read-only one is shown.) -->
-      <fieldset class="account-fieldset" :disabled="readonly && activeTab.id !== 'newAccount'">
+      <!-- While switching accounts (see accountSwitch.js) the page can't be
+           changed for a moment, so nothing is saved to the account before. -->
+      <fieldset
+        class="account-fieldset"
+        :disabled="readonly && activeTab.id !== 'newAccount'"
+        :inert="accountSwitch.pending"
+      >
         <component v-if="user" :is="activeTab.component" @go="goToTab" />
       </fieldset>
     </div>
@@ -58,10 +62,11 @@ import Budget from './UpcomingBudget/UpcomingBudgets.vue'
 import Current from './Current/CurrentTab.vue'
 import Mortgage from './Mortgage.vue'
 import History from './History.vue'
+import ChangeLog from './ChangeLog.vue'
 import DebitCreditAccounts from './DebitCreditAccounts/DebitCreditAccounts.vue'
-import Settings from './Settings.vue'
 import AccountTabs from './AccountTabs/AccountTabs.vue'
 import NewAccount from './AccountTabs/NewAccount.vue'
+import { accountSwitch } from '../accountSwitch.js'
 
 const user = computed(() => usePage().props.user)
 const readonly = computed(() => !!usePage().props.activeAccount?.readonly)
@@ -102,6 +107,11 @@ const tabs = [
     component: markRaw(Mortgage)
   },
   {
+    id: 'changeLog',
+    label: 'Change Log',
+    component: markRaw(ChangeLog)
+  },
+  {
     id: 'history',
     label: 'History',
     component: markRaw(History)
@@ -112,13 +122,11 @@ const tabs = [
 const showMortgage = computed(() => !!usePage().props.settings?.[0]?.show_mortgage)
 const visibleTabs = computed(() => tabs.filter(tab => tab.id !== 'mortgage' || showMortgage.value))
 
-// Pages that aren't side tabs, opened from the account tabs row:
-//  - Settings: the cog in the current account's tab (settings are per account).
-//  - New account: the +, or Manage Accounts in the header menu. Not
-//    remembered on refresh.
-const settingsTab = { id: 'settings', label: 'Settings', component: markRaw(Settings) }
+// A page that isn't a side tab: New account, opened with the + in the account
+// tabs row or Manage Accounts in the header menu. Not remembered on refresh.
+// (Settings are in the dropdown under the cog on the account's tab.)
 const newAccountTab = { id: 'newAccount', label: 'New account', component: markRaw(NewAccount) }
-const pages = [settingsTab.id, newAccountTab.id]
+const pages = [newAccountTab.id]
 let tabBeforePage = null
 
 function openPage(page) {
@@ -130,8 +138,7 @@ function openNewAccount() {
   openPage(newAccountTab)
 }
 
-// Clicking the current account's tab (or the cog again) goes back to the
-// side tab you were on.
+// Clicking the current account's tab goes back to the side tab you were on.
 function closePage() {
   if (pages.includes(activeTab.value.id)) activeTab.value = tabBeforePage ?? tabById('current')
 }
@@ -144,7 +151,7 @@ const hasNoIncome = (usePage().props.plannedIncomes ?? []).length === 0
 // It's remembered per user and account, so signing up or logging in as
 // someone else (in the same browser tab) doesn't reopen the last tab.
 const savedTabKey = `activeTabId:${user.value?.id ?? ''}:${usePage().props.activeAccount?.id ?? ''}`
-const savedTab = [...visibleTabs.value, settingsTab]
+const savedTab = visibleTabs.value
   .find(tab => tab.id === sessionStorage.getItem(savedTabKey))
 
 const tabById = id => tabs.find(tab => tab.id === id)

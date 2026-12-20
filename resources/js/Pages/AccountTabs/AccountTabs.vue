@@ -12,20 +12,31 @@
         {{ account.description }}<span v-if="account.readonly" class="account-tab-readonly"> (read only)</span>
       </button>
 
-      <!-- This account's settings (only on the account being shown). -->
+      <!-- This account's settings, on the account being shown. The other tabs
+           keep a hidden cog so a tab is the same width selected or not.
+           (Read-only accounts have none: their settings can't be changed.) -->
       <button
-        v-if="account.id === activeAccountId && !newAccountOpen"
+        v-if="!account.readonly"
         type="button"
         class="account-tab-cog"
-        :class="{ active: settingsOpen }"
+        :class="{ active: settingsOpen && showsCog(account), 'account-tab-cog-hidden': !showsCog(account) }"
+        :tabindex="showsCog(account) ? 0 : -1"
+        :aria-hidden="!showsCog(account)"
+        :disabled="!showsCog(account)"
         title="Settings for this account"
         aria-label="Settings for this account"
-        @click="settingsOpen ? emit('back') : emit('open-settings')"
+        :aria-expanded="settingsOpen && showsCog(account)"
+        @click="settingsOpen = !settingsOpen"
       >
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M19.14 12.94a7.07 7.07 0 0 0 .06-.94 7.07 7.07 0 0 0-.06-.94l2.03-1.58a.48.48 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.48.41l-.36 2.54a7.03 7.03 0 0 0-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.71 8.87a.48.48 0 0 0 .12.61l2.03 1.58a7.07 7.07 0 0 0-.06.94c0 .32.02.63.06.94l-2.03 1.58a.48.48 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.04.7 1.62.94l.36 2.54c.05.24.25.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54a7.03 7.03 0 0 0 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.48.48 0 0 0-.12-.61l-2.03-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z" />
         </svg>
       </button>
+
+      <!-- The settings, in a dropdown under the cog. -->
+      <div v-if="settingsOpen && showsCog(account)" ref="settingsMenu" class="account-settings-menu">
+        <Settings />
+      </div>
     </div>
 
     <button
@@ -40,29 +51,66 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
-import { router, usePage } from '@inertiajs/vue3'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { usePage } from '@inertiajs/vue3'
+import { preloadAccounts, rememberAccount, switchAccount } from '../../accountSwitch.js'
+import Settings from '../Settings.vue'
 
-defineProps({
+const props = defineProps({
   // The new-account page is open (the + tab is highlighted).
   newAccountOpen: Boolean,
-  // The Settings page is open (the cog is highlighted).
-  settingsOpen: Boolean,
 })
 
-// Asks Home.vue to open the new-account or Settings page, or to go back
-// to the side tab that was open before.
-const emit = defineEmits(['new-account', 'open-settings', 'back'])
+// Asks Home.vue to open the new-account page, or to go back to the side tab
+// that was open before.
+const emit = defineEmits(['new-account', 'back'])
 
-const accounts = computed(() => usePage().props.accounts ?? [])
-const activeAccountId = computed(() => usePage().props.activeAccount?.id ?? null)
+// The settings dropdown under the cog. Clicking anywhere else, or Esc, closes it.
+const settingsOpen = ref(false)
+const settingsMenu = ref(null)
+
+function closeOnOutsideClick(event) {
+  if (!settingsOpen.value) return
+  const menu = Array.isArray(settingsMenu.value) ? settingsMenu.value[0] : settingsMenu.value
+  if (menu?.contains(event.target) || event.target.closest?.('.account-tab-cog')) return
+  settingsOpen.value = false
+}
+
+function closeOnEscape(event) {
+  if (event.key === 'Escape') settingsOpen.value = false
+}
+
+onMounted(() => {
+  document.addEventListener('mousedown', closeOnOutsideClick)
+  document.addEventListener('keydown', closeOnEscape)
+})
+onBeforeUnmount(() => {
+  document.removeEventListener('mousedown', closeOnOutsideClick)
+  document.removeEventListener('keydown', closeOnEscape)
+})
+
+const page = usePage()
+const accounts = computed(() => page.props.accounts ?? [])
+const activeAccountId = computed(() => page.props.activeAccount?.id ?? null)
+const userId = computed(() => page.props.user?.id ?? null)
+
+// Keep each account's data as it's shown, and load the others' ahead, so
+// switching accounts is instant (see accountSwitch.js).
+watch(() => page.props, props => rememberAccount(userId.value, activeAccountId.value, props), { immediate: true })
+onMounted(() => {
+  preloadAccounts(userId.value, accounts.value.map(account => account.id).filter(id => id !== activeAccountId.value))
+})
+
+// The cog is shown on the account being viewed (not while adding a new one).
+function showsCog(account) {
+  return account.id === activeAccountId.value && !props.newAccountOpen
+}
 
 function selectAccount(account) {
   if (account.id === activeAccountId.value) {
     emit('back')
     return
   }
-  // A fresh page for the other account (not the state of this one).
-  router.post('/activeaccount', { account_id: account.id }, { preserveState: false })
+  switchAccount(userId.value, account.id)
 }
 </script>

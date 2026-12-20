@@ -11,6 +11,7 @@ use App\Models\Income;
 use App\Models\Expense;
 use App\Models\BudgetBalance;
 use App\Models\DebitCreditAccount;
+use App\Models\ChangeLog;
 
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
@@ -35,6 +36,27 @@ class HomeController extends Controller
       createAccountFor(Auth::user());
       request()->attributes->remove('activeAccount:' . Auth::id());
     }
+
+    return inertia('Home', $this->pageProps());
+  }
+
+  // One account's page data, as JSON, without switching to it: the account
+  // tabs load the other accounts' data in the background, so switching to one
+  // shows it straight away (see AccountTabs.vue).
+  public function accountData(int $account) {
+    $picked = userAccounts()->firstWhere('id', $account);
+    abort_unless($picked, 403);
+
+    // Everything below (activeAccountId() and so on) is for that account,
+    // for this request only.
+    request()->attributes->set('activeAccount:' . Auth::id(), $picked);
+
+    return response()->json($this->pageProps());
+  }
+
+  // The Home page's data for the active account (making this month's plan
+  // first, if it hasn't been made yet).
+  private function pageProps(): array {
 
     $service = app(MakePlanService::class);
 
@@ -108,7 +130,7 @@ $plannedFixedExpenses = PlannedExpense::with('plannedExpenseDetails')
 
 
     
-    return inertia('Home', [
+    return [
       'settings' => Setting::with('settingChanges')->where('account_id', activeAccountId())->get(),
       'plannedIncomes' => PlannedIncome::with('plannedIncomeDetails')->where('account_id', activeAccountId())->get(),
       'plannedFixedExpenses' => $plannedFixedExpenses,
@@ -142,6 +164,21 @@ $plannedFixedExpenses = PlannedExpense::with('plannedExpenseDetails')
         'description' => $account->description,
         'readonly' => (bool) $account->pivot->readonly,
       ]),
+      // The Change Log tab: the latest changes to this account, newest first.
+      'changeLogs' => ChangeLog::with('user:id,name')
+        ->where('account_id', activeAccountId())
+        ->orderByDesc('id')
+        ->limit(500)
+        ->get()
+        ->map(fn ($log) => [
+          'id' => $log->id,
+          'at' => $log->created_at?->toIso8601String(),
+          'user' => $log->user?->name ?? '(removed user)',
+          'section' => $log->section,
+          'item' => $log->item,
+          'action' => $log->action,
+          'changes' => $log->changes ?? [],
+        ]),
       // The account whose data is shown. Read only: nothing can be changed.
       'activeAccount' => activeAccount() ? [
         'id' => activeAccount()->id,
@@ -151,7 +188,7 @@ $plannedFixedExpenses = PlannedExpense::with('plannedExpenseDetails')
         // an old account with the same id isn't used for this one.
         'created' => activeAccount()->created_at?->timestamp,
       ] : null,
-    ]);
+    ];
   }
 
   // The debit account's balance, and what's left of it after:

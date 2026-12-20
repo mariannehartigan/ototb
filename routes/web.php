@@ -38,6 +38,8 @@ Route::post('/resetpassword', [ResetPasswordController::class, 'store']);
 // Adding is allowed even while a read-only account is shown.
 Route::post('/activeaccount', [ActiveAccountController::class, 'update']);
 Route::post('/newaccount', [ActiveAccountController::class, 'store']);
+// Another account's page data (JSON), loaded ahead so switching to it is instant.
+Route::get('/accountdata/{account}', [HomeController::class, 'accountData'])->whereNumber('account');
 
 // Everything below changes data, so it is blocked when the active account is read only.
 Route::middleware(EnsureAccountIsEditable::class)->group(function () {

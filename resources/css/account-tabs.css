@@ -15,6 +15,7 @@
 }
 
 .account-tab {
+  position: relative; /* the settings dropdown hangs from it */
   height: calc(var(--account-tabs-height) - 0.6vh);
   padding: 0 1.2vw;
   display: flex;
@@ -126,4 +127,26 @@
 .accessRadios input {
   width: auto !important;
   margin: 0 !important;
+}
+
+/* The other tabs' cogs: still taking up their space, so tabs don't change
+   width when one is selected. (Not Tailwind's "hidden", which takes the space away.) */
+.account-tab-cog.account-tab-cog-hidden {
+  visibility: hidden;
+}
+
+/* The settings dropdown under the cog. */
+.account-settings-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-width: 22vw;
+  padding: 1.5vh 1.2vw;
+  white-space: normal;
+  color: #33691E;
+  background-color: #ffffff;
+  border: 1px solid #C5E1A5;
+  border-radius: 0 0.4vw 0.4vw 0.4vw;
+  box-shadow: 0 0.6vh 1.6vh rgba(51, 105, 30, 0.18);
+  z-index: 20;
 }
