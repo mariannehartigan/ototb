@@ -44,3 +44,28 @@
 .historyRow.incomeTableRow > div {
     padding-left: calc(0.4vw + 1px);
 }
+
+/* Download and Download all, at the end of the dropdowns' row. */
+.historyDownloads {
+    display: flex;
+    gap: 0.6vw;
+    margin-left: auto;
+}
+
+.historyDownloads .addIncomeButton:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.historyDownloads .addIncomeButton:disabled:hover {
+    background-color: #DCEDC8;
+}
+
+/* From and To for the downloads. */
+.historyDownloads {
+    align-items: flex-end;
+}
+
+.historyPicker.historyDatePicker {
+    width: 10vw;
+}

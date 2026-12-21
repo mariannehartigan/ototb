@@ -2,7 +2,7 @@
   <!-- Opened with the + in the account tabs. Makes a new account for this
        user and switches to it. -->
   <div class="incomePage">
-    <h2 class="addIncomeTitle">New account</h2>
+    <h2 class="addIncomeTitle">Create new account under this username</h2>
 
     <form class="newAccountCard addIncomeCard" @submit.prevent="create">
       <div class="newAccountField">
@@ -27,7 +27,7 @@
 
     <!-- Letting another user into the account being viewed, by their email.
          Not sent anywhere yet: still needs building. -->
-    <h2 class="addIncomeTitle requestAccessTitle">Permit another user</h2>
+    <h2 class="addIncomeTitle requestAccessTitle">Permit another user to access this account</h2>
 
     <form class="newAccountCard addIncomeCard" @submit.prevent>
       <div class="newAccountField">
@@ -38,6 +38,16 @@
           type="email"
           placeholder="enter email"
         >
+      </div>
+
+      <!-- Only accounts this user can edit: a read-only user can't let others in. -->
+      <div class="newAccountField">
+        <label class="addIncomeLabel" for="permitAccount">Account</label>
+        <select id="permitAccount" v-model="permit.accountId">
+          <option v-for="account in editableAccounts" :key="account.id" :value="account.id">
+            {{ account.description }}
+          </option>
+        </select>
       </div>
 
       <div class="accessRadios">
@@ -74,13 +84,21 @@
 </template>
 
 <script setup>
-import { onMounted, ref } from 'vue'
-import { useForm } from '@inertiajs/vue3'
+import { computed, onMounted, ref } from 'vue'
+import { useForm, usePage } from '@inertiajs/vue3'
 
+const page = usePage()
 const form = useForm({ description: '' })
 const descriptionBox = ref(null)
+
+// The accounts this user has read/write access to.
+const editableAccounts = computed(() => (page.props.accounts ?? []).filter(account => !account.readonly))
+// Starts on the account being viewed, if it's one of them, else the first.
+const activeId = page.props.activeAccount?.id
+const startAccount = editableAccounts.value.find(account => account.id === activeId) ?? editableAccounts.value[0]
+
 // Both start on read only (the safer choice).
-const permit = ref({ email: '', readonly: true })
+const permit = ref({ email: '', accountId: startAccount?.id ?? null, readonly: true })
 const request = ref({ email: '', readonly: true })
 
 onMounted(() => descriptionBox.value?.focus())

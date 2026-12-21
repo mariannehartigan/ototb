@@ -23,6 +23,36 @@
           </optgroup>
         </select>
       </div>
+
+      <!-- Spreadsheets (.xlsx): what's shown here, or every income and expense
+           with entries, each on its own tab. From and To (either can be left
+           blank) limit both to the entries dated in between. -->
+      <div class="historyDownloads">
+        <div class="historyPicker historyDatePicker">
+          <label class="addIncomeLabel">From</label>
+          <VueDatePicker
+            auto-apply
+            v-model="fromDate"
+            model-type="yyyy-MM-dd"
+            placeholder="earliest"
+            :time-config="{ enableTimePicker: false }"
+            :formats="{ input: 'MMM d, yyyy' }"
+          />
+        </div>
+        <div class="historyPicker historyDatePicker">
+          <label class="addIncomeLabel">To</label>
+          <VueDatePicker
+            auto-apply
+            v-model="toDate"
+            model-type="yyyy-MM-dd"
+            placeholder="latest"
+            :time-config="{ enableTimePicker: false }"
+            :formats="{ input: 'MMM d, yyyy' }"
+          />
+        </div>
+        <button type="button" class="addIncomeButton" :disabled="!shownSheet?.rows.length" @click="downloadShown">Download</button>
+        <button type="button" class="addIncomeButton" :disabled="!allSheets.length" @click="downloadAll">Download all</button>
+      </div>
     </div>
 
     <template v-if="selected">
@@ -82,6 +112,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { usePage } from '@inertiajs/vue3'
+import { downloadWorkbook } from '../xlsx.js'
 
 const page = usePage()
 
@@ -124,20 +155,24 @@ const expenseGroups = computed(() => [
 
 const newestFirst = (a, b) => String(b.date).localeCompare(String(a.date)) || b.id - a.id
 
-const incomeRows = computed(() =>
-  incomes.value.filter(i => i.planned_income_id === id.value).sort(newestFirst)
-)
+// The entries for a choice ("income:3", "bill:4", "weekly", ...), newest first.
+function incomeRowsFor(incomeId) {
+  return incomes.value.filter(i => i.planned_income_id === incomeId).sort(newestFirst)
+}
 
-const expenseRows = computed(() => {
+function expenseRowsFor(choiceKind, choiceId) {
   const match = {
-    bill: e => e.planned_expense_id === id.value,
-    budget: e => e.planned_budget_id === id.value,
+    bill: e => e.planned_expense_id === choiceId,
+    budget: e => e.planned_budget_id === choiceId,
     weekly: e => !!e.is_weekly_budget,
     tithe: e => !!e.automatically_generated_tithe,
-  }[kind.value]
+  }[choiceKind]
 
   return match ? expenses.value.filter(match).sort(newestFirst) : []
-})
+}
+
+const incomeRows = computed(() => incomeRowsFor(id.value))
+const expenseRows = computed(() => expenseRowsFor(kind.value, id.value))
 
 const rows = computed(() => (kind.value === 'income' ? incomeRows.value : expenseRows.value))
 const total = computed(() => rows.value.reduce((sum, row) => sum + Number(row.amount || 0), 0))
@@ -146,6 +181,84 @@ const total = computed(() => rows.value.reduce((sum, row) => sum + Number(row.am
 function incomeName(incomeId) {
   const income = incomes.value.find(i => i.id === incomeId)
   return income ? `${income.description}, ${shortDate(income.date)}` : ''
+}
+
+// ---- Downloads ----
+
+const incomeColumns = [
+  { header: 'Date', type: 'date', width: 14 },
+  { header: 'Description', width: 28 },
+  { header: 'Amount', type: 'money', width: 14 },
+]
+
+const expenseColumns = [
+  { header: 'Date', type: 'date', width: 14 },
+  { header: 'Description', width: 28 },
+  { header: 'Amount', type: 'money', width: 14 },
+]
+
+// The download's date range: 'YYYY-MM-DD', or '' for no limit on that side.
+const fromDate = ref('')
+const toDate = ref('')
+
+function inRange(row) {
+  const date = String(row.date ?? '').slice(0, 10)
+  return (!fromDate.value || date >= fromDate.value) && (!toDate.value || date <= toDate.value)
+}
+
+// One spreadsheet tab: date, description and amount, for the entries in the
+// date range; for an income only the paycheques received.
+function sheetFor(choice, name) {
+  const [choiceKind, choiceId] = [choice.split(':')[0], Number(choice.split(':')[1])]
+
+  if (choiceKind === 'income') {
+    return {
+      name,
+      columns: incomeColumns,
+      total: 'Amount',
+      rows: incomeRowsFor(choiceId).filter(i => i.received && inRange(i)).map(i => [i.date, i.description, i.amount]),
+    }
+  }
+
+  return {
+    name,
+    columns: expenseColumns,
+    total: 'Amount',
+    rows: expenseRowsFor(choiceKind, choiceId).filter(inRange).map(e => [e.date, e.description, e.amount]),
+  }
+}
+
+// Every income, then every expense, in the dropdowns' order; ones with no entries left out.
+const allSheets = computed(() =>
+  [...incomeOptions.value, ...expenseGroups.value.flatMap(group => group.items)]
+    .map(item => sheetFor(item.value, item.label))
+    .filter(sheet => sheet.rows.length)
+)
+
+const accountName = computed(() => page.props.activeAccount?.description ?? '')
+// e.g. "History - Mom & Dad - Hydro - Jan 1, 2026 to Dec 31, 2026.xlsx"
+const rangeName = computed(() => {
+  if (!fromDate.value && !toDate.value) return ''
+  if (!toDate.value) return `from ${shortDate(fromDate.value)}`
+  if (!fromDate.value) return `to ${shortDate(toDate.value)}`
+  return `${shortDate(fromDate.value)} to ${shortDate(toDate.value)}`
+})
+const fileName = what => `History - ${[accountName.value, what, rangeName.value].filter(Boolean).join(' - ')}.xlsx`
+
+// What Download saves: the item picked.
+const shownSheet = computed(() => {
+  if (!selected.value) return null
+  const label = [...incomeOptions.value, ...expenseGroups.value.flatMap(group => group.items)]
+    .find(item => item.value === selected.value)?.label ?? 'History'
+  return sheetFor(selected.value, label)
+})
+
+function downloadShown() {
+  downloadWorkbook(fileName(shownSheet.value.name), [shownSheet.value])
+}
+
+function downloadAll() {
+  downloadWorkbook(fileName('All'), allSheets.value)
 }
 
 const money = value => '$' + Number(value ?? 0).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
