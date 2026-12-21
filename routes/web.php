@@ -61,6 +61,8 @@ Route::middleware(EnsureAccountIsEditable::class)->group(function () {
     Route::put('/reorderexpenses', [ExpenseController::class, 'reorder']);
 
     Route::resource('/setting', SettingController::class)->only(['update']);
+    // Rename the account being shown (in its settings).
+    Route::put('/activeaccount/name', [ActiveAccountController::class, 'rename']);
     Route::resource('/plannedbudget', PlannedBudgetController::class)->only(['store', 'update']);
     Route::resource('/plannedbudgetdetail', PlannedBudgetDetailController::class)->only(['update']);
 

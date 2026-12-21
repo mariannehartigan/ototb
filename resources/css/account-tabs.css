@@ -37,30 +37,6 @@
   color: inherit;
 }
 
-/* Cog in the current account's tab: that account's Settings. */
-.account-tab-cog {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.7vw;
-  height: 1.7vw;
-  margin-left: 0.5vw;
-  margin-right: -0.6vw;
-  border-radius: 50%;
-  color: #558B2F;
-}
-
-.account-tab-cog svg {
-  width: 1.1vw;
-  height: 1.1vw;
-  fill: currentColor;
-}
-
-.account-tab-cog:hover,
-.account-tab-cog.active {
-  background-color: #DCEDC8;
-}
-
 /* The account being shown joins the white page below it. */
 .account-tab.active {
   background-color: #ffffff;
@@ -129,13 +105,7 @@
   margin: 0 !important;
 }
 
-/* The other tabs' cogs: still taking up their space, so tabs don't change
-   width when one is selected. (Not Tailwind's "hidden", which takes the space away.) */
-.account-tab-cog.account-tab-cog-hidden {
-  visibility: hidden;
-}
-
-/* The settings dropdown under the cog. */
+/* The settings dropdown under the account being shown. */
 .account-settings-menu {
   position: absolute;
   top: 100%;

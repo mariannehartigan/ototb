@@ -8,33 +8,19 @@
       class="account-tab"
       :class="{ active: account.id === activeAccountId && !newAccountOpen }"
     >
-      <button type="button" class="account-tab-name" @click="selectAccount(account)">
+      <!-- Clicking the account being shown opens (or closes) its settings. -->
+      <button
+        type="button"
+        class="account-tab-name"
+        :title="hasSettings(account) ? 'Click for this account\'s settings' : undefined"
+        :aria-expanded="hasSettings(account) ? settingsOpen : undefined"
+        @click="selectAccount(account)"
+      >
         {{ account.description }}<span v-if="account.readonly" class="account-tab-readonly"> (read only)</span>
       </button>
 
-      <!-- This account's settings, on the account being shown. The other tabs
-           keep a hidden cog so a tab is the same width selected or not.
-           (Read-only accounts have none: their settings can't be changed.) -->
-      <button
-        v-if="!account.readonly"
-        type="button"
-        class="account-tab-cog"
-        :class="{ active: settingsOpen && showsCog(account), 'account-tab-cog-hidden': !showsCog(account) }"
-        :tabindex="showsCog(account) ? 0 : -1"
-        :aria-hidden="!showsCog(account)"
-        :disabled="!showsCog(account)"
-        title="Settings for this account"
-        aria-label="Settings for this account"
-        :aria-expanded="settingsOpen && showsCog(account)"
-        @click="settingsOpen = !settingsOpen"
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M19.14 12.94a7.07 7.07 0 0 0 .06-.94 7.07 7.07 0 0 0-.06-.94l2.03-1.58a.48.48 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.48.41l-.36 2.54a7.03 7.03 0 0 0-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.71 8.87a.48.48 0 0 0 .12.61l2.03 1.58a7.07 7.07 0 0 0-.06.94c0 .32.02.63.06.94l-2.03 1.58a.48.48 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.04.7 1.62.94l.36 2.54c.05.24.25.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54a7.03 7.03 0 0 0 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.48.48 0 0 0-.12-.61l-2.03-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z" />
-        </svg>
-      </button>
-
-      <!-- The settings, in a dropdown under the cog. -->
-      <div v-if="settingsOpen && showsCog(account)" ref="settingsMenu" class="account-settings-menu">
+      <!-- The settings, in a dropdown under the tab. -->
+      <div v-if="settingsOpen && hasSettings(account)" ref="settingsMenu" class="account-settings-menu">
         <Settings />
       </div>
     </div>
@@ -65,14 +51,16 @@ const props = defineProps({
 // that was open before.
 const emit = defineEmits(['new-account', 'back'])
 
-// The settings dropdown under the cog. Clicking anywhere else, or Esc, closes it.
+// The settings dropdown under the account being shown. Clicking anywhere
+// else, or Esc, closes it.
 const settingsOpen = ref(false)
 const settingsMenu = ref(null)
 
 function closeOnOutsideClick(event) {
   if (!settingsOpen.value) return
   const menu = Array.isArray(settingsMenu.value) ? settingsMenu.value[0] : settingsMenu.value
-  if (menu?.contains(event.target) || event.target.closest?.('.account-tab-cog')) return
+  // (The tab itself toggles it, in selectAccount.)
+  if (menu?.contains(event.target) || event.target.closest?.('.account-tab.active')) return
   settingsOpen.value = false
 }
 
@@ -101,16 +89,20 @@ onMounted(() => {
   preloadAccounts(userId.value, accounts.value.map(account => account.id).filter(id => id !== activeAccountId.value))
 })
 
-// The cog is shown on the account being viewed (not while adding a new one).
-function showsCog(account) {
-  return account.id === activeAccountId.value && !props.newAccountOpen
+// The account being viewed has settings to open (not while adding a new
+// account, and not a read-only one: its settings can't be changed).
+function hasSettings(account) {
+  return account.id === activeAccountId.value && !props.newAccountOpen && !account.readonly
 }
 
 function selectAccount(account) {
-  if (account.id === activeAccountId.value) {
-    emit('back')
-    return
+  if (account.id !== activeAccountId.value) {
+    settingsOpen.value = false
+    switchAccount(userId.value, account.id)
+  } else if (props.newAccountOpen) {
+    emit('back') // back to the side tab that was open
+  } else if (hasSettings(account)) {
+    settingsOpen.value = !settingsOpen.value
   }
-  switchAccount(userId.value, account.id)
 }
 </script>

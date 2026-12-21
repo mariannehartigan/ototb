@@ -4,6 +4,19 @@
   <div class="settingsMenu">
     <div class="settingsMenuTitle">Settings for {{ accountName }}</div>
 
+    <!-- Saved on Enter, or on leaving the box. -->
+    <form class="renameAccount" @submit.prevent="rename">
+      <label for="renameAccount">Rename this account</label>
+      <input
+        id="renameAccount"
+        v-model="nameForm.description"
+        type="text"
+        maxlength="255"
+        @change="rename"
+      />
+      <div v-if="nameForm.errors.description" class="error">{{ nameForm.errors.description }}</div>
+    </form>
+
     <form v-if="setting" class="splitExpenses" @change="update" @submit.prevent="update">
       <label>
         <input v-model="form.tithe" type="checkbox" />
@@ -68,6 +81,18 @@ watch(() => form.show_mortgage, value => {
   if (setting.value) setting.value.show_mortgage = value
 })
 
+const nameForm = useForm({ description: accountName.value })
+
+function rename() {
+  const name = nameForm.description.trim()
+  if (name === accountName.value) return
+  nameForm.put('/activeaccount/name', {
+    preserveScroll: true,
+    // Keep the dropdown open while it saves.
+    preserveState: true,
+  })
+}
+
 const update = () => {
   form
     .transform((data) => ({
@@ -86,6 +111,19 @@ const update = () => {
 .settingsMenuTitle {
   font-weight: bold;
   color: #33691E;
+}
+
+.renameAccount {
+  margin-top: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.renameAccount input {
+  padding: 0.3rem 0.4rem;
+  border: 1px solid #C5E1A5;
+  border-radius: 0.3rem;
 }
 
 .splitExpenses {

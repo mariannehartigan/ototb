@@ -44,6 +44,21 @@ class ActiveAccountController extends Controller
         return redirect('/');
     }
 
+    // Renames the account being shown (its settings, under its tab). Only
+    // for someone who can edit it (see routes/web.php).
+    public function rename(Request $request)
+    {
+        $validated = $request->validate([
+            'description' => 'required|string|max:255',
+        ], [
+            'description.required' => 'Enter a name for the account.',
+        ]);
+
+        activeAccount()->update(['description' => trim($validated['description'])]);
+
+        return back();
+    }
+
     public function update(Request $request)
     {
         $validated = $request->validate([
