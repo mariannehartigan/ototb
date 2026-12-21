@@ -32,6 +32,6 @@ class CreateAccountController extends Controller
     Auth::login($user);
 
     // Accepts an account invitation whose link they opened before signing up.
-    return AccountInvitationController::acceptPending($request);
+    return AccountInvitationController::afterSignIn($request);
 	}
 }

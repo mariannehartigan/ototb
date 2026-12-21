@@ -1,9 +1,11 @@
 <template>
-  <!-- On the sign-in and create-account pages: who's inviting them while an
-       invitation link waits for them to sign in, or a message (e.g. the link
-       has expired). -->
-  <div v-if="invitation" class="auth-invitation-note">
-    Sign in or create an account to accept {{ invitation.from }}'s invitation.
+  <!-- On the sign-in and create-account pages, after opening an invitation
+       link: what to do next. Or a message (e.g. the link has expired). -->
+  <div v-if="invitation?.message" class="auth-invitation-note">
+    {{ invitation.message }} Sign in as {{ invitation.email }} to see it.
+  </div>
+  <div v-else-if="invitation" class="auth-invitation-note">
+    Create a login with {{ invitation.email }} to accept {{ invitation.from }}'s invitation.
   </div>
   <div v-else-if="notice" class="auth-invitation-note">{{ notice }}</div>
 </template>

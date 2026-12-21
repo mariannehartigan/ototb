@@ -30,7 +30,7 @@ class LoginController extends Controller
     $request->session()->regenerate();
 
     // Accepts an account invitation whose link they opened before signing in.
-    return AccountInvitationController::acceptPending($request);
+    return AccountInvitationController::afterSignIn($request);
   }
 
   public function destroy(Request $request) {

@@ -26,14 +26,23 @@ class HandleInertiaRequests extends Middleware
         return parent::version($request);
     }
 
-    // Who invited them, while an invitation link waits for them to sign in.
+    // While an invitation link waits for them to sign in or make a login: the
+    // invited email, and who invited them or the access they were given.
     private function pendingInvitation(Request $request): ?array
     {
         if ($request->user() || !$request->hasSession()) {
             return null;
         }
-        $invitation = \App\Models\AccountInvitation::usable($request->session()->get('pending_invitation'));
-        return $invitation ? ['from' => $invitation->inviter?->name ?? 'Someone'] : null;
+        $session = $request->session();
+
+        // Already given access: they only need to sign in to see it.
+        if ($accepted = $session->get('accepted_invitation')) {
+            return ['email' => $session->get('invitation_email'), 'message' => $accepted['message']];
+        }
+
+        // Waiting for them to make a login with the invited email.
+        $invitation = \App\Models\AccountInvitation::usable($session->get('pending_invitation'));
+        return $invitation ? ['email' => $invitation->email, 'from' => $invitation->inviter?->name ?? 'Someone'] : null;
     }
 
     /**

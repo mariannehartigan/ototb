@@ -52,7 +52,7 @@
 
 <script setup>
 import { ref } from 'vue'
-import { Head, Link, useForm } from '@inertiajs/vue3'
+import { Head, Link, useForm, usePage } from '@inertiajs/vue3'
 import PasswordEye from './PasswordEye.vue'
 import InvitationNote from './InvitationNote.vue'
 import { useFormValidation } from '../../composables/validation';
@@ -61,9 +61,10 @@ const { errors, validateField, validateForm, clearError } = useFormValidation()
 
 const showPassword = ref(false)
 
+// The invited email, when they came from an invitation link.
 const form = useForm({
   name: '',
-  email: '',
+  email: usePage().props.pendingInvitation?.email ?? '',
   password: '',
 })
 
