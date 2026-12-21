@@ -52,6 +52,12 @@ return [
             'transport' => 'ses',
         ],
 
+        // The live site sends through Resend (MAIL_MAILER=resend, RESEND_KEY):
+        // its hosting doesn't deliver mail itself.
+        'resend' => [
+            'transport' => 'resend',
+        ],
+
         'postmark' => [
             'transport' => 'postmark',
             // 'message_stream_id' => env('POSTMARK_MESSAGE_STREAM_ID'),

@@ -14,6 +14,10 @@ return [
     |
     */
 
+    'resend' => [
+        'key' => env('RESEND_KEY'),
+    ],
+
     'postmark' => [
         'token' => env('POSTMARK_TOKEN'),
     ],
