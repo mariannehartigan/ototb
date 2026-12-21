@@ -95,6 +95,14 @@ class AccountInvitationController extends Controller
 
         $invitee = self::userWithEmail($invitation->email);
 
+        // Someone else signed in on this browser (e.g. the person who sent
+        // it): signed out, so the invited person can sign in or sign up.
+        if (Auth::check() && Auth::id() !== $invitee?->id) {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+        }
+
         // They have a user: they get the access now (opening the link shows
         // they have the email), and see it once signed in as themselves.
         if ($invitee) {
@@ -103,11 +111,6 @@ class AccountInvitationController extends Controller
             if (Auth::id() === $invitee->id) {
                 self::show($invitation->account_id);
                 return redirect('/')->with('notice', $message);
-            }
-
-            if (Auth::check()) {
-                return redirect('/')->with('notice',
-                    "This invitation was for {$invitation->email}, and they now have access to the {$invitation->account->description} account. Sign in as {$invitation->email} to see it.");
             }
 
             // Shown after they sign in (see afterSignIn).
@@ -122,11 +125,6 @@ class AccountInvitationController extends Controller
 
         // No user with that email yet: they make one (with that email), and
         // it's accepted then.
-        if (Auth::check()) {
-            return redirect('/')->with('notice',
-                "This invitation is for {$invitation->email}, who doesn't have an On Top of the Bills login yet. Sign out, then open the link again to create one.");
-        }
-
         $request->session()->put('pending_invitation', $token);
         $request->session()->put('invitation_email', $invitation->email);
         return redirect('/createaccount');
