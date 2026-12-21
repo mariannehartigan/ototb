@@ -15,7 +15,7 @@ class Account extends Model
     // that user can only view it.
     public function users(): BelongsToMany {
         return $this->belongsToMany(\App\Models\User::class)
-            ->withPivot('readonly')
+            ->withPivot('readonly', 'last_viewed_at')
             ->withTimestamps();
     }
 }

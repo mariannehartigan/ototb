@@ -146,3 +146,48 @@
   transform: translateX(-50%) scale(1);
   opacity: 1;
 }
+
+/* My accounts: a column for the check beside each account's name. */
+.account-menu-account {
+  display: flex;
+  align-items: baseline;
+}
+
+.account-menu-check {
+  display: inline-block;
+  width: 1.2vw;
+  flex-shrink: 0;
+}
+
+.account-menu-account.current {
+  font-weight: 600;
+}
+
+.account-menu-readonly {
+  font-size: 0.85em;
+  color: #8a8a8a;
+  white-space: pre;
+}
+
+/* A one-time message (e.g. an invitation accepted), in the welcome line's place. */
+.header-welcome.header-notice {
+  padding-bottom: 0;
+  gap: 0.6vw;
+}
+
+.header-notice-text {
+  pointer-events: auto;
+  font-weight: 600;
+}
+
+.header-notice-close {
+  pointer-events: auto;
+  font-size: 1.4vw;
+  line-height: 1;
+  color: #558B2F;
+  padding: 0 0.3vw;
+}
+
+.header-notice-close:hover {
+  color: #33691E;
+}

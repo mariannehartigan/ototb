@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 use App\Models\User;
+use App\Http\Controllers\AccountInvitationController;
 
 class CreateAccountController extends Controller
 {
@@ -30,6 +31,7 @@ class CreateAccountController extends Controller
 
     Auth::login($user);
 
-    return redirect('/');
+    // Accepts an account invitation whose link they opened before signing up.
+    return AccountInvitationController::acceptPending($request);
 	}
 }

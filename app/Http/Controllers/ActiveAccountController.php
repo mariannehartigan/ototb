@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Account;
+use App\Support\AccountCopier;
 use Illuminate\Http\Request;
 
 /**
@@ -10,7 +12,8 @@ use Illuminate\Http\Request;
  */
 class ActiveAccountController extends Controller
 {
-    // Makes a new account for the logged-in user and switches to it.
+    // Makes a new account for the logged-in user and switches to it: empty,
+    // or with a copy of all the data of another account they can see.
     public function store(Request $request)
     {
         $user = $request->user();
@@ -18,11 +21,23 @@ class ActiveAccountController extends Controller
 
         $validated = $request->validate([
             'description' => 'required|string|max:255',
+            'copy_from' => 'nullable|integer',
         ], [
             'description.required' => 'Enter a name for the account.',
         ]);
 
-        $account = createAccountFor($user, trim($validated['description']));
+        $copyFrom = $validated['copy_from'] ?? null;
+        if ($copyFrom !== null) {
+            // Only from an account this user has access to (read only is fine).
+            abort_unless(userAccounts()->contains('id', $copyFrom), 403);
+
+            // Its settings are copied too, so none of the new account's defaults.
+            $account = Account::create(['description' => trim($validated['description'])]);
+            $account->users()->attach($user->id, ['readonly' => false]);
+            AccountCopier::copy($copyFrom, $account->id);
+        } else {
+            $account = createAccountFor($user, trim($validated['description']));
+        }
 
         $request->session()->put('active_account_id', $account->id);
 

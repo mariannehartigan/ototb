@@ -2,7 +2,7 @@
   <!-- Opened with the + in the account tabs. Makes a new account for this
        user and switches to it. -->
   <div class="incomePage">
-    <h2 class="addIncomeTitle">Create new account under this username</h2>
+    <h2 class="addIncomeTitle">Create new account for {{ page.props.user?.name }}</h2>
 
     <form class="newAccountCard addIncomeCard" @submit.prevent="create">
       <div class="newAccountField">
@@ -12,24 +12,47 @@
           ref="descriptionBox"
           v-model="form.description"
           type="text"
-          placeholder="e.g. Household, Cottage, Business"
+          placeholder="e.g. Household, Business"
         >
       </div>
 
-      <button type="submit" class="addIncomeButton" :disabled="form.processing">Create account</button>
+      <!-- Or start with a copy of all the data of any account this user can
+           see (read only ones too); n/a starts it empty. -->
+      <div class="newAccountField">
+        <label class="addIncomeLabel" for="newAccountCopyFrom">Copy all data from</label>
+        <select id="newAccountCopyFrom" v-model="copyFrom">
+          <option :value="null">n/a</option>
+          <option v-for="account in allAccounts" :key="account.id" :value="account.id">
+            {{ account.description }}{{ account.readonly ? ' (read only)' : '' }}
+          </option>
+        </select>
+      </div>
+
+      <button type="submit" class="addIncomeButton" :disabled="form.processing">
+        {{ form.processing && copying ? 'Copying…' : 'Create account' }}
+      </button>
 
       <div v-if="form.errors.description" class="addIncomeError newAccountError">{{ form.errors.description }}</div>
     </form>
 
     <p class="newAccountHint">
-      It starts empty, with its own income, bills, budget and settings.
+      <template v-if="copying && copyFromName">
+        It starts with a copy of everything in {{ copyFromName }}: income, bills, budget, accounts, the plan and settings.
+        After that, the two are separate: changes to one don't change the other.
+      </template>
+      <template v-else>It starts empty, with its own income, bills, budget and settings.</template>
     </p>
 
-    <!-- Letting another user into the account being viewed, by their email.
-         Not sent anywhere yet: still needs building. -->
+    <!-- Letting another person into an account, by email: they're sent a
+         link to accept (see AccountInvitationController). -->
     <h2 class="addIncomeTitle requestAccessTitle">Permit another user to access this account</h2>
 
-    <form class="newAccountCard addIncomeCard" @submit.prevent>
+    <p class="newAccountHint permitWarning">
+      If you allow another person to access this account with read/write privileges, they will have EQUAL ACCESS.
+      Once accepted, access can only be revoked with the agreement of both parties.
+    </p>
+
+    <form class="newAccountCard addIncomeCard" @submit.prevent="sendInvitation">
       <div class="newAccountField">
         <label class="addIncomeLabel" for="permitEmail">Email address</label>
         <input
@@ -55,7 +78,12 @@
         <label><input v-model="permit.readonly" type="radio" name="permitAccess" :value="true"> Read only</label>
       </div>
 
-      <button type="submit" class="addIncomeButton" disabled title="Coming soon">Permit</button>
+      <button type="submit" class="addIncomeButton" :disabled="permit.processing || !permit.accountId">
+        {{ permit.processing ? 'Sending…' : 'Permit' }}
+      </button>
+
+      <div v-if="permitError" class="addIncomeError newAccountError">{{ permitError }}</div>
+      <div v-else-if="permitSent" class="newAccountHint newAccountError">{{ permitSent }}</div>
     </form>
 
     <!-- Asking for access to someone else's account, by its owner's email.
@@ -88,8 +116,14 @@ import { computed, onMounted, ref } from 'vue'
 import { useForm, usePage } from '@inertiajs/vue3'
 
 const page = usePage()
-const form = useForm({ description: '' })
+const form = useForm({ description: '', copy_from: null })
 const descriptionBox = ref(null)
+
+// Copying: from any account this user can see, or none (n/a, the start).
+const allAccounts = computed(() => page.props.accounts ?? [])
+const copyFrom = ref(null)
+const copying = computed(() => copyFrom.value !== null)
+const copyFromName = computed(() => allAccounts.value.find(account => account.id === copyFrom.value)?.description ?? '')
 
 // The accounts this user has read/write access to.
 const editableAccounts = computed(() => (page.props.accounts ?? []).filter(account => !account.readonly))
@@ -98,13 +132,31 @@ const activeId = page.props.activeAccount?.id
 const startAccount = editableAccounts.value.find(account => account.id === activeId) ?? editableAccounts.value[0]
 
 // Both start on read only (the safer choice).
-const permit = ref({ email: '', accountId: startAccount?.id ?? null, readonly: true })
+const permit = useForm({ email: '', accountId: startAccount?.id ?? null, readonly: true })
+const permitError = computed(() => permit.errors.email || permit.errors.account_id || permit.errors.readonly || '')
+const permitSent = ref('')
+
+function sendInvitation() {
+  permitSent.value = ''
+  const email = permit.email.trim()
+  permit
+    .transform(data => ({ email, account_id: data.accountId, readonly: data.readonly }))
+    .post('/accountinvitations', {
+      preserveScroll: true,
+      preserveState: true,
+      onSuccess: () => {
+        permitSent.value = `Invitation sent to ${email}. They'll get an email with a link to accept.`
+        permit.reset('email')
+      },
+    })
+}
 const request = ref({ email: '', readonly: true })
 
 onMounted(() => descriptionBox.value?.focus())
 
 function create() {
   // A fresh page for the new account (not the state of the one before).
+  form.copy_from = copying.value ? copyFrom.value : null
   form.post('/newaccount', { preserveState: false })
 }
 </script>

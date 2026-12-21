@@ -51,7 +51,7 @@ class User extends Authenticatable
     // this user can only view it.
     public function accounts(): BelongsToMany {
         return $this->belongsToMany(\App\Models\Account::class)
-            ->withPivot('readonly')
+            ->withPivot('readonly', 'last_viewed_at')
             ->withTimestamps();
     }
 

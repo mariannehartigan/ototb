@@ -26,6 +26,16 @@ class HandleInertiaRequests extends Middleware
         return parent::version($request);
     }
 
+    // Who invited them, while an invitation link waits for them to sign in.
+    private function pendingInvitation(Request $request): ?array
+    {
+        if ($request->user() || !$request->hasSession()) {
+            return null;
+        }
+        $invitation = \App\Models\AccountInvitation::usable($request->session()->get('pending_invitation'));
+        return $invitation ? ['from' => $invitation->inviter?->name ?? 'Someone'] : null;
+    }
+
     /**
      * Define the props that are shared by default.
      *
@@ -40,7 +50,11 @@ class HandleInertiaRequests extends Middleware
         'id' => $request->user()->id,
         'name' => $request->user()->name,
         'email' => $request->user()->email
-      ] : null
+      ] : null,
+        // A one-time message for the header (e.g. an invitation accepted).
+        'notice' => fn () => $request->session()->get('notice'),
+        // Who invited them, while an invitation waits for them to sign in.
+        'pendingInvitation' => fn () => $this->pendingInvitation($request),
       ]);
     }
 }

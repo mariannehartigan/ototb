@@ -2,6 +2,7 @@
   <Head title="Create Account" />
   <div class="auth-container">
     <form @submit.prevent="createAccount">
+      <InvitationNote />
       <div class="pb-3">
         <label class="auth-label">Name</label>
         <input 
@@ -53,6 +54,7 @@
 import { ref } from 'vue'
 import { Head, Link, useForm } from '@inertiajs/vue3'
 import PasswordEye from './PasswordEye.vue'
+import InvitationNote from './InvitationNote.vue'
 import { useFormValidation } from '../../composables/validation';
 
 const { errors, validateField, validateForm, clearError } = useFormValidation()

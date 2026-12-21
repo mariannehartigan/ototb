@@ -15,3 +15,13 @@
 .auth-input {
   width: 16.5vw;
 }
+/* "Sign in or create an account to accept ...'s invitation." */
+.auth-invitation-note {
+  margin-bottom: 1.5rem;
+  padding: 0.75rem 1rem;
+  color: #33691E;
+  background-color: #F1F8E9;
+  border: 1px solid #C5E1A5;
+  border-radius: 0.375rem;
+  font-size: 0.95rem;
+}

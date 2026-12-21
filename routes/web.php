@@ -20,6 +20,7 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\ActiveAccountController;
 use App\Http\Controllers\ReceiptController;
 use App\Http\Controllers\MortgageController;
+use App\Http\Controllers\AccountInvitationController;
 use App\Http\Middleware\EnsureAccountIsEditable;
 
 Route::get('/', [HomeController::class, 'index']);
@@ -38,6 +39,10 @@ Route::post('/resetpassword', [ResetPasswordController::class, 'store']);
 // Adding is allowed even while a read-only account is shown.
 Route::post('/activeaccount', [ActiveAccountController::class, 'update']);
 Route::post('/newaccount', [ActiveAccountController::class, 'store']);
+
+// Inviting someone to share an account (by email), and the link they open.
+Route::post('/accountinvitations', [AccountInvitationController::class, 'store'])->middleware('throttle:10,1');
+Route::get('/invitation/{token}', [AccountInvitationController::class, 'accept']);
 // Another account's page data (JSON), loaded ahead so switching to it is instant.
 Route::get('/accountdata/{account}', [HomeController::class, 'accountData'])->whereNumber('account');
 

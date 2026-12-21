@@ -9,8 +9,15 @@
        here. Each word opens its tab and gets a check once it's done (the
        same as the sun on the tab going away). Once every step but Budget is
        done, the line fades away. -->
+  <!-- A one-time message, e.g. "You now have read/write access to the
+       Brianna account." after accepting an invitation. Stays until closed,
+       in place of the welcome line. -->
+  <div v-if="notice" class="header-welcome header-notice" role="status">
+    <span class="header-notice-text">{{ notice }}</span>
+    <button type="button" class="header-notice-close" aria-label="Close" @click="notice = ''">&times;</button>
+  </div>
   <Transition name="header-welcome-fade">
-    <div v-if="user && guideVisible" class="header-welcome">
+    <div v-if="user && guideVisible && !notice" class="header-welcome">
       <!-- (The {{ ' ' }} keep the spaces around the buttons.) -->
       <span class="header-guide">
         Welcome to On Top of the Bills!<br />
@@ -29,14 +36,28 @@
   <div class="links">
     <div v-if="user" class="links-user">
       <div class="account-menu" ref="menu">
-        <!-- The logged-in user; click for Manage Accounts and Log Out. (Switching
-             accounts is in the account tabs under the header.) -->
-        <button class="account-menu-toggle" @click="open = !open">
-          {{ user.name }} &#9662;
+        <!-- My accounts: the account being viewed (checked), then the others
+             this user can open, most recently viewed first; clicking one
+             switches to it, like its tab under the header. Then Manage
+             Accounts and Sign Out. -->
+        <button class="account-menu-toggle" :aria-expanded="open" @click="open = !open">
+          Account &#9662;
         </button>
         <div v-if="open" class="account-menu-dropdown">
+          <button
+            v-for="account in menuAccounts"
+            :key="account.id"
+            type="button"
+            class="account-menu-item account-menu-account"
+            :class="{ current: account.id === activeAccountId }"
+            @click="pickAccount(account)"
+          >
+            <span class="account-menu-check" aria-hidden="true">{{ account.id === activeAccountId ? '\u2713' : '' }}</span>
+            {{ account.description }}<span v-if="account.readonly" class="account-menu-readonly"> (read only)</span>
+          </button>
+          <div class="account-menu-divider" />
           <button type="button" class="account-menu-item" @click="openAccounts">Manage Accounts</button>
-          <button type="button" class="account-menu-item" @click="logOut">Log Out</button>
+          <button type="button" class="account-menu-item" @click="logOut">Sign Out</button>
         </div>
       </div>
     </div>
@@ -51,8 +72,33 @@
 <script setup>
 import { computed, h, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Link, router, usePage } from '@inertiajs/vue3'
+import { switchAccount } from '../accountSwitch.js'
 
-const user = computed(() => usePage().props.user)
+const page = usePage()
+const user = computed(() => page.props.user)
+const activeAccountId = computed(() => page.props.activeAccount?.id ?? null)
+
+// The header message, kept until closed (the server sends it only once).
+const notice = ref(page.props.notice ?? '')
+watch(() => page.props.notice, value => { if (value) notice.value = value })
+
+// The account being viewed first, then the rest, most recently viewed first
+// (ones never viewed last, in the tabs' order).
+const menuAccounts = computed(() => {
+  const accounts = page.props.accounts ?? []
+  const current = accounts.filter(account => account.id === activeAccountId.value)
+  const others = accounts
+    .filter(account => account.id !== activeAccountId.value)
+    .map((account, order) => ({ account, order }))
+    .sort((a, b) => (b.account.lastViewed ?? 0) - (a.account.lastViewed ?? 0) || a.order - b.order)
+    .map(({ account }) => account)
+  return [...current, ...others]
+})
+
+function pickAccount(account) {
+  open.value = false
+  if (account.id !== activeAccountId.value) switchAccount(user.value.id, account.id)
+}
 
 const open = ref(false)
 const menu = ref(null)

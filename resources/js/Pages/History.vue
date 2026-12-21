@@ -1,6 +1,6 @@
 <template>
-  <!-- Prototype: pick an income, bill or budget item and see every entry for it.
-       Bills and budget come from the expenses table; incomes from the incomes table. -->
+  <!-- Prototype: pick an income or bill and see every entry for it.
+       Bills come from the expenses table; incomes from the incomes table. -->
   <div class="incomePage">
     <h2 class="addIncomeTitle">History</h2>
 
@@ -15,12 +15,10 @@
       </div>
 
       <div class="historyPicker">
-        <label class="addIncomeLabel">Expense</label>
+        <label class="addIncomeLabel">Bills</label>
         <select v-model="selectedExpense" @change="selectedIncome = ''">
           <option value="">--select--</option>
-          <optgroup v-for="group in expenseGroups" :key="group.label" :label="group.label">
-            <option v-for="item in group.items" :key="item.value" :value="item.value">{{ item.label }}</option>
-          </optgroup>
+          <option v-for="item in billOptions" :key="item.value" :value="item.value">{{ item.label }}</option>
         </select>
       </div>
 
@@ -62,31 +60,24 @@
           <div>Date</div>
           <div>Description</div>
           <div class="historyAmount">Amount</div>
-          <div class="historyAmount">Left over</div>
           <div>Received</div>
-          <div>Tithe</div>
         </div>
 
         <div v-for="income in incomeRows" :key="income.id" class="historyRow historyIncomeRow incomeTableRow">
           <div>{{ shortDate(income.date) }}</div>
           <div>{{ income.description }}</div>
           <div class="historyAmount">{{ money(income.amount) }}</div>
-          <div class="historyAmount">{{ money(income.remaining) }}</div>
           <div>{{ income.received ? 'yes' : '' }}</div>
-          <div>{{ income.tithe ? 'yes' : '' }}</div>
         </div>
       </template>
 
-      <!-- A bill, budget item, the weekly budget or tithe: its rows in the expenses table. -->
+      <!-- A bill: its rows in the expenses table. -->
       <template v-else>
         <div class="historyRow upcomingIncomeHeading">
           <div>Date</div>
           <div>Description</div>
           <div class="historyAmount">Amount</div>
           <div>Paid</div>
-          <div>From account</div>
-          <div>Paid from income</div>
-          <div>Notes</div>
         </div>
 
         <div v-for="expense in expenseRows" :key="expense.id" class="historyRow incomeTableRow">
@@ -94,9 +85,6 @@
           <div>{{ expense.description }}</div>
           <div class="historyAmount">{{ money(expense.amount) }}</div>
           <div>{{ expense.paid ? 'yes' : '' }}</div>
-          <div>{{ expense.account_taken_from }}</div>
-          <div>{{ incomeName(expense.income_id) }}</div>
-          <div>{{ expense.notes }}</div>
         </div>
       </template>
 
@@ -118,11 +106,10 @@ const page = usePage()
 
 const plannedIncomes = computed(() => page.props.plannedIncomes ?? [])
 const bills = computed(() => page.props.plannedFixedExpenses ?? [])
-const budgets = computed(() => page.props.plannedBudgets ?? [])
 const incomes = computed(() => page.props.incomes ?? [])
 const expenses = computed(() => page.props.expenses ?? [])
 
-// What's chosen in each dropdown, as "kind:id", e.g. "income:3", "bill:4" or "weekly".
+// What's chosen in each dropdown, as "kind:id", e.g. "income:3" or "bill:4".
 const selectedIncome = ref('')
 const selectedExpense = ref('')
 const selected = computed(() => selectedIncome.value || selectedExpense.value)
@@ -135,40 +122,20 @@ const incomeOptions = computed(() =>
   plannedIncomes.value.map(i => ({ value: `income:${i.id}`, label: i.description })).sort(byName)
 )
 
-const expenseGroups = computed(() => [
-  {
-    label: 'Bills',
-    items: bills.value.map(b => ({ value: `bill:${b.id}`, label: b.description })).sort(byName),
-  },
-  {
-    label: 'Budget',
-    items: [
-      { value: 'weekly', label: 'Weekly budget (all weeks)' },
-      ...budgets.value.map(b => ({ value: `budget:${b.id}`, label: b.description })).sort(byName),
-    ],
-  },
-  {
-    label: 'Other',
-    items: [{ value: 'tithe', label: 'Tithe (worked out from income)' }],
-  },
-])
+const billOptions = computed(() =>
+  bills.value.map(b => ({ value: `bill:${b.id}`, label: b.description })).sort(byName)
+)
 
 const newestFirst = (a, b) => String(b.date).localeCompare(String(a.date)) || b.id - a.id
 
-// The entries for a choice ("income:3", "bill:4", "weekly", ...), newest first.
+// The entries for a choice ("income:3" or "bill:4"), newest first.
 function incomeRowsFor(incomeId) {
   return incomes.value.filter(i => i.planned_income_id === incomeId).sort(newestFirst)
 }
 
 function expenseRowsFor(choiceKind, choiceId) {
-  const match = {
-    bill: e => e.planned_expense_id === choiceId,
-    budget: e => e.planned_budget_id === choiceId,
-    weekly: e => !!e.is_weekly_budget,
-    tithe: e => !!e.automatically_generated_tithe,
-  }[choiceKind]
-
-  return match ? expenses.value.filter(match).sort(newestFirst) : []
+  if (choiceKind !== 'bill') return []
+  return expenses.value.filter(e => e.planned_expense_id === choiceId).sort(newestFirst)
 }
 
 const incomeRows = computed(() => incomeRowsFor(id.value))
@@ -176,12 +143,6 @@ const expenseRows = computed(() => expenseRowsFor(kind.value, id.value))
 
 const rows = computed(() => (kind.value === 'income' ? incomeRows.value : expenseRows.value))
 const total = computed(() => rows.value.reduce((sum, row) => sum + Number(row.amount || 0), 0))
-
-// "Dec 15, 2026" for a paycheque an expense was paid from.
-function incomeName(incomeId) {
-  const income = incomes.value.find(i => i.id === incomeId)
-  return income ? `${income.description}, ${shortDate(income.date)}` : ''
-}
 
 // ---- Downloads ----
 
@@ -230,7 +191,7 @@ function sheetFor(choice, name) {
 
 // Every income, then every expense, in the dropdowns' order; ones with no entries left out.
 const allSheets = computed(() =>
-  [...incomeOptions.value, ...expenseGroups.value.flatMap(group => group.items)]
+  [...incomeOptions.value, ...billOptions.value]
     .map(item => sheetFor(item.value, item.label))
     .filter(sheet => sheet.rows.length)
 )
@@ -248,7 +209,7 @@ const fileName = what => `History - ${[accountName.value, what, rangeName.value]
 // What Download saves: the item picked.
 const shownSheet = computed(() => {
   if (!selected.value) return null
-  const label = [...incomeOptions.value, ...expenseGroups.value.flatMap(group => group.items)]
+  const label = [...incomeOptions.value, ...billOptions.value]
     .find(item => item.value === selected.value)?.label ?? 'History'
   return sheetFor(selected.value, label)
 })

@@ -3,6 +3,7 @@
   
   <div class="auth-container">
     <form @submit.prevent="login">
+      <InvitationNote />
       <div class="pb-3">
         <label class="auth-label">Email</label>
         <input 
@@ -45,6 +46,7 @@
 import { ref, watch } from 'vue'
 import { Head, Link, useForm } from '@inertiajs/vue3'
 import PasswordEye from './PasswordEye.vue';
+import InvitationNote from './InvitationNote.vue'
 import { useFormValidation } from '../../composables/validation'
 import { useAuthStore } from '../../stores/authentication'
 

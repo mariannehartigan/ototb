@@ -37,6 +37,10 @@ class HomeController extends Controller
       request()->attributes->remove('activeAccount:' . Auth::id());
     }
 
+    // Viewed now, for the My accounts menu's order. (Not in accountData,
+    // which loads accounts in the background without them being looked at.)
+    Auth::user()->accounts()->updateExistingPivot(activeAccountId(), ['last_viewed_at' => now()]);
+
     return inertia('Home', $this->pageProps());
   }
 
@@ -163,6 +167,8 @@ $plannedFixedExpenses = PlannedExpense::with('plannedExpenseDetails')
         'id' => $account->id,
         'description' => $account->description,
         'readonly' => (bool) $account->pivot->readonly,
+        // When this user last viewed it (seconds), or null if never.
+        'lastViewed' => $account->pivot->last_viewed_at ? strtotime($account->pivot->last_viewed_at) : null,
       ]),
       // The Change Log tab: the latest changes to this account, newest first.
       'changeLogs' => ChangeLog::with('user:id,name')

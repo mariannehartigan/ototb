@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
+use App\Http\Controllers\AccountInvitationController;
 
 class LoginController extends Controller
 {
@@ -28,7 +29,8 @@ class LoginController extends Controller
 
     $request->session()->regenerate();
 
-    return redirect('/');
+    // Accepts an account invitation whose link they opened before signing in.
+    return AccountInvitationController::acceptPending($request);
   }
 
   public function destroy(Request $request) {
