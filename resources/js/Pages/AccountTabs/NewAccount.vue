@@ -45,11 +45,11 @@
 
     <!-- Letting another person into an account, by email: they're sent a
          link to accept (see AccountInvitationController). -->
-    <h2 class="addIncomeTitle requestAccessTitle">Permit another user to access this account</h2>
+    <h2 class="addIncomeTitle requestAccessTitle">Permit another user to share a read/write account</h2>
 
     <p class="newAccountHint permitWarning">
-      If you allow another person to access this account with read/write privileges, they will have EQUAL ACCESS.
-      Once accepted, access can only be revoked with the agreement of both parties.
+      If you allow another person to access an account of yours that has read/write privileges, they will have EQUAL ACCESS.
+      Once accepted, access can only be revoked with the agreement of both parties. (Alternatively, to revoke access you can create another account and copy your data into it.)
     </p>
 
     <form class="newAccountCard addIncomeCard" @submit.prevent="sendInvitation">
