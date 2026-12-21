@@ -68,6 +68,7 @@ class AccountInvitationController extends Controller
                 $user->name,
                 $user->email,
                 $invitation->readonly,
+                $account->description,
                 url('/invitation/' . $token),
             ));
         } catch (\Throwable $error) {

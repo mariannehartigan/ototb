@@ -139,13 +139,14 @@ const permitSent = ref('')
 function sendInvitation() {
   permitSent.value = ''
   const email = permit.email.trim()
+  const accountName = editableAccounts.value.find(account => account.id === permit.accountId)?.description ?? ''
   permit
     .transform(data => ({ email, account_id: data.accountId, readonly: data.readonly }))
     .post('/accountinvitations', {
       preserveScroll: true,
       preserveState: true,
       onSuccess: () => {
-        permitSent.value = `Invitation sent to ${email}. They'll get an email with a link to accept.`
+        permitSent.value = `Invitation to ${accountName} sent to ${email}. They'll get an email with a link to accept.`
         permit.reset('email')
       },
     })

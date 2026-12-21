@@ -13,7 +13,7 @@
             <td style="padding: 36px 32px 8px; color: #33691E; font-size: 17px; line-height: 1.6; text-align: center;">
               {{ $inviterName }} at {{ $inviterEmail }} is inviting you to
               {{ $readonly ? 'view' : 'have an equal share in' }}
-              their On Top of the Bills account.
+              their On Top of the Bills account, <strong>{{ $accountName }}</strong>.
             </td>
           </tr>
           <tr>

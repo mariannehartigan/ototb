@@ -14,6 +14,7 @@ class AccountInvitationEmail extends Notification
         private string $inviterName,
         private string $inviterEmail,
         private bool $readonly,
+        private string $accountName,
         private string $acceptUrl,
     ) {
     }
@@ -26,11 +27,12 @@ class AccountInvitationEmail extends Notification
     public function toMail($notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject("{$this->inviterName} is inviting you to their On Top of the Bills account")
+            ->subject("{$this->inviterName} is inviting you to their {$this->accountName} account on On Top of the Bills")
             ->view('account-invitation-email', [
                 'inviterName' => $this->inviterName,
                 'inviterEmail' => $this->inviterEmail,
                 'readonly' => $this->readonly,
+                'accountName' => $this->accountName,
                 'acceptUrl' => $this->acceptUrl,
             ]);
     }
