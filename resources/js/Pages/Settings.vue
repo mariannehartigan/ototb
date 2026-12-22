@@ -51,7 +51,7 @@
       <div class="settingLine">
         <label>
           <input v-model="form.show_mortgage" type="checkbox" />
-          Show Mortgage tab
+          Mortgage
         </label>
       </div>
     </form>

@@ -41,7 +41,12 @@
         :disabled="readonly && activeTab.id !== 'newAccount'"
         :inert="accountSwitch.pending"
       >
-        <component v-if="user" :is="activeTab.component" @go="goToTab" />
+        <!-- These tabs are kept (not rebuilt) when you go to another tab, so
+             anything half-typed in their forms is still there when you come
+             back. (Switching accounts starts the page afresh.) -->
+        <KeepAlive :include="keptTabs">
+          <component v-if="user" :is="activeTab.component" @go="goToTab" />
+        </KeepAlive>
       </fieldset>
     </div>
 
@@ -81,6 +86,12 @@ const tabs = [
     component: markRaw(UpcomingIncome)
   },
   {
+    // Debit and credit accounts.
+    id: 'assets',
+    label: 'Accounts',
+    component: markRaw(DebitCreditAccounts)
+  },
+  {
     id: 'upcomingFixedExpenses',
     label: 'Bills',
     component: markRaw(UpcomingFixedExpenses)
@@ -89,12 +100,6 @@ const tabs = [
     id: 'upcomingBudget',
     label: 'Budget',
     component: markRaw(Budget)
-  },
-  {
-    // Debit and credit accounts.
-    id: 'assets',
-    label: 'Accounts',
-    component: markRaw(DebitCreditAccounts)
   },
   {
     id: 'current',
@@ -117,6 +122,10 @@ const tabs = [
     component: markRaw(History)
   },
 ]
+
+// Kept alive in Home's template: component names (from the file names) of the
+// Income, Accounts, Bills, Budget and Mortgage tabs.
+const keptTabs = ['UpcomingIncome', 'DebitCreditAccounts', 'UpcomingFixedExpenses', 'UpcomingBudgets', 'Mortgage']
 
 // The Mortgage tab only shows if it's turned on in Settings.
 const showMortgage = computed(() => !!usePage().props.settings?.[0]?.show_mortgage)

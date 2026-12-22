@@ -19,6 +19,28 @@
         {{ account.description }}<span v-if="account.readonly" class="account-tab-readonly"> (read only)</span>
       </button>
 
+      <!-- A cog for the settings too, on the account being shown. The other
+           read/write tabs keep a hidden one, so a tab is the same width
+           selected or not. (Read-only accounts have none: their settings
+           can't be changed.) -->
+      <button
+        v-if="!account.readonly"
+        type="button"
+        class="account-tab-cog"
+        :class="{ active: settingsOpen && hasSettings(account), 'account-tab-cog-hidden': !hasSettings(account) }"
+        :tabindex="hasSettings(account) ? 0 : -1"
+        :aria-hidden="!hasSettings(account)"
+        :disabled="!hasSettings(account)"
+        title="Settings for this account"
+        aria-label="Settings for this account"
+        :aria-expanded="settingsOpen && hasSettings(account)"
+        @click="settingsOpen = !settingsOpen"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M19.14 12.94a7.07 7.07 0 0 0 .06-.94 7.07 7.07 0 0 0-.06-.94l2.03-1.58a.48.48 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.48.41l-.36 2.54a7.03 7.03 0 0 0-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.71 8.87a.48.48 0 0 0 .12.61l2.03 1.58a7.07 7.07 0 0 0-.06.94c0 .32.02.63.06.94l-2.03 1.58a.48.48 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.04.7 1.62.94l.36 2.54c.05.24.25.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54a7.03 7.03 0 0 0 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.48.48 0 0 0-.12-.61l-2.03-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z" />
+        </svg>
+      </button>
+
       <!-- The settings, in a dropdown under the tab. -->
       <div v-if="settingsOpen && hasSettings(account)" ref="settingsMenu" class="account-settings-menu">
         <Settings />
@@ -59,8 +81,8 @@ const settingsMenu = ref(null)
 function closeOnOutsideClick(event) {
   if (!settingsOpen.value) return
   const menu = Array.isArray(settingsMenu.value) ? settingsMenu.value[0] : settingsMenu.value
-  // (The tab itself toggles it, in selectAccount.)
-  if (menu?.contains(event.target) || event.target.closest?.('.account-tab.active')) return
+  // (The tab and its cog toggle it themselves.)
+  if (menu?.contains(event.target) || event.target.closest?.('.account-tab.active, .account-tab-cog')) return
   settingsOpen.value = false
 }
 
