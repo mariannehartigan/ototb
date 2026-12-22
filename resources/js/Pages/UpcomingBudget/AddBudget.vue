@@ -163,7 +163,7 @@ const usesDate = computed(() => ['quarterly', 'yearly', 'onetime'].includes(budg
 // Label over the "Due" field in the labelled box, by frequency.
 const dueLabel = computed(() => ({
   weekly: 'Due',
-  monthly: 'Day of the month',
+  monthly: 'Day of month',
   quarterly: 'A recent due date',
   yearly: 'Due date',
   onetime: 'Due date',
@@ -204,7 +204,7 @@ function missingField(f) {
   if (!f.frequency) return 'Choose the frequency.'
   if (f.amount === '') return 'Enter the amount.'
   if (isNaN(Number(f.amount))) return 'The amount must be a number.'
-  if (f.frequency === 'monthly' && !f.dayForMonthly) return 'Choose the day of the month.'
+  if (f.frequency === 'monthly' && !f.dayForMonthly) return 'Choose the day of month.'
   if (['quarterly', 'yearly', 'onetime'].includes(f.frequency) && !f.dateForQuarterlyYearlyOnetime) return 'Choose a due date.'
   return ''
 }

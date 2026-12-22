@@ -91,7 +91,7 @@ class MortgageController extends Controller
             'frequency.required' => 'Choose the frequency.',
             'amount.required' => 'Enter the amount.',
             'dayOfWeekForWeeklyBiweekly.required_if' => 'Choose the day due.',
-            'dayDueForMonthly.required_if' => 'Choose the day of the month.',
+            'dayDueForMonthly.required_if' => 'Choose the day of month.',
             'dueDateForBiweeklyQuarterlyYearlyOnetime.required_if' => 'Choose a due date.',
         ]);
     }

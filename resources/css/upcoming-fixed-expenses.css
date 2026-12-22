@@ -4,8 +4,8 @@
     display: grid;
     grid-template-columns:
         9.5vw   /* Description (and a future change's takes-effect date) */
-        7vw     /* Frequency */
         5.5vw   /* Amount */
+        7vw     /* Frequency */
         10.5vw  /* Due */
         7vw     /* From Account */
         8vw     /* Assigned to Income */

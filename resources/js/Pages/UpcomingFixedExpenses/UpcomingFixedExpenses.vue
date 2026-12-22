@@ -7,8 +7,8 @@
     <template v-if="plannedFixedExpenses.length">
       <div class="upcomingFixedExpenseRow upcomingIncomeHeading">
         <div class="upcomingFixedExpenseDescriptionCol">Description</div>
-        <div class="upcomingFixedExpenseFrequencyCol">Frequency</div>
         <div class="upcomingFixedExpenseAmountCol">Amount</div>
+        <div class="upcomingFixedExpenseFrequencyCol">Frequency</div>
         <div class="upcomingFixedExpenseDueCol">Due</div>
         <div class="upcomingFixedExpenseFromAccountCol">From Account</div>
         <div class="upcomingFixedExpenseAssignedToIncomeCol">Assigned to Income</div>

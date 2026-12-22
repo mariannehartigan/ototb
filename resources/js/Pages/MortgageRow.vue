@@ -125,7 +125,7 @@ function missingField(f) {
   if (!f.frequency) return 'Choose the frequency.'
   if (f.amount === '') return 'Enter the amount.'
   if (f.frequency === 'weekly' && !f.dayOfWeekForWeeklyBiweekly) return 'Choose the day due.'
-  if (f.frequency === 'monthly' && !f.dayDueForMonthly) return 'Choose the day of the month.'
+  if (f.frequency === 'monthly' && !f.dayDueForMonthly) return 'Choose the day of month.'
   if (['biweekly', 'quarterly', 'yearly', 'onetime'].includes(f.frequency) && !f.dueDateForBiweeklyQuarterlyYearlyOnetime) return 'Choose a due date.'
   return ''
 }

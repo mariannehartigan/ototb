@@ -302,7 +302,7 @@ const emit = defineEmits(['added'])
 const depositedLabel = computed(() => ({
   weekly: 'Day deposited',
   biweekly: 'A recent pay date',
-  monthly: 'Day of the month',
+  monthly: 'Day of month',
   quarterly: 'A recent pay date',
   yearly: 'Pay date',
   onetime: 'Pay date',
@@ -477,7 +477,7 @@ function missingField(f = plannedIncomeForm) {
   if (!f.frequency) return 'Choose how often.'
   if (f.frequency === 'monthly') {
     if (f.monthlyPays.some(pay => pay.amount === '')) return 'Enter the amount.'
-    if (f.monthlyPays.some(pay => !pay.dayDepositedForMonthly)) return 'Choose the day of the month.'
+    if (f.monthlyPays.some(pay => !pay.dayDepositedForMonthly)) return 'Choose the day of month.'
     return ''
   }
   if (f.amount === '') return 'Enter the amount.'

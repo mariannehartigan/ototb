@@ -24,15 +24,6 @@
             />
         </div>
 
-        <!-- Frequency -->
-        <div class="upcomingFixedExpenseFrequencyCol">
-            <label v-if="labelled" class="addIncomeLabel">Frequency</label>
-            <FrequencyDropdown
-                v-model="billForm.frequency"
-                :placeholder="isFutureChange ? '' : '--select--'"
-            />
-        </div>
-
         <!-- Amount -->
         <div class="upcomingFixedExpenseAmountCol">
             <label v-if="labelled" class="addIncomeLabel">Amount</label>
@@ -40,6 +31,15 @@
                 type="text"
                 v-model="billForm.amount"
                 :placeholder="isFutureChange ? '' : 'amount'">
+        </div>
+
+        <!-- Frequency -->
+        <div class="upcomingFixedExpenseFrequencyCol">
+            <label v-if="labelled" class="addIncomeLabel">Frequency</label>
+            <FrequencyDropdown
+                v-model="billForm.frequency"
+                :placeholder="isFutureChange ? '' : '--select--'"
+            />
         </div>
 
         <!-- Due -->
@@ -201,7 +201,7 @@ const usesDueDate = computed(() => ['biweekly', 'quarterly', 'yearly', 'onetime'
 const dueLabel = computed(() => ({
   weekly: 'Day due',
   biweekly: 'A recent due date',
-  monthly: 'Day of the month',
+  monthly: 'Day of month',
   quarterly: 'A recent due date',
   yearly: 'Due date',
   onetime: 'Due date',
@@ -247,7 +247,7 @@ function missingField(f) {
   if (!f.frequency) return 'Choose the frequency.'
   if (f.amount === '') return 'Enter the amount.'
   if (f.frequency === 'weekly' && !f.dayOfWeekForWeeklyBiweekly) return 'Choose the day due.'
-  if (f.frequency === 'monthly' && !f.dayDueForMonthly) return 'Choose the day of the month.'
+  if (f.frequency === 'monthly' && !f.dayDueForMonthly) return 'Choose the day of month.'
   if (['biweekly', 'quarterly', 'yearly', 'onetime'].includes(f.frequency) && !f.dueDateForBiweeklyQuarterlyYearlyOnetime) return 'Choose a due date.'
   return ''
 }
