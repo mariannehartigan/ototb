@@ -29,6 +29,9 @@
 
     <!-- Form for adding a bill, with a label over each field. -->
     <AddFixedExpense type="addNewFixedExpense" labelled />
+
+    <!-- Then what's owed: credit accounts and mortgages. -->
+    <Debts class="billsDebts" />
   </div>
 </template>
 
@@ -37,6 +40,7 @@ import { computed } from 'vue'
 import { usePage } from '@inertiajs/vue3'
 import AddFixedExpense from './AddFixedExpense.vue'
 import UpcomingFixedExpenseReadUpdate from './UpcomingFixedExpenseReadUpdate.vue'
+import Debts from '../Debts/Debts.vue'
 
 const plannedFixedExpenses = computed(() => usePage().props.plannedFixedExpenses ?? [])
 </script>
