@@ -91,7 +91,7 @@
                 Assign to income
             </label>
             <select v-if="!labelled || assignToIncome" v-model="billForm.plannedIncomeId">
-                <option :value="null">{{ isFutureChange ? '' : 'Not assigned' }}</option>
+                <option :value="null">{{ isFutureChange ? '' : '--select--' }}</option>
                 <option
                     v-for="income in plannedIncomes"
                     :key="income.id"
@@ -254,6 +254,7 @@ function submitBill() {
   if (props.labelled && !assignToIncome.value) billForm.plannedIncomeId = null
   const data = isFutureChange ? futureChangeWithUnchangedFilledIn() : billForm.data()
   formError.value = missingField(data)
+    || (props.labelled && assignToIncome.value && !data.plannedIncomeId ? 'Choose the income.' : '')
   if (formError.value) return
 
   // The server takes a monthly bill's amount and day as a one-item list.

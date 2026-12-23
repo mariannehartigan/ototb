@@ -21,6 +21,7 @@
 @import 'current-expenses.css';
 @import 'balances.css';
 @import 'reconcile.css';
+@import 'focus.css';
 
 @tailwind base;
 @tailwind components;

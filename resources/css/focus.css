@@ -1,0 +1,21 @@
+/* reset.css takes away the browser's focus outline, which left no sign of
+   where Tab had got to on dropdowns, checkboxes and buttons (text boxes at
+   least show the cursor). A soft green ring shows it instead. (A shadow,
+   since the outline is turned off with !important.) */
+select:focus-visible,
+button:focus-visible,
+input[type="checkbox"]:focus-visible,
+input[type="radio"]:focus-visible,
+a:focus-visible {
+    box-shadow: 0 0 0 2px #9CCC65;
+}
+
+/* Boxes in the add boxes get a darker border while they're being typed in
+   or picked from. */
+.addIncomeCard input[type="text"]:focus,
+.addIncomeCard input[type="email"]:focus,
+.addIncomeCard input.dp--input:focus,
+.addIncomeCard select:focus {
+    border-color: #7CB342 !important;
+    box-shadow: 0 0 0 2px rgba(156, 204, 101, 0.45);
+}
