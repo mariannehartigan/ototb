@@ -2,7 +2,7 @@
   <!-- One kind of account (debit or credit): a table, then a box for adding one. -->
   <div>
     <h2 class="addIncomeTitle">
-      {{ title }} <span class="accountSectionHint">({{ hint }})</span>
+      {{ title }} <span v-if="hint" class="accountSectionHint">({{ hint }})</span>
     </h2>
 
     <!-- Table of accounts, once there is at least one. -->
@@ -46,7 +46,8 @@
       <div class="assetAddCol">
         <div v-if="formError" class="addIncomeError">{{ formError }}</div>
         <button type="button" class="addIncomeButton" @click="addAccount">
-          Add {{ type }} account
+          <!-- Bank accounts: just "Add account". -->
+          Add {{ type === 'debit' ? '' : type + ' ' }}account
         </button>
       </div>
     </div>

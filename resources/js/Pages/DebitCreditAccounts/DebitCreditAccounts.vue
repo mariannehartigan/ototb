@@ -1,20 +1,11 @@
 <template>
-  <!-- Laid out like the Income and Bills pages: each kind of account gets a
-       table, then a box for adding one. -->
+  <!-- Bank Accounts tab, laid out like the Income and Bills pages: a table,
+       then a box for adding one. (Credit accounts are on the Debts tab.) -->
   <div class="incomePage">
     <AccountSection
       type="debit"
-      title="Debit Accounts"
-      hint="bank accounts"
+      title="Bank accounts"
       :accounts="debitAccounts"
-    />
-
-    <AccountSection
-      class="accountSectionGap"
-      type="credit"
-      title="Credit Accounts"
-      hint="credit cards, lines of credit, etc."
-      :accounts="creditAccounts"
     />
   </div>
 </template>
@@ -25,5 +16,4 @@ import { usePage } from '@inertiajs/vue3'
 import AccountSection from './AccountSection.vue'
 
 const debitAccounts = computed(() => usePage().props.debitAccounts ?? [])
-const creditAccounts = computed(() => usePage().props.creditAccounts ?? [])
 </script>

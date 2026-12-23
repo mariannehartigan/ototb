@@ -52,3 +52,10 @@
 .accountSectionGap {
     margin-top: 6vh;
 }
+
+/* Debts tab: the Mortgage section under Credit Accounts (Mortgage.vue is
+   also laid out as a page, so its own padding is taken away). */
+.incomePage.debtsMortgage {
+    margin-top: 6vh;
+    padding: 0;
+}

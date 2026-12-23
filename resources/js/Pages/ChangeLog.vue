@@ -10,7 +10,7 @@
         <label class="addIncomeLabel">Show</label>
         <select v-model="section">
           <option value="">Everything</option>
-          <option v-for="name in sections" :key="name" :value="name">{{ name }}</option>
+          <option v-for="name in sections" :key="name" :value="name">{{ sectionLabel(name) }}</option>
         </select>
       </div>
     </div>
@@ -29,7 +29,7 @@
       <div v-for="log in rows" :key="log.id" class="changeLogRow incomeTableRow">
         <div>{{ when(log.at) }}</div>
         <div>{{ log.user }}</div>
-        <div>{{ log.section }}</div>
+        <div>{{ sectionLabel(log.section) }}</div>
         <div>{{ log.item }}</div>
         <div class="changeLogChange">
           <span v-if="log.action !== 'changed'" class="changeLogAction">{{ actionLabel[log.action] }}</span>
@@ -53,6 +53,8 @@ import { usePage } from '@inertiajs/vue3'
 
 const sections = ['Income', 'Bills', 'Budget', 'Accounts', 'Plan', 'Mortgage']
 const section = ref('')
+// Saved as 'Accounts'; the tab is now called Bank Accounts.
+const sectionLabel = name => name === 'Accounts' ? 'Bank Accounts' : name
 
 const logs = computed(() => usePage().props.changeLogs ?? [])
 const rows = computed(() => logs.value.filter(log => !section.value || log.section === section.value))

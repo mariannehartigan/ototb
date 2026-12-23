@@ -70,7 +70,7 @@ import UpcomingIncome from './UpcomingIncome/UpcomingIncome.vue'
 import UpcomingFixedExpenses from './UpcomingFixedExpenses/UpcomingFixedExpenses.vue'
 import Budget from './UpcomingBudget/UpcomingBudgets.vue'
 import Current from './Current/CurrentTab.vue'
-import Mortgage from './Mortgage.vue'
+import Debts from './Debts/Debts.vue'
 import History from './History.vue'
 import ChangeLog from './ChangeLog.vue'
 import DebitCreditAccounts from './DebitCreditAccounts/DebitCreditAccounts.vue'
@@ -86,15 +86,21 @@ const readonly = computed(() => !!usePage().props.activeAccount?.readonly)
 // still apply.)
 const tabs = [
   {
+    // Debit and credit accounts.
+    id: 'assets',
+    label: 'Bank Accounts',
+    component: markRaw(DebitCreditAccounts)
+  },
+  {
+    // Credit accounts and mortgages.
+    id: 'debts',
+    label: 'Debts',
+    component: markRaw(Debts)
+  },
+  {
     id: 'upcomingIncome',
     label: 'Income',
     component: markRaw(UpcomingIncome)
-  },
-  {
-    // Debit and credit accounts.
-    id: 'assets',
-    label: 'Accounts',
-    component: markRaw(DebitCreditAccounts)
   },
   {
     id: 'upcomingFixedExpenses',
@@ -112,11 +118,6 @@ const tabs = [
     component: markRaw(Current)
   },
   {
-    id: 'mortgage',
-    label: 'Mortgage',
-    component: markRaw(Mortgage)
-  },
-  {
     id: 'changeLog',
     label: 'Change Log',
     component: markRaw(ChangeLog)
@@ -129,13 +130,11 @@ const tabs = [
 ]
 
 // Tabs kept on the page once opened (see Home's template): Income, Accounts,
-// Bills, Budget and Mortgage. openedTabs is filled in below.
-const keptTabs = ['upcomingIncome', 'assets', 'upcomingFixedExpenses', 'upcomingBudget', 'mortgage']
+// Bills, Budget and Debts. openedTabs is filled in below.
+const keptTabs = ['upcomingIncome', 'assets', 'debts', 'upcomingFixedExpenses', 'upcomingBudget']
 const openedTabs = reactive(new Set())
 
-// The Mortgage tab only shows if it's turned on in Settings.
-const showMortgage = computed(() => !!usePage().props.settings?.[0]?.show_mortgage)
-const visibleTabs = computed(() => tabs.filter(tab => tab.id !== 'mortgage' || showMortgage.value))
+const visibleTabs = computed(() => tabs)
 
 // A page that isn't a side tab: New account, opened with the + in the account
 // tabs row or Manage Accounts in the header menu. Not remembered on refresh.
