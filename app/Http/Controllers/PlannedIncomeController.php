@@ -7,6 +7,10 @@ use Illuminate\Support\Facades\Auth;
 use App\Models\PlannedIncome;
 use App\Models\PlannedIncomeDetail;
 use App\Models\Income;
+use App\Models\Expense;
+use App\Models\PlannedExpenseDetail;
+use App\Models\PlannedBudgetDetail;
+use Illuminate\Support\Facades\DB;
 
 use Carbon\Carbon;
 use App\Services\MakePlanService;
@@ -209,6 +213,42 @@ public function update(Request $request, PlannedIncome $plannedincome)
         $this->makePlanService->makePlan(
             Carbon::parse($request->effectiveDate)
         );
+
+    return back();
+}
+
+
+// Deletes an income from the Income tab.
+// - Its incomes from this month on that haven't been received are taken out
+//   of the plan. Unpaid expenses on them are planned again (re-run below);
+//   paid ones stay, no longer on an income.
+// - Received incomes, and anything in earlier months, are kept as history
+//   (no longer linked to it).
+// - Bills and budget items assigned to it are no longer assigned to an income.
+public function destroy(PlannedIncome $plannedincome)
+{
+    abort_unless((int) $plannedincome->account_id === activeAccountId(), 403);
+
+    DB::transaction(function () use ($plannedincome) {
+        $incomeIds = Income::where('account_id', activeAccountId())
+            ->where('planned_income_id', $plannedincome->id)
+            ->where('received', false)
+            ->whereDate('date', '>=', Carbon::now()->startOfMonth()->toDateString())
+            ->pluck('id');
+
+        Expense::whereIn('income_id', $incomeIds)->where('paid', false)->delete();
+        Expense::whereIn('income_id', $incomeIds)->update(['income_id' => null]);
+        Income::whereIn('id', $incomeIds)->delete();
+
+        Income::where('planned_income_id', $plannedincome->id)->update(['planned_income_id' => null]);
+        PlannedExpenseDetail::where('planned_income_id', $plannedincome->id)->update(['planned_income_id' => null]);
+        PlannedBudgetDetail::where('planned_income_id', $plannedincome->id)->update(['planned_income_id' => null]);
+
+        $plannedincome->plannedIncomeDetails()->delete();
+        $plannedincome->delete();
+    });
+
+    $this->makePlanService->rerunPlans();
 
     return back();
 }

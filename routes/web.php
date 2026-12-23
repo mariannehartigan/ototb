@@ -48,7 +48,7 @@ Route::get('/accountdata/{account}', [HomeController::class, 'accountData'])->wh
 
 // Everything below changes data, so it is blocked when the active account is read only.
 Route::middleware(EnsureAccountIsEditable::class)->group(function () {
-    Route::resource('/plannedincome', PlannedIncomeController::class)->only(['store', 'update']);
+    Route::resource('/plannedincome', PlannedIncomeController::class)->only(['store', 'update', 'destroy']);
     Route::resource('/plannedincomedetail', PlannedIncomeDetailController::class)
         ->only(['update']);
 

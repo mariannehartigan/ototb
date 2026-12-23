@@ -62,7 +62,21 @@
                     @update:model-value="value => { row.detail.day_deposited_for_monthly = value; updateDetail(row.detail) }"
                 />
 
-                <template v-if="usesDepositDate(row.detail.frequency)">
+                <!-- Yearly: just a month and a day. -->
+                <MonthDayDropdown
+                    v-if="row.detail.frequency === 'yearly'"
+                    :model-value="row.detail.deposit_date_for_biweekly_quarterly_yearly_onetime ?? ''"
+                    @update:model-value="value => { row.detail.deposit_date_for_biweekly_quarterly_yearly_onetime = value; updateDetail(row.detail) }"
+                />
+
+                <!-- Quarterly: its four pay dates in the year; changing one moves all four. -->
+                <QuarterlyDatesDropdown
+                    v-else-if="row.detail.frequency === 'quarterly'"
+                    :model-value="row.detail.deposit_date_for_biweekly_quarterly_yearly_onetime ?? ''"
+                    @update:model-value="value => { row.detail.deposit_date_for_biweekly_quarterly_yearly_onetime = value; updateDetail(row.detail) }"
+                />
+
+                <template v-else-if="usesDepositDate(row.detail.frequency)">
                     <!-- e.g. "every other Wednesday", then the sample date in small print. -->
                     <div
                         v-if="row.detail.deposit_date_for_biweekly_quarterly_yearly_onetime && depositHint(row.detail)"
@@ -72,7 +86,7 @@
                     </div>
                     <div class="incomeSampleDate">
                         <span
-                            v-if="row.detail.frequency === 'biweekly' || row.detail.frequency === 'quarterly'"
+                            v-if="row.detail.frequency === 'biweekly'"
                             class="incomeSampleLabel"
                         >sample deposit date</span>
                         <VueDatePicker
@@ -121,7 +135,16 @@
                 />
             </div>
 
-            <div class="upcomingIncomeAddCol"></div>
+            <!-- Delete the whole income (on its first line only). -->
+            <div class="upcomingIncomeAddCol">
+                <button
+                    v-if="!row.future"
+                    type="button"
+                    class="deleteIncomeButton"
+                    title="Delete this income"
+                    @click="deleteIncome"
+                >Delete</button>
+            </div>
         </div>
 
         <!-- Add a future change (e.g. a raise starting on a later date). -->
@@ -146,8 +169,18 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { router, useForm } from '@inertiajs/vue3'
+
+// Asks first, then deletes the income (see PlannedIncomeController::destroy).
+// The plan is worked out again without it.
+function deleteIncome() {
+  const name = props.plannedIncome.description || 'this income'
+  if (!confirm(`Delete ${name}? Its pays from this month on that haven't been received are taken out of the plan. Received pays are kept.`)) return
+  router.delete(`/plannedincome/${props.plannedIncome.id}`, { preserveScroll: true })
+}
 import AddIncome from './AddIncome.vue'
 import FrequencyDropdown from '../Components/FrequencyDropdown.vue'
+import MonthDayDropdown from '../Components/MonthDayDropdown.vue'
+import QuarterlyDatesDropdown from '../Components/QuarterlyDatesDropdown.vue'
 import DayOfWeekDropdown from '../Components/DayOfWeekDropdown.vue'
 import DayOfMonthDropdown from '../Components/DayOfMonthDropdown.vue'
 

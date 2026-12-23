@@ -407,3 +407,15 @@
     padding-left: 0;
     padding-right: 0;
 }
+
+/* Delete, at the end of each income's first line. */
+.deleteIncomeButton {
+    padding: 0.2vh 0.5vw;
+    color: #C62828;
+    background-color: #FDECEA;
+    border-radius: 0.3vw;
+}
+
+.deleteIncomeButton:hover {
+    background-color: #F9D3CF;
+}

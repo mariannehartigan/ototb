@@ -118,17 +118,14 @@ class GetIncomesService
 
                             } else {
 
-                                $anchor = Carbon::parse(
-                                    $detail->effective_date
-                                )->startOfDay();
-
-                                $days = (int) $anchor->diffInDays(
+                                // Every 14 days from the pay date entered
+                                // (before or after it).
+                                $days = (int) $this->anchor($detail)->diffInDays(
                                     $depositDate,
                                     false
                                 );
 
-                                $shouldGenerate =
-                                    $days >= 0 && $days % 14 === 0;
+                                $shouldGenerate = $days % 14 === 0;
                             }
 
                             break;
@@ -153,7 +150,7 @@ class GetIncomesService
 
                             $shouldGenerate = $this->isRecurringDate(
                                 $depositDate,
-                                Carbon::parse($detail->effective_date),
+                                $this->anchor($detail),
                                 3
                             );
 
@@ -163,7 +160,7 @@ class GetIncomesService
 
                             $shouldGenerate = $this->isRecurringDate(
                                 $depositDate,
-                                Carbon::parse($detail->effective_date),
+                                $this->anchor($detail),
                                 12
                             );
 
@@ -172,7 +169,7 @@ class GetIncomesService
                         case 'onetime':
 
                             $shouldGenerate = $depositDate->isSameDay(
-                                Carbon::parse($detail->effective_date)
+                                $this->anchor($detail)
                             );
 
                             break;
@@ -213,16 +210,24 @@ class GetIncomesService
         return $incomes;
     }
 
+    // The pay date entered for a biweekly, quarterly, yearly or one-time
+    // income (its schedule runs from it), or else when the details take effect.
+    private function anchor($detail): Carbon
+    {
+        return Carbon::parse(
+            $detail->deposit_date_for_biweekly_quarterly_yearly_onetime ?: $detail->effective_date
+        )->startOfDay();
+    }
+
+    // Whether $date is a whole number of $intervalMonths before or after the
+    // anchor, on the same day of the month (or the month's last day if the
+    // month is shorter). Dates before the details take effect never get this far.
     private function isRecurringDate(
         Carbon $date,
         Carbon $anchor,
         int $intervalMonths
     ): bool {
         $anchor = $anchor->copy()->startOfDay();
-
-        if ($date->lt($anchor)) {
-            return false;
-        }
 
         $months =
             ($date->year - $anchor->year) * 12 +

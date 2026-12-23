@@ -102,36 +102,17 @@
 
 
             <!-- Quarterly -->
+            <!-- A month and day; then all four pay dates in the year show, and
+                 changing any one moves them all. -->
             <div v-if="plannedIncomeForm.frequency === 'quarterly'">
-
-
-                <VueDatePicker
-                    auto-apply
-                    v-model="plannedIncomeForm.depositDateForBiweeklyQuarterlyYearlyOnetime"
-                    :placeholder="isFutureChange ? '' : undefined"
-                    model-type="yyyy-MM-dd"
-                    :time-config="{ enableTimePicker: false }"
-                    :formats="{ input: 'MMMM d, yyyy' }"
-                    class="vueDatePicker"
-                />
-
+                <QuarterlyDatesDropdown v-model="plannedIncomeForm.depositDateForBiweeklyQuarterlyYearlyOnetime" />
             </div>
 
 
             <!-- Yearly -->
+            <!-- Just a month and a day: it's the same every year. -->
             <div v-if="plannedIncomeForm.frequency === 'yearly'">
-
-
-                <VueDatePicker
-                    auto-apply
-                    v-model="plannedIncomeForm.depositDateForBiweeklyQuarterlyYearlyOnetime"
-                    :placeholder="isFutureChange ? '' : undefined"
-                    model-type="yyyy-MM-dd"
-                    :time-config="{ enableTimePicker: false }"
-                    :formats="{ input: 'MMMM d, yyyy' }"
-                    class="vueDatePicker"
-                />
-
+                <MonthDayDropdown v-model="plannedIncomeForm.depositDateForBiweeklyQuarterlyYearlyOnetime" />
             </div>
 
 
@@ -211,6 +192,8 @@ import { computed, ref } from 'vue'
 import { useForm, usePage } from '@inertiajs/vue3'
 import DayOfWeekDropdown from '../Components/DayOfWeekDropdown.vue'
 import DayOfMonthDropdown from '../Components/DayOfMonthDropdown.vue'
+import MonthDayDropdown from '../Components/MonthDayDropdown.vue'
+import QuarterlyDatesDropdown from '../Components/QuarterlyDatesDropdown.vue'
 import FrequencyDropdown from '../Components/FrequencyDropdown.vue'
 
 const props = defineProps({
@@ -229,8 +212,8 @@ const depositedLabel = computed(() => ({
   weekly: 'Day deposited',
   biweekly: 'A recent pay date',
   monthly: 'Day of month',
-  quarterly: 'A recent pay date',
-  yearly: 'Pay date',
+  quarterly: 'A pay day',
+  yearly: 'Pay day each year',
   onetime: 'Pay date',
 }[plannedIncomeForm.frequency] ?? 'Deposited'))
 
