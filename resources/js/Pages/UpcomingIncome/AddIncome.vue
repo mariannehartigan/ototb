@@ -332,7 +332,7 @@ function submitIncome() {
       descriptionFilled.value = false
       emit('added')
     },
-    preserveScroll: true,
+    preserveScroll: true, preserveState: true,
   })
 }
 </script>

@@ -250,7 +250,7 @@ function submitBill() {
   data.monthlyPays = [{ amount: data.amount, dayDueForMonthly: data.dayDueForMonthly }]
 
   billForm.transform(() => data).post('/plannedfixedexpense', {
-    preserveScroll: true,
+    preserveScroll: true, preserveState: true,
     onSuccess: () => {
       billForm.reset()
       formError.value = ''

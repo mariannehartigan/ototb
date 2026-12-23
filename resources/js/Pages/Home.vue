@@ -94,7 +94,7 @@ const tabs = [
   {
     // Credit accounts and mortgages.
     id: 'debts',
-    label: 'Debts',
+    label: 'Credit Cards, etc',
     component: markRaw(Debts)
   },
   {

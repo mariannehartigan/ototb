@@ -290,7 +290,7 @@ watch(() => props.plannedFixedExpense.is_mortgage, value => {
 })
 
 const updateBill = () => {
-  billForm.put(`/plannedfixedexpense/${props.plannedFixedExpense.id}`, { preserveScroll: true })
+  billForm.put(`/plannedfixedexpense/${props.plannedFixedExpense.id}`, { preserveScroll: true, preserveState: true })
 }
 
 function updateDetail(detail) {
@@ -303,6 +303,6 @@ function updateDetail(detail) {
         account_taken_from: detail.account_taken_from,
         planned_income_id: detail.planned_income_id,
         effective_date: detail.effective_date,
-    }, { preserveScroll: true })
+    }, { preserveScroll: true, preserveState: true })
 }
 </script>

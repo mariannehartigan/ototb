@@ -18,9 +18,25 @@
     border-radius: 0.6vw;
 }
 
-/* The Add account button (and any error) gets its own line. */
+/* The Add account button sits at the end of the line, level with the boxes,
+   where the As of date is in the table (the add box's empty As of cell is
+   left out). Any error shows under it. */
+.assetRow.addIncomeCard > div:empty {
+    display: none;
+}
+
 .addIncomeCard .assetAddCol {
-    grid-column: 1 / -1;
+    position: relative;
+    align-self: end;
+    justify-self: start;
+}
+
+.addIncomeCard .assetAddCol .addIncomeError {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    margin-top: 0.5vh;
+    white-space: nowrap;
 }
 
 .assetRow.incomeTableRow {

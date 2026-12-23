@@ -252,7 +252,7 @@ const budgetForm = useForm({
 })
 
 const updateBudget = () => {
-  budgetForm.put(`/plannedbudget/${props.plannedBudget.id}`, { preserveScroll: true })
+  budgetForm.put(`/plannedbudget/${props.plannedBudget.id}`, { preserveScroll: true, preserveState: true })
 }
 
 function updateDetail(detail, future) {
@@ -264,6 +264,6 @@ function updateDetail(detail, future) {
         account_taken_from: detail.account_taken_from,
         // Only a future change's takes-effect date can be moved here.
         first_date_of_change: future ? detail.first_date_of_change : null,
-    }, { preserveScroll: true })
+    }, { preserveScroll: true, preserveState: true })
 }
 </script>

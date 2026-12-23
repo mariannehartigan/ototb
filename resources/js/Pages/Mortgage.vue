@@ -1,6 +1,6 @@
 <template>
   <div class="incomePage">
-    <h2 class="addIncomeTitle">Mortgage Details</h2>
+    <h2 class="addIncomeTitle">Mortgage</h2>
 
     <!-- One line for each bill marked as a mortgage, then a line for adding one. -->
     <div class="mortgageRow upcomingIncomeHeading">

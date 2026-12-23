@@ -8,7 +8,7 @@
     <!-- Table of accounts, once there is at least one. -->
     <template v-if="accounts.length">
       <div class="assetRow upcomingIncomeHeading">
-        <div>Name</div>
+        <div>{{ nameLabel }}</div>
         <div>Balance</div>
         <div>As of</div>
       </div>
@@ -35,7 +35,7 @@
     <!-- Form for adding an account, with a label over each field. -->
     <div class="assetRow addIncomeCard">
       <div>
-        <label class="addIncomeLabel">Name</label>
+        <label class="addIncomeLabel">{{ nameLabel }}</label>
         <input type="text" v-model="form.description">
       </div>
       <div>
@@ -64,6 +64,8 @@ const props = defineProps({
   title: String,
   hint: String,
   accounts: Array,
+  // The heading over the account names.
+  nameLabel: { type: String, default: 'Name' },
 })
 
 function money(amount) {
@@ -78,7 +80,7 @@ function niceDate(date) {
 
 // Renaming an account or changing its balance (a new balance is dated today).
 function save(account, changes) {
-  router.put(`/account/${account.id}`, changes, { preserveScroll: true })
+  router.put(`/account/${account.id}`, changes, { preserveScroll: true, preserveState: true })
 }
 
 const form = useForm({ type: props.type, description: '', amount: '' })
@@ -96,7 +98,7 @@ function addAccount() {
   formError.value = ''
 
   form.post('/account', {
-    preserveScroll: true,
+    preserveScroll: true, preserveState: true,
     onSuccess: () => form.reset('description', 'amount'),
   })
 }

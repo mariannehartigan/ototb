@@ -152,7 +152,7 @@ function save() {
   if (formError.value) return
 
   const options = {
-    preserveScroll: true,
+    preserveScroll: true, preserveState: true,
     onSuccess: () => {
       formError.value = ''
       if (isNew) form.reset()

@@ -175,7 +175,7 @@ import { router, useForm } from '@inertiajs/vue3'
 function deleteIncome() {
   const name = props.plannedIncome.description || 'this income'
   if (!confirm(`Delete ${name}? Its pays from this month on that haven't been received are taken out of the plan. Received pays are kept.`)) return
-  router.delete(`/plannedincome/${props.plannedIncome.id}`, { preserveScroll: true })
+  router.delete(`/plannedincome/${props.plannedIncome.id}`, { preserveScroll: true, preserveState: true })
 }
 import AddIncome from './AddIncome.vue'
 import FrequencyDropdown from '../Components/FrequencyDropdown.vue'
@@ -285,7 +285,7 @@ const plannedIncomeForm = useForm({
 })
 
 const updateIncome = () => {
-  plannedIncomeForm.put(`/plannedincome/${props.plannedIncome.id}`, { preserveScroll: true })
+  plannedIncomeForm.put(`/plannedincome/${props.plannedIncome.id}`, { preserveScroll: true, preserveState: true })
 }
 
 function updateDetail(detail) {
@@ -297,6 +297,6 @@ function updateDetail(detail) {
         tithe: detail.tithe,
         deposit_date_for_biweekly_quarterly_yearly_onetime: detail.deposit_date_for_biweekly_quarterly_yearly_onetime,
         effective_date: detail.effective_date,
-    }, { preserveScroll: true })
+    }, { preserveScroll: true, preserveState: true })
 }
 </script>

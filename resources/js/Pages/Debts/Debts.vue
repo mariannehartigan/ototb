@@ -6,6 +6,7 @@
       type="credit"
       title="Credit Accounts"
       hint="credit cards, lines of credit, etc."
+      name-label="Description"
       :accounts="creditAccounts"
     />
 

@@ -215,7 +215,7 @@ function submitBudget() {
   if (formError.value) return
 
   budgetForm.transform(() => data).post('/plannedbudget', {
-    preserveScroll: true,
+    preserveScroll: true, preserveState: true,
     onSuccess: () => {
       budgetForm.reset()
       formError.value = ''

@@ -26,9 +26,25 @@
     border-radius: 0.6vw;
 }
 
-/* The Add bill button (and any error) gets its own line. */
+/* The Add bill button sits at the end of the line, level with the boxes.
+   Any error shows under it, in the space below the boxes. */
 .addIncomeCard .upcomingFixedExpenseAddCol {
-    grid-column: 1 / -1;
+    position: relative;
+    align-self: end;
+    justify-self: start;
+}
+
+.addIncomeCard .upcomingFixedExpenseAddCol .addIncomeError {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    margin-top: 0.5vh;
+    white-space: nowrap;
+}
+
+.upcomingFixedExpenseRow.addIncomeCard .addIncomeButton {
+    padding: 0.6vh 0.8vw;
+    white-space: nowrap;
 }
 
 .upcomingFixedExpenseAssignedToIncomeCol select,
