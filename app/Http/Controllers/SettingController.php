@@ -37,4 +37,38 @@ class SettingController extends Controller
 
         return back();
     }
+
+    // The weekly budget (from the top of the Budget tab): whether there is one,
+    // and the day of the week it's available. Saved on the settings in effect
+    // today, then the plan is re-run so the weekly budgets move.
+    public function budget(Request $request, Setting $setting, MakePlanService $makePlanService)
+    {
+        abort_unless($setting->account_id === activeAccountId(), 403);
+
+        $validated = $request->validate([
+            'use_budget' => ['required', 'boolean'],
+            'budget_day_of_week' => ['nullable', 'in:Monday,Tuesday,Wednesday,Thursday,Friday,Saturday,Sunday'],
+        ]);
+
+        $today = now()->toDateString();
+        $change = $setting->settingChanges()
+            ->where(fn ($query) => $query->whereNull('first_date_of_change')->orWhereDate('first_date_of_change', '<=', $today))
+            ->orderByDesc('id')
+            ->first()
+            ?? $setting->settingChanges()->orderByDesc('id')->first();
+
+        abort_unless($change, 404);
+
+        $change->update([
+            'use_budget' => $validated['use_budget'],
+            // Keep the day when the weekly budget is turned off, for turning it back on.
+            'budget_day_of_week' => $validated['budget_day_of_week'] ?: $change->budget_day_of_week,
+        ]);
+
+        if ($change->wasChanged(['use_budget', 'budget_day_of_week'])) {
+            $makePlanService->rerunPlans();
+        }
+
+        return back();
+    }
 }

@@ -122,6 +122,11 @@
                 model-type="yyyy-MM-dd"
                 :time-config="{ enableTimePicker: false }"
                 :formats="{ input: 'MMMM d, yyyy' }" />
+            <!-- A future change can be for one bill only, then it goes back. -->
+            <label v-else class="oneTimeChangeLabel">
+                <input v-model="billForm.oneTime" type="checkbox">
+                One-time change
+            </label>
         </div>
 
         <!-- Tithe (set on the bill, not on a future change) -->
@@ -193,6 +198,8 @@ const billForm = useForm({
   dayOfWeekForWeeklyBiweekly: '',
   dayDueForMonthly: '',
   effectiveDate: '',
+  // A future change for the next bill only (then it goes back to how it was).
+  oneTime: false,
   // Ticked only for bills that are tithes themselves (e.g. a church donation).
   tithe: false,
   // Most bills come out automatically.

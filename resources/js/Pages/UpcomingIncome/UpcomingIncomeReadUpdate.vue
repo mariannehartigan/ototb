@@ -28,6 +28,7 @@
                     :input-attrs="{ clearable: false }"
                     @update:model-value="updateDetail(row.detail)"
                 />
+                <span v-if="row.future && row.detail.one_time" class="oneTimeTag">one time</span>
             </div>
 
             <!-- Amount -->
@@ -205,10 +206,11 @@ const currentDetails = computed(() => {
     )]
 })
 
-// Changes that start later, soonest first.
+// Changes that start later, soonest first. (The row that puts an income back
+// after a one-time change isn't shown: it goes with the one-time change.)
 const futureDetails = computed(() =>
     props.details
-        .filter(detail => detail.effective_date > today())
+        .filter(detail => detail.effective_date > today() && !detail.revert_of_detail_id)
         .sort((a, b) => a.effective_date.localeCompare(b.effective_date))
 )
 

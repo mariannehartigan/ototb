@@ -28,6 +28,7 @@
                     :input-attrs="{ clearable: false }"
                     @update:model-value="updateDetail(row.detail)"
                 />
+                <span v-if="row.future && row.detail.one_time" class="oneTimeTag">one time</span>
             </div>
 
             <!-- Amount -->
@@ -157,8 +158,16 @@
                 />
             </div>
 
-            <!-- At the end of the first line: add a future change (it opens under the lines). -->
+            <!-- At the end of each line: delete (the whole bill on the first line,
+                 just that change on a future change's line). On the first line, also
+                 add a future change (it opens under the lines). -->
             <div class="upcomingFixedExpenseAddCol rowEndActions">
+                <button
+                    type="button"
+                    class="deleteIncomeButton"
+                    :title="row.future ? 'Delete this change' : 'Delete this bill'"
+                    @click="row.future ? deleteChange(row.detail) : deleteBill()"
+                >Delete</button>
                 <button
                     v-if="!row.future"
                     type="button"
@@ -212,10 +221,11 @@ const currentDetails = computed(() => {
     )]
 })
 
-// Changes that start later, soonest first.
+// Changes that start later, soonest first. (The row that puts a bill back
+// after a one-time change isn't shown: it goes with the one-time change.)
 const futureDetails = computed(() =>
     (props.details ?? [])
-        .filter(detail => detail.effective_date > today())
+        .filter(detail => detail.effective_date > today() && !detail.revert_of_detail_id)
         .sort((a, b) => a.effective_date.localeCompare(b.effective_date))
 )
 
@@ -302,6 +312,19 @@ watch(() => props.plannedFixedExpense.is_mortgage, value => {
 
 const updateBill = () => {
   billForm.put(`/plannedfixedexpense/${props.plannedFixedExpense.id}`, { preserveScroll: true, preserveState: true })
+}
+
+// Asks first, then deletes the bill (see PlannedFixedExpenseController::destroy).
+function deleteBill() {
+  const name = props.plannedFixedExpense.description || 'this bill'
+  if (!confirm(`Delete ${name}? Its bills from this month on that haven't been paid are taken out of the plan. Paid bills are kept.`)) return
+  router.delete(`/plannedfixedexpense/${props.plannedFixedExpense.id}`, { preserveScroll: true, preserveState: true })
+}
+
+// Asks first, then deletes one future change.
+function deleteChange(detail) {
+  if (!confirm('Delete this change?')) return
+  router.delete(`/plannedfixedexpensedetail/${detail.id}`, { preserveScroll: true, preserveState: true })
 }
 
 function updateDetail(detail) {

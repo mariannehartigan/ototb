@@ -11,11 +11,14 @@ use App\Models\Expense;
 
 use Carbon\Carbon;
 use App\Services\MakePlanService;
+use App\Services\OneTimeChangeService;
+use Illuminate\Support\Facades\DB;
 
 class PlannedFixedExpenseController extends Controller
 {
     public function __construct(
-        private MakePlanService $makePlanService
+        private MakePlanService $makePlanService,
+        private OneTimeChangeService $oneTimeChangeService,
     ) {}
 
     public function store(Request $request)
@@ -38,7 +41,11 @@ class PlannedFixedExpenseController extends Controller
                 'due_date_for_biweekly_quarterly_yearly_onetime' =>
                     $request->dueDateForBiweeklyQuarterlyYearlyOnetime ?: null,
                 'effective_date' => $request->effectiveDate,
+                // A one-time change applies to one bill, then it goes back.
+                'one_time' => $request->boolean('oneTime'),
             ]);
+
+            $this->oneTimeChangeService->refreshBill($plannedExpense->id);
 
         } else {
 
@@ -134,6 +141,33 @@ public function update(Request $request, PlannedExpense $plannedfixedexpense)
         'is_mortgage' => (bool) $request->isMortgage,
         'notes' => $request->notes,
     ]);
+
+    $this->makePlanService->rerunPlans();
+
+    return back();
+}
+
+
+// Deletes a bill. Its bills from this month on that aren't paid are taken
+// out of the plan; paid bills (and earlier months) are kept, no longer linked
+// to it. Then the plan is worked out again without it.
+public function destroy(PlannedExpense $plannedfixedexpense)
+{
+    abort_unless((int) $plannedfixedexpense->account_id === activeAccountId(), 403);
+
+    DB::transaction(function () use ($plannedfixedexpense) {
+        Expense::where('account_id', activeAccountId())
+            ->where('planned_expense_id', $plannedfixedexpense->id)
+            ->where('paid', false)
+            ->whereDate('month_year', '>=', now()->startOfMonth()->toDateString())
+            ->delete();
+
+        Expense::where('planned_expense_id', $plannedfixedexpense->id)
+            ->update(['planned_expense_id' => null]);
+
+        PlannedExpenseDetail::where('planned_expense_id', $plannedfixedexpense->id)->delete();
+        $plannedfixedexpense->delete();
+    });
 
     $this->makePlanService->rerunPlans();
 

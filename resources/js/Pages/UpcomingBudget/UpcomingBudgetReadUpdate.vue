@@ -29,6 +29,7 @@
                     :input-attrs="{ clearable: false }"
                     @update:model-value="updateDetail(row.detail, row.future)"
                 />
+                <span v-if="row.future && row.detail.one_time" class="oneTimeTag">one time</span>
             </div>
 
             <!-- Frequency -->
@@ -130,8 +131,16 @@
                 />
             </div>
 
-            <!-- At the end of the first line: add a future change (it opens under the lines). -->
+            <!-- At the end of each line: delete (the whole item on the first line,
+                 just that change on a future change's line). On the first line, also
+                 add a future change (it opens under the lines). -->
             <div class="rowEndActions">
+                <button
+                    type="button"
+                    class="deleteIncomeButton"
+                    :title="row.future ? 'Delete this change' : 'Delete this budget item'"
+                    @click="row.future ? deleteChange(row.detail) : deleteBudget()"
+                >Delete</button>
                 <button
                     v-if="!row.future"
                     type="button"
@@ -184,10 +193,11 @@ const currentDetails = computed(() => {
     )]
 })
 
-// Changes that start later, soonest first.
+// Changes that start later, soonest first. (The row that puts an item back
+// after a one-time change isn't shown: it goes with the one-time change.)
 const futureDetails = computed(() =>
     (props.details ?? [])
-        .filter(detail => startOf(detail) > today())
+        .filter(detail => startOf(detail) > today() && !detail.revert_of_detail_id)
         .sort((a, b) => startOf(a).localeCompare(startOf(b)))
 )
 
@@ -253,6 +263,19 @@ const budgetForm = useForm({
 
 const updateBudget = () => {
   budgetForm.put(`/plannedbudget/${props.plannedBudget.id}`, { preserveScroll: true, preserveState: true })
+}
+
+// Asks first, then deletes the budget item (see PlannedBudgetController::destroy).
+function deleteBudget() {
+  const name = props.plannedBudget.description || 'this budget item'
+  if (!confirm(`Delete ${name}? It's taken out of the plan from this month on, except what's already paid.`)) return
+  router.delete(`/plannedbudget/${props.plannedBudget.id}`, { preserveScroll: true, preserveState: true })
+}
+
+// Asks first, then deletes one future change.
+function deleteChange(detail) {
+  if (!confirm('Delete this change?')) return
+  router.delete(`/plannedbudgetdetail/${detail.id}`, { preserveScroll: true, preserveState: true })
 }
 
 function updateDetail(detail, future) {

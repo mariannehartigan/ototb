@@ -52,19 +52,20 @@ Route::middleware(EnsureAccountIsEditable::class)->group(function () {
     Route::resource('/plannedincomedetail', PlannedIncomeDetailController::class)
         ->only(['update']);
 
-    Route::resource('/plannedfixedexpense', PlannedFixedExpenseController::class)->only(['store', 'update']);
+    Route::resource('/plannedfixedexpense', PlannedFixedExpenseController::class)->only(['store', 'update', 'destroy']);
     Route::resource('/plannedfixedexpensedetail', PlannedFixedExpenseDetailController::class)
-        ->only(['update']);
+        ->only(['update', 'destroy']);
 
     Route::resource('/income', IncomeController::class)->only(['store', 'update', 'destroy']);
     Route::resource('/expense', ExpenseController::class)->only(['store', 'update', 'destroy']);
     Route::put('/reorderexpenses', [ExpenseController::class, 'reorder']);
 
     Route::resource('/setting', SettingController::class)->only(['update']);
+    Route::put('/setting/{setting}/budget', [SettingController::class, 'budget']);
     // Rename the account being shown (in its settings).
     Route::put('/activeaccount/name', [ActiveAccountController::class, 'rename']);
-    Route::resource('/plannedbudget', PlannedBudgetController::class)->only(['store', 'update']);
-    Route::resource('/plannedbudgetdetail', PlannedBudgetDetailController::class)->only(['update']);
+    Route::resource('/plannedbudget', PlannedBudgetController::class)->only(['store', 'update', 'destroy']);
+    Route::resource('/plannedbudgetdetail', PlannedBudgetDetailController::class)->only(['update', 'destroy']);
 
     Route::resource('/budgetbalance', BudgetBalanceController::class)->only(['update']);
     Route::resource('/account', AccountController::class)->only(['store', 'update']);

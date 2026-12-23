@@ -14,11 +14,13 @@ use Illuminate\Support\Facades\DB;
 
 use Carbon\Carbon;
 use App\Services\MakePlanService;
+use App\Services\OneTimeChangeService;
 
 class PlannedIncomeController extends Controller
 {
     public function __construct(
-        private MakePlanService $makePlanService
+        private MakePlanService $makePlanService,
+        private OneTimeChangeService $oneTimeChangeService,
     ) {}
 
     public function store(Request $request)
@@ -27,6 +29,10 @@ class PlannedIncomeController extends Controller
 
             // Use the existing PlannedIncome
             $plannedIncome = PlannedIncome::findOrFail($request->plannedIncomeId);
+            abort_unless((int) $plannedIncome->account_id === activeAccountId(), 403);
+
+            // A one-time change applies to one pay, then it goes back.
+            $oneTime = $request->boolean('oneTime');
 
             if ($request->frequency === 'monthly') {
 
@@ -41,6 +47,7 @@ class PlannedIncomeController extends Controller
                         'day_deposited_for_monthly' => $pay['dayDepositedForMonthly'],
                         'effective_date' => $request->effectiveDate,
                         'tithe' => $request->tithe,
+                        'one_time' => $oneTime,
                     ]);
                 }
 
@@ -55,8 +62,11 @@ class PlannedIncomeController extends Controller
                         $request->depositDateForBiweeklyQuarterlyYearlyOnetime,
                     'tithe' => $request->tithe,
                     'effective_date' => $request->effectiveDate,
+                    'one_time' => $oneTime,
                 ]);
             }
+
+            $this->oneTimeChangeService->refreshIncome($plannedIncome->id);
 
         } else {
 

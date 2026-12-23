@@ -8,11 +8,14 @@ use App\Models\Expense;
 use App\Models\PlannedBudget;
 use App\Models\PlannedBudgetDetail;
 use App\Services\MakePlanService;
+use App\Services\OneTimeChangeService;
+use Illuminate\Support\Facades\DB;
 
 class PlannedBudgetController extends Controller
 {
     public function __construct(
-        private MakePlanService $makePlanService
+        private MakePlanService $makePlanService,
+        private OneTimeChangeService $oneTimeChangeService,
     ) {}
 
     // Adds a budget item, or a future change to one (from the Budget tab).
@@ -53,7 +56,11 @@ class PlannedBudgetController extends Controller
                     : null,
             'first_date_of_change' => $effectiveDate->toDateString(),
             'last_date_before_change' => $effectiveDate->copy()->subDay()->toDateString(),
+            // A one-time change applies to one budget, then it goes back.
+            'one_time' => $request->type === 'addFutureChangeToCurrentBudget' && $request->boolean('oneTime'),
         ]);
+
+        $this->oneTimeChangeService->refreshBudget($plannedBudget->id);
 
         // Re-plan the months that already have a plan (making a plan again on
         // top of one would add everything twice). With no plan yet, make one.
@@ -83,6 +90,32 @@ class PlannedBudgetController extends Controller
             'tithe' => (bool) $request->tithe,
             'notes' => $request->notes,
         ]);
+
+        $this->makePlanService->rerunPlans();
+
+        return back();
+    }
+
+    // Deletes a budget item. Its budgets from this month on that aren't paid
+    // are taken out of the plan; paid ones (and earlier months) are kept, no
+    // longer linked to it. Then the plan is worked out again without it.
+    public function destroy(PlannedBudget $plannedbudget)
+    {
+        abort_unless((int) $plannedbudget->account_id === activeAccountId(), 403);
+
+        DB::transaction(function () use ($plannedbudget) {
+            Expense::where('account_id', activeAccountId())
+                ->where('planned_budget_id', $plannedbudget->id)
+                ->where('paid', false)
+                ->whereDate('month_year', '>=', now()->startOfMonth()->toDateString())
+                ->delete();
+
+            Expense::where('planned_budget_id', $plannedbudget->id)
+                ->update(['planned_budget_id' => null, 'planned_budget_detail_id' => null]);
+
+            PlannedBudgetDetail::where('planned_budget_id', $plannedbudget->id)->delete();
+            $plannedbudget->delete();
+        });
 
         $this->makePlanService->rerunPlans();
 

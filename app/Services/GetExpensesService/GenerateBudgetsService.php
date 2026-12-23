@@ -42,6 +42,11 @@ class GenerateBudgetsService {
 
     }
 
+    // The first budget day on or after $date (from the Settings tab), or null.
+    public function nextBudgetDate(Carbon $date): ?Carbon {
+        return $this->findBudgetDates($date->copy()->startOfDay(), 1)[0] ?? null;
+    }
+
     /** Whether the account has any weekly budget item with an amount above zero. */
     private function hasWeeklyBudgetAmounts(): bool {
         return \App\Models\PlannedBudgetDetail::where('frequency', 'weekly')

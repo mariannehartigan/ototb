@@ -90,11 +90,16 @@
                 model-type="yyyy-MM-dd"
                 :time-config="{ enableTimePicker: false }"
                 :formats="{ input: 'MMM d, yyyy' }" />
+            <!-- A future change can be for one budget only, then it goes back. -->
+            <label v-else class="oneTimeChangeLabel">
+                <input v-model="budgetForm.oneTime" type="checkbox">
+                One-time change
+            </label>
         </div>
 
         <!-- Tithe (set on the budget item, not on a future change) -->
         <div>
-            <label v-if="labelled" class="addIncomeLabel">Tithe</label>
+            <label v-if="labelled" class="addIncomeLabel">Is tithe?</label>
             <input
                 v-if="!isFutureChange"
                 v-model="budgetForm.tithe"
@@ -155,6 +160,8 @@ const budgetForm = useForm({
   dayForMonthly: '',
   dateForQuarterlyYearlyOnetime: '',
   effectiveDate: '',
+  // A future change for the next budget only (then it goes back to how it was).
+  oneTime: false,
   // Ticked only for budget items that are tithes themselves (e.g. giving).
   tithe: false,
   notes: '',

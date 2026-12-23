@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Models\Income;
 use App\Models\PlannedIncomeDetail;
 use App\Services\MakePlanService;
+use App\Services\OneTimeChangeService;
 
 class PlannedIncomeDetailController extends Controller
 {
@@ -15,7 +16,7 @@ class PlannedIncomeDetailController extends Controller
     }
 
 
-    public function update(Request $request, PlannedIncomeDetail $plannedincomedetail, MakePlanService $makePlanService) {
+    public function update(Request $request, PlannedIncomeDetail $plannedincomedetail, MakePlanService $makePlanService, OneTimeChangeService $oneTimeChangeService) {
         abort_unless(
             (int) $plannedincomedetail->plannedIncome?->account_id === activeAccountId(),
             403
@@ -29,7 +30,11 @@ class PlannedIncomeDetailController extends Controller
             'tithe' => $request->tithe,
             'deposit_date_for_biweekly_quarterly_yearly_onetime' => $request->deposit_date_for_biweekly_quarterly_yearly_onetime,
             'effective_date' => $request->effective_date,
+            // An edited revert (the row after a one-time change) is kept as it is.
+            'revert_of_detail_id' => null,
         ]);
+
+        $oneTimeChangeService->refreshIncome($plannedincomedetail->planned_income_id);
 
         // "Tithe from this income" was ticked or unticked: change it on the
         // incomes not received yet, then re-plan so their tithes are added or

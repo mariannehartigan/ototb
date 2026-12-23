@@ -22,11 +22,12 @@ class PlannedIncomeDetail extends Model
     public function changeLogItem(): string { return (string) ($this->plannedIncome?->description ?? ''); }
     public function changeLogIgnored(): array { return ['planned_income_id']; }
 
-    protected $fillable = ['planned_income_id', 'amount', 'frequency', 'day_of_week_for_weekly', 'day_deposited_for_monthly', 'deposit_date_for_biweekly_quarterly_yearly_onetime', 'effective_date', 'tithe', 'assign_no_expenses_except_tithe', 'notes',];
+    protected $fillable = ['planned_income_id', 'amount', 'frequency', 'day_of_week_for_weekly', 'day_deposited_for_monthly', 'deposit_date_for_biweekly_quarterly_yearly_onetime', 'effective_date', 'tithe', 'assign_no_expenses_except_tithe', 'notes', 'one_time', 'revert_of_detail_id'];
 
     protected $casts = [
         'tithe' => 'boolean',
         'assign_no_expenses_except_tithe' => 'boolean',
+        'one_time' => 'boolean',
     ];
 
     public function plannedIncome(): BelongsTo {

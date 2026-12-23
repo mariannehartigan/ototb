@@ -148,6 +148,11 @@
                 model-type="yyyy-MM-dd"
                 :time-config="{ enableTimePicker: false }"
                 :formats="{ input: 'MMMM d, yyyy' }" />
+            <!-- A future change can be for one pay only, then it goes back. -->
+            <label v-else-if="isFutureChange" class="oneTimeChangeLabel">
+                <input v-model="plannedIncomeForm.oneTime" type="checkbox">
+                One-time change
+            </label>
         </div>
 
         <!-- Tithe -->
@@ -249,6 +254,8 @@ const plannedIncomeForm = useForm({
   frequency: '',
   depositDateForBiweeklyQuarterlyYearlyOnetime: '',
   effectiveDate: '',
+  // A future change for the next pay only (then it goes back to how it was).
+  oneTime: false,
   // effectiveDate: new Date().toISOString().split('T')[0],
   dayOfWeekForWeeklyBiweekly: '',
   // A future change starts with the income's current tithe setting.

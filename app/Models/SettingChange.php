@@ -7,9 +7,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class SettingChange extends Model
 {
-    protected $fillable = ['tithe', 'budget_day_of_week', 'budget_type'];
+    protected $fillable = ['tithe', 'use_budget', 'budget_day_of_week', 'budget_type'];
 
-    protected $casts = ['tithe' => 'boolean',];    
+    protected $casts = ['tithe' => 'boolean', 'use_budget' => 'boolean'];    
 
     public function setting(): BelongsTo {
         return $this->belongsTo(\App\Models\Setting::class);
