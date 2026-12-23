@@ -22,8 +22,18 @@
         <input v-model="form.tithe" type="checkbox" />
         Tithe
       </label>
+      <div v-if="form.tithe" class="titheFrom">
+        <label>
+          <input v-model="form.tithe_all_incomes" type="radio" :value="true" />
+          Tithe from all incomes
+        </label>
+        <label>
+          <input v-model="form.tithe_all_incomes" type="radio" :value="false" />
+          Tithe from selected incomes
+        </label>
+      </div>
       <p class="hint">
-        Adds a Tithe expense of 10% to each income marked tithe.
+        Adds a Tithe expense of 10% to {{ form.tithe_all_incomes ? 'each income' : 'each income marked tithe on the Income tab' }}.
       </p>
 
       <label>
@@ -70,6 +80,7 @@ const minimum = Number(setting.value?.split_expenses_minimum ?? 0)
 
 const form = useForm({
   tithe: Boolean(setting.value?.tithe),
+  tithe_all_incomes: Boolean(setting.value?.tithe_all_incomes),
   split_expenses: Boolean(setting.value?.split_expenses),
   split_expenses_minimum: minimum > 0 ? minimum : '',
   show_mortgage: Boolean(setting.value?.show_mortgage),
@@ -141,6 +152,10 @@ const update = () => {
   font-size: 0.85em;
   opacity: 0.75;
   margin: 0.25rem 0 0.5rem;
+}
+
+.titheFrom {
+  margin: 0.25rem 0 0 1.4rem;
 }
 
 .minimum input {

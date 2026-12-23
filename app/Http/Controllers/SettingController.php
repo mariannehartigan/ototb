@@ -15,6 +15,7 @@ class SettingController extends Controller
 
         $validated = $request->validate([
             'tithe' => ['required', 'boolean'],
+            'tithe_all_incomes' => ['sometimes', 'boolean'],
             'split_expenses' => ['required', 'boolean'],
             'split_expenses_minimum' => ['nullable', 'numeric', 'min:0'],
             'show_mortgage' => ['sometimes', 'boolean'],
@@ -22,6 +23,7 @@ class SettingController extends Controller
 
         $setting->update([
             'tithe' => $validated['tithe'],
+            'tithe_all_incomes' => $validated['tithe_all_incomes'] ?? $setting->tithe_all_incomes,
             'split_expenses' => $validated['split_expenses'],
             // Blank means no minimum.
             'split_expenses_minimum' => $validated['split_expenses_minimum'] ?? 0,
@@ -29,7 +31,7 @@ class SettingController extends Controller
         ]);
 
         // Tithes and splitting both change the plan's expenses, so re-run the plan.
-        if ($setting->wasChanged(['tithe', 'split_expenses', 'split_expenses_minimum'])) {
+        if ($setting->wasChanged(['tithe', 'tithe_all_incomes', 'split_expenses', 'split_expenses_minimum'])) {
             $makePlanService->rerunPlans();
         }
 

@@ -24,26 +24,6 @@
             />
         </div>
 
-        <!-- Frequency -->
-        <div class="upcomingIncomeFrequencyCol">
-            <label v-if="labelled" class="addIncomeLabel">Frequency</label>
-            <FrequencyDropdown
-                v-model="plannedIncomeForm.frequency"
-                :placeholder="isFutureChange ? '' : '--select--'"
-            />
-
-            <!-- In the labelled form the monthly options sit under the frequency. -->
-            <div v-if="labelled && plannedIncomeForm.frequency === 'monthly'" class="addIncomeMonthlyOptions">
-                <select v-model="plannedIncomeForm.numberPaysPerMonthForMonthly">
-                    <option v-for="n in 6" :key="n" :value="n">{{ n }} pay{{ n > 1 ? 's' : '' }} per month</option>
-                </select>
-                <label v-if="Number(plannedIncomeForm.numberPaysPerMonthForMonthly) > 1" class="addIncomeCheckbox">
-                    <input type="checkbox" v-model="sameEachPayForMonthly">
-                    same amount each pay
-                </label>
-            </div>
-        </div>
-
         <!-- Amount -->
         <div class="upcomingIncomeAmountCol">
             <label v-if="labelled" class="addIncomeLabel">Amount</label>
@@ -56,7 +36,6 @@
                     <input
                         type="text"
                         v-model="pay.amount"
-                        @input="sameAmountForAllPays(pay.amount)"
                         :placeholder="isFutureChange ? '' : 'amount'">
                 </div>
             </div>
@@ -69,6 +48,15 @@
                     :placeholder="isFutureChange ? '' : 'amount'">
             </div>
 
+        </div>
+
+        <!-- Frequency -->
+        <div class="upcomingIncomeFrequencyCol">
+            <label v-if="labelled" class="addIncomeLabel">Frequency</label>
+            <FrequencyDropdown
+                v-model="plannedIncomeForm.frequency"
+                :placeholder="isFutureChange ? '' : '--select--'"
+            />
         </div>
 
         <!-- Deposited -->
@@ -225,63 +213,12 @@
     </div>
 
 
-    <!-- Monthly options row -->
-    <div v-if="!labelled" class="upcomingIncomeRow monthlyOptionsRow">
-
-        <div class="upcomingIncomeDescriptionCol"></div>
-
-        <div class="upcomingIncomeFrequencyCol">
-
-            <div v-if="plannedIncomeForm.frequency === 'monthly'">
-
-                <select
-                    v-model="plannedIncomeForm.numberPaysPerMonthForMonthly"
-                >
-                    <option value="1">1 pay per month</option>
-                    <option value="2">2 pays per month</option>
-                    <option value="3">3 pays per month</option>
-                    <option value="4">4 pays per month</option>
-                    <option value="5">5 pays per month</option>
-                    <option value="6">6 pays per month</option>
-                </select>
-
-                <br>
-
-                <span
-                    v-if="
-                        Number(plannedIncomeForm.numberPaysPerMonthForMonthly) > 1
-                    "
-                >
-
-                    <input
-                        type="checkbox"
-                        v-model="sameEachPayForMonthly"
-                    >
-
-                    same amount each pay
-
-                </span>
-
-            </div>
-
-        </div>
-
-        <div class="upcomingIncomeAmountCol"></div>
-        <div class="upcomingIncomeDepositedCol"></div>
-        <div class="upcomingIncomeEndDateCol"></div>
-        <div class="upcomingIncomeTitheCol"></div>
-        <div class="upcomingIncomeNotesCol"></div>
-
-
-    </div><!--upcomingIncomeRow monthlyOptionsRow-->
-
-
 
 </template>
 
 
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 import { useForm, usePage } from '@inertiajs/vue3'
 import DayOfWeekDropdown from '../Components/DayOfWeekDropdown.vue'
 import DayOfMonthDropdown from '../Components/DayOfMonthDropdown.vue'
@@ -316,8 +253,6 @@ function descriptionBlurred() {
   }
 }
 
-const sameEachPayForMonthly = ref(false)
-
 // A future change only needs what's different (e.g. just the amount) plus the
 // takes-effect date. Fields left blank keep the values in effect on that date.
 const isFutureChange = props.type === 'addFutureChangeToCurrentIncome'
@@ -342,11 +277,12 @@ const plannedIncomeForm = useForm({
   effectiveDate: '',
   // effectiveDate: new Date().toISOString().split('T')[0],
   dayOfWeekForWeeklyBiweekly: '',
-  numberPaysPerMonthForMonthly: 1,
   // A future change starts with the income's current tithe setting.
   // A new income follows the Tithe setting on the Settings tab.
   tithe: isFutureChange ? Boolean(detailInEffectOn(today)?.tithe) : Boolean(usePage().props.settings?.[0]?.tithe ?? true),
   notes: '',
+  // A monthly income has one pay a month here (a second pay in the month is
+  // added as its own income).
   monthlyPays: [
     {
       amount: '',
@@ -355,80 +291,6 @@ const plannedIncomeForm = useForm({
     }
   ],
 })
-
-
-// make extra lines show up for monthly if number of pays > 1
-watch(
-  () => plannedIncomeForm.numberPaysPerMonthForMonthly,
-  (numberOfPays) => {
-
-    const number = Number(numberOfPays)
-
-    while (plannedIncomeForm.monthlyPays.length < number) {
-      plannedIncomeForm.monthlyPays.push({
-        amount: '',
-        dayDepositedForMonthly: '',
-        notes: '',
-      })
-    }
-
-    while (plannedIncomeForm.monthlyPays.length > number) {
-      plannedIncomeForm.monthlyPays.pop()
-    }
-
-    // If "same amount each pay" is checked,
-    // give any new pays the same amount.
-    if (sameEachPayForMonthly.value) {
-
-      const amount = plannedIncomeForm.monthlyPays.find(
-        pay => pay.amount !== ''
-      )?.amount
-
-      if (amount !== undefined) {
-        plannedIncomeForm.monthlyPays.forEach(pay => {
-          pay.amount = amount
-        })
-      }
-    }
-  }
-)
-
-
-// same amount for all pays
-function sameAmountForAllPays(amount) {
-
-  if (!sameEachPayForMonthly.value) {
-    return
-  }
-
-  plannedIncomeForm.monthlyPays.forEach(pay => {
-    pay.amount = amount
-  })
-}
-
-
-// if box is checked after entering an amount
-watch(
-  sameEachPayForMonthly,
-  (checked) => {
-
-    if (!checked) {
-      return
-    }
-
-    const amount = plannedIncomeForm.monthlyPays.find(
-      pay => pay.amount !== ''
-    )?.amount
-
-    if (amount === undefined) {
-      return
-    }
-
-    plannedIncomeForm.monthlyPays.forEach(pay => {
-      pay.amount = amount
-    })
-  }
-)
 
 function getDayOfWeek(date) {
   const dateObject = date instanceof Date
@@ -494,7 +356,6 @@ function submitIncome() {
   plannedIncomeForm.transform(() => data).post('/plannedincome', {
     onSuccess: () => {
       plannedIncomeForm.reset()
-      sameEachPayForMonthly.value = false
       descriptionFilled.value = false
       emit('added')
     },

@@ -30,19 +30,19 @@
                 />
             </div>
 
-            <!-- Frequency -->
-            <div class="upcomingIncomeFrequencyCol" :class="{ sameAsPrevious: row.same.frequency }">
-                <FrequencyDropdown
-                    :model-value="row.detail.frequency"
-                    @update:model-value="value => { row.detail.frequency = value; updateDetail(row.detail) }"
-                />
-            </div>
-
             <!-- Amount -->
             <div class="upcomingIncomeAmountCol" :class="{ sameAsPrevious: row.same.amount }">
                 <input
                     v-model="row.detail.amount"
                     @change="updateDetail(row.detail)"
+                />
+            </div>
+
+            <!-- Frequency -->
+            <div class="upcomingIncomeFrequencyCol" :class="{ sameAsPrevious: row.same.frequency }">
+                <FrequencyDropdown
+                    :model-value="row.detail.frequency"
+                    @update:model-value="value => { row.detail.frequency = value; updateDetail(row.detail) }"
                 />
             </div>
 

@@ -7,17 +7,20 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Setting extends Model
 {
-    protected $fillable = ['tithe', 'split_expenses', 'split_expenses_minimum', 'show_mortgage', 'account_id'];
+    protected $fillable = ['tithe', 'tithe_all_incomes', 'split_expenses', 'split_expenses_minimum', 'show_mortgage', 'account_id'];
 
-    // Tithe, split expenses and the Mortgage tab are on by default.
+    // Tithe (from all incomes), split expenses and the Mortgage tab are on by
+    // default for a new account.
     protected $attributes = [
         'tithe' => true,
+        'tithe_all_incomes' => true,
         'split_expenses' => true,
         'show_mortgage' => true,
     ];
 
     protected $casts = [
         'tithe' => 'boolean',
+        'tithe_all_incomes' => 'boolean',
         'split_expenses' => 'boolean',
         'show_mortgage' => 'boolean',
     ];

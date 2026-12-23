@@ -2,8 +2,8 @@
     display: grid;
     grid-template-columns:
         13vw    /* Description (and a future change's takes-effect date) */
-        7.5vw   /* Frequency */
         6vw     /* Amount */
+        7.5vw   /* Frequency */
         15vw    /* Deposited */
         10vw    /* End Date */
         6vw     /* Tithe */
@@ -11,6 +11,15 @@
         4vw;    /* Add */
     column-gap: 0.6vw;
     align-items: start;
+}
+
+/* "Tithe from all incomes" in Settings: the same columns without Tithe. */
+.incomeWithoutTithe .upcomingIncomeRow {
+    grid-template-columns: 13vw 6vw 7.5vw 15vw 10vw 11vw 4vw;
+}
+
+.incomeWithoutTithe .upcomingIncomeTitheCol {
+    display: none;
 }
 
 /* .upcomingIncomeRow > div {
@@ -204,15 +213,6 @@
 .addIncomeCard .upcomingIncomeDepositedCol > div > div + div,
 .addIncomeCard .upcomingIncomeAmountCol > div > div + div {
     margin-top: 0.8vh;
-}
-
-.addIncomeMonthlyOptions {
-    margin-top: 0.8vh;
-}
-
-.addIncomeCheckbox {
-    display: block;
-    margin-top: 0.6vh;
 }
 
 .addIncomeNote {

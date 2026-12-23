@@ -11,7 +11,8 @@ class AddTithesService
 {
     // Adds an automatic "Tithe" expense for each tithe income in the month.
     //
-    // - Only when the Tithe setting is on, and only for incomes with 'tithe' set.
+    // - Only when the Tithe setting is on, and then from every income or only
+    //   the incomes with 'tithe' set (the "tithe from" setting).
     // - Each income's tithe is 10% of it. Together they come to 10% of all tithe
     //   incomes for the month.
     // - Expenses already marked tithe (bills, and tithe items inside budgets) count
@@ -116,7 +117,8 @@ class AddTithesService
         }
 
         return Income::where('account_id', activeAccountId())
-            ->where('tithe', true)
+            // "Tithe from selected incomes": only the ones marked tithe.
+            ->when(!$setting->tithe_all_incomes, fn ($query) => $query->where('tithe', true))
             ->where('amount', '>', 0)
             ->whereBetween('date', [
                 $monthStart->toDateString(),
