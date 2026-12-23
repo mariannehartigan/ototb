@@ -25,6 +25,15 @@
             />
         </div>
 
+        <!-- Amount -->
+        <div>
+            <label v-if="labelled" class="addIncomeLabel">Amount</label>
+            <input
+                type="text"
+                v-model="budgetForm.amount"
+                :placeholder="isFutureChange ? '' : 'amount'">
+        </div>
+
         <!-- Frequency -->
         <div>
             <label v-if="labelled" class="addIncomeLabel">Frequency</label>
@@ -33,15 +42,6 @@
                 v-model="budgetForm.frequency"
                 :placeholder="isFutureChange ? '' : '--select--'"
             />
-        </div>
-
-        <!-- Amount -->
-        <div>
-            <label v-if="labelled" class="addIncomeLabel">Amount</label>
-            <input
-                type="text"
-                v-model="budgetForm.amount"
-                :placeholder="isFutureChange ? '' : 'amount'">
         </div>
 
         <!-- Due -->
@@ -75,9 +75,7 @@
         <!-- From account -->
         <div>
             <label v-if="labelled" class="addIncomeLabel">From account</label>
-            <input
-                type="text"
-                v-model="budgetForm.accountTakenFrom">
+            <FromAccountDropdown v-model="budgetForm.accountTakenFrom" />
         </div>
 
         <!-- End date -->
@@ -129,9 +127,10 @@
 
 
 <script setup>
-import { computed, ref } from 'vue'
-import { useForm } from '@inertiajs/vue3'
+import { computed, ref, watch } from 'vue'
+import { useForm, usePage } from '@inertiajs/vue3'
 import DayOfMonthDropdown from '../Components/DayOfMonthDropdown.vue'
+import FromAccountDropdown from '../Components/FromAccountDropdown.vue'
 import FrequencyDropdown from '../Components/FrequencyDropdown.vue'
 
 const props = defineProps({
@@ -149,12 +148,20 @@ const emit = defineEmits(['added'])
 // takes-effect date. Fields left blank keep the values in effect on that date.
 const isFutureChange = props.type === 'addFutureChangeToCurrentBudget'
 
+// The bank (debit) account's name when there's just one, or "".
+function onlyDebitAccountName() {
+  const debit = (usePage().props.debitCreditAccounts ?? []).filter(account => account.type === 'debit')
+  return debit.length === 1 ? debit[0].description : ''
+}
+
 const budgetForm = useForm({
   type: props.type,
   plannedBudgetId: isFutureChange ? props.plannedBudget.id : null,
   description: '',
   amount: '',
-  accountTakenFrom: '',
+  // A new item starts on the bank account if there's only one. (A future
+  // change starts blank: blank keeps the account it has.)
+  accountTakenFrom: isFutureChange ? '' : onlyDebitAccountName(),
   endDate: '',
   frequency: '',
   dayForMonthly: '',
@@ -166,6 +173,17 @@ const budgetForm = useForm({
   tithe: false,
   notes: '',
 })
+
+// Bank accounts added (or taken away) while the box is open: follow along,
+// unless an account has been picked already.
+if (!isFutureChange) {
+  watch(onlyDebitAccountName, (name, before) => {
+    if (budgetForm.accountTakenFrom === '' || budgetForm.accountTakenFrom === before) {
+      budgetForm.accountTakenFrom = name
+    }
+    budgetForm.defaults('accountTakenFrom', name)
+  })
+}
 
 const usesDate = computed(() => ['quarterly', 'yearly', 'onetime'].includes(budgetForm.frequency))
 

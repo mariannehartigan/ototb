@@ -32,20 +32,20 @@
                 <span v-if="row.future && row.detail.one_time" class="oneTimeTag">one time</span>
             </div>
 
+            <!-- Amount -->
+            <div :class="{ sameAsPrevious: row.same.amount }">
+                <input
+                    v-model="row.detail.amount"
+                    @change="updateDetail(row.detail, row.future)"
+                />
+            </div>
+
             <!-- Frequency -->
             <div :class="{ sameAsPrevious: row.same.frequency }">
                 <FrequencyDropdown
                     no-biweekly
                     :model-value="row.detail.frequency"
                     @update:model-value="value => { row.detail.frequency = value; updateDetail(row.detail, row.future) }"
-                />
-            </div>
-
-            <!-- Amount -->
-            <div :class="{ sameAsPrevious: row.same.amount }">
-                <input
-                    v-model="row.detail.amount"
-                    @change="updateDetail(row.detail, row.future)"
                 />
             </div>
 
@@ -92,9 +92,9 @@
 
             <!-- From account -->
             <div :class="{ sameAsPrevious: row.same.account }">
-                <input
-                    v-model="row.detail.account_taken_from"
-                    @change="updateDetail(row.detail, row.future)"
+                <FromAccountDropdown
+                    :model-value="row.detail.account_taken_from ?? ''"
+                    @update:model-value="value => { row.detail.account_taken_from = value; updateDetail(row.detail, row.future) }"
                 />
             </div>
 
@@ -166,6 +166,7 @@ import { computed, ref } from 'vue'
 import { router, useForm } from '@inertiajs/vue3'
 import AddBudget from './AddBudget.vue'
 import FrequencyDropdown from '../Components/FrequencyDropdown.vue'
+import FromAccountDropdown from '../Components/FromAccountDropdown.vue'
 import DayOfMonthDropdown from '../Components/DayOfMonthDropdown.vue'
 
 const props = defineProps({

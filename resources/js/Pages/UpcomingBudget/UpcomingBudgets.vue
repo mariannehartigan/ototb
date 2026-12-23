@@ -21,8 +21,8 @@
     <template v-if="plannedBudgets.length">
       <div class="upcomingBudgetRow upcomingIncomeHeading">
         <div>Description</div>
-        <div>Frequency</div>
         <div>Amount</div>
+        <div>Frequency</div>
         <div>Due</div>
         <div>From Account</div>
         <div>End Date (if known)</div>
