@@ -112,20 +112,10 @@
 
         <!-- Tithe (set on the bill, not on a future change) -->
         <div class="upcomingFixedExpenseTitheCol">
-            <label v-if="labelled" class="addIncomeLabel">Tithe</label>
+            <label v-if="labelled" class="addIncomeLabel">is tithe?</label>
             <input
                 v-if="!isFutureChange"
                 v-model="billForm.tithe"
-                type="checkbox"
-            >
-        </div>
-
-        <!-- Mortgage (set on the bill, not on a future change) -->
-        <div class="upcomingFixedExpenseMortgageCol">
-            <label v-if="labelled" class="addIncomeLabel">Mortgage?</label>
-            <input
-                v-if="!isFutureChange"
-                v-model="billForm.isMortgage"
                 type="checkbox"
             >
         </div>

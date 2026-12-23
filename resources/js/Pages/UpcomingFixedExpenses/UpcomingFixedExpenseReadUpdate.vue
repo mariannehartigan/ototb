@@ -138,16 +138,6 @@
                 />
             </div>
 
-            <!-- Mortgage (set on the bill, so only on its first row) -->
-            <div class="upcomingFixedExpenseMortgageCol">
-                <input
-                    v-if="!row.future"
-                    v-model="billForm.isMortgage"
-                    type="checkbox"
-                    @change="updateBill"
-                />
-            </div>
-
             <!-- Notes -->
             <div class="upcomingFixedExpenseNotesCol">
                 <input

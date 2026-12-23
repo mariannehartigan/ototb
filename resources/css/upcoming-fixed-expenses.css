@@ -11,7 +11,6 @@
         8vw     /* Assigned to Income */
         8vw     /* End Date */
         3.5vw   /* Tithe */
-        5vw     /* Mortgage */
         6.5vw   /* Notes */
         3vw;    /* Add */
     column-gap: 0.5vw;
@@ -134,7 +133,6 @@
     max-width: 100%;
 }
 
-.upcomingFixedExpenseMortgageCol input,
 .upcomingFixedExpenseTitheCol input {
     width: auto;
 }
