@@ -8,7 +8,7 @@
     <!-- Table of accounts, once there is at least one. -->
     <template v-if="accounts.length">
       <div class="assetRow upcomingIncomeHeading">
-        <div>Account</div>
+        <div>Name</div>
         <div>Balance</div>
         <div>As of</div>
       </div>
@@ -35,7 +35,7 @@
     <!-- Form for adding an account, with a label over each field. -->
     <div class="assetRow addIncomeCard">
       <div>
-        <label class="addIncomeLabel">Account</label>
+        <label class="addIncomeLabel">Name</label>
         <input type="text" v-model="form.description">
       </div>
       <div>

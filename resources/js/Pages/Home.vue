@@ -26,7 +26,7 @@
         :key="tab.id"
         @click="activeTab = tab"
         :class="{ active: activeTab.id === tab.id, setupStep: tab.id in setupDone, setupTab: tab.id in setupDone && !setupDone[tab.id] }"
-      >{{ tab.label }}
+      ><span class="tabLabel">{{ tab.label }}</span>
       </button>
     </div>
 
