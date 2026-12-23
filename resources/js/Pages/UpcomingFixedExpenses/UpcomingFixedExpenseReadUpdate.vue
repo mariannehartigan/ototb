@@ -91,9 +91,9 @@
 
             <!-- From account -->
             <div class="upcomingFixedExpenseFromAccountCol" :class="{ sameAsPrevious: row.same.account }">
-                <input
-                    v-model="row.detail.account_taken_from"
-                    @change="updateDetail(row.detail)"
+                <FromAccountDropdown
+                    :model-value="row.detail.account_taken_from ?? ''"
+                    @update:model-value="value => { row.detail.account_taken_from = value; updateDetail(row.detail) }"
                 />
             </div>
 
@@ -174,6 +174,7 @@ import { computed, ref, watch } from 'vue'
 import { router, useForm, usePage } from '@inertiajs/vue3'
 import AddFixedExpense from './AddFixedExpense.vue'
 import FrequencyDropdown from '../Components/FrequencyDropdown.vue'
+import FromAccountDropdown from '../Components/FromAccountDropdown.vue'
 import DayOfWeekDropdown from '../Components/DayOfWeekDropdown.vue'
 import DayOfMonthDropdown from '../Components/DayOfMonthDropdown.vue'
 

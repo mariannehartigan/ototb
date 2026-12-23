@@ -78,9 +78,7 @@
         <!-- From account -->
         <div class="upcomingFixedExpenseFromAccountCol">
             <label v-if="labelled" class="addIncomeLabel">From account</label>
-            <input
-                type="text"
-                v-model="billForm.accountTakenFrom">
+            <FromAccountDropdown v-model="billForm.accountTakenFrom" />
         </div>
 
         <!-- Assigned to income -->
@@ -112,7 +110,7 @@
 
         <!-- Tithe (set on the bill, not on a future change) -->
         <div class="upcomingFixedExpenseTitheCol">
-            <label v-if="labelled" class="addIncomeLabel">is tithe?</label>
+            <label v-if="labelled" class="addIncomeLabel">Is tithe?</label>
             <input
                 v-if="!isFutureChange"
                 v-model="billForm.tithe"
@@ -147,6 +145,7 @@ import { useForm, usePage } from '@inertiajs/vue3'
 import DayOfWeekDropdown from '../Components/DayOfWeekDropdown.vue'
 import DayOfMonthDropdown from '../Components/DayOfMonthDropdown.vue'
 import FrequencyDropdown from '../Components/FrequencyDropdown.vue'
+import FromAccountDropdown from '../Components/FromAccountDropdown.vue'
 
 const props = defineProps({
   type: String,
