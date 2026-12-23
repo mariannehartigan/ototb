@@ -440,3 +440,9 @@
     pointer-events: none;
     user-select: none;
 }
+
+/* A label that is a checkbox (e.g. Assign to income in the add-bill box). */
+.addIncomeCheckboxLabel {
+    gap: 0.3vw;
+    cursor: pointer;
+}

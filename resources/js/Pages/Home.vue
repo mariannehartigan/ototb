@@ -175,24 +175,25 @@ watch(activeTab, tab => sessionStorage.setItem(savedTabKey, tab.id))
 watch(activeTab, tab => openedTabs.add(tab.id), { immediate: true })
 
 // ---- Setting up a new account ----
-// Income, Bills, Budget, Accounts and Plan are highlighted until they're set up:
-//  - Income / Bills / Accounts: once it has data (for
-//    accounts, a debit or a credit account) and the user has gone to
-//    another tab.
-//  - Budget (optional): the same, or once setup is finished.
-//  - Plan: 3 seconds after it's opened while Income and Bills both
-//    have data.
+// Bank Accounts, Credit Cards etc, Income, Bills, Budget and Plan have a sun
+// on them until they're set up:
+//  - Bank Accounts / Credit Cards etc / Income / Bills: as soon as there's at
+//    least one entry on the tab (a bank account, a credit account, an income,
+//    a bill).
+//  - Credit Cards etc and Budget (optional): the same, or once setup is
+//    finished.
+//  - Plan: 3 seconds after it's opened while Income and Bills both have data.
 // Setup is finished once Income and Bills both have data and Plan is opened.
-// The header shows the same steps (each ticked when done) until all but
-// Budget are done.
+// The header shows the steps (each ticked when done) until all but Budget
+// are done.
 // What's been done is remembered in this browser, per account.
 const page = usePage()
 const hasData = computed(() => ({
   upcomingIncome: (page.props.plannedIncomes ?? []).length > 0,
   upcomingFixedExpenses: (page.props.plannedFixedExpenses ?? []).length > 0,
   upcomingBudget: (page.props.plannedBudgets ?? []).length > 0,
-  // Accounts: a debit or a credit account counts.
-  assets: (page.props.debitAccounts ?? []).length + (page.props.creditAccounts ?? []).length > 0,
+  assets: (page.props.debitAccounts ?? []).length > 0,
+  debts: (page.props.creditAccounts ?? []).length > 0,
 }))
 
 // Keyed by the account's id and when it was made: ids can be reused (e.g. a
@@ -200,13 +201,15 @@ const hasData = computed(() => ({
 const setupKey = `setupDone:${page.props.activeAccount?.id ?? ''}:${page.props.activeAccount?.created ?? ''}`
 const visited = ref(JSON.parse(localStorage.getItem(setupKey) ?? '{}'))
 
-// Accounts only gets a sun on a new account: one with no income and
-// no bills the first time it's opened in this browser. Either way, that's
-// recorded, so an existing account doesn't get the sun later.
-if (!('assets' in visited.value)) {
-  const isNew = !hasData.value.upcomingIncome && !hasData.value.upcomingFixedExpenses
-  visited.value = { ...visited.value, assets: !isNew }
-  localStorage.setItem(setupKey, JSON.stringify(visited.value))
+// Bank Accounts and Credit Cards etc only get a sun on a new account: one
+// with no income and no bills the first time it's opened in this browser.
+// Either way, that's recorded, so an existing account doesn't get it later.
+const isNew = !hasData.value.upcomingIncome && !hasData.value.upcomingFixedExpenses
+for (const id of ['assets', 'debts']) {
+  if (!(id in visited.value)) {
+    visited.value = { ...visited.value, [id]: !isNew }
+    localStorage.setItem(setupKey, JSON.stringify(visited.value))
+  }
 }
 
 function remember(marks) {
@@ -218,8 +221,8 @@ function remember(marks) {
 
 watch([activeTab, hasData], () => {
   const marks = { ...visited.value }
-  for (const id of ['upcomingIncome', 'upcomingFixedExpenses', 'upcomingBudget', 'assets']) {
-    if (hasData.value[id] && activeTab.value.id !== id) marks[id] = true
+  for (const id of ['upcomingIncome', 'upcomingFixedExpenses', 'upcomingBudget', 'assets', 'debts']) {
+    if (hasData.value[id]) marks[id] = true
   }
   if (activeTab.value.id === 'current' && hasData.value.upcomingIncome && hasData.value.upcomingFixedExpenses) {
     marks.finished = true
@@ -235,11 +238,12 @@ watch([activeTab, hasData], () => {
 }, { immediate: true })
 
 const setupDone = computed(() => ({
+  assets: !!visited.value.assets,
+  debts: !!visited.value.debts || !!visited.value.finished,
   upcomingIncome: !!visited.value.upcomingIncome,
   upcomingFixedExpenses: !!visited.value.upcomingFixedExpenses,
   upcomingBudget: !!visited.value.upcomingBudget || !!visited.value.finished,
   current: !!visited.value.currentDone,
-  assets: !!visited.value.assets,
 }))
 
 // A page can switch to another tab by id.

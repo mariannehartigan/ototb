@@ -83,10 +83,14 @@
             <FromAccountDropdown v-model="billForm.accountTakenFrom" />
         </div>
 
-        <!-- Assigned to income -->
+        <!-- Assigned to income. Adding a bill: tick the box to pick an income.
+             (A future change just has the list; blank keeps what it was.) -->
         <div class="upcomingFixedExpenseAssignedToIncomeCol">
-            <label v-if="labelled" class="addIncomeLabel">Assigned to income</label>
-            <select v-model="billForm.plannedIncomeId">
+            <label v-if="labelled" class="addIncomeLabel addIncomeCheckboxLabel">
+                <input v-model="assignToIncome" type="checkbox">
+                Assign to income
+            </label>
+            <select v-if="!labelled || assignToIncome" v-model="billForm.plannedIncomeId">
                 <option :value="null">{{ isFutureChange ? '' : 'Not assigned' }}</option>
                 <option
                     v-for="income in plannedIncomes"
@@ -232,6 +236,9 @@ function futureChangeWithUnchangedFilledIn() {
 // What still needs filling in before the bill can be added, or "".
 const formError = ref('')
 
+// The Assign to income box in the add box: unticked, the bill isn't assigned.
+const assignToIncome = ref(false)
+
 function missingField(f) {
   if (isFutureChange && !f.effectiveDate) return 'Choose when it takes effect.'
   if (!isFutureChange && !f.description) return 'Enter a description.'
@@ -244,6 +251,7 @@ function missingField(f) {
 }
 
 function submitBill() {
+  if (props.labelled && !assignToIncome.value) billForm.plannedIncomeId = null
   const data = isFutureChange ? futureChangeWithUnchangedFilledIn() : billForm.data()
   formError.value = missingField(data)
   if (formError.value) return
@@ -255,6 +263,7 @@ function submitBill() {
     preserveScroll: true, preserveState: true,
     onSuccess: () => {
       billForm.reset()
+      assignToIncome.value = false
       formError.value = ''
       emit('added')
     },

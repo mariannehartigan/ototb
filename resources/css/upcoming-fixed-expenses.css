@@ -171,3 +171,13 @@
     display: inline-block;
 }
 
+
+/* No bill assigned to an income: the table (not the add box) has no
+   Assigned to Income column. */
+.billsWithoutIncome .upcomingFixedExpenseRow:not(.addIncomeCard) {
+    grid-template-columns: 9.5vw 5.5vw 7vw 10.5vw 7vw 8vw 3.5vw 6.5vw 3vw;
+}
+
+.billsWithoutIncome .upcomingFixedExpenseRow:not(.addIncomeCard) .upcomingFixedExpenseAssignedToIncomeCol {
+    display: none;
+}

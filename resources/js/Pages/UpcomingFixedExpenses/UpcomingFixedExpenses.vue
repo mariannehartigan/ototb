@@ -1,6 +1,7 @@
 <template>
   <!-- Laid out like the Income page: a table of bills, then a box for adding one. -->
-  <div class="incomePage">
+  <!-- No bill assigned to an income: the table has no Assigned to Income column. -->
+  <div class="incomePage" :class="{ billsWithoutIncome: !anyAssigned }">
     <h2 class="addIncomeTitle">Bills</h2>
 
     <!-- Table of bills, once there is at least one. -->
@@ -38,4 +39,7 @@ import AddFixedExpense from './AddFixedExpense.vue'
 import UpcomingFixedExpenseReadUpdate from './UpcomingFixedExpenseReadUpdate.vue'
 
 const plannedFixedExpenses = computed(() => usePage().props.plannedFixedExpenses ?? [])
+const anyAssigned = computed(() => plannedFixedExpenses.value.some(bill =>
+  (bill.planned_expense_details ?? []).some(detail => detail.planned_income_id)
+))
 </script>
