@@ -35,7 +35,23 @@ import { usePage } from '@inertiajs/vue3'
 import AddIncome from './AddIncome.vue'
 import UpcomingIncomeReadUpdate from './UpcomingIncomeReadUpdate.vue'
 
-const plannedIncomes = computed(() => usePage().props.plannedIncomes ?? [])
+// Monthly incomes are listed in order of the day of the month they come in
+// (from the details in effect today; 100 means the last day). Other incomes
+// keep their places.
+const today = new Date().toISOString().split('T')[0]
+
+function currentDetail(income) {
+  const sorted = [...(income.planned_income_details ?? [])].sort((a, b) => a.effective_date.localeCompare(b.effective_date))
+  return sorted.filter(detail => detail.effective_date <= today).at(-1) ?? sorted[0] ?? null
+}
+
+const plannedIncomes = computed(() => {
+  const incomes = [...(usePage().props.plannedIncomes ?? [])]
+  const isMonthly = income => currentDetail(income)?.frequency === 'monthly'
+  const monthly = incomes.filter(isMonthly)
+    .sort((a, b) => Number(currentDetail(a).day_deposited_for_monthly ?? 0) - Number(currentDetail(b).day_deposited_for_monthly ?? 0))
+  return incomes.map(income => isMonthly(income) ? monthly.shift() : income)
+})
 const titheFromAll = computed(() => {
   const setting = usePage().props.settings?.[0]
   return !!setting?.tithe && !!setting?.tithe_all_incomes

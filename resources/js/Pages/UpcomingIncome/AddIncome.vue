@@ -28,20 +28,9 @@
         <div class="upcomingIncomeAmountCol">
             <label v-if="labelled" class="addIncomeLabel">Amount</label>
 
-            <!-- Monthly -->
-            <div v-if="plannedIncomeForm.frequency === 'monthly'">
-                <div
-                    v-for="(pay, index) in plannedIncomeForm.monthlyPays"
-                    :key="index">
-                    <input
-                        type="text"
-                        v-model="pay.amount"
-                        :placeholder="isFutureChange ? '' : 'amount'">
-                </div>
-            </div>
-
-            <!-- Everything but monthly -->
-            <div v-else>
+            <!-- One amount for every frequency, so it's kept when the frequency
+                 is picked after it (a monthly income's one pay gets it on Add). -->
+            <div>
                 <input
                     type="text"
                     v-model="plannedIncomeForm.amount"
@@ -206,7 +195,7 @@
                 type="button"
                 class="addIncomeButton"
                     @click="submitIncome">
-              {{ labelled ? 'Add income' : 'Add' }}
+              Add
             </button>
         </div>
 
@@ -349,6 +338,7 @@ function missingField(f = plannedIncomeForm) {
 }
 
 function submitIncome() {
+  plannedIncomeForm.monthlyPays.forEach(pay => { pay.amount = plannedIncomeForm.amount })
   const data = isFutureChange ? futureChangeWithUnchangedFilledIn() : plannedIncomeForm.data()
   formError.value = missingField(data)
   if (formError.value) return

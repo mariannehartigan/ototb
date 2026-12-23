@@ -159,9 +159,19 @@
     border-radius: 0.6vw;
 }
 
-/* The Add income button (and any error) gets its own line. */
+/* The Add button sits at the end of the line, level with the boxes. Any
+   error shows under it, in the space below the boxes. */
 .addIncomeCard .upcomingIncomeAddCol {
-    grid-column: 1 / -1;
+    position: relative;
+    align-self: end;
+}
+
+.addIncomeCard .upcomingIncomeAddCol .addIncomeError {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    margin-top: 0.5vh;
+    white-space: nowrap;
 }
 
 /* Labels may wrap in the narrow columns. Each takes two lines' height with
@@ -224,6 +234,11 @@
 .addIncomeCard .addIncomeButton {
     padding: 1vh 2vw;
     border-radius: 0.4vw;
+}
+
+/* Narrower on the Income page, to fit at the end of the line. */
+.upcomingIncomeRow.addIncomeCard .addIncomeButton {
+    padding: 0.6vh 0.8vw;
 }
 
 .addIncomeError {

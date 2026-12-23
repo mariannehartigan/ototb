@@ -92,6 +92,12 @@ watch(() => form.show_mortgage, value => {
   if (setting.value) setting.value.show_mortgage = value
 })
 
+// Turning Tithe on starts at "Tithe from all incomes". (The checkbox's change
+// saves the form after this has run.)
+watch(() => form.tithe, on => {
+  if (on) form.tithe_all_incomes = true
+}, { flush: 'sync' })
+
 const nameForm = useForm({ description: accountName.value })
 
 function rename() {
