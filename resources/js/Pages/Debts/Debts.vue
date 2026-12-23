@@ -1,6 +1,6 @@
 <template>
   <!-- What's owed: credit accounts (credit cards, lines of credit...), then
-       mortgages. Shown at the bottom of the Bills tab. -->
+       mortgages. The Debts tab. -->
   <div class="incomePage">
     <AccountSection
       type="credit"

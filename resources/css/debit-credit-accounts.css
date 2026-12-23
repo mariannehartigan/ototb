@@ -59,10 +59,3 @@
     margin-top: 6vh;
     padding: 0;
 }
-
-/* Bills tab: credit accounts and mortgages under the bills (Debts.vue is
-   laid out as a page too, so its own padding is taken away). */
-.incomePage.billsDebts {
-    margin-top: 6vh;
-    padding: 0;
-}

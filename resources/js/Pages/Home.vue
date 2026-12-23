@@ -73,6 +73,7 @@ import Current from './Current/CurrentTab.vue'
 import History from './History.vue'
 import ChangeLog from './ChangeLog.vue'
 import DebitCreditAccounts from './DebitCreditAccounts/DebitCreditAccounts.vue'
+import Debts from './Debts/Debts.vue'
 import AccountTabs from './AccountTabs/AccountTabs.vue'
 import NewAccount from './AccountTabs/NewAccount.vue'
 import { accountSwitch } from '../accountSwitch.js'
@@ -89,6 +90,12 @@ const tabs = [
     id: 'assets',
     label: 'Bank Accounts',
     component: markRaw(DebitCreditAccounts)
+  },
+  {
+    // Credit accounts and mortgages.
+    id: 'debts',
+    label: 'Debts',
+    component: markRaw(Debts)
   },
   {
     id: 'upcomingIncome',
@@ -123,8 +130,8 @@ const tabs = [
 ]
 
 // Tabs kept on the page once opened (see Home's template): Income, Accounts,
-// Bills and Budget. openedTabs is filled in below.
-const keptTabs = ['upcomingIncome', 'assets', 'upcomingFixedExpenses', 'upcomingBudget']
+// Bills, Budget and Debts. openedTabs is filled in below.
+const keptTabs = ['upcomingIncome', 'assets', 'debts', 'upcomingFixedExpenses', 'upcomingBudget']
 const openedTabs = reactive(new Set())
 
 const visibleTabs = computed(() => tabs)
