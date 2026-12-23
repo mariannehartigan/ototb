@@ -12,6 +12,7 @@
         <div class="upcomingFixedExpenseFrequencyCol">Frequency</div>
         <div class="upcomingFixedExpenseDueCol">Due</div>
         <div class="upcomingFixedExpenseFromAccountCol">From Account</div>
+        <div class="upcomingFixedExpensePreauthorizedCol">Pre&shy;authorized?</div>
         <div class="upcomingFixedExpenseAssignedToIncomeCol">Assigned to Income</div>
         <div class="upcomingFixedExpenseEndDateCol">End Date (if known)</div>
         <div class="upcomingFixedExpenseTitheCol">Is tithe?</div>

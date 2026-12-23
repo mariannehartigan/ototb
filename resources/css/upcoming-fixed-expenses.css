@@ -8,6 +8,7 @@
         7vw     /* Frequency */
         10.5vw  /* Due */
         7vw     /* From Account */
+        5vw     /* Preauthorized */
         8vw     /* Assigned to Income */
         8vw     /* End Date */
         3.5vw   /* Tithe */
@@ -150,6 +151,7 @@
     max-width: 100%;
 }
 
+.upcomingFixedExpensePreauthorizedCol input,
 .upcomingFixedExpenseTitheCol input {
     width: auto;
 }
@@ -175,7 +177,7 @@
 /* No bill assigned to an income: the table (not the add box) has no
    Assigned to Income column. */
 .billsWithoutIncome .upcomingFixedExpenseRow:not(.addIncomeCard) {
-    grid-template-columns: 9.5vw 5.5vw 7vw 10.5vw 7vw 8vw 3.5vw 6.5vw 3vw;
+    grid-template-columns: 9.5vw 5.5vw 7vw 10.5vw 7vw 5vw 8vw 3.5vw 6.5vw 3vw;
 }
 
 .billsWithoutIncome .upcomingFixedExpenseRow:not(.addIncomeCard) .upcomingFixedExpenseAssignedToIncomeCol {

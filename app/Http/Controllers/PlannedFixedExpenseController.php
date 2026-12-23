@@ -56,6 +56,7 @@ class PlannedFixedExpenseController extends Controller
                 'end_date' => $request->endDate,
                 'notes' => $request->notes,
                 'tithe' => (bool) $request->tithe, // tithe is on the bill, not its details
+                'preauthorized' => $request->boolean('preauthorized', true),
                 'is_mortgage' => (bool) $request->isMortgage,
                 'account_id' => activeAccountId(),
             ];
@@ -129,6 +130,7 @@ public function update(Request $request, PlannedExpense $plannedfixedexpense)
         'start_date' => $request->startDate ?: $plannedfixedexpense->start_date,
         'end_date' => $request->endDate ?: null,
         'tithe' => (bool) $request->tithe,
+        'preauthorized' => $request->has('preauthorized') ? $request->boolean('preauthorized') : $plannedfixedexpense->preauthorized,
         'is_mortgage' => (bool) $request->isMortgage,
         'notes' => $request->notes,
     ]);

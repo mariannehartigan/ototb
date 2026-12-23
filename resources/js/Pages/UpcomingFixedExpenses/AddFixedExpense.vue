@@ -83,6 +83,16 @@
             <FromAccountDropdown v-model="billForm.accountTakenFrom" />
         </div>
 
+        <!-- Preauthorized (set on the bill, not on a future change) -->
+        <div class="upcomingFixedExpensePreauthorizedCol">
+            <label v-if="labelled" class="addIncomeLabel">Preauthorized?</label>
+            <input
+                v-if="!isFutureChange"
+                v-model="billForm.preauthorized"
+                type="checkbox"
+            >
+        </div>
+
         <!-- Assigned to income. Adding a bill: tick the box to pick an income.
              (A future change just has the list; blank keeps what it was.) -->
         <div class="upcomingFixedExpenseAssignedToIncomeCol">
@@ -185,6 +195,8 @@ const billForm = useForm({
   effectiveDate: '',
   // Ticked only for bills that are tithes themselves (e.g. a church donation).
   tithe: false,
+  // Most bills come out automatically.
+  preauthorized: true,
   // Ticked for the bill that is the mortgage payment.
   isMortgage: false,
   notes: '',
@@ -196,7 +208,7 @@ const usesDueDate = computed(() => ['biweekly', 'quarterly', 'yearly', 'onetime'
 const dueLabel = computed(() => ({
   weekly: 'Day due',
   biweekly: 'A recent due date',
-  monthly: 'Day of month',
+  monthly: 'Day of month (earliest)',
   quarterly: 'A recent due date',
   yearly: 'Due date',
   onetime: 'Due date',

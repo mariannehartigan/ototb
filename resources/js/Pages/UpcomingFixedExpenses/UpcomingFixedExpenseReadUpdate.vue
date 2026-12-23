@@ -97,6 +97,16 @@
                 />
             </div>
 
+            <!-- Preauthorized (set on the bill, so only on its first row) -->
+            <div class="upcomingFixedExpensePreauthorizedCol">
+                <input
+                    v-if="!row.future"
+                    v-model="billForm.preauthorized"
+                    type="checkbox"
+                    @change="updateBill"
+                >
+            </div>
+
             <!-- Assigned to income -->
             <div class="upcomingFixedExpenseAssignedToIncomeCol" :class="{ sameAsPrevious: row.same.income }">
                 <select
@@ -279,6 +289,7 @@ const billForm = useForm({
   startDate: props.plannedFixedExpense.start_date,
   endDate: props.plannedFixedExpense.end_date,
   tithe: Boolean(props.plannedFixedExpense.tithe),
+  preauthorized: props.plannedFixedExpense.preauthorized ?? true,
   isMortgage: Boolean(props.plannedFixedExpense.is_mortgage),
   notes: props.plannedFixedExpense.notes,
 })
