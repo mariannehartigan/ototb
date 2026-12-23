@@ -41,12 +41,17 @@
         :disabled="readonly && activeTab.id !== 'newAccount'"
         :inert="accountSwitch.pending"
       >
-        <!-- These tabs are kept (not rebuilt) when you go to another tab, so
-             anything half-typed in their forms is still there when you come
-             back. (Switching accounts starts the page afresh.) -->
-        <KeepAlive :include="keptTabs">
-          <component v-if="user" :is="activeTab.component" @go="goToTab" />
-        </KeepAlive>
+        <!-- These tabs, once opened, stay on the page (just hidden) when you
+             go to another tab, so anything half-typed in their forms is still
+             there when you come back. (Switching accounts starts the page
+             afresh.) Each is wrapped in a div, as some have more than one root. -->
+        <template v-for="tab in visibleTabs" :key="tab.id">
+          <div v-if="keptTabs.includes(tab.id) && openedTabs.has(tab.id)" v-show="activeTab.id === tab.id">
+            <component :is="tab.component" @go="goToTab" />
+          </div>
+        </template>
+        <!-- The other tabs are built afresh each time they're opened. -->
+        <component v-if="!keptTabs.includes(activeTab.id)" :is="activeTab.component" @go="goToTab" />
       </fieldset>
     </div>
 
@@ -57,7 +62,7 @@
 </template>
 
 <script setup>
-import { computed, markRaw, ref, watch } from 'vue'
+import { computed, markRaw, reactive, ref, watch } from 'vue'
 import { Head, usePage } from '@inertiajs/vue3'
 import Header from '../Pages/Header.vue'
 import NotLoggedIn from '../Pages/NotLoggedIn.vue'
@@ -123,9 +128,10 @@ const tabs = [
   },
 ]
 
-// Kept alive in Home's template: component names (from the file names) of the
-// Income, Accounts, Bills, Budget and Mortgage tabs.
-const keptTabs = ['UpcomingIncome', 'DebitCreditAccounts', 'UpcomingFixedExpenses', 'UpcomingBudgets', 'Mortgage']
+// Tabs kept on the page once opened (see Home's template): Income, Accounts,
+// Bills, Budget and Mortgage. openedTabs is filled in below.
+const keptTabs = ['upcomingIncome', 'assets', 'upcomingFixedExpenses', 'upcomingBudget', 'mortgage']
+const openedTabs = reactive(new Set())
 
 // The Mortgage tab only shows if it's turned on in Settings.
 const showMortgage = computed(() => !!usePage().props.settings?.[0]?.show_mortgage)
@@ -167,6 +173,7 @@ const tabById = id => tabs.find(tab => tab.id === id)
 const activeTab = ref(savedTab ?? tabById(hasNoIncome ? 'upcomingIncome' : 'current'))
 
 watch(activeTab, tab => sessionStorage.setItem(savedTabKey, tab.id))
+watch(activeTab, tab => openedTabs.add(tab.id), { immediate: true })
 
 // ---- Setting up a new account ----
 // Income, Bills, Budget, Accounts and Plan are highlighted until they're set up:
