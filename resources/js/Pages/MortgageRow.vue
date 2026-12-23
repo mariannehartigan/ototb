@@ -26,6 +26,8 @@
         :formats="{ input: 'MMM d, yyyy' }"
         @update:model-value="changed"
       />
+      <!-- Until a frequency is picked: a greyed-out box that does nothing. -->
+      <div v-else class="dateDummy" aria-hidden="true">&nbsp;</div>
     </div>
 
     <div>

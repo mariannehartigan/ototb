@@ -130,7 +130,15 @@
                 />
             </div>
 
-            <div></div>
+            <!-- At the end of the first line: add a future change (it opens under the lines). -->
+            <div class="rowEndActions">
+                <button
+                    v-if="!row.future"
+                    type="button"
+                    class="futureChangeToggle"
+                    @click="addingChange = !addingChange"
+                >{{ addingChange ? 'Cancel' : '+ Add a future change' }}</button>
+            </div>
         </div>
 
         <!-- Add a future change (e.g. a new amount starting on a later date). -->
@@ -141,14 +149,6 @@
             :details="details"
             @added="addingChange = false"
         />
-
-        <button
-            type="button"
-            class="futureChangeToggle"
-            @click="addingChange = !addingChange"
-        >
-            {{ addingChange ? 'Cancel' : '+ Add a future change' }}
-        </button>
     </div>
 </template>
 

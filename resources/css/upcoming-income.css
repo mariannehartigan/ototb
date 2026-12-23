@@ -279,10 +279,18 @@
 }
 
 .futureChangeToggle {
-    margin-top: 0.6vh;
-    padding-left: 1vw;
     color: #558B2F;
     font-size: 0.9em;
+    white-space: nowrap;
+}
+
+/* The end of an income's, bill's or budget item's first line: its buttons
+   in a row, running on past the last column if they need to. */
+.rowEndActions {
+    display: flex;
+    align-items: center;
+    gap: 0.6vw;
+    white-space: nowrap;
 }
 
 .futureChangeToggle:hover {
@@ -418,4 +426,17 @@
 
 .deleteIncomeButton:hover {
     background-color: #F9D3CF;
+}
+
+/* Where the date (or day) goes, before a frequency is picked: looks like an
+   empty box, greyed out, and does nothing when clicked. */
+.dateDummy {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 0.5vh 0.4vw;
+    background-color: #F2F2F2;
+    border: 1px solid #DDDDDD;
+    border-radius: 0.3vw;
+    pointer-events: none;
+    user-select: none;
 }

@@ -46,7 +46,9 @@
 
         <!-- Due -->
         <div>
-            <label v-if="labelled" :class="{ addIncomeLabelHidden: !budgetForm.frequency }" class="addIncomeLabel">{{ dueLabel }}</label>
+            <label v-if="labelled" class="addIncomeLabel">{{ dueLabel }}</label>
+            <!-- Until a frequency is picked: a greyed-out box that does nothing. -->
+            <div v-if="!budgetForm.frequency" class="dateDummy" aria-hidden="true">&nbsp;</div>
 
             <!-- Weekly items are added together into each week's budget. -->
             <span v-if="budgetForm.frequency === 'weekly'" class="addIncomeNote budgetWeeklyNote">
@@ -167,7 +169,7 @@ const dueLabel = computed(() => ({
   quarterly: 'A recent due date',
   yearly: 'Due date',
   onetime: 'Due date',
-}[budgetForm.frequency] ?? 'Due'))
+}[budgetForm.frequency] ?? 'Date'))
 
 function detailInEffectOn(date) {
   const sorted = [...(props.details ?? [])]

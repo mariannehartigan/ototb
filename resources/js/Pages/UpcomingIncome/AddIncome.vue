@@ -50,7 +50,9 @@
 
         <!-- Deposited -->
         <div class="upcomingIncomeDepositedCol">
-            <label v-if="labelled" :class="{ addIncomeLabelHidden: !plannedIncomeForm.frequency }" class="addIncomeLabel">{{ depositedLabel }}</label>
+            <label v-if="labelled" class="addIncomeLabel">{{ depositedLabel }}</label>
+            <!-- Until a frequency is picked: a greyed-out box that does nothing. -->
+            <div v-if="!plannedIncomeForm.frequency" class="dateDummy" aria-hidden="true">&nbsp;</div>
 
             <!-- Weekly -->
             <div v-if="plannedIncomeForm.frequency === 'weekly'">
@@ -215,7 +217,7 @@ const depositedLabel = computed(() => ({
   quarterly: 'A pay day',
   yearly: 'Pay day each year',
   onetime: 'Pay date',
-}[plannedIncomeForm.frequency] ?? 'Deposited'))
+}[plannedIncomeForm.frequency] ?? 'Date'))
 
 const descriptionFilled = ref('')
 

@@ -135,8 +135,9 @@
                 />
             </div>
 
-            <!-- Delete the whole income (on its first line only). -->
-            <div class="upcomingIncomeAddCol">
+            <!-- At the end of the first line: delete the whole income, and add a
+                 future change (it opens under the lines). -->
+            <div class="upcomingIncomeAddCol rowEndActions">
                 <button
                     v-if="!row.future"
                     type="button"
@@ -144,6 +145,12 @@
                     title="Delete this income"
                     @click="deleteIncome"
                 >Delete</button>
+                <button
+                    v-if="!row.future"
+                    type="button"
+                    class="futureChangeToggle"
+                    @click="addingChange = !addingChange"
+                >{{ addingChange ? 'Cancel' : '+ Add a future change' }}</button>
             </div>
         </div>
 
@@ -155,14 +162,6 @@
             :details="details"
             @added="addingChange = false"
         />
-
-        <button
-            type="button"
-            class="futureChangeToggle"
-            @click="addingChange = !addingChange"
-        >
-            {{ addingChange ? 'Cancel' : '+ Add a future change' }}
-        </button>
     </div>
 </template>
 

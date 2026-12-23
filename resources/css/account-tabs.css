@@ -23,13 +23,14 @@
   white-space: nowrap;
   color: #558B2F;
   border-radius: 0.4vw 0.4vw 0 0;
+  cursor: pointer; /* the whole tab is clickable */
 }
 
 .account-tab:hover {
   background-color: #E8F3DC;
 }
 
-/* The name fills the tab, so the whole tab is clickable. */
+/* The name fills the tab's height. (Clicks anywhere on the tab count.) */
 .account-tab-name {
   height: 100%;
   display: flex;
@@ -65,6 +66,7 @@
    width when one is selected. (Not Tailwind's "hidden", which takes the space away.) */
 .account-tab-cog.account-tab-cog-hidden {
   visibility: hidden;
+  pointer-events: none; /* a click there goes to the tab */
 }
 
 /* The account being shown joins the white page below it. */

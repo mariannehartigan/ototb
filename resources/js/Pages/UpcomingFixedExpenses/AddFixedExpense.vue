@@ -44,7 +44,9 @@
 
         <!-- Due -->
         <div class="upcomingFixedExpenseDueCol">
-            <label v-if="labelled" :class="{ addIncomeLabelHidden: !billForm.frequency }" class="addIncomeLabel">{{ dueLabel }}</label>
+            <label v-if="labelled" class="addIncomeLabel">{{ dueLabel }}</label>
+            <!-- Until a frequency is picked: a greyed-out box that does nothing. -->
+            <div v-if="!billForm.frequency" class="dateDummy" aria-hidden="true">&nbsp;</div>
 
             <DayOfWeekDropdown
                 v-if="billForm.frequency === 'weekly'"
@@ -194,7 +196,7 @@ const dueLabel = computed(() => ({
   quarterly: 'A recent due date',
   yearly: 'Due date',
   onetime: 'Due date',
-}[billForm.frequency] ?? 'Due'))
+}[billForm.frequency] ?? 'Date'))
 
 function getDayOfWeek(date) {
   return new Date(date + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'long' })
