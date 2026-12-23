@@ -52,7 +52,7 @@
 
             <!-- Weekly items are added together into each week's budget. -->
             <span v-if="budgetForm.frequency === 'weekly'" class="addIncomeNote budgetWeeklyNote">
-                each budget day
+                {{ budgetDayLabel }}
             </span>
 
             <DayOfMonthDropdown
@@ -132,6 +132,10 @@ import { useForm, usePage } from '@inertiajs/vue3'
 import DayOfMonthDropdown from '../Components/DayOfMonthDropdown.vue'
 import FromAccountDropdown from '../Components/FromAccountDropdown.vue'
 import FrequencyDropdown from '../Components/FrequencyDropdown.vue'
+import { useBudgetDayLabel } from './budgetDay.js'
+
+// e.g. "Fridays", under Due for a weekly item.
+const budgetDayLabel = useBudgetDayLabel()
 
 const props = defineProps({
   type: String,
