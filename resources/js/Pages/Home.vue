@@ -30,7 +30,8 @@
       </button>
     </div>
 
-    <div class="column2">
+    <!-- Enter in a box adds or saves it (enterKey.js). -->
+    <div class="column2" @keydown="submitOnEnter">
       <!-- A disabled fieldset disables every input and button inside it,
            so a read-only account can be viewed but not changed. -->
       <!-- (Adding a new account works even while a read-only one is shown.) -->
@@ -62,6 +63,7 @@
 </template>
 
 <script setup>
+import { submitOnEnter } from '../enterKey.js'
 import { computed, markRaw, reactive, ref, watch } from 'vue'
 import { Head, usePage } from '@inertiajs/vue3'
 import Header from '../Pages/Header.vue'

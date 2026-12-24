@@ -1,8 +1,9 @@
 <template>
     <!-- Adds a budget item (the line at the end of a section) or a future
          change to one (a line under it). Both use the section's columns, so
-         they line up. The section decides the frequency. -->
-    <div class="upcomingBudgetRow incomeTableRow" :class="[isFutureChange ? 'futureChangeForm' : 'budgetAddRow', { noDueColumn: frequency === 'weekly' }]">
+         they line up. The section decides the frequency.
+         data-enter-form: Enter in a box presses Add (see enterKey.js). -->
+    <div class="upcomingBudgetRow incomeTableRow" :class="[isFutureChange ? 'futureChangeForm' : 'budgetAddRow', { noDueColumn: frequency === 'weekly' }]" data-enter-form>
 
         <!-- Description -->
         <div>
@@ -92,7 +93,7 @@
         </div>
 
         <div>
-            <button type="button" class="addIncomeButton" @click="submitBudget">Add</button>
+            <button type="button" class="addIncomeButton" data-enter-button @click="submitBudget">Add</button>
         </div>
 
         <!-- What still needs filling in, on its own line. -->
@@ -107,6 +108,7 @@ import { computed, ref, watch } from 'vue'
 import { useForm, usePage } from '@inertiajs/vue3'
 import DayOfMonthDropdown from '../Components/DayOfMonthDropdown.vue'
 import FromAccountDropdown from '../Components/FromAccountDropdown.vue'
+import { onlyDebitAccountName } from '../Components/onlyDebitAccount.js'
 import FrequencyDropdown from '../Components/FrequencyDropdown.vue'
 
 
@@ -126,12 +128,6 @@ const emit = defineEmits(['added'])
 // A future change only needs what's different (e.g. just the amount) plus the
 // takes-effect date. Fields left blank keep the values in effect on that date.
 const isFutureChange = props.type === 'addFutureChangeToCurrentBudget'
-
-// The bank (debit) account's name when there's just one, or "".
-function onlyDebitAccountName() {
-  const debit = (usePage().props.debitCreditAccounts ?? []).filter(account => account.type === 'debit')
-  return debit.length === 1 ? debit[0].description : ''
-}
 
 const budgetForm = useForm({
   type: props.type,

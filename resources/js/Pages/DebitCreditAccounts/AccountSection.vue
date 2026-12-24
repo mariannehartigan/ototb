@@ -32,8 +32,9 @@
       </div>
     </template>
 
-    <!-- Form for adding an account, with a label over each field. -->
-    <div class="assetRow addIncomeCard">
+    <!-- Form for adding an account, with a label over each field.
+         data-enter-form: Enter in a box presses Add (see enterKey.js). -->
+    <div class="assetRow addIncomeCard" data-enter-form>
       <div>
         <label class="addIncomeLabel">{{ nameLabel }}</label>
         <input type="text" v-model="form.description">
@@ -45,7 +46,7 @@
       <div></div>
       <div class="assetAddCol">
         <div v-if="formError" class="addIncomeError">{{ formError }}</div>
-        <button type="button" class="addIncomeButton" @click="addAccount">
+        <button type="button" class="addIncomeButton" data-enter-button @click="addAccount">
           <!-- Bank accounts: just "Add account". -->
           Add {{ type === 'debit' ? '' : type + ' ' }}account
         </button>

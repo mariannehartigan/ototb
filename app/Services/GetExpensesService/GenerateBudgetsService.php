@@ -67,7 +67,8 @@ class GenerateBudgetsService {
      * The account's weekly budgets, each with:
      *  - id: null for the first one (on the settings), else its weekly_budgets id,
      *  - name: what its budgets are called in the plan (e.g. "Weekly Budget"),
-     *  - account: the account they're taken from (none picked: "debit"),
+     *  - account: the account they're taken from (none picked: the bank
+     *    account if there's only one, else "debit"),
      *  - dayOn: for a date, the day of the week the budget is available then,
      *    or null if there's no weekly budget then.
      */
@@ -84,7 +85,7 @@ class GenerateBudgetsService {
         $schedules = [[
             'id' => null,
             'name' => $setting?->weekly_budget_name ?: WeeklyBudget::DEFAULT_NAME,
-            'account' => $setting?->weekly_budget_account ?: 'debit',
+            'account' => $setting?->weekly_budget_account ?: $this->onlyDebitAccountName() ?: 'debit',
             'dayOn' => function (Carbon $date) use ($changes): ?string {
                 $activeChange = $this->settingChangeOn($changes, $date);
                 return $activeChange?->use_budget ? $activeChange->budget_day_of_week : null;
@@ -97,12 +98,22 @@ class GenerateBudgetsService {
             $schedules[] = [
                 'id' => $weeklyBudget->id,
                 'name' => $weeklyBudget->displayName(),
-                'account' => $weeklyBudget->account_taken_from ?: 'debit',
+                'account' => $weeklyBudget->account_taken_from ?: $this->onlyDebitAccountName() ?: 'debit',
                 'dayOn' => fn (Carbon $date): ?string => $weeklyBudget->day_of_week,
             ];
         }
 
         return $schedules;
+    }
+
+    // The bank (debit) account's name when the account has just one, or "".
+    // (The Budget tab shows the same in a "From account" box with none picked.)
+    private function onlyDebitAccountName(): string {
+        $debit = \App\Models\DebitCreditAccount::where('account_id', activeAccountId())
+            ->where('type', 'debit')
+            ->pluck('description');
+
+        return $debit->count() === 1 ? (string) $debit->first() : '';
     }
 
     // The setting change in effect on $date (changes in id order), or null.

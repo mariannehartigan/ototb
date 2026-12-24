@@ -1,7 +1,8 @@
 <template>
   <!-- One mortgage on one line. An existing one saves as soon as a box is
        changed; the add row (no mortgage given) saves with its Add button. -->
-  <div class="mortgageRow" :class="isNew ? 'mortgageAddRow' : 'incomeTableRow'">
+  <!-- The add row: Enter in a box presses Add (see enterKey.js). -->
+  <div class="mortgageRow" :class="isNew ? 'mortgageAddRow' : 'incomeTableRow'" :data-enter-form="isNew ? '' : null">
     <div>
       <input type="text" v-model="form.description" :placeholder="isNew ? 'e.g. Mortgage' : ''" @change="changed">
     </div>
@@ -69,7 +70,7 @@
     </div>
 
     <div>
-      <button v-if="isNew" type="button" class="addIncomeButton" @click="save">Add</button>
+      <button v-if="isNew" type="button" class="addIncomeButton" data-enter-button @click="save">Add</button>
     </div>
 
     <div v-if="formError" class="mortgageError addIncomeError">{{ formError }}</div>

@@ -9,7 +9,8 @@
     @click="open = true"
   >+ Add another weekly budget</button>
 
-  <div v-else class="addWeeklyBudget">
+  <!-- data-enter-form: Enter in a box presses Add (see enterKey.js). -->
+  <div v-else class="addWeeklyBudget" data-enter-form>
     <div class="weeklyBudgetOption">
       <input
         ref="nameInput"
@@ -27,7 +28,7 @@
         From account:
         <FromAccountDropdown v-model="form.account_taken_from" />
       </label>
-      <button type="button" class="addIncomeButton" @click="add">Add weekly budget</button>
+      <button type="button" class="addIncomeButton" data-enter-button @click="add">Add weekly budget</button>
       <button type="button" class="futureChangeToggle" @click="close">Cancel</button>
       <span v-if="error" class="addIncomeError">{{ error }}</span>
     </div>
@@ -39,6 +40,7 @@ import { computed, nextTick, ref, watch } from 'vue'
 import { useForm, usePage } from '@inertiajs/vue3'
 import DayOfWeekDropdown from '../Components/DayOfWeekDropdown.vue'
 import FromAccountDropdown from '../Components/FromAccountDropdown.vue'
+import { onlyDebitAccountName } from '../Components/onlyDebitAccount.js'
 
 // What it's called if no name is typed (the server picks the same):
 // "Weekly Budget", or "Weekly Budget 2", 3, ... if that's taken.
@@ -58,12 +60,6 @@ const defaultName = computed(() => {
 
 const open = ref(false)
 const nameInput = ref(null)
-// The bank (debit) account's name when there's just one, or "".
-function onlyDebitAccountName() {
-  const debit = (usePage().props.debitCreditAccounts ?? []).filter(account => account.type === 'debit')
-  return debit.length === 1 ? debit[0].description : ''
-}
-
 // Starts on the bank account if there's only one.
 const form = useForm({ name: '', day_of_week: '', account_taken_from: onlyDebitAccountName() })
 const error = ref('')

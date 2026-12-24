@@ -1,7 +1,8 @@
 <template>
     <!-- Adds a bill (labelled box under the table) or a future change to one
          (a row in the table). Both use the table's columns, so they line up. -->
-    <div class="upcomingFixedExpenseRow" :class="labelled ? 'addIncomeCard' : 'incomeTableRow futureChangeForm'">
+    <!-- data-enter-form: Enter in a box presses Add (see enterKey.js). -->
+    <div class="upcomingFixedExpenseRow" :class="labelled ? 'addIncomeCard' : 'incomeTableRow futureChangeForm'" data-enter-form>
 
         <!-- Description -->
         <div class="upcomingFixedExpenseDescriptionCol">
@@ -151,7 +152,7 @@
 
         <div class="upcomingFixedExpenseAddCol">
             <div v-if="formError" class="addIncomeError">{{ formError }}</div>
-            <button type="button" class="addIncomeButton" @click="submitBill">
+            <button type="button" class="addIncomeButton" data-enter-button @click="submitBill">
               {{ labelled ? 'Add bill' : 'Add' }}
             </button>
         </div>
@@ -161,12 +162,13 @@
 
 
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useForm, usePage } from '@inertiajs/vue3'
 import DayOfWeekDropdown from '../Components/DayOfWeekDropdown.vue'
 import DayOfMonthDropdown from '../Components/DayOfMonthDropdown.vue'
 import FrequencyDropdown from '../Components/FrequencyDropdown.vue'
 import FromAccountDropdown from '../Components/FromAccountDropdown.vue'
+import { onlyDebitAccountName } from '../Components/onlyDebitAccount.js'
 
 const props = defineProps({
   type: String,
@@ -190,7 +192,9 @@ const billForm = useForm({
   plannedFixedExpenseId: isFutureChange ? props.plannedFixedExpense.id : null,
   description: '',
   amount: '',
-  accountTakenFrom: '',
+  // A new bill starts on the bank account if there's only one. (A future
+  // change starts blank: blank keeps the account it has.)
+  accountTakenFrom: isFutureChange ? '' : onlyDebitAccountName(),
   plannedIncomeId: null,
   endDate: '',
   frequency: '',
@@ -208,6 +212,17 @@ const billForm = useForm({
   isMortgage: false,
   notes: '',
 })
+
+// Bank accounts added (or taken away) while the box is open: follow along,
+// unless an account has been picked already.
+if (!isFutureChange) {
+  watch(onlyDebitAccountName, (name, before) => {
+    if (billForm.accountTakenFrom === '' || billForm.accountTakenFrom === before) {
+      billForm.accountTakenFrom = name
+    }
+    billForm.defaults('accountTakenFrom', name)
+  })
+}
 
 const usesDueDate = computed(() => ['biweekly', 'quarterly', 'yearly', 'onetime'].includes(billForm.frequency))
 

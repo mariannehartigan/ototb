@@ -1,6 +1,7 @@
 <template>
 
-    <div class="upcomingIncomeRow" :class="labelled ? 'addIncomeCard' : 'incomeTableRow futureChangeForm'">
+    <!-- data-enter-form: Enter in a box presses Add (see enterKey.js). -->
+    <div class="upcomingIncomeRow" :class="labelled ? 'addIncomeCard' : 'incomeTableRow futureChangeForm'" data-enter-form>
 
         <!-- Description -->
         <div class="upcomingIncomeDescriptionCol">
@@ -182,6 +183,7 @@
             <button
                 type="button"
                 class="addIncomeButton"
+                data-enter-button
                     @click="submitIncome">
               Add
             </button>

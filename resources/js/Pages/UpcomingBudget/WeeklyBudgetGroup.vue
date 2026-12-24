@@ -61,6 +61,7 @@ import { computed } from 'vue'
 import { router, useForm, usePage } from '@inertiajs/vue3'
 import DayOfWeekDropdown from '../Components/DayOfWeekDropdown.vue'
 import FromAccountDropdown from '../Components/FromAccountDropdown.vue'
+import { onlyDebitAccountName } from '../Components/onlyDebitAccount.js'
 import AddBudget from './AddBudget.vue'
 import UpcomingBudgetReadUpdate from './UpcomingBudgetReadUpdate.vue'
 
@@ -88,12 +89,14 @@ const budgetSetting = computed(() => {
 const form = useForm(isFirst
   ? {
       name: setting.value?.weekly_budget_name ?? '',
-      account: setting.value?.weekly_budget_account ?? '',
+      // None picked: the bank account if there's only one (the plan uses
+      // that too).
+      account: setting.value?.weekly_budget_account || onlyDebitAccountName(),
       day: budgetSetting.value?.budget_day_of_week ?? '',
     }
   : {
       name: props.weeklyBudget.name ?? '',
-      account: props.weeklyBudget.account_taken_from ?? '',
+      account: props.weeklyBudget.account_taken_from || onlyDebitAccountName(),
       day: props.weeklyBudget.day_of_week,
     })
 
