@@ -38,9 +38,10 @@ class SettingController extends Controller
         return back();
     }
 
-    // The weekly budget (from the top of the Budget tab): whether there is one,
-    // and the day of the week it's available. Saved on the settings in effect
-    // today, then the plan is re-run so the weekly budgets move.
+    // The first weekly budget (Budget tab, Weekly section): whether there is
+    // one, the day of the week it's available (saved on the settings in effect
+    // today), its name and the account it's taken from. Then the plan is re-run so the weekly budgets move.
+    // (Extra weekly budgets: WeeklyBudgetController.)
     public function budget(Request $request, Setting $setting, MakePlanService $makePlanService)
     {
         abort_unless($setting->account_id === activeAccountId(), 403);
@@ -48,7 +49,15 @@ class SettingController extends Controller
         $validated = $request->validate([
             'use_budget' => ['required', 'boolean'],
             'budget_day_of_week' => ['nullable', 'in:Monday,Tuesday,Wednesday,Thursday,Friday,Saturday,Sunday'],
+            'weekly_budget_name' => ['nullable', 'string', 'max:255'],
+            'weekly_budget_account' => ['nullable', 'string', 'max:255'],
         ]);
+
+        foreach (['weekly_budget_name', 'weekly_budget_account'] as $field) {
+            if ($request->has($field)) {
+                $setting->update([$field => $validated[$field] ?: null]);
+            }
+        }
 
         $today = now()->toDateString();
         $change = $setting->settingChanges()
@@ -65,7 +74,7 @@ class SettingController extends Controller
             'budget_day_of_week' => $validated['budget_day_of_week'] ?: $change->budget_day_of_week,
         ]);
 
-        if ($change->wasChanged(['use_budget', 'budget_day_of_week'])) {
+        if ($change->wasChanged(['use_budget', 'budget_day_of_week']) || $setting->wasChanged(['weekly_budget_name', 'weekly_budget_account'])) {
             $makePlanService->rerunPlans();
         }
 

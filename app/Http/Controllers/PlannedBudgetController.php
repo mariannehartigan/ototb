@@ -7,6 +7,7 @@ use Carbon\Carbon;
 use App\Models\Expense;
 use App\Models\PlannedBudget;
 use App\Models\PlannedBudgetDetail;
+use App\Models\WeeklyBudget;
 use App\Services\MakePlanService;
 use App\Services\OneTimeChangeService;
 use Illuminate\Support\Facades\DB;
@@ -32,8 +33,14 @@ class PlannedBudgetController extends Controller
 
         } else {
 
+            // A weekly item goes in the weekly budget it was added to (none:
+            // the first one, on the settings).
+            $weeklyBudgetId = $request->frequency === 'weekly' ? ($request->weeklyBudgetId ?: null) : null;
+            abort_if($weeklyBudgetId && !WeeklyBudget::whereKey($weeklyBudgetId)->where('account_id', activeAccountId())->exists(), 403);
+
             $plannedBudget = PlannedBudget::create([
                 'description' => $request->description,
+                'weekly_budget_id' => $weeklyBudgetId,
                 'end_date' => $request->endDate ?: null,
                 'tithe' => (bool) $request->tithe,
                 'notes' => $request->notes,

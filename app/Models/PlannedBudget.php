@@ -14,7 +14,7 @@ class PlannedBudget extends Model
 
     public function changeLogSection(): string { return 'Budget'; }
 
-    protected $fillable = ['description', 'end_date', 'is_five_budget_month_savings', 'budget_position', 'tithe', 'notes', 'account_id'];
+    protected $fillable = ['description', 'weekly_budget_id', 'end_date', 'is_five_budget_month_savings', 'budget_position', 'tithe', 'notes', 'account_id'];
 
     protected $casts = ['tithe' => 'boolean',];
 
@@ -39,6 +39,12 @@ class PlannedBudget extends Model
     // Every amount change adds an entry, so there can be many.
     public function budgetBalances(): HasMany {
         return $this->hasMany(\App\Models\BudgetBalance::class);
+    }
+
+    // For a weekly item: which weekly budget it's in (null: the first one, on
+    // the settings).
+    public function weeklyBudget(): BelongsTo {
+        return $this->belongsTo(\App\Models\WeeklyBudget::class);
     }
 
     public function plannedBudgetDetails(): HasMany {

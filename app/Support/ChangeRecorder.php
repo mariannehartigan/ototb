@@ -29,13 +29,15 @@ class ChangeRecorder
         'id', 'account_id', 'created_at', 'updated_at',
         'remaining', 'position', 'month_year', 'split_group', 'budget_position',
         'is_mortgage', 'manual_or_automatic', 'automatically_generated_tithe',
-        'planned_expense_id', 'planned_budget_id', 'planned_budget_detail_id',
+        'planned_expense_id', 'planned_budget_id', 'planned_budget_detail_id', 'weekly_budget_id',
         'last_date_before_change', 'first_date_of_change',
     ];
 
     // Column names worded for people.
     private const LABELS = [
         'description' => 'Description',
+        'name' => 'Name',
+        'day_of_week' => 'Day of the week',
         'amount' => 'Amount',
         'frequency' => 'Frequency',
         'notes' => 'Notes',

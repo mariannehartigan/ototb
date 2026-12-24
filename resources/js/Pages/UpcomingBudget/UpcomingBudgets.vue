@@ -1,81 +1,76 @@
 <template>
-  <!-- Laid out like the Income and Bills pages: a table of budget items,
-       then a box for adding one. -->
+  <!-- One section per frequency (Weekly, Monthly, Quarterly, Yearly,
+       One-time): its budget items, then a line for adding another. -->
   <div class="incomePage">
     <h2 class="addIncomeTitle">Budget</h2>
 
-    <!-- The weekly budget: on or off, and the day it's available (saved on
-         the settings in effect today). -->
-    <div v-if="budgetSetting" class="weeklyBudgetOption">
-      <label class="addIncomeCheckboxLabel">
-        <input v-model="weeklyForm.use_budget" type="checkbox" @change="saveWeekly">
-        Use weekly budget
-      </label>
-      <label v-if="weeklyForm.use_budget" class="weeklyBudgetDay">
-        Day budget available on
-        <DayOfWeekDropdown plain v-model="weeklyForm.budget_day_of_week" @update:model-value="saveWeekly" />
-      </label>
-    </div>
+    <section v-for="section in sections" :key="section.frequency" class="budgetSection">
+      <h3 class="budgetSectionTitle">{{ section.title }}</h3>
 
-    <!-- Table of budget items, once there is at least one. -->
-    <template v-if="plannedBudgets.length">
-      <div class="upcomingBudgetRow upcomingIncomeHeading">
-        <div>Description</div>
-        <div>Amount</div>
-        <div>Frequency</div>
-        <div>Due</div>
-        <div>From Account</div>
-        <div>End Date (if known)</div>
-        <div>Is tithe?</div>
-        <div>Notes</div>
-        <div></div>
-      </div>
+      <!-- Weekly: each weekly budget (the first one, then any extra ones)
+           with its items, then a way to add another weekly budget. -->
+      <template v-if="section.frequency === 'weekly'">
+        <WeeklyBudgetGroup :items="weeklyItems(null)" />
+        <WeeklyBudgetGroup
+          v-for="weeklyBudget in weeklyBudgets"
+          :key="weeklyBudget.id"
+          :weekly-budget="weeklyBudget"
+          :items="weeklyItems(weeklyBudget.id)"
+        />
+        <AddWeeklyBudget />
+      </template>
 
-      <UpcomingBudgetReadUpdate
-        v-for="plannedBudget in plannedBudgets"
-        :key="plannedBudget.id"
-        :plannedBudget="plannedBudget"
-        :details="plannedBudget.planned_budget_details"
-      />
-    </template>
+      <template v-else>
+        <div class="upcomingBudgetRow upcomingIncomeHeading">
+          <div>Description</div>
+          <div>Amount</div>
+          <div>{{ section.dueLabel }}</div>
+          <div>From Account</div>
+          <div>{{ section.frequency === 'onetime' ? '' : 'End Date (if known)' }}</div>
+          <div>Is tithe?</div>
+          <div>Notes</div>
+          <div></div>
+        </div>
 
-    <!-- Form for adding a budget item, with a label over each field. -->
-    <AddBudget type="addNewBudget" labelled />
+        <UpcomingBudgetReadUpdate
+          v-for="plannedBudget in budgetsBySection[section.frequency]"
+          :key="plannedBudget.id"
+          :plannedBudget="plannedBudget"
+          :details="plannedBudget.planned_budget_details"
+          :frequency="section.frequency"
+        />
+
+        <!-- Line for adding a budget item to this section. -->
+        <AddBudget type="addNewBudget" :frequency="section.frequency" />
+      </template>
+    </section>
   </div>
 </template>
 
 <script setup>
 import { computed } from 'vue'
-import { useForm, usePage } from '@inertiajs/vue3'
-import DayOfWeekDropdown from '../Components/DayOfWeekDropdown.vue'
+import { usePage } from '@inertiajs/vue3'
 import AddBudget from './AddBudget.vue'
+import AddWeeklyBudget from './AddWeeklyBudget.vue'
 import UpcomingBudgetReadUpdate from './UpcomingBudgetReadUpdate.vue'
+import WeeklyBudgetGroup from './WeeklyBudgetGroup.vue'
 
-const setting = computed(() => usePage().props.settings?.[0])
+// The sections, in order, with the heading over each one's due column.
+const sections = [
+  { frequency: 'weekly', title: 'Weekly', dueLabel: 'Day' },
+  { frequency: 'monthly', title: 'Monthly', dueLabel: 'Day of month' },
+  { frequency: 'quarterly', title: 'Quarterly', dueLabel: 'A recent due date' },
+  { frequency: 'yearly', title: 'Yearly', dueLabel: 'Due date' },
+  { frequency: 'onetime', title: 'One-time', dueLabel: 'Date' },
+]
 
-// The settings in effect today (the latest one that has started).
-const budgetSetting = computed(() => {
-  const changes = [...(setting.value?.setting_changes ?? [])].sort((a, b) => a.id - b.id)
-  const started = changes.filter(change => !change.first_date_of_change || change.first_date_of_change <= new Date().toISOString().split('T')[0])
-  return started.at(-1) ?? changes.at(-1) ?? null
-})
+// The extra weekly budgets (the first one is on the settings).
+const weeklyBudgets = computed(() => usePage().props.weeklyBudgets ?? [])
 
-const weeklyForm = useForm({
-  use_budget: budgetSetting.value ? Boolean(budgetSetting.value.use_budget) : true,
-  budget_day_of_week: budgetSetting.value?.budget_day_of_week ?? '',
-})
-
-function saveWeekly() {
-  // Turned on with no day yet: wait for the day to be picked.
-  if (weeklyForm.use_budget && !weeklyForm.budget_day_of_week) return
-  weeklyForm.put(`/setting/${setting.value.id}/budget`, { preserveScroll: true, preserveState: true })
-}
-
-// Weekly first, then monthly, quarterly, yearly and one-time (by what's in
-// effect today); in the order they were added within each.
-const order = ['weekly', 'monthly', 'quarterly', 'yearly', 'onetime']
 const today = () => new Date().toISOString().split('T')[0]
 
+// An item's frequency now (from the details in effect today), which decides
+// its section.
 function frequencyNow(budget) {
   const details = [...(budget.planned_budget_details ?? [])]
     .sort((a, b) => (a.first_date_of_change ?? '').localeCompare(b.first_date_of_change ?? ''))
@@ -83,10 +78,17 @@ function frequencyNow(budget) {
   return (started.at(-1) ?? details[0])?.frequency
 }
 
-const plannedBudgets = computed(() =>
-  [...(usePage().props.plannedBudgets ?? [])]
-    .map((budget, index) => ({ budget, index, rank: order.indexOf(frequencyNow(budget)) }))
-    .sort((a, b) => (a.rank === -1 ? 99 : a.rank) - (b.rank === -1 ? 99 : b.rank) || a.index - b.index)
-    .map(item => item.budget)
-)
+// Budget items by section, in the order they were added within each.
+const budgetsBySection = computed(() => {
+  const groups = Object.fromEntries(sections.map(section => [section.frequency, []]))
+  for (const budget of usePage().props.plannedBudgets ?? []) {
+    groups[frequencyNow(budget)]?.push(budget)
+  }
+  return groups
+})
+
+// One weekly budget's items (null: the first weekly budget's).
+function weeklyItems(weeklyBudgetId) {
+  return budgetsBySection.value.weekly.filter(budget => (budget.weekly_budget_id ?? null) === weeklyBudgetId)
+}
 </script>

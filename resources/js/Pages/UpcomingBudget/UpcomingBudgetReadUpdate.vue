@@ -7,7 +7,7 @@
             v-for="row in rows"
             :key="row.detail.id"
             class="upcomingBudgetRow incomeTableRow"
-            :class="{ futureChangeRow: row.future }"
+            :class="{ futureChangeRow: row.future, noDueColumn: frequency === 'weekly' }"
         >
 
             <!-- Description -->
@@ -40,22 +40,8 @@
                 />
             </div>
 
-            <!-- Frequency -->
-            <div :class="{ sameAsPrevious: row.same.frequency }">
-                <FrequencyDropdown
-                    no-biweekly
-                    :model-value="row.detail.frequency"
-                    @update:model-value="value => { row.detail.frequency = value; updateDetail(row.detail, row.future) }"
-                />
-            </div>
-
-            <!-- Due -->
-            <div :class="{ sameAsPrevious: row.same.due }">
-
-                <!-- Weekly items are added together into each week's budget. -->
-                <div v-if="row.detail.frequency === 'weekly'" class="incomeSchedule budgetWeeklyNote">
-                    {{ budgetDayLabel }}
-                </div>
+            <!-- Due (none for weekly items: they're on their weekly budget's day) -->
+            <div v-if="frequency !== 'weekly'" :class="{ sameAsPrevious: row.same.due }">
 
                 <DayOfMonthDropdown
                     v-if="row.detail.frequency === 'monthly'"
@@ -90,18 +76,19 @@
                 </template>
             </div>
 
-            <!-- From account -->
-            <div :class="{ sameAsPrevious: row.same.account }">
+            <!-- From account (none for weekly items: it's on their weekly budget) -->
+            <div v-if="frequency !== 'weekly'" :class="{ sameAsPrevious: row.same.account }">
                 <FromAccountDropdown
                     :model-value="row.detail.account_taken_from ?? ''"
                     @update:model-value="value => { row.detail.account_taken_from = value; updateDetail(row.detail, row.future) }"
                 />
             </div>
 
-            <!-- End date (set on the budget item, so only on its first row) -->
+            <!-- End date (set on the budget item, so only on its first row;
+                 none for one-time items) -->
             <div>
                 <VueDatePicker
-                    v-if="!row.future"
+                    v-if="!row.future && frequency !== 'onetime'"
                     auto-apply
                     v-model="budgetForm.endDate"
                     placeholder="none"
@@ -131,22 +118,22 @@
                 />
             </div>
 
-            <!-- At the end of each line: delete (the whole item on the first line,
-                 just that change on a future change's line). On the first line, also
-                 add a future change (it opens under the lines). -->
+            <!-- At the end of each line: on the first line, add a future change
+                 (it opens under the lines); then delete (the whole item on the
+                 first line, just that change on a future change's line). -->
             <div class="rowEndActions">
-                <button
-                    type="button"
-                    class="deleteIncomeButton"
-                    :title="row.future ? 'Delete this change' : 'Delete this budget item'"
-                    @click="row.future ? deleteChange(row.detail) : deleteBudget()"
-                >Delete</button>
                 <button
                     v-if="!row.future"
                     type="button"
                     class="futureChangeToggle"
                     @click="addingChange = !addingChange"
                 >{{ addingChange ? 'Cancel' : '+ Add a future change' }}</button>
+                <button
+                    type="button"
+                    class="deleteIncomeButton"
+                    :title="row.future ? 'Delete this change' : 'Delete this budget item'"
+                    @click="row.future ? deleteChange(row.detail) : deleteBudget()"
+                >Delete</button>
             </div>
         </div>
 
@@ -156,6 +143,7 @@
             type="addFutureChangeToCurrentBudget"
             :planned-budget="plannedBudget"
             :details="details"
+            :frequency="frequency"
             @added="addingChange = false"
         />
     </div>
@@ -165,17 +153,15 @@
 import { computed, ref } from 'vue'
 import { router, useForm } from '@inertiajs/vue3'
 import AddBudget from './AddBudget.vue'
-import FrequencyDropdown from '../Components/FrequencyDropdown.vue'
-import { useBudgetDayLabel } from './budgetDay.js'
 import FromAccountDropdown from '../Components/FromAccountDropdown.vue'
 import DayOfMonthDropdown from '../Components/DayOfMonthDropdown.vue'
 
-// e.g. "Fridays", under Due for a weekly item.
-const budgetDayLabel = useBudgetDayLabel()
 
 const props = defineProps({
   plannedBudget: Object,
-  details: Array
+  details: Array,
+  // The section it's shown in (its frequency now).
+  frequency: String,
 })
 
 const addingChange = ref(false)

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\PlannedExpenseDetail;
 use App\Models\PlannedIncomeDetail;
+use App\Models\PlannedBudget;
 use App\Models\PlannedBudgetDetail;
 use App\Models\Expense;
 use App\Services\GetExpensesService\GenerateBudgetsService;
@@ -141,9 +142,12 @@ class OneTimeChangeService
     // The first bill or pay on or after $from, looking up to two years ahead.
     private function firstOccurrence(Model $detail, Carbon $from, callable $isDueOn): ?Carbon
     {
-        // Weekly budget items: the next budget day (from the Settings tab).
+        // Weekly budget items: the next budget day of their weekly budget.
         if ($detail instanceof PlannedBudgetDetail && $detail->frequency === 'weekly') {
-            return $this->generateBudgetsService->nextBudgetDate($from);
+            return $this->generateBudgetsService->nextBudgetDate(
+                $from,
+                PlannedBudget::whereKey($detail->planned_budget_id)->value('weekly_budget_id'),
+            );
         }
 
         $date = $from->copy()->startOfDay();

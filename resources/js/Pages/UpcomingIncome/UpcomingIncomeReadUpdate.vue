@@ -142,16 +142,16 @@
                 <button
                     v-if="!row.future"
                     type="button"
+                    class="futureChangeToggle"
+                    @click="addingChange = !addingChange"
+                >{{ addingChange ? 'Cancel' : '+ Add a future change' }}</button>
+                <button
+                    v-if="!row.future"
+                    type="button"
                     class="deleteIncomeButton"
                     title="Delete this income"
                     @click="deleteIncome"
                 >Delete</button>
-                <button
-                    v-if="!row.future"
-                    type="button"
-                    class="futureChangeToggle"
-                    @click="addingChange = !addingChange"
-                >{{ addingChange ? 'Cancel' : '+ Add a future change' }}</button>
             </div>
         </div>
 

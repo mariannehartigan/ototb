@@ -6,6 +6,7 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Expense;
 use App\Models\Setting;
+use App\Models\WeeklyBudget;
 use App\Services\GetIncomesService;
 
 class GenerateBudgetsService {
@@ -16,73 +17,164 @@ class GenerateBudgetsService {
 
     public function generateBudgetsArray(Carbon $date, array &$expenses): void {
 
-        // No weekly budget items with an amount: make no weekly budgets,
-        // just the monthly, quarterly, yearly and one-time ones.
-        if (!$this->hasWeeklyBudgetAmounts()) {
-            $this->pushBudgets($date, [], $expenses);
-            return;
+        // Each weekly budget (the first one, on the settings, then any extra
+        // ones) gets its own budget days. One with no items with an amount
+        // gets none. Monthly, quarterly, yearly and one-time items are added
+        // in pushBudgets either way.
+        $budgetDatesBySchedule = [];
+
+        foreach ($this->weeklySchedules() as $schedule) {
+
+            if (!$this->hasWeeklyBudgetAmounts($schedule['id'])) {
+                continue;
+            }
+
+            $previousBudgetsExist = $this->weeklyBudgetExpenses($schedule['id'])
+                ->whereDate('month_year', $date->copy()->subMonthNoOverflow()->startOfMonth())
+                ->exists();
+
+            if ($previousBudgetsExist) {
+                $firstBudgetDate = $this->findFirstBudgetDateExistingAccount($date, $schedule);
+            } else {
+                $firstBudgetDate = $this->findFirstBudgetDateNewAccount($date, $schedule);
+            }
+
+            $numberOfBudgetsInMonth = $this->findNumberOfBudgetsInMonth($date, $schedule);
+
+            $budgetDatesBySchedule[] = [
+                'schedule' => $schedule,
+                'dates' => $firstBudgetDate
+                    ? $this->findBudgetDates($firstBudgetDate, $numberOfBudgetsInMonth, $schedule)
+                    : [],
+            ];
         }
 
-        $previousBudgetsExist = Expense::where('account_id', activeAccountId())
+        $this->pushBudgets($date, $budgetDatesBySchedule, $expenses);
+
+    }
+
+    // The first budget day on or after $date of a weekly budget (null: the
+    // first one, on the settings), or null.
+    public function nextBudgetDate(Carbon $date, ?int $weeklyBudgetId = null): ?Carbon {
+        $schedule = collect($this->weeklySchedules())->firstWhere('id', $weeklyBudgetId);
+
+        return $schedule
+            ? $this->findBudgetDates($date->copy()->startOfDay(), 1, $schedule)[0] ?? null
+            : null;
+    }
+
+    /**
+     * The account's weekly budgets, each with:
+     *  - id: null for the first one (on the settings), else its weekly_budgets id,
+     *  - name: what its budgets are called in the plan (e.g. "Weekly Budget"),
+     *  - account: the account they're taken from (none picked: "debit"),
+     *  - dayOn: for a date, the day of the week the budget is available then,
+     *    or null if there's no weekly budget then.
+     */
+    private function weeklySchedules(): array {
+
+        $setting = Setting::with(['settingChanges' => function ($query) {
+            $query->orderBy('id');
+        }])
+            ->where('account_id', activeAccountId())
+            ->first();
+
+        $changes = $setting?->settingChanges ?? collect();
+
+        $schedules = [[
+            'id' => null,
+            'name' => $setting?->weekly_budget_name ?: WeeklyBudget::DEFAULT_NAME,
+            'account' => $setting?->weekly_budget_account ?: 'debit',
+            'dayOn' => function (Carbon $date) use ($changes): ?string {
+                $activeChange = $this->settingChangeOn($changes, $date);
+                return $activeChange?->use_budget ? $activeChange->budget_day_of_week : null;
+            },
+        ]];
+
+        $weeklyBudgets = WeeklyBudget::where('account_id', activeAccountId())->orderBy('id')->get();
+
+        foreach ($weeklyBudgets as $weeklyBudget) {
+            $schedules[] = [
+                'id' => $weeklyBudget->id,
+                'name' => $weeklyBudget->displayName(),
+                'account' => $weeklyBudget->account_taken_from ?: 'debit',
+                'dayOn' => fn (Carbon $date): ?string => $weeklyBudget->day_of_week,
+            ];
+        }
+
+        return $schedules;
+    }
+
+    // The setting change in effect on $date (changes in id order), or null.
+    private function settingChangeOn($changes, Carbon $date) {
+
+        foreach ($changes as $index => $change) {
+
+            $nextChange = $changes->get($index + 1);
+
+            // Check whether this setting has ended.
+            if (
+                $nextChange?->last_date_before_change &&
+                $date->gt(
+                    Carbon::parse($nextChange->last_date_before_change)
+                )
+            ) {
+                continue;
+            }
+
+            // Check whether this setting has started.
+            if (
+                $change->first_date_of_change &&
+                $date->lt(
+                    Carbon::parse($change->first_date_of_change)
+                )
+            ) {
+                continue;
+            }
+
+            return $change;
+        }
+
+        return null;
+    }
+
+    // The plan's budgets for one weekly budget (null: the first one).
+    private function weeklyBudgetExpenses(?int $weeklyBudgetId) {
+        return Expense::where('account_id', activeAccountId())
             ->where('is_weekly_budget', true)
-            ->whereDate('month_year', $date->copy()->subMonthNoOverflow()->startOfMonth())
-            ->exists();
-
-        if ($previousBudgetsExist) {
-            $firstBudgetDate = $this->findFirstBudgetDateExistingAccount($date);
-        } else {
-            $firstBudgetDate = $this->findFirstBudgetDateNewAccount($date);
-        }
-
-        $numberOfBudgetsInMonth = $this->findNumberOfBudgetsInMonth($date);
-
-        $budgetDates = $this->findBudgetDates($firstBudgetDate, $numberOfBudgetsInMonth);
-
-        $this->pushBudgets($date, $budgetDates, $expenses);
-
+            ->when(
+                $weeklyBudgetId,
+                fn ($query) => $query->where('weekly_budget_id', $weeklyBudgetId),
+                fn ($query) => $query->whereNull('weekly_budget_id'),
+            );
     }
 
-    // The first budget day on or after $date (from the Settings tab), or null.
-    public function nextBudgetDate(Carbon $date): ?Carbon {
-        return $this->findBudgetDates($date->copy()->startOfDay(), 1)[0] ?? null;
-    }
-
-    /** Whether the account has any weekly budget item with an amount above zero. */
-    private function hasWeeklyBudgetAmounts(): bool {
+    /** Whether a weekly budget (null: the first one) has any item with an amount above zero. */
+    private function hasWeeklyBudgetAmounts(?int $weeklyBudgetId): bool {
         return \App\Models\PlannedBudgetDetail::where('frequency', 'weekly')
             ->where('amount', '>', 0)
-            ->whereHas('plannedBudget', fn ($query) => $query->where('account_id', activeAccountId()))
+            ->whereHas('plannedBudget', fn ($query) => $query
+                ->where('account_id', activeAccountId())
+                ->where('weekly_budget_id', $weeklyBudgetId))
             ->exists();
     }
 
-    private function findFirstBudgetDateExistingAccount(Carbon $date) {
-        $lastBudgetDatePreviousMonth = Expense::where('account_id', activeAccountId())
-            ->where('is_weekly_budget', true)
+    private function findFirstBudgetDateExistingAccount(Carbon $date, array $schedule) {
+        $lastBudgetDatePreviousMonth = $this->weeklyBudgetExpenses($schedule['id'])
             ->whereDate('month_year', $date->copy()->subMonthNoOverflow()->startOfMonth())
             ->latest('date')
             ->first()?->date;
 
         $nextDate = Carbon::parse($lastBudgetDatePreviousMonth)->addDay();
-        $budgetDates = $this->findBudgetDates($nextDate, 1);
+        $budgetDates = $this->findBudgetDates($nextDate, 1, $schedule);
         $firstBudgetDateCurrentMonth = $budgetDates[0] ?? null;
 
         return $firstBudgetDateCurrentMonth;
     }
 
 
-    private function findBudgetDates(Carbon $startDate, int $numberOfBudgets): array
+    private function findBudgetDates(Carbon $startDate, int $numberOfBudgets, array $schedule): array
         {
-            $setting = Setting::with(['settingChanges' => function ($query) {
-                $query->orderBy('id');
-            }])
-                ->where('account_id', activeAccountId())
-                ->first();
-
-            if (!$setting) {
-                return [];
-            }
-
-            $changes = $setting->settingChanges;
             $budgetDates = [];
 
             $currentDate = $startDate->copy();
@@ -94,39 +186,7 @@ class GenerateBudgetsService {
                 $currentDate->lte($endDate) &&
                 count($budgetDates) < $numberOfBudgets
             ) {
-                $activeChange = null;
-
-                foreach ($changes as $index => $change) {
-
-                    $nextChange = $changes->get($index + 1);
-
-                    if (
-                        $nextChange?->last_date_before_change &&
-                        $currentDate->gt(
-                            Carbon::parse($nextChange->last_date_before_change)
-                        )
-                    ) {
-                        continue;
-                    }
-
-                    if (
-                        $change->first_date_of_change &&
-                        $currentDate->lt(
-                            Carbon::parse($change->first_date_of_change)
-                        )
-                    ) {
-                        continue;
-                    }
-
-                    $activeChange = $change;
-                    break;
-                }
-
-                if (
-                    $activeChange?->use_budget &&
-                    $currentDate->englishDayOfWeek ===
-                        $activeChange->budget_day_of_week
-                ) {
+                if ($currentDate->englishDayOfWeek === ($schedule['dayOn'])($currentDate)) {
                     $budgetDates[] = $currentDate->copy();
                 }
 
@@ -135,7 +195,7 @@ class GenerateBudgetsService {
             return $budgetDates;
         }
 
-private function findFirstBudgetDateNewAccount(Carbon $date): Carbon
+private function findFirstBudgetDateNewAccount(Carbon $date, array $schedule): Carbon
 {
     $incomes = array_values(array_filter(
         $this->getIncomesService->getIncomes(
@@ -173,7 +233,7 @@ private function findFirstBudgetDateNewAccount(Carbon $date): Carbon
     $monthEnd = $date->copy()->endOfMonth();
 
     // Get actual budget dates, including dates in the next month.
-    $budgetDates = $this->findBudgetDates($monthStart, 10);
+    $budgetDates = $this->findBudgetDates($monthStart, 10, $schedule);
 
     // Try each possible starting budget date.
     foreach ($budgetDates as $startIndex => $firstBudgetDate) {
@@ -217,19 +277,8 @@ private function findFirstBudgetDateNewAccount(Carbon $date): Carbon
 
 
 
-private function findNumberOfBudgetsInMonth(Carbon $date): int
+private function findNumberOfBudgetsInMonth(Carbon $date, array $schedule): int
 {
-    $setting = Setting::with(['settingChanges' => function ($query) {
-        $query->orderBy('id');
-    }])
-        ->where('account_id', activeAccountId())
-        ->first();
-
-    if (!$setting) {
-        return 0;
-    }
-
-    $changes = $setting->settingChanges;
     $numberOfBudgets = 0;
 
     $currentDate = $date->copy()->startOfMonth();
@@ -237,42 +286,8 @@ private function findNumberOfBudgetsInMonth(Carbon $date): int
 
     while ($currentDate->lte($monthEnd)) {
 
-        $activeChange = null;
-
-        foreach ($changes as $index => $change) {
-
-            $nextChange = $changes->get($index + 1);
-
-            // Check whether this setting has ended.
-            if (
-                $nextChange?->last_date_before_change &&
-                $currentDate->gt(
-                    Carbon::parse($nextChange->last_date_before_change)
-                )
-            ) {
-                continue;
-            }
-
-            // Check whether this setting has started.
-            if (
-                $change->first_date_of_change &&
-                $currentDate->lt(
-                    Carbon::parse($change->first_date_of_change)
-                )
-            ) {
-                continue;
-            }
-
-            $activeChange = $change;
-            break;
-        }
-
-        // Count the date if it matches the active budget weekday.
-        if (
-            $activeChange?->use_budget &&
-            $currentDate->englishDayOfWeek ===
-                $activeChange->budget_day_of_week
-        ) {
+        // Count the date if it matches the budget's weekday then.
+        if ($currentDate->englishDayOfWeek === ($schedule['dayOn'])($currentDate)) {
             $numberOfBudgets++;
         }
 
@@ -476,7 +491,7 @@ private function findNumberOfBudgetsInMonth(Carbon $date): int
 
 private function pushBudgets(
     Carbon $date,
-    array $budgetDates,
+    array $budgetDatesBySchedule,
     array &$expenses
 ): void {
 
@@ -488,7 +503,10 @@ private function pushBudgets(
         ->get();
 
     // WEEKLY BUDGETS
-    // Combine all weekly budgets into one amount for each budget date.
+    // For each weekly budget, combine its weekly items into one amount for
+    // each of its budget dates.
+
+    foreach ($budgetDatesBySchedule as ['schedule' => $schedule, 'dates' => $budgetDates]) {
 
     foreach ($budgetDates as $budgetDate) {
 
@@ -496,6 +514,11 @@ private function pushBudgets(
         $sumOfTitheItems = 0;
 
         foreach ($plannedBudgets as $plannedBudget) {
+
+            // Only this weekly budget's items.
+            if ($plannedBudget->weekly_budget_id != $schedule['id']) {
+                continue;
+            }
 
             // Past its end date: no more budget.
             if ($plannedBudget->end_date && $budgetDate->gt(Carbon::parse($plannedBudget->end_date))) {
@@ -523,20 +546,24 @@ private function pushBudgets(
         }
 
         $expenses[] = [
-            'description' => 'Budget ' . $budgetDate->format('F j'),
+            // e.g. "Weekly Budget December 26".
+            'description' => $schedule['name'] . ' ' . $budgetDate->format('F j'),
             'amount' => $weeklyBudgetAmount,
             'sum_of_tithe_items' => $sumOfTitheItems,
             'date' => $budgetDate->toDateString(),
             'month_year' => $monthStart->toDateString(),
             'day_due' => $budgetDate->day,
             'manual_or_automatic' => false,
-            'account_taken_from' => 'debit',
+            'account_taken_from' => $schedule['account'],
             'notes' => null,
             'tithe' => false,
             'income_id' => null,
             'is_weekly_budget' => true,
+            'weekly_budget_id' => $schedule['id'],
             'account_id' => activeAccountId(),
         ];
+    }
+
     }
 
     // MONTHLY, QUARTERLY, YEARLY AND ONE-TIME BUDGETS

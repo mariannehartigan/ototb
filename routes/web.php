@@ -15,6 +15,7 @@ use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\BudgetBalanceController;
 use App\Http\Controllers\PlannedBudgetController;
+use App\Http\Controllers\WeeklyBudgetController;
 use App\Http\Controllers\PlannedBudgetDetailController;
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\ActiveAccountController;
@@ -65,6 +66,8 @@ Route::middleware(EnsureAccountIsEditable::class)->group(function () {
     // Rename the account being shown (in its settings).
     Route::put('/activeaccount/name', [ActiveAccountController::class, 'rename']);
     Route::resource('/plannedbudget', PlannedBudgetController::class)->only(['store', 'update', 'destroy']);
+    // Extra weekly budgets (the first one is on the settings).
+    Route::resource('/weeklybudget', WeeklyBudgetController::class)->only(['store', 'update', 'destroy']);
     Route::resource('/plannedbudgetdetail', PlannedBudgetDetailController::class)->only(['update', 'destroy']);
 
     Route::resource('/budgetbalance', BudgetBalanceController::class)->only(['update']);

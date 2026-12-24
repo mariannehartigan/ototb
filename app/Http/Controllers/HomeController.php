@@ -7,6 +7,7 @@ use App\Models\Setting;
 use App\Models\PlannedIncome;
 use App\Models\PlannedExpense;
 use App\Models\PlannedBudget;
+use App\Models\WeeklyBudget;
 use App\Models\Income;
 use App\Models\Expense;
 use App\Models\BudgetBalance;
@@ -139,6 +140,8 @@ $plannedFixedExpenses = PlannedExpense::with('plannedExpenseDetails')
       'plannedIncomes' => PlannedIncome::with('plannedIncomeDetails')->where('account_id', activeAccountId())->get(),
       'plannedFixedExpenses' => $plannedFixedExpenses,
       // Every budget item with all its details, for the Budget tab.
+      // The extra weekly budgets (the first one is on the settings).
+      'weeklyBudgets' => WeeklyBudget::where('account_id', activeAccountId())->orderBy('id')->get(),
       'plannedBudgets' => PlannedBudget::with('plannedBudgetDetails')
         ->where('account_id', activeAccountId())
         ->orderBy('budget_position')

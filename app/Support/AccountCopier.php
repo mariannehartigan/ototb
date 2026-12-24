@@ -45,8 +45,11 @@ class AccountCopier
             'planned_income_id' => 'planned_incomes',
         ]);
 
-        // Budget, its details and balances.
-        $this->copyRows('planned_budgets', $this->forAccount('planned_budgets', $from), $to);
+        // Budget: the extra weekly budgets, the items, their details and balances.
+        $this->copyRows('weekly_budgets', $this->forAccount('weekly_budgets', $from), $to, accounts: ['account_taken_from']);
+        $this->copyRows('planned_budgets', $this->forAccount('planned_budgets', $from), $to, links: [
+            'weekly_budget_id' => 'weekly_budgets',
+        ]);
         $this->copyRows('planned_budget_details', $this->children('planned_budget_details', 'planned_budget_id', 'planned_budgets'), null, links: [
             'planned_budget_id' => 'planned_budgets',
             'planned_income_id' => 'planned_incomes',
@@ -79,6 +82,7 @@ class AccountCopier
         $this->copyRows('expenses', $expenses, $to, keep: false, links: [
             'planned_budget_id' => 'planned_budgets',
             'planned_budget_detail_id' => 'planned_budget_details',
+            'weekly_budget_id' => 'weekly_budgets',
             'planned_expense_id' => 'planned_expenses',
             'income_id' => 'incomes',
         ], accounts: ['account_taken_from']);

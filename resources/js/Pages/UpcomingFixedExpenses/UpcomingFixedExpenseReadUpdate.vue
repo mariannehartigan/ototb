@@ -163,17 +163,17 @@
                  add a future change (it opens under the lines). -->
             <div class="upcomingFixedExpenseAddCol rowEndActions">
                 <button
-                    type="button"
-                    class="deleteIncomeButton"
-                    :title="row.future ? 'Delete this change' : 'Delete this bill'"
-                    @click="row.future ? deleteChange(row.detail) : deleteBill()"
-                >Delete</button>
-                <button
                     v-if="!row.future"
                     type="button"
                     class="futureChangeToggle"
                     @click="addingChange = !addingChange"
                 >{{ addingChange ? 'Cancel' : '+ Add a future change' }}</button>
+                <button
+                    type="button"
+                    class="deleteIncomeButton"
+                    :title="row.future ? 'Delete this change' : 'Delete this bill'"
+                    @click="row.future ? deleteChange(row.detail) : deleteBill()"
+                >Delete</button>
             </div>
         </div>
 

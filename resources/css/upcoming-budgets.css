@@ -5,13 +5,12 @@
     grid-template-columns:
         12vw    /* Description (and a future change's takes-effect date) */
         6vw     /* Amount */
-        7vw     /* Frequency */
         11vw    /* Due */
         8vw     /* From Account */
         9vw     /* End Date */
         4vw     /* Tithe */
         10vw    /* Notes */
-        3vw;    /* Add */
+        auto;   /* Delete / Add */
     column-gap: 0.6vw;
     align-items: start;
 }
@@ -24,17 +23,27 @@
     min-width: 0;
 }
 
-/* The add box under the table. */
-.upcomingBudgetRow.addIncomeCard {
-    row-gap: 2vh;
-    padding: 3vh 0;
-    margin-top: 3vh;
-    background-color: #F1F8E9;
-    border-radius: 0.6vw;
+/* One section (Weekly, Monthly, ...) of the Budget tab. */
+.budgetSection {
+    margin-bottom: 4vh;
 }
 
-/* The Add budget item button (and any error) gets its own line. */
-.addIncomeCard .upcomingBudgetAddCol {
+.budgetSectionTitle {
+    font-size: 1.2vw;
+    color: #558B2F;
+    margin-top: 2vh;
+}
+
+/* The line for adding an item, at the end of a section. */
+.budgetAddRow {
+    background-color: #F1F8E9;
+    border-radius: 0.6vw;
+    padding: 1vh 0;
+    margin-top: 1vh;
+}
+
+/* "Enter a description." etc., under the add line. */
+.budgetAddError {
     grid-column: 1 / -1;
 }
 
@@ -44,13 +53,53 @@
     box-sizing: border-box;
 }
 
-.addIncomeCard.upcomingBudgetRow .dp--main {
+.upcomingBudgetRow .dp--main {
     display: block;
     width: 100%;
 }
 
-/* "each budget day" for weekly items. */
-.budgetWeeklyNote {
-    margin-top: 0;
-    color: #757575;
+/* Weekly items have no Due or From Account column (they're on their weekly
+   budget's day, from its account). */
+.upcomingBudgetRow.noDueColumn {
+    grid-template-columns:
+        12vw    /* Description (and a future change's takes-effect date) */
+        6vw     /* Amount */
+        9vw     /* End Date */
+        4vw     /* Tithe */
+        10vw    /* Notes */
+        auto;   /* Delete / Add */
+}
+
+/* Weekly section: each weekly budget, one under the other. */
+.weeklyBudgetGroup {
+    margin-bottom: 4vh;
+}
+
+/* A weekly budget's name, typed in like a heading (blank shows
+   "Weekly Budget" in grey). */
+.weeklyBudgetName {
+    width: 14vw;
+    font-size: 1vw;
+    color: #558B2F;
+    border: none;
+    border-bottom: 1px solid #C5E1A5;
+    background: transparent;
+    padding: 0.3vh 0.2vw;
+}
+
+.weeklyBudgetName::placeholder {
+    color: #558B2F;
+    opacity: 0.6;
+}
+
+/* Add another weekly budget, at the bottom of the Weekly section. */
+.addWeeklyBudget {
+    background-color: #F1F8E9;
+    border-radius: 0.6vw;
+    padding: 1.5vh 1vw;
+}
+
+/* "+ Add another weekly budget": on its own line under the weekly budgets. */
+.addWeeklyBudgetButton {
+    display: block;
 }
