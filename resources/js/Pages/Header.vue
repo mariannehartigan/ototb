@@ -35,6 +35,13 @@
   </Transition>
   <div class="links">
     <div v-if="user" class="links-user">
+      <!-- "Saving..." while a change is on its way to the server, then
+           "Saved" for a moment (see saveStatus below). -->
+      <Transition name="save-status-fade">
+        <span v-if="saveStatus" class="save-status" :class="'save-status-' + saveStatus" role="status">
+          {{ { saving: 'Saving\u2026', saved: 'Saved', failed: 'Not saved' }[saveStatus] }}
+        </span>
+      </Transition>
       <div class="account-menu" ref="menu">
         <!-- My accounts: the account being viewed (checked), then the others
              this user can open, most recently viewed first; clicking one
@@ -75,6 +82,47 @@ import { Link, router, usePage } from '@inertiajs/vue3'
 import { switchAccount } from '../accountSwitch.js'
 
 const page = usePage()
+
+// Saving / Saved / Not saved, for anything sent to the server that changes
+// something (not page loads, signing in or out, or switching accounts).
+const saveStatus = ref('')
+let pendingSaves = 0
+let saveFailed = false
+let savedTimer = null
+const notSaves = ['/activeaccount', '/logout', '/login', '/createaccount']
+
+function isSave(visit) {
+  return visit.method !== 'get' && !notSaves.includes(new URL(visit.url).pathname)
+}
+
+const stopListening = []
+onMounted(() => {
+  stopListening.push(
+    router.on('start', event => {
+      if (!isSave(event.detail.visit)) return
+      if (!pendingSaves) saveFailed = false
+      pendingSaves++
+      clearTimeout(savedTimer)
+      saveStatus.value = 'saving'
+    }),
+    // Validation errors, an error page from the server, or no connection.
+    router.on('error', () => { saveFailed = true }),
+    router.on('invalid', () => { saveFailed = true }),
+    router.on('exception', () => { saveFailed = true }),
+    router.on('finish', event => {
+      if (!isSave(event.detail.visit)) return
+      pendingSaves = Math.max(0, pendingSaves - 1)
+      if (pendingSaves) return
+      saveStatus.value = saveFailed || event.detail.visit.cancelled ? 'failed' : 'saved'
+      saveFailed = false
+      savedTimer = setTimeout(() => { saveStatus.value = '' }, saveStatus.value === 'failed' ? 5000 : 2000)
+    }),
+  )
+})
+onBeforeUnmount(() => {
+  stopListening.forEach(stop => stop())
+  clearTimeout(savedTimer)
+})
 const user = computed(() => page.props.user)
 const activeAccountId = computed(() => page.props.activeAccount?.id ?? null)
 
