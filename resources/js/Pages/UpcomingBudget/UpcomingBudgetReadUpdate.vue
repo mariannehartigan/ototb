@@ -91,7 +91,6 @@
                     v-if="!row.future && frequency !== 'onetime'"
                     auto-apply
                     v-model="budgetForm.endDate"
-                    placeholder="none"
                     model-type="yyyy-MM-dd"
                     :time-config="{ enableTimePicker: false }"
                     :formats="{ input: 'MMM d, yyyy' }"

@@ -92,13 +92,6 @@
     opacity: 0.6;
 }
 
-/* Add another weekly budget, at the bottom of the Weekly section. */
-.addWeeklyBudget {
-    background-color: #F1F8E9;
-    border-radius: 0.6vw;
-    padding: 1.5vh 1vw;
-}
-
 /* "+ Add another weekly budget": on its own line under the weekly budgets. */
 .addWeeklyBudgetButton {
     display: block;

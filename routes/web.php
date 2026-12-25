@@ -63,6 +63,8 @@ Route::middleware(EnsureAccountIsEditable::class)->group(function () {
 
     Route::resource('/setting', SettingController::class)->only(['update']);
     Route::put('/setting/{setting}/budget', [SettingController::class, 'budget']);
+    // Delete the first weekly budget (the next one, if any, takes its place).
+    Route::delete('/setting/{setting}/budget', [SettingController::class, 'deleteBudget']);
     // Rename the account being shown (in its settings).
     Route::put('/activeaccount/name', [ActiveAccountController::class, 'rename']);
     Route::resource('/plannedbudget', PlannedBudgetController::class)->only(['store', 'update', 'destroy']);

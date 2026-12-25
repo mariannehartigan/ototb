@@ -35,13 +35,22 @@
            with its items, then a way to add another weekly budget. -->
       <template v-else-if="section.frequency === 'weekly'">
         <WeeklyBudgetGroup :items="weeklyItems(null)" />
+        <!-- The extra ones, then a draft if one is open. -->
         <WeeklyBudgetGroup
-          v-for="weeklyBudget in weeklyBudgets"
-          :key="weeklyBudget.id"
-          :weekly-budget="weeklyBudget"
-          :items="weeklyItems(weeklyBudget.id)"
+          v-for="entry in weeklyBudgetEntries"
+          :key="entry.key"
+          :weekly-budget="entry.weeklyBudget"
+          :items="entry.weeklyBudget ? weeklyItems(entry.weeklyBudget.id) : []"
+          :draft="entry.draft"
+          @cancel="closeDraft"
         />
-        <AddWeeklyBudget />
+        <!-- Opens a draft weekly budget: its boxes and an add line. -->
+        <button
+          v-if="!draftOpen"
+          type="button"
+          class="addIncomeButton addWeeklyBudgetButton"
+          @click="openDraft"
+        >+ Add another weekly budget</button>
       </template>
 
       <template v-else>
@@ -74,10 +83,9 @@
 </template>
 
 <script setup>
-import { computed, reactive } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { usePage } from '@inertiajs/vue3'
 import AddBudget from './AddBudget.vue'
-import AddWeeklyBudget from './AddWeeklyBudget.vue'
 import UpcomingBudgetReadUpdate from './UpcomingBudgetReadUpdate.vue'
 import WeeklyBudgetGroup from './WeeklyBudgetGroup.vue'
 
@@ -92,6 +100,51 @@ const sections = [
 
 // The extra weekly budgets (the first one is on the settings).
 const weeklyBudgets = computed(() => usePage().props.weeklyBudgets ?? [])
+
+// "+ Add another weekly budget" opens a draft (WeeklyBudgetGroup draft),
+// saved as soon as one of its boxes is changed or an item is added. The
+// weekly budget it makes then takes the draft's place (the same key), so
+// what's typed and where the cursor is stay as they are.
+const draftOpen = ref(false)
+// The extra weekly budgets there were when the draft was opened; a new one
+// since then is the draft's.
+const idsBeforeDraft = ref(null)
+// Each draft's own key (a new box each time), kept by the weekly budget it
+// makes.
+let draftCount = 0
+const draftKey = ref('draft-0')
+const draftKeys = reactive({})
+
+function openDraft() {
+  idsBeforeDraft.value = new Set(weeklyBudgets.value.map(weeklyBudget => weeklyBudget.id))
+  draftKey.value = `draft-${++draftCount}`
+  draftOpen.value = true
+}
+
+function closeDraft() {
+  draftOpen.value = false
+  idsBeforeDraft.value = null
+}
+
+const draftsWeeklyBudget = computed(() => idsBeforeDraft.value
+  ? weeklyBudgets.value.find(weeklyBudget => !idsBeforeDraft.value.has(weeklyBudget.id)) ?? null
+  : null)
+
+// Saved: the draft is done (deleting it later doesn't bring the draft back).
+watch(draftsWeeklyBudget, weeklyBudget => {
+  if (!weeklyBudget) return
+  draftKeys[weeklyBudget.id] = draftKey.value
+  draftOpen.value = false
+})
+
+const weeklyBudgetEntries = computed(() => [
+  ...weeklyBudgets.value.map(weeklyBudget => ({
+    key: weeklyBudget === draftsWeeklyBudget.value ? draftKey.value : (draftKeys[weeklyBudget.id] ?? weeklyBudget.id),
+    weeklyBudget,
+    draft: false,
+  })),
+  ...(draftOpen.value && !draftsWeeklyBudget.value ? [{ key: draftKey.value, weeklyBudget: null, draft: true }] : []),
+])
 
 const today = () => new Date().toISOString().split('T')[0]
 

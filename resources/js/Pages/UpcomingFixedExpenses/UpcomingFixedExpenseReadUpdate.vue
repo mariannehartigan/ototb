@@ -131,7 +131,6 @@
                     v-if="!row.future"
                     auto-apply
                     v-model="billForm.endDate"
-                    placeholder="none"
                     model-type="yyyy-MM-dd"
                     :time-config="{ enableTimePicker: false }"
                     :formats="{ input: 'MMM d, yyyy' }"

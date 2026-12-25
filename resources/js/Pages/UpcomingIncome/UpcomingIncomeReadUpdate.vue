@@ -110,7 +110,6 @@
                     v-if="!row.future"
                     auto-apply
                     v-model="plannedIncomeForm.endDate"
-                    placeholder="none"
                     model-type="yyyy-MM-dd"
                     :time-config="{ enableTimePicker: false }"
                     :formats="{ input: 'MMMM d, yyyy' }"

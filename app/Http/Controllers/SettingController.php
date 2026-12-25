@@ -4,7 +4,12 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use App\Models\Expense;
+use App\Models\PlannedBudget;
+use App\Models\PlannedBudgetDetail;
 use App\Models\Setting;
+use App\Models\WeeklyBudget;
 use App\Services\MakePlanService;
 
 class SettingController extends Controller
@@ -60,13 +65,7 @@ class SettingController extends Controller
             }
         }
 
-        $today = now()->toDateString();
-        $change = $setting->settingChanges()
-            ->where(fn ($query) => $query->whereNull('first_date_of_change')->orWhereDate('first_date_of_change', '<=', $today))
-            ->orderByDesc('id')
-            ->first()
-            ?? $setting->settingChanges()->orderByDesc('id')->first();
-
+        $change = $this->settingChangeNow($setting);
         abort_unless($change, 404);
 
         $change->update([
@@ -81,5 +80,90 @@ class SettingController extends Controller
         }
 
         return back();
+    }
+
+    /**
+     * Deletes the first weekly budget (the one on the settings) and its
+     * items: taken out of the plan from this month on, except what's already
+     * paid. If there are other weekly budgets, the next one takes its place
+     * (its name, day, account and items move onto the settings); if not, the
+     * first one is left empty, with the default name.
+     */
+    public function deleteBudget(Setting $setting, MakePlanService $makePlanService)
+    {
+        abort_unless($setting->account_id === activeAccountId(), 403);
+
+        $change = $this->settingChangeNow($setting);
+        abort_unless($change, 404);
+
+        DB::transaction(function () use ($setting, $change) {
+            Expense::where('account_id', activeAccountId())
+                ->where('is_weekly_budget', true)
+                ->whereNull('weekly_budget_id')
+                ->where('paid', false)
+                ->whereDate('month_year', '>=', now()->startOfMonth()->toDateString())
+                ->delete();
+
+            // Its items: weekly now, with no weekly budget of their own.
+            $plannedBudgets = PlannedBudget::where('account_id', activeAccountId())
+                ->whereNull('weekly_budget_id')
+                ->with('plannedBudgetDetails')
+                ->get()
+                ->filter(fn ($plannedBudget) => $this->frequencyNow($plannedBudget) === 'weekly');
+
+            foreach ($plannedBudgets as $plannedBudget) {
+                Expense::where('planned_budget_id', $plannedBudget->id)
+                    ->update(['planned_budget_id' => null, 'planned_budget_detail_id' => null]);
+                PlannedBudgetDetail::where('planned_budget_id', $plannedBudget->id)->delete();
+                $plannedBudget->delete();
+            }
+
+            $next = WeeklyBudget::where('account_id', activeAccountId())->orderBy('id')->first();
+
+            if (! $next) {
+                $setting->update(['weekly_budget_name' => null]);
+                return;
+            }
+
+            $setting->update([
+                'weekly_budget_name' => $next->name,
+                'weekly_budget_account' => $next->account_taken_from,
+            ]);
+            $change->update([
+                'use_budget' => true,
+                'budget_day_of_week' => $next->day_of_week,
+                'save_for_five_budget_months' => $next->save_for_five_budget_months,
+            ]);
+
+            PlannedBudget::where('weekly_budget_id', $next->id)->update(['weekly_budget_id' => null]);
+            Expense::where('weekly_budget_id', $next->id)->update(['weekly_budget_id' => null]);
+            $next->delete();
+        });
+
+        $makePlanService->rerunPlans();
+
+        return back();
+    }
+
+    // The settings in effect today (the latest change started by today).
+    private function settingChangeNow(Setting $setting)
+    {
+        $today = now()->toDateString();
+
+        return $setting->settingChanges()
+            ->where(fn ($query) => $query->whereNull('first_date_of_change')->orWhereDate('first_date_of_change', '<=', $today))
+            ->orderByDesc('id')
+            ->first()
+            ?? $setting->settingChanges()->orderByDesc('id')->first();
+    }
+
+    // A budget item's frequency now (as the Budget tab decides its section).
+    private function frequencyNow(PlannedBudget $plannedBudget): ?string
+    {
+        $today = now()->toDateString();
+        $details = $plannedBudget->plannedBudgetDetails->sortBy(fn ($detail) => $detail->first_date_of_change ?? '')->values();
+        $started = $details->filter(fn ($detail) => ! $detail->first_date_of_change || $detail->first_date_of_change <= $today);
+
+        return ($started->last() ?? $details->first())?->frequency;
     }
 }

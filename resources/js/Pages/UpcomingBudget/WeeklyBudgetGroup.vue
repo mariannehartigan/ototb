@@ -2,14 +2,18 @@
   <!-- One weekly budget in the Weekly section: its name and day, its items,
        then a line for adding another item to it.
        The first weekly budget (no weeklyBudget) is the one on the settings.
-       An extra one can be deleted. -->
+       An extra one can be deleted.
+       A draft (from "+ Add another weekly budget") isn't saved yet: it's
+       made as soon as one of its boxes is changed or an item is added, and
+       then this same box goes on as that weekly budget. -->
   <div class="weeklyBudgetGroup">
     <div class="weeklyBudgetOption">
       <input
+        ref="nameInput"
         v-model="form.name"
         type="text"
         class="weeklyBudgetName"
-        :placeholder="DEFAULT_NAME"
+        :placeholder="namePlaceholder"
         title="Name (optional)"
         @change="save"
       >
@@ -30,11 +34,18 @@
         Save for {{ fiveWeekName }} months
       </label>
       <button
-        v-if="!isFirst"
+        v-if="weeklyBudget || isFirst"
         type="button"
         class="deleteIncomeButton"
         @click="deleteWeeklyBudget"
-      >Delete</button>
+      >Delete weekly budget</button>
+      <!-- A draft not saved yet: close it again. -->
+      <button
+        v-else-if="!isFirst"
+        type="button"
+        class="futureChangeToggle"
+        @click="emit('cancel')"
+      >Cancel</button>
     </div>
 
     <!-- No Day or From Account column: every item is on the budget's day,
@@ -80,16 +91,18 @@
       <div>{{ total.toFixed(2) }}</div>
     </div>
 
+    <!-- An extra weekly budget's items need it saved first (a draft). -->
     <AddBudget
       type="addNewBudget"
       frequency="weekly"
       :weekly-budget-id="weeklyBudget?.id ?? null"
+      :ensure-weekly-budget="isFirst ? null : create"
     />
   </div>
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { router, useForm, usePage } from '@inertiajs/vue3'
 import DayOfWeekDropdown from '../Components/DayOfWeekDropdown.vue'
 import FromAccountDropdown from '../Components/FromAccountDropdown.vue'
@@ -100,13 +113,39 @@ import UpcomingBudgetReadUpdate from './UpcomingBudgetReadUpdate.vue'
 const DEFAULT_NAME = 'Weekly Budget'
 
 const props = defineProps({
-  // An extra weekly budget; none for the first one (on the settings).
+  // An extra weekly budget; none for the first one (on the settings) or a
+  // draft.
   weeklyBudget: Object,
   // Its weekly budget items.
   items: Array,
+  // A new weekly budget not saved yet (see the comment at the top).
+  draft: Boolean,
 })
 
-const isFirst = !props.weeklyBudget
+const emit = defineEmits(['cancel'])
+
+// The first weekly budget, on the settings. (A draft never is.)
+const isFirst = !props.weeklyBudget && !props.draft
+
+// A draft starts in its name box.
+const nameInput = ref(null)
+onMounted(() => { if (props.draft) nameInput.value?.focus() })
+
+// A draft's name if none is typed (the server picks the same): "Weekly
+// Budget", or "Weekly Budget 2", 3, ... if that's taken.
+const namePlaceholder = computed(() => {
+  if (!props.draft || props.weeklyBudget) return DEFAULT_NAME
+  const page = usePage().props
+  const taken = [
+    page.settings?.[0]?.weekly_budget_name || DEFAULT_NAME,
+    ...(page.weeklyBudgets ?? []).map(weeklyBudget => weeklyBudget.name || DEFAULT_NAME),
+  ].map(name => name.toLowerCase())
+  let name = DEFAULT_NAME
+  for (let number = 2; taken.includes(name.toLowerCase()); number++) {
+    name = `${DEFAULT_NAME} ${number}`
+  }
+  return name
+})
 
 const today = () => new Date().toISOString().split('T')[0]
 
@@ -144,21 +183,65 @@ const budgetSetting = computed(() => {
   return started.at(-1) ?? changes.at(-1) ?? null
 })
 
+// The first weekly budget's boxes, from the settings.
+const firstFormValues = () => ({
+  name: setting.value?.weekly_budget_name ?? '',
+  // None picked: the bank account if there's only one (the plan uses
+  // that too).
+  account: setting.value?.weekly_budget_account || onlyDebitAccountName(),
+  day: budgetSetting.value?.budget_day_of_week ?? '',
+  saveForFive: Boolean(budgetSetting.value?.save_for_five_budget_months),
+})
+
 const form = useForm(isFirst
+  ? firstFormValues()
+  : props.weeklyBudget
   ? {
-      name: setting.value?.weekly_budget_name ?? '',
-      // None picked: the bank account if there's only one (the plan uses
-      // that too).
-      account: setting.value?.weekly_budget_account || onlyDebitAccountName(),
-      day: budgetSetting.value?.budget_day_of_week ?? '',
-      saveForFive: Boolean(budgetSetting.value?.save_for_five_budget_months),
-    }
-  : {
       name: props.weeklyBudget.name ?? '',
       account: props.weeklyBudget.account_taken_from || onlyDebitAccountName(),
       day: props.weeklyBudget.day_of_week,
       saveForFive: Boolean(props.weeklyBudget.save_for_five_budget_months),
+    }
+  : {
+      // A draft: the first weekly budget's day (so it always has one),
+      // the bank account if there's only one, saving for 5-Friday months.
+      name: '',
+      account: onlyDebitAccountName(),
+      day: budgetSetting.value?.budget_day_of_week || 'Friday',
+      saveForFive: true,
     })
+
+const extraData = data => ({
+  name: data.name,
+  day_of_week: data.day,
+  account_taken_from: data.account,
+  save_for_five_budget_months: data.saveForFive,
+})
+
+// Saves a draft as a new weekly budget (once, however often it's asked
+// for) and gives its id. Already saved: just its id.
+let creating = null
+function create() {
+  if (props.weeklyBudget) return Promise.resolve(props.weeklyBudget.id)
+  if (creating) return creating
+
+  const before = new Set((usePage().props.weeklyBudgets ?? []).map(weeklyBudget => weeklyBudget.id))
+  creating = new Promise((resolve, reject) => {
+    form.transform(extraData).post('/weeklybudget', {
+      preserveScroll: true,
+      preserveState: true,
+      onSuccess: page => {
+        const created = (page.props.weeklyBudgets ?? []).find(weeklyBudget => !before.has(weeklyBudget.id))
+        if (!created) { creating = null; reject(new Error('The weekly budget was not saved.')); return }
+        // No name typed: show the one it was given (e.g. "Weekly Budget 2").
+        if (!form.name) form.name = created.name ?? ''
+        resolve(created.id)
+      },
+      onError: () => { creating = null; reject(new Error('The weekly budget was not saved.')) },
+    })
+  })
+  return creating
+}
 
 function save() {
   const options = { preserveScroll: true, preserveState: true }
@@ -176,22 +259,46 @@ function save() {
     })).put(`/setting/${setting.value.id}/budget`, options)
   } else {
     if (!form.day) return
-    // Name cleared: the server gives it a default name (e.g. "Weekly
-    // Budget 2"), so show the saved name afterwards.
-    form.transform(data => ({ name: data.name, day_of_week: data.day, account_taken_from: data.account, save_for_five_budget_months: data.saveForFive }))
-      .put(`/weeklybudget/${props.weeklyBudget.id}`, {
-        ...options,
-        onSuccess: () => { form.name = props.weeklyBudget.name ?? '' },
-      })
+    // A draft: changing a box saves it. (Changed again while it's being
+    // saved: update it once it's there.)
+    if (!props.weeklyBudget) {
+      if (creating) creating.then(update, () => {})
+      else create().catch(() => {})
+      return
+    }
+    update(props.weeklyBudget.id)
   }
 }
 
-// Asks first, then deletes the weekly budget and its items.
+// Saves an extra weekly budget's boxes (id: given, as a draft just saved
+// may not be on the page yet).
+function update(id) {
+  // Name cleared: the server gives it a default name (e.g. "Weekly
+  // Budget 2"), so show the saved name afterwards.
+  form.transform(extraData).put(`/weeklybudget/${id}`, {
+    preserveScroll: true,
+    preserveState: true,
+    onSuccess: page => {
+      const saved = (page.props.weeklyBudgets ?? []).find(weeklyBudget => weeklyBudget.id === id)
+      if (saved) form.name = saved.name ?? ''
+    },
+  })
+}
+
+// Asks first, then deletes the weekly budget and its items (taken out of the
+// plan from this month on, except what's already paid). The first one: the
+// next weekly budget takes its place, or it's left empty.
 function deleteWeeklyBudget() {
   const name = form.name || DEFAULT_NAME
   const count = props.items.length
   const what = count ? ` and its ${count} item${count === 1 ? '' : 's'}` : ''
-  if (!confirm(`Delete ${name}${what}? It's taken out of the plan from this month on, except what's already paid.`)) return
-  router.delete(`/weeklybudget/${props.weeklyBudget.id}`, { preserveScroll: true, preserveState: true })
+  if (!confirm(`Are you sure you would like to delete ${name}${what}?`)) return
+  const url = isFirst ? `/setting/${setting.value.id}/budget` : `/weeklybudget/${props.weeklyBudget.id}`
+  router.delete(url, {
+    preserveScroll: true,
+    preserveState: true,
+    // The first one's boxes show what's on the settings now.
+    onSuccess: () => { if (isFirst) Object.assign(form, firstFormValues()) },
+  })
 }
 </script>

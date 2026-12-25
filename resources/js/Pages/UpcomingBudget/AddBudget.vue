@@ -121,6 +121,9 @@ const props = defineProps({
   frequency: String,
   // Weekly: which weekly budget it's added to (null: the first one).
   weeklyBudgetId: { type: Number, default: null },
+  // Weekly, an extra weekly budget: saves it if it's a draft not saved yet,
+  // and gives its id (a promise), before the item is added.
+  ensureWeeklyBudget: { type: Function, default: null },
 })
 
 // "added" tells the budget row to close the future-change form.
@@ -210,10 +213,20 @@ function missingField(f) {
   return ''
 }
 
-function submitBudget() {
+async function submitBudget() {
   const data = isFutureChange ? futureChangeWithUnchangedFilledIn() : budgetForm.data()
   formError.value = missingField(data)
   if (formError.value) return
+
+  // A draft weekly budget: save it first, then add the item to it.
+  if (props.ensureWeeklyBudget) {
+    try {
+      data.weeklyBudgetId = await props.ensureWeeklyBudget()
+    } catch {
+      formError.value = 'The weekly budget could not be saved. Please try again.'
+      return
+    }
+  }
 
   budgetForm.transform(() => data).post('/plannedbudget', {
     preserveScroll: true, preserveState: true,
