@@ -9,6 +9,7 @@
         <div>
             <input
                 v-if="!isFutureChange"
+                ref="descriptionInput"
                 type="text"
                 placeholder="description"
                 v-model="budgetForm.description"
@@ -104,7 +105,7 @@
 
 
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useForm, usePage } from '@inertiajs/vue3'
 import DayOfMonthDropdown from '../Components/DayOfMonthDropdown.vue'
 import FromAccountDropdown from '../Components/FromAccountDropdown.vue'
@@ -124,6 +125,10 @@ const props = defineProps({
 
 // "added" tells the budget row to close the future-change form.
 const emit = defineEmits(['added'])
+
+// After adding: back to Description, ready for the next one.
+const descriptionInput = ref(null)
+const focusDescription = () => nextTick(() => descriptionInput.value?.focus())
 
 // A future change only needs what's different (e.g. just the amount) plus the
 // takes-effect date. Fields left blank keep the values in effect on that date.
@@ -216,6 +221,7 @@ function submitBudget() {
       budgetForm.reset()
       formError.value = ''
       emit('added')
+      focusDescription()
     },
   })
 }

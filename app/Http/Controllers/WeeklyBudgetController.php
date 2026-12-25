@@ -25,6 +25,7 @@ class WeeklyBudgetController extends Controller
             'name' => ['nullable', 'string', 'max:255'],
             'day_of_week' => ['required', self::DAYS],
             'account_taken_from' => ['nullable', 'string', 'max:255'],
+            'save_for_five_budget_months' => ['sometimes', 'boolean'],
         ]);
 
         WeeklyBudget::create([
@@ -48,6 +49,7 @@ class WeeklyBudgetController extends Controller
             'name' => ['nullable', 'string', 'max:255'],
             'day_of_week' => ['required', self::DAYS],
             'account_taken_from' => ['nullable', 'string', 'max:255'],
+            'save_for_five_budget_months' => ['sometimes', 'boolean'],
         ]);
 
         $weeklybudget->update([

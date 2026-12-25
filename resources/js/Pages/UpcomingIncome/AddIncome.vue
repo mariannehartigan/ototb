@@ -8,6 +8,7 @@
             <label v-if="labelled" class="addIncomeLabel">Source</label>
             <input
                 v-if="type === 'addNewIncome'"
+                ref="descriptionInput"
                 type="text"
                 v-model="plannedIncomeForm.description"
                 @blur="descriptionBlurred"
@@ -197,7 +198,7 @@
 
 
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import { useForm, usePage } from '@inertiajs/vue3'
 import DayOfWeekDropdown from '../Components/DayOfWeekDropdown.vue'
 import DayOfMonthDropdown from '../Components/DayOfMonthDropdown.vue'
@@ -216,6 +217,10 @@ const props = defineProps({
 // Label over the "Deposited" field in the labelled form, by frequency.
 // "added" tells the income row to close the future-change form.
 const emit = defineEmits(['added'])
+
+// After adding: back to Description, ready for the next one.
+const descriptionInput = ref(null)
+const focusDescription = () => nextTick(() => descriptionInput.value?.focus())
 
 const depositedLabel = computed(() => ({
   weekly: 'Day deposited',
@@ -342,6 +347,7 @@ function submitIncome() {
       plannedIncomeForm.reset()
       descriptionFilled.value = false
       emit('added')
+      focusDescription()
     },
     preserveScroll: true, preserveState: true,
   })

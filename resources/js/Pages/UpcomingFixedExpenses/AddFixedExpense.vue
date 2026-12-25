@@ -9,6 +9,7 @@
             <label v-if="labelled" class="addIncomeLabel">Description</label>
             <input
                 v-if="!isFutureChange"
+                ref="descriptionInput"
                 type="text"
                 v-model="billForm.description"
             >
@@ -162,7 +163,7 @@
 
 
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useForm, usePage } from '@inertiajs/vue3'
 import DayOfWeekDropdown from '../Components/DayOfWeekDropdown.vue'
 import DayOfMonthDropdown from '../Components/DayOfMonthDropdown.vue'
@@ -180,6 +181,10 @@ const props = defineProps({
 
 // "added" tells the bill row to close the future-change form.
 const emit = defineEmits(['added'])
+
+// After adding: back to Description, ready for the next one.
+const descriptionInput = ref(null)
+const focusDescription = () => nextTick(() => descriptionInput.value?.focus())
 
 const plannedIncomes = computed(() => usePage().props.plannedIncomes ?? [])
 
@@ -301,6 +306,7 @@ function submitBill() {
       assignToIncome.value = false
       formError.value = ''
       emit('added')
+      focusDescription()
     },
   })
 }

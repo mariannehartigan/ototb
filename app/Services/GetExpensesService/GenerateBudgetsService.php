@@ -70,7 +70,9 @@ class GenerateBudgetsService {
      *  - account: the account they're taken from (none picked: the bank
      *    account if there's only one, else "debit"),
      *  - dayOn: for a date, the day of the week the budget is available then,
-     *    or null if there's no weekly budget then.
+     *    or null if there's no weekly budget then,
+     *  - savesForFiveOn: for a date, whether each budget then also puts some
+     *    aside for months with 5 budget days ("Save for 5-Friday months").
      */
     private function weeklySchedules(): array {
 
@@ -90,6 +92,8 @@ class GenerateBudgetsService {
                 $activeChange = $this->settingChangeOn($changes, $date);
                 return $activeChange?->use_budget ? $activeChange->budget_day_of_week : null;
             },
+            'savesForFiveOn' => fn (Carbon $date): bool =>
+                (bool) $this->settingChangeOn($changes, $date)?->save_for_five_budget_months,
         ]];
 
         $weeklyBudgets = WeeklyBudget::where('account_id', activeAccountId())->orderBy('id')->get();
@@ -100,6 +104,7 @@ class GenerateBudgetsService {
                 'name' => $weeklyBudget->displayName(),
                 'account' => $weeklyBudget->account_taken_from ?: $this->onlyDebitAccountName() ?: 'debit',
                 'dayOn' => fn (Carbon $date): ?string => $weeklyBudget->day_of_week,
+                'savesForFiveOn' => fn (Carbon $date): bool => (bool) $weeklyBudget->save_for_five_budget_months,
             ];
         }
 
@@ -554,6 +559,12 @@ private function pushBudgets(
                     $sumOfTitheItems += (float) $detail->amount;
                 }
             }
+        }
+
+        // "Save for 5-Friday months": put a share of this week's items aside
+        // too (the 5-Friday line at the bottom of the weekly budget).
+        if (($schedule['savesForFiveOn'])($budgetDate)) {
+            $weeklyBudgetAmount += round($weeklyBudgetAmount * WeeklyBudget::FIVE_WEEK_SAVINGS_FACTOR, 2);
         }
 
         $expenses[] = [

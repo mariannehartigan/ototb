@@ -21,6 +21,14 @@
         From account:
         <FromAccountDropdown v-model="form.account" @update:model-value="save" />
       </label>
+      <!-- Hovering shows what it does, above it (data-tooltip: see the CSS). -->
+      <label
+        class="addIncomeCheckboxLabel hasTooltip"
+        :data-tooltip="`Saves ${fiveWeekPercent}% of the total weekly budget each week`"
+      >
+        <input v-model="form.saveForFive" type="checkbox" @change="save">
+        Save for {{ fiveWeekName }} months
+      </label>
       <button
         v-if="!isFirst"
         type="button"
@@ -47,6 +55,30 @@
       :details="plannedBudget.planned_budget_details"
       frequency="weekly"
     />
+
+    <!-- "Save for 5-Friday months": put aside each week, worked out from
+         the items (the plan adds the same to each weekly budget). Laid out
+         like the items above, but read only: it follows the items. -->
+    <div
+      v-if="form.saveForFive && items.length"
+      class="incomeBlock fiveWeekSavingsLine"
+      :title="`Put aside each week for months with five ${form.day || 'budget day'}s. Worked out from the items above; untick Save for ${fiveWeekName} months to remove it.`"
+    >
+      <div class="upcomingBudgetRow incomeTableRow noDueColumn">
+        <div><input :value="fiveWeekName" readonly tabindex="-1"></div>
+        <div><input :value="fiveWeekSavings.toFixed(2)" readonly tabindex="-1"></div>
+        <div></div>
+        <div></div>
+        <div></div>
+        <div></div>
+      </div>
+    </div>
+
+    <!-- What this weekly budget comes to each week now. -->
+    <div v-if="items.length" class="upcomingBudgetRow noDueColumn weeklyBudgetTotal">
+      <div>Weekly total</div>
+      <div>{{ total.toFixed(2) }}</div>
+    </div>
 
     <AddBudget
       type="addNewBudget"
@@ -76,6 +108,32 @@ const props = defineProps({
 
 const isFirst = !props.weeklyBudget
 
+const today = () => new Date().toISOString().split('T')[0]
+
+// The items' amounts in effect today (the latest details that have
+// started), leaving out items past their end date.
+const itemsTotal = computed(() => props.items.reduce((sum, item) => {
+  if (item.end_date && item.end_date < today()) return sum
+  const current = (item.planned_budget_details ?? [])
+    .filter(detail => (detail.first_date_of_change ?? '') <= today())
+    .sort((a, b) => (a.first_date_of_change ?? '').localeCompare(b.first_date_of_change ?? ''))
+    .at(-1)
+  return sum + Number(current?.amount ?? 0)
+}, 0))
+
+// "Save for 5-Friday months": a month has 365.2425 / 7 / 12 = 4.348125
+// weeks, 0.348125 more than its 4 budgets, so each of the 4 puts a quarter
+// of that aside. (Same as WeeklyBudget::FIVE_WEEK_SAVINGS_FACTOR.)
+const FIVE_WEEK_SAVINGS_FACTOR = ((365.2425 / (7 * 12)) - 4) / 4
+const fiveWeekName = computed(() => '5-' + (form.day || 'week'))
+// e.g. "8.7", for the checkbox's tooltip.
+const fiveWeekPercent = (FIVE_WEEK_SAVINGS_FACTOR * 100).toFixed(1)
+const fiveWeekSavings = computed(() =>
+  form.saveForFive ? Math.round(itemsTotal.value * FIVE_WEEK_SAVINGS_FACTOR * 100) / 100 : 0)
+
+// The weekly budget each week now, with the 5-Friday savings.
+const total = computed(() => itemsTotal.value + fiveWeekSavings.value)
+
 const setting = computed(() => usePage().props.settings?.[0])
 
 // The settings in effect today (the latest one that has started).
@@ -93,11 +151,13 @@ const form = useForm(isFirst
       // that too).
       account: setting.value?.weekly_budget_account || onlyDebitAccountName(),
       day: budgetSetting.value?.budget_day_of_week ?? '',
+      saveForFive: Boolean(budgetSetting.value?.save_for_five_budget_months),
     }
   : {
       name: props.weeklyBudget.name ?? '',
       account: props.weeklyBudget.account_taken_from || onlyDebitAccountName(),
       day: props.weeklyBudget.day_of_week,
+      saveForFive: Boolean(props.weeklyBudget.save_for_five_budget_months),
     })
 
 function save() {
@@ -112,12 +172,13 @@ function save() {
       budget_day_of_week: data.day,
       weekly_budget_name: data.name,
       weekly_budget_account: data.account,
+      save_for_five_budget_months: data.saveForFive,
     })).put(`/setting/${setting.value.id}/budget`, options)
   } else {
     if (!form.day) return
     // Name cleared: the server gives it a default name (e.g. "Weekly
     // Budget 2"), so show the saved name afterwards.
-    form.transform(data => ({ name: data.name, day_of_week: data.day, account_taken_from: data.account }))
+    form.transform(data => ({ name: data.name, day_of_week: data.day, account_taken_from: data.account, save_for_five_budget_months: data.saveForFive }))
       .put(`/weeklybudget/${props.weeklyBudget.id}`, {
         ...options,
         onSuccess: () => { form.name = props.weeklyBudget.name ?? '' },

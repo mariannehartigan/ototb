@@ -51,6 +51,7 @@ class SettingController extends Controller
             'budget_day_of_week' => ['nullable', 'in:Monday,Tuesday,Wednesday,Thursday,Friday,Saturday,Sunday'],
             'weekly_budget_name' => ['nullable', 'string', 'max:255'],
             'weekly_budget_account' => ['nullable', 'string', 'max:255'],
+            'save_for_five_budget_months' => ['sometimes', 'boolean'],
         ]);
 
         foreach (['weekly_budget_name', 'weekly_budget_account'] as $field) {
@@ -72,9 +73,10 @@ class SettingController extends Controller
             'use_budget' => $validated['use_budget'],
             // Keep the day when the weekly budget is turned off, for turning it back on.
             'budget_day_of_week' => $validated['budget_day_of_week'] ?: $change->budget_day_of_week,
+            'save_for_five_budget_months' => $validated['save_for_five_budget_months'] ?? $change->save_for_five_budget_months,
         ]);
 
-        if ($change->wasChanged(['use_budget', 'budget_day_of_week']) || $setting->wasChanged(['weekly_budget_name', 'weekly_budget_account'])) {
+        if ($change->wasChanged(['use_budget', 'budget_day_of_week', 'save_for_five_budget_months']) || $setting->wasChanged(['weekly_budget_name', 'weekly_budget_account'])) {
             $makePlanService->rerunPlans();
         }
 

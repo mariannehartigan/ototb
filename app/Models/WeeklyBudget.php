@@ -16,7 +16,22 @@ class WeeklyBudget extends Model
 
     public const DEFAULT_NAME = 'Weekly Budget';
 
-    protected $fillable = ['name', 'day_of_week', 'account_taken_from', 'account_id'];
+    // "Save for 5-Friday months": what's put aside each week, as a share of
+    // the weekly budget. A month has 365.2425 / 7 / 12 = 4.348125 weeks, so
+    // 0.348125 of a week more than the 4 budgets; each of the 4 saves a
+    // quarter of that: 0.08703125. (The Budget tab uses the same:
+    // WeeklyBudgetGroup.vue.)
+    public const FIVE_WEEK_SAVINGS_FACTOR = ((365.2425 / (7 * 12)) - 4) / 4;
+
+    // The line's name, e.g. "5-Friday".
+    public static function fiveWeekSavingsName(?string $dayOfWeek): string
+    {
+        return '5-' . ($dayOfWeek ?: 'week');
+    }
+
+    protected $fillable = ['name', 'day_of_week', 'account_taken_from', 'save_for_five_budget_months', 'account_id'];
+
+    protected $casts = ['save_for_five_budget_months' => 'boolean'];
 
     public function changeLogSection(): string { return 'Budget'; }
 

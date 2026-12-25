@@ -66,6 +66,7 @@ class ChangeRecorder
         'fixed_or_variable' => 'Fixed or variable',
         'is_five_budget_month_savings' => 'Five-week month savings',
         'is_weekly_budget' => 'Weekly budget',
+        'save_for_five_budget_months' => 'Save for 5-week months',
         'amount_owing' => 'Amount owing',
         'interest_rate' => 'Interest rate',
         'amortization_years' => 'Amortization (years)',
@@ -75,7 +76,7 @@ class ChangeRecorder
 
     private const YES_NO = [
         'tithe', 'received', 'paid', 'same_each_pay_for_monthly',
-        'is_five_budget_month_savings', 'is_weekly_budget',
+        'is_five_budget_month_savings', 'is_weekly_budget', 'save_for_five_budget_months',
     ];
 
     private const DATES = [
