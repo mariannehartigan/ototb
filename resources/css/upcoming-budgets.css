@@ -103,3 +103,55 @@
 .addWeeklyBudgetButton {
     display: block;
 }
+
+/* Budget sections in two columns (see UpcomingBudgets.vue for the split). */
+.budgetColumns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 2.5vw;
+    align-items: start;
+}
+
+/* In a column the table's columns share half the width. */
+.budgetColumn .upcomingBudgetRow {
+    grid-template-columns:
+        minmax(0, 2.2fr)    /* Description */
+        minmax(0, 1.1fr)    /* Amount */
+        minmax(0, 1.8fr)    /* Due */
+        minmax(0, 1.6fr)    /* From Account */
+        minmax(0, 1.6fr)    /* End Date */
+        minmax(0, 0.8fr)    /* Tithe */
+        minmax(0, 1.5fr)    /* Notes */
+        auto;               /* Delete / Add */
+    column-gap: 0.4vw;
+}
+
+.budgetColumn .upcomingBudgetRow.noDueColumn {
+    grid-template-columns:
+        minmax(0, 2.2fr)    /* Description */
+        minmax(0, 1.1fr)    /* Amount */
+        minmax(0, 1.6fr)    /* End Date */
+        minmax(0, 0.8fr)    /* Tithe */
+        minmax(0, 1.5fr)    /* Notes */
+        auto;               /* Delete / Add */
+}
+
+/* Narrow columns: Delete and "+ Add a future change" can stack. */
+.budgetColumn .rowEndActions {
+    flex-wrap: wrap;
+    white-space: normal;
+    row-gap: 0.3vh;
+}
+
+/* A weekly budget's name, day and account can wrap onto two lines. */
+.budgetColumn .weeklyBudgetOption {
+    flex-wrap: wrap;
+    row-gap: 1vh;
+}
+
+/* "Cancel" beside a section's title, for closing an empty section again. */
+.budgetSectionCancel {
+    margin-left: 1vw;
+    font-size: 0.75vw;
+    font-weight: normal;
+}

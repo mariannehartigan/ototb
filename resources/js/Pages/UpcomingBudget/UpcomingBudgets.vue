@@ -1,15 +1,39 @@
 <template>
-  <!-- One section per frequency (Weekly, Monthly, Quarterly, Yearly,
-       One-time): its budget items, then a line for adding another. -->
+  <!-- One section per frequency: its budget items, then a line for adding
+       another. Two columns: Weekly at the top of the left, Monthly at the top
+       of the right, and the rest under whichever is shorter (see columns). -->
   <div class="incomePage">
     <h2 class="addIncomeTitle">Budget</h2>
 
-    <section v-for="section in sections" :key="section.frequency" class="budgetSection">
-      <h3 class="budgetSectionTitle">{{ section.title }}</h3>
+    <div class="budgetColumns">
+    <div v-for="(column, index) in columns" :key="index" class="budgetColumn">
+    <section
+      v-for="section in column"
+      :key="section.frequency"
+      class="budgetSection"
+    >
+      <h3 class="budgetSectionTitle">
+        {{ section.title }}
+        <!-- Opened while empty: it can be closed again. -->
+        <button
+          v-if="isEmpty(section) && opened.has(section.frequency)"
+          type="button"
+          class="futureChangeToggle budgetSectionCancel"
+          @click="opened.delete(section.frequency)"
+        >Cancel</button>
+      </h3>
+
+      <!-- Nothing in this section yet: just a way to start one. -->
+      <button
+        v-if="!isShown(section)"
+        type="button"
+        class="futureChangeToggle"
+        @click="opened.add(section.frequency)"
+      >+ Add a {{ section.addLabel }} budget</button>
 
       <!-- Weekly: each weekly budget (the first one, then any extra ones)
            with its items, then a way to add another weekly budget. -->
-      <template v-if="section.frequency === 'weekly'">
+      <template v-else-if="section.frequency === 'weekly'">
         <WeeklyBudgetGroup :items="weeklyItems(null)" />
         <WeeklyBudgetGroup
           v-for="weeklyBudget in weeklyBudgets"
@@ -44,11 +68,13 @@
         <AddBudget type="addNewBudget" :frequency="section.frequency" />
       </template>
     </section>
+    </div>
+    </div>
   </div>
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, reactive } from 'vue'
 import { usePage } from '@inertiajs/vue3'
 import AddBudget from './AddBudget.vue'
 import AddWeeklyBudget from './AddWeeklyBudget.vue'
@@ -57,11 +83,11 @@ import WeeklyBudgetGroup from './WeeklyBudgetGroup.vue'
 
 // The sections, in order, with the heading over each one's due column.
 const sections = [
-  { frequency: 'weekly', title: 'Weekly', dueLabel: 'Day' },
-  { frequency: 'monthly', title: 'Monthly', dueLabel: 'Day of month' },
-  { frequency: 'quarterly', title: 'Quarterly', dueLabel: 'A recent due date' },
-  { frequency: 'yearly', title: 'Yearly', dueLabel: 'Due date' },
-  { frequency: 'onetime', title: 'One-time', dueLabel: 'Date' },
+  { frequency: 'weekly', title: 'Weekly', addLabel: 'weekly', dueLabel: 'Day' },
+  { frequency: 'monthly', title: 'Monthly', addLabel: 'monthly', dueLabel: 'Day of month' },
+  { frequency: 'quarterly', title: 'Quarterly', addLabel: 'quarterly', dueLabel: 'A recent due date' },
+  { frequency: 'yearly', title: 'Yearly', addLabel: 'yearly', dueLabel: 'Due date' },
+  { frequency: 'onetime', title: 'One-time', addLabel: 'one-time', dueLabel: 'Date' },
 ]
 
 // The extra weekly budgets (the first one is on the settings).
@@ -85,6 +111,54 @@ const budgetsBySection = computed(() => {
     groups[frequencyNow(budget)]?.push(budget)
   }
   return groups
+})
+
+// Sections with nothing in them show just "+ Add a ... budget" until it's
+// clicked (these are the ones clicked open).
+const opened = reactive(new Set())
+
+function isEmpty(section) {
+  if (section.frequency === 'weekly') {
+    return !budgetsBySection.value.weekly.length && !weeklyBudgets.value.length
+  }
+  return !(budgetsBySection.value[section.frequency] ?? []).length
+}
+
+function isShown(section) {
+  return !isEmpty(section) || opened.has(section.frequency)
+}
+
+// Roughly how many lines a section takes up: its title, heading and add line,
+// plus a line for each item and each of its future changes. Weekly has a
+// heading and an add line for each weekly budget too.
+function lines(items) {
+  return items.reduce((total, budget) =>
+    total + Math.max(1, (budget.planned_budget_details ?? []).filter(detail => !detail.revert_of_detail_id).length), 0)
+}
+
+function sectionLength(section) {
+  if (!isShown(section)) {
+    return 2
+  }
+  if (section.frequency === 'weekly') {
+    const groups = 1 + weeklyBudgets.value.length
+    return 3 + groups * 3 + lines(budgetsBySection.value.weekly)
+  }
+  return 3 + lines(budgetsBySection.value[section.frequency] ?? [])
+}
+
+// The two columns: Weekly at the top of the left one and Monthly at the top
+// of the right one; then Quarterly, Yearly and One-time, in that order, each
+// under whichever column is shorter so far.
+const columns = computed(() => {
+  const columns = [[sections[0]], [sections[1]]]
+  const lengths = [sectionLength(sections[0]), sectionLength(sections[1])]
+  for (const section of sections.slice(2)) {
+    const shorter = lengths[1] < lengths[0] ? 1 : 0
+    columns[shorter].push(section)
+    lengths[shorter] += sectionLength(section)
+  }
+  return columns
 })
 
 // One weekly budget's items (null: the first weekly budget's).
