@@ -18,8 +18,9 @@ class InsertIncomesService
     //   is kept, with its amount, name and tithe brought up to date unless
     //   it's been received),
     // - one that no longer fits its schedule (e.g. a yearly income moved
-    //   from Dec 1 to July 10) is taken out, unless it's been received or
-    //   something paid is on it,
+    //   from Dec 1 to July 10) is taken out, unless it's been received.
+    //   Paid expenses on it stay paid, no longer on an income (as when an
+    //   income is deleted),
     // - incomes added by hand (not from the Income tab) are left alone.
     public function insertIncomes(Carbon $date): void
     {
@@ -67,12 +68,9 @@ class InsertIncomesService
             if (isset($kept[$saved->id]) || $saved->received) {
                 continue;
             }
-            if (Expense::where('income_id', $saved->id)->where('paid', true)->exists()) {
-                continue;
-            }
-
             // Unpaid expenses on it are planned again with the rest.
-            Expense::where('income_id', $saved->id)->delete();
+            Expense::where('income_id', $saved->id)->where('paid', false)->delete();
+            Expense::where('income_id', $saved->id)->update(['income_id' => null]);
             $saved->delete();
         }
     }
