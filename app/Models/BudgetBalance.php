@@ -23,7 +23,7 @@ class BudgetBalance extends Model
         if ($action !== 'added') {
             return $action === 'changed' && $this->wasChanged('amount') ? ['balance' => [$this->getRawOriginal('amount'), $this->amount]] : [];
         }
-        $previous = static::where('planned_budget_id', $this->planned_budget_id)
+        $previous = static::sameBalance($this)
             ->where('id', '<', $this->id)->orderByDesc('date')->orderByDesc('id')->value('amount');
         // A new budget's first balance starts at nothing; not worth listing.
         if ($previous === null && !(float) $this->amount) {
@@ -32,7 +32,24 @@ class BudgetBalance extends Model
         return ['balance' => [$previous, $this->amount]];
     }
 
-    protected $fillable = ['planned_budget_id', 'description', 'amount', 'date', 'account_id'];
+    protected $fillable = ['planned_budget_id', 'is_five_week_savings', 'weekly_budget_id', 'description', 'amount', 'date', 'account_id'];
+
+    // The entries of the same balance as $balance: a budget item's, or a
+    // weekly budget's 5-Friday savings (no weekly budget: the first one's).
+    public static function sameBalance(self $balance)
+    {
+        if (! $balance->is_five_week_savings) {
+            return static::where('planned_budget_id', $balance->planned_budget_id);
+        }
+
+        return static::where('account_id', $balance->account_id)
+            ->where('is_five_week_savings', true)
+            ->when(
+                $balance->weekly_budget_id,
+                fn ($query, $id) => $query->where('weekly_budget_id', $id),
+                fn ($query) => $query->whereNull('weekly_budget_id'),
+            );
+    }
 
     protected $attributes = [
         'amount' => 0,
@@ -40,6 +57,7 @@ class BudgetBalance extends Model
 
     protected $casts = [
         'date' => 'date:Y-m-d',
+        'is_five_week_savings' => 'boolean',
     ];
 
     public function plannedBudget(): BelongsTo {

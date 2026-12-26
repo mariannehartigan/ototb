@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use App\Models\BudgetBalance;
 use App\Models\Expense;
 use App\Models\PlannedBudget;
 use App\Models\PlannedBudgetDetail;
@@ -118,6 +119,12 @@ class SettingController extends Controller
                 $plannedBudget->delete();
             }
 
+            // Its 5-Friday savings balance goes too.
+            BudgetBalance::where('account_id', activeAccountId())
+                ->where('is_five_week_savings', true)
+                ->whereNull('weekly_budget_id')
+                ->delete();
+
             $next = WeeklyBudget::where('account_id', activeAccountId())->orderBy('id')->first();
 
             if (! $next) {
@@ -137,6 +144,7 @@ class SettingController extends Controller
 
             PlannedBudget::where('weekly_budget_id', $next->id)->update(['weekly_budget_id' => null]);
             Expense::where('weekly_budget_id', $next->id)->update(['weekly_budget_id' => null]);
+            BudgetBalance::where('weekly_budget_id', $next->id)->update(['weekly_budget_id' => null]);
             $next->delete();
         });
 

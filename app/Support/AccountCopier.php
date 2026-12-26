@@ -56,6 +56,7 @@ class AccountCopier
         ], accounts: ['account_taken_from']);
         $this->copyRows('budget_balances', $this->forAccount('budget_balances', $from), $to, keep: false, links: [
             'planned_budget_id' => 'planned_budgets',
+            'weekly_budget_id' => 'weekly_budgets',
         ]);
 
         // Bills (and the mortgage) and their details.

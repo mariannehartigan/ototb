@@ -284,13 +284,68 @@ $plannedFixedExpenses = PlannedExpense::with('plannedExpenseDetails')
         'account_id' => $plannedBudget->account_id,
       ]));
 
+    $fiveWeekSavings = $this->fiveWeekSavingsBalances();
+
     return BudgetBalance::where('account_id', activeAccountId())
+      ->where('is_five_week_savings', false)
       ->orderBy('planned_budget_id')
       ->get()
       ->groupBy('planned_budget_id')
       ->map(fn ($entries) => $entries
         ->sortByDesc(fn ($entry) => sprintf('%s|%012d', $entry->date?->toDateString() ?? '0000-00-00', $entry->id))
         ->first())
-      ->values();
+      ->values()
+      ->concat($fiveWeekSavings);
+  }
+
+  // The 5-Friday savings balance of each weekly budget that saves for
+  // 5-Friday months (the latest entry; the first time, one at nothing), after
+  // the budget items' balances. Named for the weekly budget's day, e.g.
+  // "5-Friday", with its name too if there's more than one weekly budget.
+  private function fiveWeekSavingsBalances() {
+    $setting = Setting::where('account_id', activeAccountId())->first();
+    $today = now()->toDateString();
+    $settingNow = $setting?->settingChanges()
+      ->where(fn ($query) => $query->whereNull('first_date_of_change')->orWhereDate('first_date_of_change', '<=', $today))
+      ->orderByDesc('id')
+      ->first()
+      ?? $setting?->settingChanges()->orderByDesc('id')->first();
+
+    $extras = WeeklyBudget::where('account_id', activeAccountId())->orderBy('id')->get();
+
+    $savers = collect();
+    if ($settingNow?->save_for_five_budget_months && $settingNow?->budget_day_of_week) {
+      $savers->push(['id' => null, 'day' => $settingNow->budget_day_of_week, 'name' => $setting->weekly_budget_name ?: WeeklyBudget::DEFAULT_NAME]);
+    }
+    foreach ($extras as $weeklyBudget) {
+      if ($weeklyBudget->save_for_five_budget_months) {
+        $savers->push(['id' => $weeklyBudget->id, 'day' => $weeklyBudget->day_of_week, 'name' => $weeklyBudget->displayName()]);
+      }
+    }
+
+    $severalWeeklyBudgets = $extras->isNotEmpty();
+
+    return $savers->map(function ($saver) use ($severalWeeklyBudgets) {
+      $entries = BudgetBalance::where('account_id', activeAccountId())
+        ->where('is_five_week_savings', true)
+        ->when($saver['id'], fn ($query, $id) => $query->where('weekly_budget_id', $id), fn ($query) => $query->whereNull('weekly_budget_id'))
+        ->get();
+
+      $latest = $entries
+        ->sortByDesc(fn ($entry) => sprintf('%s|%012d', $entry->date?->toDateString() ?? '0000-00-00', $entry->id))
+        ->first()
+        ?? BudgetBalance::create([
+          'is_five_week_savings' => true,
+          'weekly_budget_id' => $saver['id'],
+          'description' => WeeklyBudget::fiveWeekSavingsName($saver['day']),
+          'account_id' => activeAccountId(),
+        ]);
+
+      // Its name now (the day can change).
+      $latest->description = WeeklyBudget::fiveWeekSavingsName($saver['day'])
+        . ($severalWeeklyBudgets ? " ({$saver['name']})" : '');
+
+      return $latest;
+    });
   }
 }
