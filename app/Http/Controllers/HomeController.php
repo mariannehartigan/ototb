@@ -135,6 +135,14 @@ $plannedFixedExpenses = PlannedExpense::with('plannedExpenseDetails')
 
 
     
+    // Who can change each of the user's accounts (for the tabs).
+    $editorIds = \Illuminate\Support\Facades\DB::table('account_user')
+      ->whereIn('account_id', userAccounts()->pluck('id'))
+      ->where('readonly', false)
+      ->get(['account_id', 'user_id'])
+      ->groupBy('account_id')
+      ->map(fn ($rows) => $rows->pluck('user_id'));
+
     return [
       'settings' => Setting::with('settingChanges')->where('account_id', activeAccountId())->get(),
       'plannedIncomes' => PlannedIncome::with('plannedIncomeDetails')->where('account_id', activeAccountId())->get(),
@@ -170,6 +178,9 @@ $plannedFixedExpenses = PlannedExpense::with('plannedExpenseDetails')
         'id' => $account->id,
         'description' => $account->description,
         'readonly' => (bool) $account->pivot->readonly,
+        // Who can change it (user ids): the tabs show the accounts of the
+        // people whose account is being viewed (see AccountTabs.vue).
+        'editorIds' => $editorIds->get($account->id, collect())->values(),
         // When this user last viewed it (seconds), or null if never.
         'lastViewed' => $account->pivot->last_viewed_at ? strtotime($account->pivot->last_viewed_at) : null,
       ]),

@@ -1,9 +1,10 @@
 <template>
-  <!-- The row under the header: a tab for each account the user can see
-       (their own and ones shared with them), and + to add a new one. -->
+  <!-- The row under the header: a tab for each account of the people whose
+       account is being viewed (see tabAccounts), and + to add a new one.
+       Every account the user can see is in the Account dropdown (Header.vue). -->
   <div class="account-tabs">
     <div
-      v-for="account in accounts"
+      v-for="account in tabAccounts"
       :key="account.id"
       class="account-tab"
       :class="{ active: account.id === activeAccountId && !newAccountOpen }"
@@ -45,7 +46,7 @@
 
       <!-- The settings, in a dropdown under the tab. -->
       <div v-if="settingsOpen && hasSettings(account)" ref="settingsMenu" class="account-settings-menu" @click.stop>
-        <Settings />
+        <Settings @close="settingsOpen = false" />
       </div>
     </div>
 
@@ -103,6 +104,18 @@ onBeforeUnmount(() => {
 
 const page = usePage()
 const accounts = computed(() => page.props.accounts ?? [])
+// The tabs are the accounts of the people whose account is being viewed:
+// every account (the user's own, or shared with them, read only too) that
+// one of the people who can change the viewed account can change. E.g.
+// picking Brianna's account in the Account dropdown shows Brianna's
+// accounts; picking your own shows yours. The viewed one always has a tab.
+const tabAccounts = computed(() => {
+  const viewed = accounts.value.find(account => account.id === activeAccountId.value)
+  const people = new Set(viewed?.editorIds ?? [])
+  return accounts.value.filter(account =>
+    account.id === activeAccountId.value
+    || (account.editorIds ?? []).some(id => people.has(id)))
+})
 const activeAccountId = computed(() => page.props.activeAccount?.id ?? null)
 const userId = computed(() => page.props.user?.id ?? null)
 

@@ -19,7 +19,7 @@
         class="current-redo"
         :disabled="redoing"
         @click="redoPlan"
-      >{{ redoing ? 'Redoing this month\'s plan...' : 'Redo this month\'s plan' }}</button>
+      >{{ redoing ? 'Rerunning this month\'s plan...' : 'Rerun this month\'s plan' }}</button>
 
       <component :is="activeTab.component" />
     </div>
@@ -44,12 +44,10 @@ const activeTab = ref(tabs[0])
 
 const readonly = computed(() => !!usePage().props.activeAccount?.readonly)
 
-// Asks first: what was changed by hand on the Plan tab this month (not
-// received or paid) is planned again.
+// Plans this month again straight away (no question first): what was changed
+// by hand on the Plan tab this month (not received or paid) is planned again.
 const redoing = ref(false)
 function redoPlan() {
-  const month = new Date().toLocaleString('en-CA', { month: 'long' })
-  if (!confirm(`Redo the plan for ${month}? Incomes not received and expenses not paid are taken out and planned again from the Income, Bills and Budget tabs, so changes made to them here are lost. Received incomes and paid expenses stay as they are.`)) return
   redoing.value = true
   router.post('/plan/redo', {}, {
     preserveScroll: true,

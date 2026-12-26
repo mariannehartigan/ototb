@@ -96,7 +96,15 @@ function rename() {
   })
 }
 
+// Unticking "Split expenses across incomes" closes the dropdown (once it's
+// sent to be saved; see AccountTabs.vue).
+const emit = defineEmits(['close'])
+let splitWas = form.split_expenses
+
 const update = () => {
+  const splitTurnedOff = splitWas && !form.split_expenses
+  splitWas = form.split_expenses
+
   form
     .transform((data) => ({
       ...data,
@@ -107,6 +115,8 @@ const update = () => {
       // Keep the dropdown open (and what's typed) while it saves.
       preserveState: true,
     })
+
+  if (splitTurnedOff) emit('close')
 }
 </script>
 
