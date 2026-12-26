@@ -2,7 +2,16 @@
   <!-- A balance in the Plan tab's Balances: its name, then its amount (saved
        on leaving the box). A line typed straight in here (not on the Budget
        tab) can be renamed too; clearing its name deletes it. -->
-  <form class="budgetBalanceRow" @change="update" @submit.prevent="update">
+  <!-- A budget item's balance or a line typed in here has a square at its
+       right that selects it (a box goes around it); then the Delete key
+       deletes it. Tithe and 5-Friday don't (they come from the settings and
+       the weekly budgets). -->
+  <form
+    class="budgetBalanceRow"
+    :class="{ planSelectable: deletable, planSelected: selected }"
+    @change="update"
+    @submit.prevent="update"
+  >
     <input
       v-if="budgetBalance.is_plan_only"
       v-model="form.description"
@@ -14,12 +23,22 @@
     <input v-model="form.amount" type="text" inputmode="decimal" />
     <div v-if="form.errors.amount" class="error">{{ form.errors.amount }}</div>
     <div v-if="form.errors.description" class="error">{{ form.errors.description }}</div>
+    <!-- (Last, so the columns count as before; it sits at the right.) -->
+    <button
+      v-if="deletable"
+      type="button"
+      class="planHandle"
+      :aria-pressed="selected"
+      title="Select this line (then press Delete or Backspace to delete it)"
+      @click="select"
+    />
   </form>
 </template>
 
 <script setup>
-import { watch } from 'vue'
-import { router, useForm } from '@inertiajs/vue3'
+import { computed, watch } from 'vue'
+import { router, useForm, usePage } from '@inertiajs/vue3'
+import { isSelected, toggleRow } from './planSelection.js'
 
 const props = defineProps({
   budgetBalance: Object
@@ -37,6 +56,27 @@ watch(() => props.budgetBalance.amount, (amount) => {
   form.defaults({ amount })
 })
 
+const readonly = computed(() => !!usePage().props.activeAccount?.readonly)
+const deletable = computed(() => !readonly.value
+  && (props.budgetBalance.is_plan_only || !!props.budgetBalance.planned_budget_id))
+const selected = computed(() => isSelected('balance', props.budgetBalance.id))
+
+function select() {
+  toggleRow('balance', props.budgetBalance.id, deleteBalance)
+}
+
+// A line typed in here: just it. A budget item's balance: the budget item
+// itself, on the Budget tab too (no question first), taken out of the plan
+// from this month on except what's already paid.
+function deleteBalance() {
+  const balance = props.budgetBalance
+  if (balance.is_plan_only) {
+    router.delete(`/budgetbalance/${balance.id}`, { preserveScroll: true, preserveState: true })
+    return
+  }
+  router.delete(`/plannedbudget/${balance.planned_budget_id}`, { data: { withBalance: true }, preserveScroll: true, preserveState: true })
+}
+
 const update = () => {
   const planOnly = props.budgetBalance.is_plan_only
 
@@ -51,3 +91,4 @@ const update = () => {
     .put(`/budgetbalance/${props.budgetBalance.id}`, { preserveScroll: true, preserveState: true })
 }
 </script>
+

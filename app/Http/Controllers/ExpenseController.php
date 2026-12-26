@@ -14,13 +14,21 @@ class ExpenseController extends Controller
 
     public function update(Request $request, expense $expense)
     {
+        abort_unless((int) $expense->account_id === activeAccountId(), 403);
+
         $expense->update($request->all());
         return back();
     }
 
-    public function destroy(string $id)
+    // Deletes one expense from the plan (the Plan tab: select it, then
+    // Delete). The bill or budget it came from stays as it is.
+    public function destroy(Expense $expense)
     {
-        //
+        abort_unless((int) $expense->account_id === activeAccountId(), 403);
+
+        $expense->delete();
+
+        return back();
     }
 
     public function reorder(Request $request) {

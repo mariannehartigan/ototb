@@ -1,5 +1,11 @@
 <template>
-  <form @change="update">
+  <!-- The square at its right selects it (a box goes around it); then the
+       Delete or Backspace key deletes it. -->
+  <form
+    class="planSelectable"
+    :class="{ planSelected: selected }"
+    @change="update"
+  >
     <div class="currentExpensePaidCol">
       <input v-model="form.paid" type="checkbox" />
     </div>
@@ -9,12 +15,22 @@
     <input v-model="form.account_taken_from" />
     <input v-model="form.manual_or_automatic" />
     <input v-model="form.notes" />
+    <!-- (Last, so the columns count as before; it sits at the right.) -->
+    <button
+      v-if="!readonly"
+      type="button"
+      class="planHandle"
+      :aria-pressed="selected"
+      title="Select this expense (then press Delete or Backspace to delete it)"
+      @click="select"
+    />
   </form>
 </template>
 
 <script setup>
-import { useForm } from '@inertiajs/vue3'
+import { router, useForm, usePage } from '@inertiajs/vue3'
 import { computed, watch } from 'vue'
+import { isSelected, toggleRow } from './planSelection.js'
 
 const { expense } = defineProps({
   expense: Object
@@ -63,5 +79,19 @@ watch(() => expense.paid, paid => {
 const update = () => {
   form.put(`/expense/${expense.id}`)
 }
+
+// Selecting (not on a read-only account) and deleting: only the expense goes,
+// not the bill or budget it came from.
+const readonly = computed(() => !!usePage().props.activeAccount?.readonly)
+const selected = computed(() => isSelected('expense', expense.id))
+
+function select() {
+  toggleRow('expense', expense.id, deleteExpense)
+}
+
+function deleteExpense() {
+  router.delete(`/expense/${expense.id}`, { preserveScroll: true, preserveState: true })
+}
 </script>
+
 

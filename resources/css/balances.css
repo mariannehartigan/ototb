@@ -64,3 +64,42 @@
   font: inherit;
   color: inherit;
 }
+
+/* A row on the Plan tab that can be deleted (an expense or a balance): a
+   small square at its right end selects it, and a box goes around it. (An
+   expense row's right end is the box's visible edge; its columns can go on
+   past it.) */
+.planSelectable {
+  position: relative;
+}
+
+.planSelected {
+  outline: 0.15vw solid #558B2F;
+  outline-offset: 0.1vw;
+  border-radius: 0.2vw;
+}
+
+.planHandle {
+  position: absolute;
+  right: -0.9vw;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 0.6vw;
+  height: 0.6vw;
+  min-width: 8px;
+  min-height: 8px;
+  padding: 0;
+  background-color: #ffffff;
+  border: 0.1vw solid #9CB98A;
+  border-radius: 0.1vw;
+  cursor: pointer;
+}
+
+.planHandle:hover {
+  border-color: #558B2F;
+}
+
+.planSelected .planHandle {
+  background-color: #558B2F;
+  border-color: #558B2F;
+}

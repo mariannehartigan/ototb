@@ -114,11 +114,25 @@ class PlannedBudgetController extends Controller
     // Deletes a budget item. Its budgets from this month on that aren't paid
     // are taken out of the plan; paid ones (and earlier months) are kept, no
     // longer linked to it. Then the plan is worked out again without it.
-    public function destroy(PlannedBudget $plannedbudget)
+    // Deleted on the Budget tab, its balance stays on the Plan tab as a line
+    // of its own (so it can be run down to zero there and deleted there
+    // later). Deleted from the Plan tab (withBalance), the balance goes too.
+    public function destroy(Request $request, PlannedBudget $plannedbudget)
     {
         abort_unless((int) $plannedbudget->account_id === activeAccountId(), 403);
 
-        DB::transaction(function () use ($plannedbudget) {
+        DB::transaction(function () use ($request, $plannedbudget) {
+            if (! $request->boolean('withBalance')) {
+                $group = $plannedbudget->budgetBalances()->min('id');
+                if ($group) {
+                    $plannedbudget->budgetBalances()->update([
+                        'is_plan_only' => true,
+                        'plan_only_group' => $group,
+                        'planned_budget_id' => null,
+                    ]);
+                }
+            }
+
             Expense::where('account_id', activeAccountId())
                 ->where('planned_budget_id', $plannedbudget->id)
                 ->where('paid', false)
