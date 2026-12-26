@@ -14,10 +14,10 @@ class Expense extends Model
     public function changeLogSection(): string { return 'Plan'; }
     public function changeLogItem(): string { return trim($this->description . ' (' . \App\Support\ChangeRecorder::date($this->date) . ')'); }
 
-    protected $fillable = ['month_year', 'description', 'tithe', 'automatically_generated_tithe', 'amount', 'date', 'frequency', 'manual_or_automatic', 'account_taken_from', 'notes', 'paid', 'income_id', 'planned_expense_id', 'planned_budget_id', 'planned_budget_detail_id', 'is_weekly_budget', 'weekly_budget_id', 'split_group', 'account_id'];
+    protected $fillable = ['month_year', 'description', 'tithe', 'automatically_generated_tithe', 'amount', 'date', 'frequency', 'manual_or_automatic', 'account_taken_from', 'notes', 'paid', 'income_id', 'planned_expense_id', 'planned_budget_id', 'planned_budget_detail_id', 'is_weekly_budget', 'is_five_budget_month_savings', 'weekly_budget_id', 'split_group', 'account_id'];
 
     // (true/false, so the Plan tab's Paid box shows it ticked)
-    protected $casts = ['paid' => 'boolean'];
+    protected $casts = ['paid' => 'boolean', 'is_five_budget_month_savings' => 'boolean'];
     
     public function plannedExpense() {
         return $this->belongsTo(PlannedExpense::class);

@@ -188,6 +188,7 @@ class MakePlanService
                 'planned_expense_id' => $paid->planned_expense_id,
                 'planned_budget_id' => $paid->planned_budget_id,
                 'is_weekly_budget' => $paid->is_weekly_budget,
+                'is_five_budget_month_savings' => $paid->is_five_budget_month_savings,
                 'weekly_budget_id' => $paid->weekly_budget_id,
                 'automatically_generated_tithe' => $paid->automatically_generated_tithe,
                 'description' => $paid->description,
@@ -230,8 +231,10 @@ class MakePlanService
             return "tithe|$date";
         }
         if (!empty($expense['is_weekly_budget'])) {
-            // Each weekly budget separately (no id: the first one).
-            return 'weeklybudget|' . ($expense['weekly_budget_id'] ?? '') . "|$date";
+            // Each weekly budget separately (no id: the first one), and its
+            // 5-Friday savings separately from it.
+            $kind = !empty($expense['is_five_budget_month_savings']) ? 'fiveweeksavings' : 'weeklybudget';
+            return "$kind|" . ($expense['weekly_budget_id'] ?? '') . "|$date";
         }
         if (!empty($expense['planned_budget_id'])) {
             return "budget|{$expense['planned_budget_id']}|$date";

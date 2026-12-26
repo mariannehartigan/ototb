@@ -84,18 +84,10 @@
             >
         </div>
 
-        <!-- Notes -->
-        <div>
-            <input
-                v-if="!isFutureChange"
-                type="text"
-                v-model="budgetForm.notes"
-            >
-        </div>
-
         <!-- A new item's starting amount (its balance on the Plan tab starts
-             there; not shown on the Budget tab), then Add. -->
-        <div class="budgetAddCell">
+             there; not shown on the Budget tab). On the add line it's under
+             the Notes heading, and Notes goes in the last cell, before Add. -->
+        <div>
             <input
                 v-if="!isFutureChange"
                 v-model="budgetForm.startingAmount"
@@ -104,6 +96,18 @@
                 class="budgetStartingAmount"
                 placeholder="Starting amount"
                 title="Starting amount (optional): where its balance on the Plan tab starts"
+            >
+        </div>
+
+        <!-- Notes, then Add. -->
+        <div class="budgetAddCell">
+            <input
+                v-if="!isFutureChange"
+                type="text"
+                v-model="budgetForm.notes"
+                class="budgetAddNotes"
+                placeholder="Notes"
+                title="Notes (optional)"
             >
             <button type="button" class="addIncomeButton" data-enter-button @click="submitBudget">Add</button>
         </div>

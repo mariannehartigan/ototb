@@ -561,11 +561,12 @@ private function pushBudgets(
             }
         }
 
-        // "Save for 5-Friday months": put a share of this week's items aside
-        // too (the 5-Friday line at the bottom of the weekly budget).
-        if (($schedule['savesForFiveOn'])($budgetDate)) {
-            $weeklyBudgetAmount += round($weeklyBudgetAmount * WeeklyBudget::FIVE_WEEK_SAVINGS_FACTOR, 2);
-        }
+        // "Save for 5-Friday months": a share of this week's items is put
+        // aside too, on its own line after the budget (like the 5-Friday line
+        // at the bottom of the weekly budget), e.g. "5-Friday December 26".
+        $savings = ($schedule['savesForFiveOn'])($budgetDate)
+            ? round($weeklyBudgetAmount * WeeklyBudget::FIVE_WEEK_SAVINGS_FACTOR, 2)
+            : 0;
 
         $expenses[] = [
             // e.g. "Weekly Budget December 26".
@@ -584,6 +585,26 @@ private function pushBudgets(
             'weekly_budget_id' => $schedule['id'],
             'account_id' => activeAccountId(),
         ];
+
+        if ($savings > 0) {
+            $expenses[] = [
+                'description' => WeeklyBudget::fiveWeekSavingsName($budgetDate->englishDayOfWeek) . ' ' . $budgetDate->format('F j'),
+                'amount' => $savings,
+                'sum_of_tithe_items' => 0,
+                'date' => $budgetDate->toDateString(),
+                'month_year' => $monthStart->toDateString(),
+                'day_due' => $budgetDate->day,
+                'manual_or_automatic' => false,
+                'account_taken_from' => $schedule['account'],
+                'notes' => null,
+                'tithe' => false,
+                'income_id' => null,
+                'is_weekly_budget' => true,
+                'is_five_budget_month_savings' => true,
+                'weekly_budget_id' => $schedule['id'],
+                'account_id' => activeAccountId(),
+            ];
+        }
     }
 
     }
