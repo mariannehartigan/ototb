@@ -285,17 +285,40 @@ $plannedFixedExpenses = PlannedExpense::with('plannedExpenseDetails')
       ]));
 
     $fiveWeekSavings = $this->fiveWeekSavingsBalances();
+    $tithe = $this->titheBalance();
 
-    return BudgetBalance::where('account_id', activeAccountId())
+    return collect($tithe ? [$tithe] : [])->concat(BudgetBalance::where('account_id', activeAccountId())
       ->where('is_five_week_savings', false)
+      ->where('is_tithe', false)
       ->orderBy('planned_budget_id')
       ->get()
       ->groupBy('planned_budget_id')
       ->map(fn ($entries) => $entries
         ->sortByDesc(fn ($entry) => sprintf('%s|%012d', $entry->date?->toDateString() ?? '0000-00-00', $entry->id))
         ->first())
-      ->values()
-      ->concat($fiveWeekSavings);
+      ->values())
+      ->concat($fiveWeekSavings)
+      ->values();
+  }
+
+  // The account's Tithe balance (the latest entry; the first time, one at
+  // nothing), first in the Balances, while Tithe is ticked in its settings.
+  // Unticked: not shown (its entries are kept for ticking it again).
+  private function titheBalance() {
+    if (! Setting::where('account_id', activeAccountId())->value('tithe')) {
+      return null;
+    }
+
+    return BudgetBalance::where('account_id', activeAccountId())
+      ->where('is_tithe', true)
+      ->get()
+      ->sortByDesc(fn ($entry) => sprintf('%s|%012d', $entry->date?->toDateString() ?? '0000-00-00', $entry->id))
+      ->first()
+      ?? BudgetBalance::create([
+        'is_tithe' => true,
+        'description' => 'Tithe',
+        'account_id' => activeAccountId(),
+      ])->fresh();
   }
 
   // The 5-Friday savings balance of each weekly budget that saves for
@@ -339,7 +362,7 @@ $plannedFixedExpenses = PlannedExpense::with('plannedExpenseDetails')
           'weekly_budget_id' => $saver['id'],
           'description' => WeeklyBudget::fiveWeekSavingsName($saver['day']),
           'account_id' => activeAccountId(),
-        ]);
+        ])->fresh();
 
       // Its name now (the day can change).
       $latest->description = WeeklyBudget::fiveWeekSavingsName($saver['day'])

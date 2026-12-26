@@ -26,6 +26,7 @@ class BudgetBalanceController extends Controller
             'planned_budget_id' => $budgetbalance->planned_budget_id,
             'is_five_week_savings' => $budgetbalance->is_five_week_savings,
             'weekly_budget_id' => $budgetbalance->weekly_budget_id,
+            'is_tithe' => $budgetbalance->is_tithe,
             'description' => $budgetbalance->description,
             'amount' => $validated['amount'],
             'date' => now()->toDateString(),
