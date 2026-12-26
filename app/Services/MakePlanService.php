@@ -56,6 +56,48 @@ class MakePlanService
     }
 
 
+    // Redoes this month's plan from scratch (the Plan tab's "Redo this month's
+    // plan"): every income not received and every expense not paid this month
+    // is taken out, then the month is planned again from the Income, Bills and
+    // Budget tabs. Paid expenses on an income taken out stay paid, no longer on
+    // an income. Later months that already have a plan are re-run after it.
+    public function redoCurrentMonth(): void {
+        ChangeRecorder::paused(function () {
+            $monthStart = Carbon::now()->startOfMonth();
+
+            DB::transaction(function () use ($monthStart) {
+                $incomeIds = \App\Models\Income::where('account_id', activeAccountId())
+                    ->whereYear('date', $monthStart->year)
+                    ->whereMonth('date', $monthStart->month)
+                    ->where('received', false)
+                    ->pluck('id');
+
+                Expense::where('account_id', activeAccountId())
+                    ->where('paid', false)
+                    ->where(fn ($query) => $query
+                        ->whereDate('month_year', $monthStart->toDateString())
+                        ->orWhereIn('income_id', $incomeIds))
+                    ->delete();
+                Expense::whereIn('income_id', $incomeIds)->update(['income_id' => null]);
+                \App\Models\Income::whereIn('id', $incomeIds)->delete();
+            });
+
+            $this->makePlanUnrecorded($monthStart);
+
+            $laterMonths = Expense::where('account_id', activeAccountId())
+                ->whereDate('month_year', '>', $monthStart->toDateString())
+                ->distinct()
+                ->orderBy('month_year')
+                ->pluck('month_year')
+                ->map(fn ($monthYear) => Carbon::parse($monthYear)->startOfMonth()->toDateString())
+                ->unique();
+
+            foreach ($laterMonths as $month) {
+                $this->rerunPlanUnrecorded(Carbon::parse($month));
+            }
+        });
+    }
+
     // Re-runs the plan for the current month and every later month that already
     // has a plan (in order, since each month depends on the one before).
     public function rerunPlans(): void {

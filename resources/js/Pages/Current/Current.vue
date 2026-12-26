@@ -43,7 +43,7 @@
       </div>
     </div>
 
-    <div v-for="income in incomesWithExpenses">
+    <div v-for="income in incomesWithExpenses" :key="income.id">
       <CurrentIncomeReadUpdateDelete :income="income" class="currentIncomeRow" />
       <Draggable 
         v-model="income.expenses" 

@@ -21,6 +21,8 @@ class Income extends Model
     protected $casts = [
         'date' => 'date',
         'tithe' => 'boolean',
+        // (true/false, so the Plan tab's Rec'd box shows it ticked)
+        'received' => 'boolean',
     ];
 
     public function plannedIncome() {

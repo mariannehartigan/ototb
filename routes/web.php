@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\PlanController;
 use App\Http\Controllers\Authentication\LoginController;
 use App\Http\Controllers\Authentication\CreateAccountController;
 use App\Http\Controllers\Authentication\ForgotPasswordController;
@@ -60,6 +61,8 @@ Route::middleware(EnsureAccountIsEditable::class)->group(function () {
     Route::resource('/income', IncomeController::class)->only(['store', 'update', 'destroy']);
     Route::resource('/expense', ExpenseController::class)->only(['store', 'update', 'destroy']);
     Route::put('/reorderexpenses', [ExpenseController::class, 'reorder']);
+    // The Plan tab's "Redo this month's plan".
+    Route::post('/plan/redo', [PlanController::class, 'redo']);
 
     Route::resource('/setting', SettingController::class)->only(['update']);
     Route::put('/setting/{setting}/budget', [SettingController::class, 'budget']);
