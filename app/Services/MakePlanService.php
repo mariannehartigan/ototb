@@ -26,6 +26,16 @@ class MakePlanService
     }
 
     private function makePlanUnrecorded(Carbon $date): void {
+        // Already planned (e.g. an income, bill or budget item was added
+        // this month): plan it again, not a second copy on top.
+        $planned = \App\Models\Expense::where('account_id', activeAccountId())
+            ->whereDate('month_year', $date->copy()->startOfMonth()->toDateString())
+            ->exists();
+        if ($planned) {
+            $this->rerunPlanUnrecorded($date);
+            return;
+        }
+
         $this->insertIncomesService->insertIncomes($date);
 
         // No income this month (e.g. a new account with nothing entered yet):
@@ -71,7 +81,8 @@ class MakePlanService
 
 
     // Re-runs one month's plan:
-    // - incomes are kept as they are,
+    // - incomes are brought in line with the Income tab (received ones are
+    //   kept as they are; see InsertIncomesService),
     // - paid expenses are kept as they are (nothing happens to them),
     // - unpaid expenses are deleted and generated again. Amounts already paid are
     //   taken off what's generated, so a paid expense isn't planned twice.
@@ -89,6 +100,8 @@ class MakePlanService
                 ->whereDate('month_year', $monthStart->toDateString())
                 ->where('paid', false)
                 ->delete();
+
+            $this->insertIncomesService->insertIncomes($monthStart);
 
             $paidExpenses = Expense::where('account_id', activeAccountId())
                 ->whereDate('month_year', $monthStart->toDateString())

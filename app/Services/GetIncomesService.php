@@ -146,9 +146,11 @@ class GetIncomesService
 
                             break;
 
+                        // Quarterly and yearly: only on the month and day
+                        // entered (none picked yet: not planned).
                         case 'quarterly':
 
-                            $shouldGenerate = $this->isRecurringDate(
+                            $shouldGenerate = $this->hasPayDate($detail) && $this->isRecurringDate(
                                 $depositDate,
                                 $this->anchor($detail),
                                 3
@@ -158,7 +160,7 @@ class GetIncomesService
 
                         case 'yearly':
 
-                            $shouldGenerate = $this->isRecurringDate(
+                            $shouldGenerate = $this->hasPayDate($detail) && $this->isRecurringDate(
                                 $depositDate,
                                 $this->anchor($detail),
                                 12
@@ -217,6 +219,11 @@ class GetIncomesService
         return Carbon::parse(
             $detail->deposit_date_for_biweekly_quarterly_yearly_onetime ?: $detail->effective_date
         )->startOfDay();
+    }
+
+    private function hasPayDate($detail): bool
+    {
+        return (bool) $detail->deposit_date_for_biweekly_quarterly_yearly_onetime;
     }
 
     // Whether $date is a whole number of $intervalMonths before or after the

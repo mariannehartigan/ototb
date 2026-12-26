@@ -204,9 +204,11 @@ class OneTimeChangeService
                 return $detail->day_deposited_for_monthly
                     && $date->day === min((int) $detail->day_deposited_for_monthly, $date->daysInMonth);
             case 'quarterly':
-                return $this->sameDayEveryMonths($date, $anchor, 3);
+                return $detail->deposit_date_for_biweekly_quarterly_yearly_onetime
+                    && $this->sameDayEveryMonths($date, $anchor, 3);
             case 'yearly':
-                return $this->sameDayEveryMonths($date, $anchor, 12);
+                return $detail->deposit_date_for_biweekly_quarterly_yearly_onetime
+                    && $this->sameDayEveryMonths($date, $anchor, 12);
             case 'onetime':
                 return $date->isSameDay($anchor);
         }

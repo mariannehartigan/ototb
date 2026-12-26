@@ -37,10 +37,18 @@ class PlannedIncomeDetailController extends Controller
         $oneTimeChangeService->refreshIncome($plannedincomedetail->planned_income_id);
 
         // "Tithe from this income" was ticked or unticked: change it on the
-        // incomes not received yet, then re-plan so their tithes are added or
-        // taken away. Received incomes and paid tithes are left alone.
+        // incomes not received yet, so the new plan adds or takes away their
+        // tithes. Received incomes and paid tithes are left alone.
         if ($plannedincomedetail->wasChanged('tithe')) {
             $this->updateTitheOnUnreceivedIncomes($plannedincomedetail);
+        }
+
+        // Anything that changes when or how much it pays: re-plan (e.g. a
+        // yearly income moved to July 10 no longer arrives on its old date).
+        if ($plannedincomedetail->wasChanged([
+            'amount', 'frequency', 'day_of_week_for_weekly', 'day_deposited_for_monthly',
+            'tithe', 'deposit_date_for_biweekly_quarterly_yearly_onetime', 'effective_date',
+        ])) {
             $makePlanService->rerunPlans();
         }
 
