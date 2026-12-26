@@ -121,7 +121,8 @@
 
 <script setup>
 import { computed, nextTick, ref, watch } from 'vue'
-import { useForm, usePage } from '@inertiajs/vue3'
+import { router, useForm, usePage } from '@inertiajs/vue3'
+import { monthStart, pendingId, showNow } from '../../showNow.js'
 import DayOfMonthDropdown from '../Components/DayOfMonthDropdown.vue'
 import FromAccountDropdown from '../Components/FromAccountDropdown.vue'
 import { onlyDebitAccountName } from '../Components/onlyDebitAccount.js'
@@ -165,7 +166,9 @@ const budgetForm = useForm({
   // A new item gets its section's frequency. A future change keeps the
   // frequency it has (blank is filled in on saving).
   frequency: isFutureChange ? '' : props.frequency,
-  dayForMonthly: '',
+  // A new monthly item is due on the last day of the month unless another
+  // day is picked. (A future change starts blank: blank keeps the day it has.)
+  dayForMonthly: !isFutureChange && props.frequency === 'monthly' ? '100' : '',
   dateForQuarterlyYearlyOnetime: '',
   effectiveDate: '',
   // A future change for the next budget only (then it goes back to how it was).
@@ -246,14 +249,67 @@ async function submitBudget() {
     }
   }
 
-  budgetForm.transform(() => data).post('/plannedbudget', {
+  // Show it in the table straight away; the server's reply replaces it.
+  const typed = JSON.parse(JSON.stringify(budgetForm.data()))
+  let serverErrors = {}
+  // (Made once, so it keeps its id while it waits to be saved.)
+  const id = pendingId()
+  const shown = isFutureChange
+    ? pendingDetail(data, props.plannedBudget.id, data.effectiveDate)
+    : {
+        id,
+        description: data.description,
+        end_date: data.endDate || null,
+        tithe: Boolean(data.tithe),
+        notes: data.notes,
+        weekly_budget_id: data.weeklyBudgetId ?? null,
+        planned_budget_details: [pendingDetail(data, id, monthStart())],
+      }
+  const options = showNow(['plannedBudgets'], pageProps => {
+    const budgets = pageProps.plannedBudgets ?? []
+    if (isFutureChange) {
+      budgets.find(item => item.id === props.plannedBudget.id)?.planned_budget_details.push({ ...shown })
+    } else {
+      budgets.push(JSON.parse(JSON.stringify(shown)))
+    }
+  }, {
     preserveScroll: true, preserveState: true,
-    onSuccess: () => {
-      budgetForm.reset()
-      formError.value = ''
-      emit('added')
-      focusDescription()
+    onError: errors => { serverErrors = errors },
+    // Not saved: put back what was typed (and say why).
+    onNotSaved: () => {
+      Object.assign(budgetForm, typed)
+      formError.value = Object.values(serverErrors)[0] ?? 'Not saved. Please try again.'
     },
   })
+
+  // (Sent as it is, not through the form, which is cleared for the next item.)
+  router.post('/plannedbudget', data, options)
+
+  budgetForm.reset()
+  formError.value = ''
+  emit('added')
+  focusDescription()
+}
+
+// A budget item's details as the table shows them, before the server has
+// saved them.
+function pendingDetail(data, budgetId, start) {
+  const day = new Date(start + 'T00:00:00')
+  day.setDate(day.getDate() - 1)
+  return {
+    id: pendingId(),
+    planned_budget_id: budgetId,
+    frequency: data.frequency,
+    amount: data.amount,
+    account_taken_from: data.accountTakenFrom || null,
+    day_for_monthly: data.frequency === 'monthly' ? (data.dayForMonthly || null) : null,
+    date_for_biweekly_quarterly_yearly_onetime: ['quarterly', 'yearly', 'onetime'].includes(data.frequency)
+      ? (data.dateForQuarterlyYearlyOnetime || null)
+      : null,
+    first_date_of_change: start,
+    last_date_before_change: day.toISOString().split('T')[0],
+    one_time: Boolean(data.oneTime),
+    revert_of_detail_id: null,
+  }
 }
 </script>

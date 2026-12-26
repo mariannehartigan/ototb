@@ -113,9 +113,15 @@ onMounted(() => {
       if (!isSave(event.detail.visit)) return
       pendingSaves = Math.max(0, pendingSaves - 1)
       if (pendingSaves) return
-      saveStatus.value = saveFailed || event.detail.visit.cancelled ? 'failed' : 'saved'
-      saveFailed = false
-      savedTimer = setTimeout(() => { saveStatus.value = '' }, saveStatus.value === 'failed' ? 5000 : 2000)
+      const failed = saveFailed || event.detail.visit.cancelled
+      // Saves go one at a time (showNow.js): wait a moment in case the next
+      // one starts, so it doesn't flash Saved in between.
+      clearTimeout(savedTimer)
+      savedTimer = setTimeout(() => {
+        saveStatus.value = failed ? 'failed' : 'saved'
+        saveFailed = false
+        savedTimer = setTimeout(() => { saveStatus.value = '' }, failed ? 5000 : 2000)
+      }, 150)
     }),
   )
 })

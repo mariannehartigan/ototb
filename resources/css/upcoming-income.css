@@ -483,3 +483,10 @@
 .weeklyBudgetDay {
     gap: 0.6vw;
 }
+
+/* Added but not saved yet (see showNow.js): shown faded, and it can't be
+   changed until the server has saved it. */
+.pendingRow {
+    opacity: 0.85;
+    pointer-events: none;
+}

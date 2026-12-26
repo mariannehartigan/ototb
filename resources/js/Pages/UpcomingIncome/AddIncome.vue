@@ -199,7 +199,8 @@
 
 <script setup>
 import { computed, nextTick, ref } from 'vue'
-import { useForm, usePage } from '@inertiajs/vue3'
+import { router, useForm, usePage } from '@inertiajs/vue3'
+import { monthStart, pendingId, showNow } from '../../showNow.js'
 import DayOfWeekDropdown from '../Components/DayOfWeekDropdown.vue'
 import DayOfMonthDropdown from '../Components/DayOfMonthDropdown.vue'
 import MonthDayDropdown from '../Components/MonthDayDropdown.vue'
@@ -342,14 +343,65 @@ function submitIncome() {
   formError.value = missingField(data)
   if (formError.value) return
 
-  plannedIncomeForm.transform(() => data).post('/plannedincome', {
-    onSuccess: () => {
-      plannedIncomeForm.reset()
-      descriptionFilled.value = false
-      emit('added')
-      focusDescription()
-    },
+  // Show it in the table straight away; the server's reply replaces it.
+  const typed = JSON.parse(JSON.stringify(plannedIncomeForm.data()))
+  const typedDescriptionFilled = descriptionFilled.value
+  let serverErrors = {}
+  // (Made once, so it keeps its id while it waits to be saved.)
+  const id = pendingId()
+  const shown = isFutureChange
+    ? pendingDetail(data, props.plannedIncome.id, data.effectiveDate)
+    : {
+        id,
+        description: data.description,
+        start_date: monthStart(),
+        end_date: data.endDate || null,
+        notes: data.notes,
+        planned_income_details: [pendingDetail(data, id, monthStart())],
+      }
+  const options = showNow(['plannedIncomes'], pageProps => {
+    const incomes = pageProps.plannedIncomes ?? []
+    if (isFutureChange) {
+      incomes.find(item => item.id === props.plannedIncome.id)?.planned_income_details.push({ ...shown })
+    } else {
+      incomes.push(JSON.parse(JSON.stringify(shown)))
+    }
+  }, {
     preserveScroll: true, preserveState: true,
+    onError: errors => { serverErrors = errors },
+    // Not saved: put back what was typed (and say why).
+    onNotSaved: () => {
+      Object.assign(plannedIncomeForm, typed)
+      descriptionFilled.value = typedDescriptionFilled
+      formError.value = Object.values(serverErrors)[0] ?? 'Not saved. Please try again.'
+    },
   })
+
+  // (Sent as it is, not through the form, which is cleared for the next income.)
+  router.post('/plannedincome', data, options)
+
+  plannedIncomeForm.reset()
+  descriptionFilled.value = false
+  formError.value = ''
+  emit('added')
+  focusDescription()
+}
+
+// An income's details as the table shows them, before the server has saved them.
+function pendingDetail(data, incomeId, effectiveDate) {
+  const monthly = data.frequency === 'monthly'
+  return {
+    id: pendingId(),
+    planned_income_id: incomeId,
+    amount: monthly ? (data.monthlyPays?.[0]?.amount ?? data.amount) : data.amount,
+    frequency: data.frequency,
+    day_of_week_for_weekly: data.dayOfWeekForWeeklyBiweekly || null,
+    day_deposited_for_monthly: monthly ? (data.monthlyPays?.[0]?.dayDepositedForMonthly || null) : null,
+    deposit_date_for_biweekly_quarterly_yearly_onetime: monthly ? null : (data.depositDateForBiweeklyQuarterlyYearlyOnetime || null),
+    tithe: Boolean(data.tithe),
+    effective_date: effectiveDate,
+    one_time: Boolean(data.oneTime),
+    revert_of_detail_id: null,
+  }
 }
 </script>

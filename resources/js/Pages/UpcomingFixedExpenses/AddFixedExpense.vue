@@ -164,11 +164,12 @@
 
 <script setup>
 import { computed, nextTick, ref, watch } from 'vue'
-import { useForm, usePage } from '@inertiajs/vue3'
+import { router, useForm, usePage } from '@inertiajs/vue3'
 import DayOfWeekDropdown from '../Components/DayOfWeekDropdown.vue'
 import DayOfMonthDropdown from '../Components/DayOfMonthDropdown.vue'
 import FrequencyDropdown from '../Components/FrequencyDropdown.vue'
 import FromAccountDropdown from '../Components/FromAccountDropdown.vue'
+import { monthStart, pendingId, showNow } from '../../showNow.js'
 import { onlyDebitAccountName } from '../Components/onlyDebitAccount.js'
 
 const props = defineProps({
@@ -299,15 +300,68 @@ function submitBill() {
   // The server takes a monthly bill's amount and day as a one-item list.
   data.monthlyPays = [{ amount: data.amount, dayDueForMonthly: data.dayDueForMonthly }]
 
-  billForm.transform(() => data).post('/plannedfixedexpense', {
+  // Show it in the table straight away; the server's reply replaces it.
+  const typed = JSON.parse(JSON.stringify(billForm.data()))
+  const typedAssign = assignToIncome.value
+  let serverErrors = {}
+  // (Made once, so it keeps its id while it waits to be saved.)
+  const id = pendingId()
+  const shown = isFutureChange
+    ? pendingDetail(data, props.plannedFixedExpense.id, data.effectiveDate)
+    : {
+        id,
+        description: data.description,
+        start_date: monthStart(),
+        end_date: data.endDate || null,
+        tithe: Boolean(data.tithe),
+        preauthorized: data.preauthorized,
+        is_mortgage: false,
+        notes: data.notes,
+        planned_expense_details: [pendingDetail(data, id, monthStart())],
+      }
+  const options = showNow(['plannedFixedExpenses'], pageProps => {
+    const bills = pageProps.plannedFixedExpenses ?? []
+    if (isFutureChange) {
+      bills.find(item => item.id === props.plannedFixedExpense.id)?.planned_expense_details.push({ ...shown })
+    } else {
+      bills.push(JSON.parse(JSON.stringify(shown)))
+    }
+  }, {
     preserveScroll: true, preserveState: true,
-    onSuccess: () => {
-      billForm.reset()
-      assignToIncome.value = false
-      formError.value = ''
-      emit('added')
-      focusDescription()
+    onError: errors => { serverErrors = errors },
+    // Not saved: put back what was typed (and say why).
+    onNotSaved: () => {
+      Object.assign(billForm, typed)
+      assignToIncome.value = typedAssign
+      formError.value = Object.values(serverErrors)[0] ?? 'Not saved. Please try again.'
     },
   })
+
+  // (Sent as it is, not through the form, which is cleared for the next bill.)
+  router.post('/plannedfixedexpense', data, options)
+
+  billForm.reset()
+  assignToIncome.value = false
+  formError.value = ''
+  emit('added')
+  focusDescription()
+}
+
+// A bill's details as the table shows them, before the server has saved them.
+function pendingDetail(data, billId, effectiveDate) {
+  return {
+    id: pendingId(),
+    planned_expense_id: billId,
+    planned_income_id: data.plannedIncomeId ?? null,
+    amount: data.amount,
+    account_taken_from: data.accountTakenFrom,
+    frequency: data.frequency,
+    day_of_week_for_weekly_biweekly: data.dayOfWeekForWeeklyBiweekly || null,
+    day_due_for_monthly: data.frequency === 'monthly' ? (data.dayDueForMonthly || null) : null,
+    due_date_for_biweekly_quarterly_yearly_onetime: data.dueDateForBiweeklyQuarterlyYearlyOnetime || null,
+    effective_date: effectiveDate,
+    one_time: Boolean(data.oneTime),
+    revert_of_detail_id: null,
+  }
 }
 </script>

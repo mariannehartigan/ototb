@@ -1,12 +1,12 @@
 <template>
     <!-- One income: its current details, any future changes, and a way to add a change. -->
-    <div class="incomeBlock">
+    <div class="incomeBlock" :class="{ pendingRow: isPending(plannedIncome) }">
 
         <div
             v-for="row in rows"
             :key="row.detail.id"
             class="upcomingIncomeRow incomeTableRow"
-            :class="{ futureChangeRow: row.future }"
+            :class="{ futureChangeRow: row.future, pendingRow: isPending(row.detail) }"
         >
 
             <!-- Description -->
@@ -168,13 +168,17 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { router, useForm } from '@inertiajs/vue3'
+import { isPending, showNow } from '../../showNow.js'
 
 // Asks first, then deletes the income (see PlannedIncomeController::destroy).
 // The plan is worked out again without it.
 function deleteIncome() {
   const name = props.plannedIncome.description || 'this income'
   if (!confirm(`Delete ${name}? Its pays from this month on that haven't been received are taken out of the plan. Received pays are kept.`)) return
-  router.delete(`/plannedincome/${props.plannedIncome.id}`, { preserveScroll: true, preserveState: true })
+  // Gone from the table straight away (back again if it isn't deleted).
+  router.delete(`/plannedincome/${props.plannedIncome.id}`, showNow(['plannedIncomes'], pageProps => {
+    pageProps.plannedIncomes = pageProps.plannedIncomes.filter(item => item.id !== props.plannedIncome.id)
+  }, { preserveScroll: true, preserveState: true }))
 }
 import AddIncome from './AddIncome.vue'
 import FrequencyDropdown from '../Components/FrequencyDropdown.vue'

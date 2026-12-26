@@ -3,6 +3,8 @@ import { createApp, h } from 'vue'
 import { createInertiaApp } from '@inertiajs/vue3'
 import { createPinia } from 'pinia'
 import InertiaPersistentLayout from './Pages/InertiaPersistentLayout.vue';
+// Saves go one at a time, and can show on the page before they're saved.
+import './showNow.js'
 import '../css/app.css'
 import { VueDatePicker } from '@vuepic/vue-datepicker'
 import '@vuepic/vue-datepicker/dist/main.css'

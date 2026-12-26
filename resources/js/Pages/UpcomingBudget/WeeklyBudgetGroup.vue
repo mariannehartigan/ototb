@@ -104,6 +104,7 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import { router, useForm, usePage } from '@inertiajs/vue3'
+import { isPending, showNow } from '../../showNow.js'
 import DayOfWeekDropdown from '../Components/DayOfWeekDropdown.vue'
 import FromAccountDropdown from '../Components/FromAccountDropdown.vue'
 import { onlyDebitAccountName } from '../Components/onlyDebitAccount.js'
@@ -293,12 +294,21 @@ function deleteWeeklyBudget() {
   const count = props.items.length
   const what = count ? ` and its ${count} item${count === 1 ? '' : 's'}` : ''
   if (!confirm(`Are you sure you would like to delete ${name}${what}?`)) return
-  const url = isFirst ? `/setting/${setting.value.id}/budget` : `/weeklybudget/${props.weeklyBudget.id}`
-  router.delete(url, {
-    preserveScroll: true,
-    preserveState: true,
-    // The first one's boxes show what's on the settings now.
-    onSuccess: () => { if (isFirst) Object.assign(form, firstFormValues()) },
-  })
+  // The first one: the next weekly budget takes its place on the server, so
+  // wait for it, then its boxes show what's on the settings now.
+  if (isFirst) {
+    router.delete(`/setting/${setting.value.id}/budget`, {
+      preserveScroll: true,
+      preserveState: true,
+      onSuccess: () => Object.assign(form, firstFormValues()),
+    })
+    return
+  }
+  // Another one: gone straight away, with its items (back again if it isn't
+  // deleted).
+  router.delete(`/weeklybudget/${props.weeklyBudget.id}`, showNow(['weeklyBudgets', 'plannedBudgets'], pageProps => {
+    pageProps.weeklyBudgets = (pageProps.weeklyBudgets ?? []).filter(item => item.id !== props.weeklyBudget.id)
+    pageProps.plannedBudgets = (pageProps.plannedBudgets ?? []).filter(item => item.weekly_budget_id !== props.weeklyBudget.id)
+  }, { preserveScroll: true, preserveState: true }))
 }
 </script>

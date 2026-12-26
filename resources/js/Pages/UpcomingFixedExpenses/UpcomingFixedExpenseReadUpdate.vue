@@ -1,12 +1,12 @@
 <template>
     <!-- One bill: its current details, any future changes, and a way to add a change. -->
-    <div class="incomeBlock">
+    <div class="incomeBlock" :class="{ pendingRow: isPending(plannedFixedExpense) }">
 
         <div
             v-for="row in rows"
             :key="row.detail.id"
             class="upcomingFixedExpenseRow incomeTableRow"
-            :class="{ futureChangeRow: row.future }"
+            :class="{ futureChangeRow: row.future, pendingRow: isPending(row.detail) }"
         >
 
             <!-- Description -->
@@ -190,6 +190,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { router, useForm, usePage } from '@inertiajs/vue3'
+import { isPending, showNow } from '../../showNow.js'
 import AddFixedExpense from './AddFixedExpense.vue'
 import FrequencyDropdown from '../Components/FrequencyDropdown.vue'
 import FromAccountDropdown from '../Components/FromAccountDropdown.vue'
@@ -317,13 +318,20 @@ const updateBill = () => {
 function deleteBill() {
   const name = props.plannedFixedExpense.description || 'this bill'
   if (!confirm(`Delete ${name}? Its bills from this month on that haven't been paid are taken out of the plan. Paid bills are kept.`)) return
-  router.delete(`/plannedfixedexpense/${props.plannedFixedExpense.id}`, { preserveScroll: true, preserveState: true })
+  // Gone from the table straight away (back again if it isn't deleted).
+  router.delete(`/plannedfixedexpense/${props.plannedFixedExpense.id}`, showNow(['plannedFixedExpenses'], pageProps => {
+    pageProps.plannedFixedExpenses = pageProps.plannedFixedExpenses.filter(item => item.id !== props.plannedFixedExpense.id)
+  }, { preserveScroll: true, preserveState: true }))
 }
 
 // Asks first, then deletes one future change.
 function deleteChange(detail) {
   if (!confirm('Delete this change?')) return
-  router.delete(`/plannedfixedexpensedetail/${detail.id}`, { preserveScroll: true, preserveState: true })
+  router.delete(`/plannedfixedexpensedetail/${detail.id}`, showNow(['plannedFixedExpenses'], pageProps => {
+    const bill = pageProps.plannedFixedExpenses.find(item => item.id === props.plannedFixedExpense.id)
+    // The change, and the line that puts a one-time change back.
+    if (bill) bill.planned_expense_details = bill.planned_expense_details.filter(item => item.id !== detail.id && item.revert_of_detail_id !== detail.id)
+  }, { preserveScroll: true, preserveState: true }))
 }
 
 function updateDetail(detail) {

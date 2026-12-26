@@ -1,13 +1,13 @@
 <template>
     <!-- One budget item: its current details, any future changes, and a way
          to add a change. -->
-    <div class="incomeBlock">
+    <div class="incomeBlock" :class="{ pendingRow: isPending(plannedBudget) }">
 
         <div
             v-for="row in rows"
             :key="row.detail.id"
             class="upcomingBudgetRow incomeTableRow"
-            :class="{ futureChangeRow: row.future, noDueColumn: frequency === 'weekly' }"
+            :class="{ futureChangeRow: row.future, noDueColumn: frequency === 'weekly', pendingRow: isPending(row.detail) }"
         >
 
             <!-- Description -->
@@ -151,6 +151,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { router, useForm } from '@inertiajs/vue3'
+import { isPending, showNow } from '../../showNow.js'
 import AddBudget from './AddBudget.vue'
 import FromAccountDropdown from '../Components/FromAccountDropdown.vue'
 import DayOfMonthDropdown from '../Components/DayOfMonthDropdown.vue'
@@ -259,13 +260,20 @@ const updateBudget = () => {
 function deleteBudget() {
   const name = props.plannedBudget.description || 'this budget item'
   if (!confirm(`Delete ${name}? It's taken out of the plan from this month on, except what's already paid.`)) return
-  router.delete(`/plannedbudget/${props.plannedBudget.id}`, { preserveScroll: true, preserveState: true })
+  // Gone from the table straight away (back again if it isn't deleted).
+  router.delete(`/plannedbudget/${props.plannedBudget.id}`, showNow(['plannedBudgets'], pageProps => {
+    pageProps.plannedBudgets = pageProps.plannedBudgets.filter(item => item.id !== props.plannedBudget.id)
+  }, { preserveScroll: true, preserveState: true }))
 }
 
 // Asks first, then deletes one future change.
 function deleteChange(detail) {
   if (!confirm('Delete this change?')) return
-  router.delete(`/plannedbudgetdetail/${detail.id}`, { preserveScroll: true, preserveState: true })
+  router.delete(`/plannedbudgetdetail/${detail.id}`, showNow(['plannedBudgets'], pageProps => {
+    const budget = pageProps.plannedBudgets.find(item => item.id === props.plannedBudget.id)
+    // The change, and the line that puts a one-time change back.
+    if (budget) budget.planned_budget_details = budget.planned_budget_details.filter(item => item.id !== detail.id && item.revert_of_detail_id !== detail.id)
+  }, { preserveScroll: true, preserveState: true }))
 }
 
 function updateDetail(detail, future) {
