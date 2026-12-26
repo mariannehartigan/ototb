@@ -56,14 +56,14 @@ class MakePlanService
     }
 
 
-    // Redoes this month's plan from scratch (the Plan tab's "Redo this month's
-    // plan"): every income not received and every expense not paid this month
+    // Redoes a month's plan from scratch (the Plan tab's "Rerun this month's
+    // plan"): every income not received and every expense not paid that month
     // is taken out, then the month is planned again from the Income, Bills and
     // Budget tabs. Paid expenses on an income taken out stay paid, no longer on
     // an income. Later months that already have a plan are re-run after it.
-    public function redoCurrentMonth(): void {
-        ChangeRecorder::paused(function () {
-            $monthStart = Carbon::now()->startOfMonth();
+    public function redoMonth(Carbon $month): void {
+        ChangeRecorder::paused(function () use ($month) {
+            $monthStart = $month->copy()->startOfMonth();
 
             DB::transaction(function () use ($monthStart) {
                 $incomeIds = \App\Models\Income::where('account_id', activeAccountId())

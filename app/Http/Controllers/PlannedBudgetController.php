@@ -38,6 +38,8 @@ class PlannedBudgetController extends Controller
             $weeklyBudgetId = $request->frequency === 'weekly' ? ($request->weeklyBudgetId ?: null) : null;
             abort_if($weeklyBudgetId && !WeeklyBudget::whereKey($weeklyBudgetId)->where('account_id', activeAccountId())->exists(), 403);
 
+            $request->validate(['startingAmount' => ['nullable', 'numeric']]);
+
             $plannedBudget = PlannedBudget::create([
                 'description' => $request->description,
                 'weekly_budget_id' => $weeklyBudgetId,
@@ -46,6 +48,12 @@ class PlannedBudgetController extends Controller
                 'notes' => $request->notes,
                 'account_id' => activeAccountId(),
             ]);
+
+            // Its balance (in the Plan tab's Balances; made with the item, at
+            // nothing) starts at the starting amount typed in.
+            if ($request->filled('startingAmount')) {
+                $plannedBudget->budgetBalances()->update(['amount' => round((float) $request->startingAmount, 2)]);
+            }
 
             // A new budget item starts at the beginning of this month.
             $effectiveDate = now()->startOfMonth();

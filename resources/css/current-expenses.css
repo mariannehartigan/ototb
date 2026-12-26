@@ -1,23 +1,23 @@
-.currentExpenseHeading {
-    padding-bottom: 0.5vw;
-    color: #558B2F;
-}
-
+/* Indented under their income; the first column is narrower by the same
+   amount, so the columns line up with the heading (current-incomes.css). */
 .currentExpenseRow {
     padding-left: 1vw;
 }
 
-.currentExpenseHeading, .currentExpenseRow form {
+.currentExpenseRow form {
     display: grid;
-    grid-template-columns:
-        5vw     /* Paid */
-        12vw    /* Due */
-        15vw    /* Description */
-        5vw     /* Amount */
-        9vw     /* Account taken from */
-        11vw     /* Automatic or manual */
-        5vw;     /* Notes */
+    grid-template-columns: calc(5vw - 1vw) 7vw 14vw 5vw 6vw 9vw 11vw 8vw;
     align-items: start;
+}
+
+/* No Remaining for an expense: its account goes under Account Taken From. */
+.currentExpenseRow form > :nth-child(5) {
+    grid-column: 6;
+}
+
+.currentExpenseRow form input:not([type=checkbox]) {
+    width: 100%;
+    box-sizing: border-box;
 }
 
 .currentExpensePaidCol {

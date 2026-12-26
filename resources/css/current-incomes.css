@@ -41,12 +41,8 @@
   background-color: #ffffff;
 }
 
-/* "Redo this month's plan": above the plan, on the right. */
+/* "Rerun this month's plan", next to the month's name. */
 .current-redo {
-  position: absolute;
-  bottom: 100%;
-  right: 0;
-  margin-bottom: 0.4vh;
   padding: 0.5vh 1vw;
   color: #558B2F;
   background-color: #ffffff;
@@ -75,24 +71,42 @@
   overflow: auto;
 }
 
-.currentIncomeHeading {
-    padding-bottom: 0.5vw;
-    color: #558B2F;
+/* The Plan's columns, shared by its one heading row, the incomes and the
+   expenses under them (see current-expenses.css): Rec'd/Paid, Date,
+   Description, Amount, Remaining, Account Taken From, Preauthorized or
+   Manual, Notes. */
+.current-container {
+  --current-columns: 5vw 7vw 14vw 5vw 6vw 9vw 11vw 8vw;
 }
 
-.currentIncomeHeading, .currentIncomeRow {
-    display: grid;
-    grid-template-columns:
-        5vw   /* Received */
-        12vw    /* Date */
-        15vw     /* Description */
-        31vw     /* Amount */
-        5vw     /* Remaining */
-        5vw
-        5vw
-        5vw
-        5vw;
-    align-items: start;
+.currentHeading {
+  padding-bottom: 0.5vw;
+  color: #558B2F;
+  white-space: nowrap;
+}
+
+.currentGrid, .currentIncomeRow {
+  display: grid;
+  grid-template-columns: var(--current-columns);
+  align-items: start;
+}
+
+.currentIncomeRow input:not([type=checkbox]) {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* A month's name and "Rerun this month's plan", above its first income. */
+.currentMonth {
+  display: flex;
+  align-items: center;
+  gap: 1vw;
+  margin: 0.5vh 0 1vh;
+}
+
+.currentMonthName {
+  font-weight: bold;
+  color: #558B2F;
 }
 
 .currentIncomeReceivedCol {

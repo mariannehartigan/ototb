@@ -202,3 +202,21 @@
 .hasTooltip:focus-within::after {
     opacity: 1;
 }
+
+/* The add line's last cell: a new item's Starting amount, then Add. */
+.budgetAddCell {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4vw;
+}
+
+.budgetStartingAmount {
+    width: 7vw;
+    box-sizing: border-box;
+}
+
+/* In a column the cell is narrower: the box fills it, Add goes under it. */
+.budgetColumn .budgetStartingAmount {
+    width: 100%;
+}

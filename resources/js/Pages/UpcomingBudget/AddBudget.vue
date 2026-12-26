@@ -93,7 +93,18 @@
             >
         </div>
 
-        <div>
+        <!-- A new item's starting amount (its balance on the Plan tab starts
+             there; not shown on the Budget tab), then Add. -->
+        <div class="budgetAddCell">
+            <input
+                v-if="!isFutureChange"
+                v-model="budgetForm.startingAmount"
+                type="text"
+                inputmode="decimal"
+                class="budgetStartingAmount"
+                placeholder="Starting amount"
+                title="Starting amount (optional): where its balance on the Plan tab starts"
+            >
             <button type="button" class="addIncomeButton" data-enter-button @click="submitBudget">Add</button>
         </div>
 
@@ -158,6 +169,8 @@ const budgetForm = useForm({
   // Ticked only for budget items that are tithes themselves (e.g. giving).
   tithe: false,
   notes: '',
+  // A new item's balance on the Plan tab starts here (blank: at nothing).
+  startingAmount: '',
 })
 
 // Bank accounts added (or taken away) while the box is open: follow along,
@@ -210,6 +223,7 @@ function missingField(f) {
   if (isNaN(Number(f.amount))) return 'The amount must be a number.'
   if (f.frequency === 'monthly' && !f.dayForMonthly) return 'Choose the day of month.'
   if (['quarterly', 'yearly', 'onetime'].includes(f.frequency) && !f.dateForQuarterlyYearlyOnetime) return 'Choose a due date.'
+  if (!isFutureChange && f.startingAmount !== '' && isNaN(Number(f.startingAmount))) return 'The starting amount must be a number.'
   return ''
 }
 
