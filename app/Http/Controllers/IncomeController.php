@@ -25,31 +25,35 @@ class IncomeController extends Controller
             $income->update($request->all());
 
             // Just received: the tithe on it is paid too, and goes into the
-            // Tithe balance (the Plan tab's Balances).
+            // Tithe balance (the Plan tab's Balances). Unticked again (e.g.
+            // ticked by mistake): the tithe is unpaid and comes back out.
             if (! $wasReceived && $income->received) {
-                $this->payTithe($income);
+                $this->changeTithe($income, paid: true);
+            } elseif ($wasReceived && ! $income->received) {
+                $this->changeTithe($income, paid: false);
             }
         });
 
         return back();
     }
 
-    // Ticks the income's tithe paid and adds it to the Tithe balance (a new
-    // entry dated today, like changing a balance by hand).
-    private function payTithe(Income $income): void
+    // Ticks the income's tithe paid (or unpaid) and adds it to (or takes it
+    // off) the Tithe balance: a new entry dated today, like changing a
+    // balance by hand.
+    private function changeTithe(Income $income, bool $paid): void
     {
         $tithes = Expense::where('income_id', $income->id)
             ->where('automatically_generated_tithe', true)
-            ->where('paid', false)
+            ->where('paid', ! $paid)
             ->get();
 
-        $amount = round($tithes->sum(fn ($tithe) => (float) $tithe->amount), 2);
         if ($tithes->isEmpty()) {
             return;
         }
 
-        Expense::whereIn('id', $tithes->pluck('id'))->update(['paid' => true]);
+        Expense::whereIn('id', $tithes->pluck('id'))->update(['paid' => $paid]);
 
+        $amount = round($tithes->sum(fn ($tithe) => (float) $tithe->amount), 2);
         if (! $amount) {
             return;
         }
@@ -63,14 +67,9 @@ class IncomeController extends Controller
         BudgetBalance::create([
             'is_tithe' => true,
             'description' => 'Tithe',
-            'amount' => round((float) ($latest?->amount ?? 0) + $amount, 2),
+            'amount' => round((float) ($latest?->amount ?? 0) + ($paid ? $amount : -$amount), 2),
             'date' => now()->toDateString(),
             'account_id' => activeAccountId(),
         ]);
-    }
-
-    public function destroy(string $id)
-    {
-        //
     }
 }
