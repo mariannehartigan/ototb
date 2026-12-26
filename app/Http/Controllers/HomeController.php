@@ -59,8 +59,8 @@ class HomeController extends Controller
     return response()->json($this->pageProps());
   }
 
-  // The Home page's data for the active account (making this month's plan
-  // first, if it hasn't been made yet).
+  // The Home page's data for the active account (making this month's and
+  // next month's plans first, if they haven't been made yet).
   private function pageProps(): array {
 
     $service = app(MakePlanService::class);
@@ -71,7 +71,7 @@ class HomeController extends Controller
 
     // if (!isPlanGenerated()->previousMonth) { $service->makePlan(Carbon::now()->subMonth()); }
     if (!isPlanGenerated()->currentMonth) { $service->makePlan(Carbon::now()); }
-    // if (!isPlanGenerated()->nextMonth) { $service->makePlan(Carbon::now()->addMonth()); }
+    if (!isPlanGenerated()->nextMonth) { $service->makePlan(Carbon::now()->startOfMonth()->addMonth()); }
 
 /*     if (!isPlanGenerated()->previousMonth) { makePlan(Carbon::now()->subMonth()); }
     if (!isPlanGenerated()->currentMonth) { makePlan(Carbon::now()); }

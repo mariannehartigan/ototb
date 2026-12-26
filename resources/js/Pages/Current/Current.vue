@@ -16,7 +16,7 @@
     </div>
 
     <div v-for="income in incomesWithExpenses" :key="income.id">
-      <!-- Each month starts with its name and "Rerun this month's plan"
+      <!-- Each month starts with its name and e.g. "Rerun December's plan"
            (this month and later ones; not for a read-only account). -->
       <div v-if="monthStarts.has(income.id)" class="currentMonth">
         <span class="currentMonthName">{{ monthName(income.date) }}</span>
@@ -27,7 +27,7 @@
           data-tooltip="Received income and paid expenses will not be affected"
           :disabled="rerunning !== null"
           @click="rerunMonth(monthKey(income.date))"
-        >{{ rerunning === monthKey(income.date) ? 'Rerunning this month\'s plan...' : 'Rerun this month\'s plan' }}</button>
+        >{{ rerunning === monthKey(income.date) ? 'Rerunning plan...' : `Rerun ${monthOnly(income.date)}'s plan` }}</button>
       </div>
       <CurrentIncomeReadUpdateDelete :income="income" class="currentIncomeRow" />
       <Draggable 
@@ -62,6 +62,9 @@ const readonly = computed(() => !!usePage().props.activeAccount?.readonly)
 const monthKey = date => String(date ?? '').slice(0, 7)
 const monthName = date => new Date(`${monthKey(date)}-01T00:00:00`)
   .toLocaleString('en-CA', { month: 'long', year: 'numeric' })
+// "December" for the Rerun button.
+const monthOnly = date => new Date(`${monthKey(date)}-01T00:00:00`)
+  .toLocaleString('en-CA', { month: 'long' })
 const thisMonth = monthKey(new Date().toISOString())
 
 // The first income of each month (the list is in date order).

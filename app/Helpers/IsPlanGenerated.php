@@ -7,7 +7,8 @@ use Illuminate\Support\Facades\Auth;
 
 function isPlanGenerated()
 {
-    $now = Carbon::now();
+    // From the 1st, so e.g. Jan 31 + a month is February, not March.
+    $now = Carbon::now()->startOfMonth();
 
     $planExists = function (Carbon $date) {
         return Income::where('account_id', activeAccountId())
