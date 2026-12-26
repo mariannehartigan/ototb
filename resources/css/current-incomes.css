@@ -133,3 +133,8 @@
 .currentIncomeRemainingCol {
     width: 100%;
 }
+
+/* Its tooltip on one line. */
+.current-redo.hasTooltip::after {
+  max-width: none;
+}

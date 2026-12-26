@@ -32,13 +32,16 @@ class BudgetBalance extends Model
         return ['balance' => [$previous, $this->amount]];
     }
 
-    protected $fillable = ['planned_budget_id', 'is_five_week_savings', 'weekly_budget_id', 'is_tithe', 'description', 'amount', 'date', 'account_id'];
+    protected $fillable = ['planned_budget_id', 'is_five_week_savings', 'weekly_budget_id', 'is_tithe', 'is_plan_only', 'plan_only_group', 'description', 'amount', 'date', 'account_id'];
 
     // The entries of the same balance as $balance: a budget item's, a weekly
-    // budget's 5-Friday savings (no weekly budget: the first one's), or the
-    // account's Tithe.
+    // budget's 5-Friday savings (no weekly budget: the first one's), the
+    // account's Tithe, or a line typed into the Plan tab's Balances.
     public static function sameBalance(self $balance)
     {
+        if ($balance->is_plan_only) {
+            return static::where('account_id', $balance->account_id)->where('plan_only_group', $balance->plan_only_group);
+        }
         if ($balance->is_tithe) {
             return static::where('account_id', $balance->account_id)->where('is_tithe', true);
         }
@@ -63,6 +66,7 @@ class BudgetBalance extends Model
         'date' => 'date:Y-m-d',
         'is_five_week_savings' => 'boolean',
         'is_tithe' => 'boolean',
+        'is_plan_only' => 'boolean',
     ];
 
     public function plannedBudget(): BelongsTo {

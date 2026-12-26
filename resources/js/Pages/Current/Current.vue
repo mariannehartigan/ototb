@@ -23,7 +23,8 @@
         <button
           v-if="!readonly && monthKey(income.date) >= thisMonth"
           type="button"
-          class="current-redo"
+          class="current-redo hasTooltip"
+          data-tooltip="Received income and paid expenses will not be affected"
           :disabled="rerunning !== null"
           @click="rerunMonth(monthKey(income.date))"
         >{{ rerunning === monthKey(income.date) ? 'Rerunning this month\'s plan...' : 'Rerun this month\'s plan' }}</button>

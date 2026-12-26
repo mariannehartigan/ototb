@@ -75,7 +75,8 @@ Route::middleware(EnsureAccountIsEditable::class)->group(function () {
     Route::resource('/weeklybudget', WeeklyBudgetController::class)->only(['store', 'update', 'destroy']);
     Route::resource('/plannedbudgetdetail', PlannedBudgetDetailController::class)->only(['update', 'destroy']);
 
-    Route::resource('/budgetbalance', BudgetBalanceController::class)->only(['update']);
+    // (store and destroy: lines typed straight into the Plan tab's Balances)
+    Route::resource('/budgetbalance', BudgetBalanceController::class)->only(['store', 'update', 'destroy']);
     Route::resource('/account', AccountController::class)->only(['store', 'update']);
     Route::resource('/receipt', ReceiptController::class)->only(['store']);
     Route::resource('/mortgage', MortgageController::class)->only(['store', 'update']);

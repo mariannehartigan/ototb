@@ -25,11 +25,11 @@
       <div v-if="form.tithe" class="titheFrom">
         <label>
           <input v-model="form.tithe_all_incomes" type="radio" :value="true" />
-          Tithe from all incomes
+          from all incomes
         </label>
         <label>
           <input v-model="form.tithe_all_incomes" type="radio" :value="false" />
-          Tithe from selected incomes
+          from selected incomes
         </label>
       </div>
       <p class="hint">

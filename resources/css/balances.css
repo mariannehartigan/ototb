@@ -1,10 +1,29 @@
-.balances-container {
+/* The right side of the Plan tab: the balances box (it scrolls) over the
+   bottom line's box (always showing). */
+.balances-column {
   flex: 0 0 calc(40% - 0.5vw);
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1vw;
+}
+
+.balances-container {
+  flex: 1 1 auto;
+  min-height: 0;
   box-sizing: border-box;
   padding: 2vw 1vw;
   background-color: white;
   border: 0.1vw solid #c2c2c2;
   overflow: auto;
+}
+
+.bottomLineBox {
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  padding: 1vw;
+  background-color: white;
+  border: 0.1vw solid #c2c2c2;
 }
 
 .budgetBalanceRow {
@@ -26,4 +45,22 @@
   width: 100%;
   box-sizing: border-box;
   border-bottom: none !important; /* reset.css underlines text inputs */
+}
+
+/* The add line at the bottom of the budget balances, and the name box of a
+   line typed in there. */
+.addPlanBalance {
+  margin-top: 0.4vw;
+}
+
+/* Boxed, so they read as places to type. */
+.addPlanBalance input {
+  padding: 0.2vw 0.4vw;
+  border: 0.1vw solid #9CB98A !important;
+  border-radius: 0.2vw;
+}
+
+.budgetBalanceName {
+  font: inherit;
+  color: inherit;
 }

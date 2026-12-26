@@ -81,9 +81,14 @@ class HomeController extends Controller
       $query->orderBy('position');
     }])->get(); */
 
+    // Each income's expenses: in the order they were dragged into (made by
+    // the plan: none yet), then its Tithe first, then by date.
     $incomesWithExpenses = Income::with([
       'expenses' => function ($query) {
-          $query->orderBy('position');
+          $query->orderBy('position')
+            ->orderByDesc('automatically_generated_tithe')
+            ->orderBy('date')
+            ->orderBy('id');
       }
     ])
     ->where('account_id', activeAccountId())
@@ -290,6 +295,7 @@ $plannedFixedExpenses = PlannedExpense::with('plannedExpenseDetails')
     return collect($tithe ? [$tithe] : [])->concat(BudgetBalance::where('account_id', activeAccountId())
       ->where('is_five_week_savings', false)
       ->where('is_tithe', false)
+      ->where('is_plan_only', false)
       ->orderBy('planned_budget_id')
       ->get()
       ->groupBy('planned_budget_id')
@@ -298,6 +304,21 @@ $plannedFixedExpenses = PlannedExpense::with('plannedExpenseDetails')
         ->first())
       ->values())
       ->concat($fiveWeekSavings)
+      ->concat($this->planOnlyBalances())
+      ->values();
+  }
+
+  // The lines typed straight into the Plan tab's Balances (the latest entry
+  // of each), in the order they were added.
+  private function planOnlyBalances() {
+    return BudgetBalance::where('account_id', activeAccountId())
+      ->where('is_plan_only', true)
+      ->get()
+      ->groupBy('plan_only_group')
+      ->sortKeys()
+      ->map(fn ($entries) => $entries
+        ->sortByDesc(fn ($entry) => sprintf('%s|%012d', $entry->date?->toDateString() ?? '0000-00-00', $entry->id))
+        ->first())
       ->values();
   }
 
