@@ -14,7 +14,7 @@
 
 <script setup>
 import { useForm } from '@inertiajs/vue3'
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 
 const { expense } = defineProps({
   expense: Object
@@ -51,6 +51,13 @@ const form = useForm({
   manual_or_automatic: expense.manual_or_automatic,
   notes: expense.notes,
   paid: expense.paid,
+})
+
+// Ticked paid elsewhere (e.g. its income ticked received pays its tithe):
+// show it.
+watch(() => expense.paid, paid => {
+  form.paid = paid
+  form.defaults({ paid })
 })
 
 const update = () => {
