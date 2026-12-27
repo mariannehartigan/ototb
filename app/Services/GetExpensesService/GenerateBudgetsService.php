@@ -63,6 +63,14 @@ class GenerateBudgetsService {
             : null;
     }
 
+    // Whether a weekly budget (null: the first one) saves for 5-Friday months
+    // on $date.
+    public function savesForFiveOn(?int $weeklyBudgetId, Carbon $date): bool {
+        $schedule = collect($this->weeklySchedules())->firstWhere('id', $weeklyBudgetId);
+
+        return $schedule ? ($schedule['savesForFiveOn'])($date) : false;
+    }
+
     /**
      * The account's weekly budgets, each with:
      *  - id: null for the first one (on the settings), else its weekly_budgets id,

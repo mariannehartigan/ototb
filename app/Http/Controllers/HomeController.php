@@ -19,6 +19,7 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use App\Services\MakePlanService;
 use App\Services\AddTithesService;
+use App\Services\WeeklyBudgetReleaseService;
 
 class HomeController extends Controller
 {
@@ -74,6 +75,10 @@ class HomeController extends Controller
     // if (!isPlanGenerated()->previousMonth) { $service->makePlan(Carbon::now()->subMonth()); }
     if (!isPlanGenerated()->currentMonth) { $service->makePlan(Carbon::now()); }
     if (!isPlanGenerated()->nextMonth) { $service->makePlan(Carbon::now()->startOfMonth()->addMonth()); }
+
+    // Budget days that have come: each weekly budget goes from its tally
+    // into its items' balances.
+    app(WeeklyBudgetReleaseService::class)->releaseDueBudgets();
 
 /*     if (!isPlanGenerated()->previousMonth) { makePlan(Carbon::now()->subMonth()); }
     if (!isPlanGenerated()->currentMonth) { makePlan(Carbon::now()); }
