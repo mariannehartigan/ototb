@@ -2,13 +2,26 @@
 
 namespace App\Services;
 
+use App\Models\DebitCreditAccount;
 use App\Models\Expense;
+use App\Models\Income;
 
 class InsertExpensesIntoDatabaseService
 {
     public function insertExpensesIntoDatabase(array $expenses): void
     {
+        $depositAccounts = [];
+
         foreach ($expenses as $expense) {
+
+            // A Tithe made by the plan: taken from the account its income is
+            // deposited to (the Income tab's account), unless it says one.
+            if (! empty($expense['automatically_generated_tithe'])
+                && empty($expense['account_taken_from'])
+                && ! empty($expense['income_id'])) {
+                $expense['account_taken_from'] = $depositAccounts[$expense['income_id']]
+                    ??= $this->depositAccountName((int) $expense['income_id']);
+            }
 
             Expense::create([
                 'description' => $expense['description'] ?? null,
@@ -35,5 +48,15 @@ class InsertExpensesIntoDatabaseService
                 'notes' => $expense['notes'] ?? null,
             ]);
         }
+    }
+
+    // The name of the account an income is deposited to (none: null).
+    private function depositAccountName(int $incomeId): ?string
+    {
+        $accountId = Income::whereKey($incomeId)->value('debit_credit_account_id');
+
+        return $accountId
+            ? DebitCreditAccount::whereKey($accountId)->where('account_id', activeAccountId())->value('description')
+            : null;
     }
 }

@@ -30,3 +30,16 @@
 body {
   font-size: 0.9vw;
 }
+/* While a row is held or dragged (Plan tab: expenses, budget balances, Bills
+   still to come out), the mouse sweeping over the page doesn't select text,
+   so nothing turns blue. (Sortable marks the held row sortable-chosen.) */
+body:has(.sortable-chosen),
+body:has(.sortable-fallback) {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+body:has(.sortable-chosen) ::selection,
+body:has(.sortable-fallback) ::selection {
+  background: transparent;
+}
