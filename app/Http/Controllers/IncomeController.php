@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\DB;
 use App\Models\BudgetBalance;
 use App\Models\Expense;
 use App\Models\Income;
+use App\Models\PlannedBudget;
 use App\Models\WeeklyBudget;
 
 class IncomeController extends Controller
@@ -28,14 +29,16 @@ class IncomeController extends Controller
             // Just received: the tithe on it is paid too, and goes into the
             // Tithe balance (the Plan tab's Balances). Unticked again (e.g.
             // ticked by mistake): the tithe is unpaid and comes back out.
-            // Its weekly budgets are paid too, and each goes into its weekly
-            // budget's running tally (and back out again if unticked).
+            // Its weekly budgets and budget items are paid too, and each goes
+            // into its balance on the right (and back out again if unticked).
             if (! $wasReceived && $income->received) {
                 $this->changeTithe($income, paid: true);
                 $this->changeWeeklyBudgets($income, paid: true);
+                $this->changeBudgetItems($income, paid: true);
             } elseif ($wasReceived && ! $income->received) {
                 $this->changeTithe($income, paid: false);
                 $this->changeWeeklyBudgets($income, paid: false);
+                $this->changeBudgetItems($income, paid: false);
             }
         });
 
@@ -72,6 +75,41 @@ class IncomeController extends Controller
                 'is_weekly_budget_tally' => true,
                 'weekly_budget_id' => $weeklyBudgetId,
                 'description' => $latest?->description ?? WeeklyBudget::DEFAULT_NAME,
+                'amount' => round((float) ($latest?->amount ?? 0) + ($paid ? $amount : -$amount), 2),
+                'date' => now()->toDateString(),
+                'account_id' => activeAccountId(),
+            ]);
+        }
+    }
+
+    // Ticks the income's budget items (monthly, quarterly, yearly, one-time)
+    // paid (or unpaid) and adds them to (or takes them off) each item's
+    // balance: a new entry dated today, like changing a balance by hand.
+    private function changeBudgetItems(Income $income, bool $paid): void
+    {
+        $items = Expense::where('income_id', $income->id)
+            ->where('is_weekly_budget', false)
+            ->whereNotNull('planned_budget_id')
+            ->where('paid', ! $paid)
+            ->get();
+
+        if ($items->isEmpty()) {
+            return;
+        }
+
+        Expense::whereIn('id', $items->pluck('id'))->update(['paid' => $paid]);
+
+        foreach ($items->groupBy('planned_budget_id') as $plannedBudgetId => $ofOneItem) {
+            $amount = round($ofOneItem->sum(fn ($item) => (float) $item->amount), 2);
+            if (! $amount) {
+                continue;
+            }
+
+            $latest = BudgetBalance::latestOf(BudgetBalance::where('planned_budget_id', $plannedBudgetId)->get());
+
+            BudgetBalance::create([
+                'planned_budget_id' => $plannedBudgetId,
+                'description' => $latest?->description ?? PlannedBudget::whereKey($plannedBudgetId)->value('description'),
                 'amount' => round((float) ($latest?->amount ?? 0) + ($paid ? $amount : -$amount), 2),
                 'date' => now()->toDateString(),
                 'account_id' => activeAccountId(),
