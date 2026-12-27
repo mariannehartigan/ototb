@@ -99,6 +99,7 @@ class UndoController extends Controller
                     'removed' => 're-added',
                     'added' => 'add-undone',
                     'changed' => 'changed-back',
+                    'rerun' => 'rerun-undone',
                     default => 'undone',
                 },
                 'changes' => $entry['action'] === 'changed'

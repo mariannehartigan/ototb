@@ -23,6 +23,17 @@ class PlanController extends Controller
         \App\Support\UndoRecorder::describe("Rerun {$month->format('F')}'s plan");
         $makePlanService->redoMonth($month);
 
+        // In the Change Log (the plan's own changes aren't): e.g. "Rerun
+        // plan" for January 2027.
+        \App\Models\ChangeLog::create([
+            'account_id' => activeAccountId(),
+            'user_id' => $request->user()->id,
+            'section' => 'Plan',
+            'item' => $month->format('F Y'),
+            'action' => 'rerun',
+            'changes' => [],
+        ]);
+
         return back();
     }
 }

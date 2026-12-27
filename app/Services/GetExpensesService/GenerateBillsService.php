@@ -362,6 +362,9 @@ class GenerateBillsService
                             'planned_expense_id' => $plannedExpense->id,
                             'planned_expense_detail_id' => $detail->id,
                             'date' => $dueDate->toDateString(),
+                            // From the bill's Preauthorized? box (the
+                            // details' own field is no longer filled in).
+                            'manual_or_automatic' => $plannedExpense->preauthorized ? 'automatic' : 'manual',
                         ]
                     );
                 }

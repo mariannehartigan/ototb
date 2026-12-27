@@ -4,7 +4,7 @@
   <div class="balances-column">
     <div class="balances-container">
 
-      <!-- (Month surplus/shortage is last.) -->
+      <!-- (Month surplus/shortage, then the lines typed in here, last.) -->
       <BudgetBalanceUpdate
         v-for="budgetBalance in budgetBalances"
         :key="budgetBalance.id"

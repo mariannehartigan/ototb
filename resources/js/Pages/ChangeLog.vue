@@ -80,9 +80,11 @@ const rows = computed(() => logs.value.filter(log => !section.value || log.secti
 const actionLabel = {
   added: 'Added',
   removed: 'Removed',
+  rerun: 'Rerun plan',
   're-added': 'Re-added (undo selected)',
   'changed-back': 'Changed back (undo selected)',
   'add-undone': 'Removed (undo selected)',
+  'rerun-undone': 'Rerun undone (undo selected)',
   undone: 'Undone',
 }
 

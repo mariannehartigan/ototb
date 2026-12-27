@@ -437,14 +437,15 @@ $plannedFixedExpenses = PlannedExpense::with('plannedExpenseDetails')
         ->first())
       ->values())
       ->concat($fiveWeekSavings)
-      ->concat($this->planOnlyBalances())
       ->concat($this->weeklyBudgetTallies())
       ->push($this->monthSurplusBalance())
+      // Lines typed in on the Plan tab: last, under Month surplus/shortage.
+      ->concat($this->planOnlyBalances())
       ->values();
   }
 
   // "Month surplus/shortage" (the latest entry; the first time, one at
-  // nothing), last in the budget balances. Ticking an income received adds
+  // nothing), after the other budget balances (only lines typed in below). Ticking an income received adds
   // its Remaining; unticking takes it off.
   private function monthSurplusBalance() {
     return BudgetBalance::latestOf(BudgetBalance::monthSurplus(activeAccountId())->get())
