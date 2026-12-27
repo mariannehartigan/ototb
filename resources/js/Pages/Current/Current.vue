@@ -76,9 +76,9 @@
 
     <!-- Condensed: first "Bills still to come out", what's not paid yet
          under the incomes already received (not shown), in date order. Then
-         the headings, and each month's incomes not received yet with all
-         their expenses, in one list with no gaps, in date order (earliest
-         first). (Not dragged: drag in Expanded.) -->
+         the headings, and each month's incomes not received yet, each with
+         all its expenses under it as in Expanded, with no gaps. (These are
+         not dragged: drag in Expanded.) -->
     <template v-else>
     <div class="currentStillToComeTitle">Bills still to come out</div>
     <!-- (Dragged into an order of its own; see stillToCome.) -->
@@ -199,8 +199,9 @@ function saveStillToComeOrder(event) {
 }
 
 // Condensed, under the headings: each month with incomes not received yet,
-// those incomes and all their expenses. (Its total: all the month's
-// incomes', as in Expanded.)
+// each of those incomes with all its expenses under it, as in Expanded (in
+// date order of the incomes). (Its total: all the month's incomes', as in
+// Expanded.)
 const condensedMonths = computed(() => {
   const months = []
   for (const income of incomesWithExpenses.value) {
@@ -213,12 +214,11 @@ const condensedMonths = computed(() => {
     month.last = income
     if (income.received) continue
     month.first ??= income
-    month.rows.push({ kind: 'income', item: income, day: day(income.date), order: 0 })
+    month.rows.push({ kind: 'income', item: income })
     for (const expense of income.expenses) {
-      month.rows.push({ kind: 'expense', item: expense, day: day(expense.date), order: 1 })
+      month.rows.push({ kind: 'expense', item: expense })
     }
   }
-  for (const month of months) month.rows = byDate(month.rows)
   return months.filter(month => month.first)
 })
 
