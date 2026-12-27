@@ -524,7 +524,7 @@ private function pushBudgets(
 
     foreach ($budgetDatesBySchedule as ['schedule' => $schedule, 'dates' => $budgetDates]) {
 
-    foreach ($budgetDates as $budgetDate) {
+    foreach ($budgetDates as $budgetNumber => $budgetDate) {
 
         $weeklyBudgetAmount = 0;
         $sumOfTitheItems = 0;
@@ -561,10 +561,19 @@ private function pushBudgets(
             }
         }
 
-        // "Save for 5-Friday months": put a share of this week's items aside
-        // too (the 5-Friday line at the bottom of the weekly budget).
+        // "Save for 5-Friday months": the month's fifth budget (e.g. a 5th
+        // Friday) is paid from the 5-Friday savings, not an income: nothing
+        // here, and what the savings pay kept with it. The others put a
+        // share of this week's items aside too.
+        $fromFiveWeekSavings = null;
         if (($schedule['savesForFiveOn'])($budgetDate)) {
-            $weeklyBudgetAmount += round($weeklyBudgetAmount * WeeklyBudget::FIVE_WEEK_SAVINGS_FACTOR, 2);
+            if ($budgetNumber === 4) {
+                $fromFiveWeekSavings = round($weeklyBudgetAmount, 2);
+                $weeklyBudgetAmount = 0;
+                $sumOfTitheItems = 0;
+            } else {
+                $weeklyBudgetAmount += round($weeklyBudgetAmount * WeeklyBudget::FIVE_WEEK_SAVINGS_FACTOR, 2);
+            }
         }
 
         $expenses[] = [
@@ -574,6 +583,7 @@ private function pushBudgets(
             'sum_of_tithe_items' => $sumOfTitheItems,
             // What share of it is tithe items (kept if it's split or partly paid).
             'tithe_ratio' => $weeklyBudgetAmount > 0 ? $sumOfTitheItems / $weeklyBudgetAmount : 0,
+            'from_five_week_savings' => $fromFiveWeekSavings,
             'date' => $budgetDate->toDateString(),
             'month_year' => $monthStart->toDateString(),
             'day_due' => $budgetDate->day,

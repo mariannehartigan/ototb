@@ -26,6 +26,7 @@ class InsertExpensesIntoDatabaseService
                 'planned_budget_id' => $expense['planned_budget_id'] ?? null,
                 'planned_budget_detail_id' => $expense['planned_budget_detail_id'] ?? null,
                 'is_weekly_budget' => $expense['is_weekly_budget'] ?? false,
+                'from_five_week_savings' => $expense['from_five_week_savings'] ?? null,
                 'weekly_budget_id' => $expense['weekly_budget_id'] ?? null,
                 'income_id' => $expense['income_id'] ?? null,
                 'split_group' => $expense['split_group'] ?? null,

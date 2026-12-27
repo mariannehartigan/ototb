@@ -190,6 +190,7 @@ class MakePlanService
     private function takeOffPaidAmounts(array $expenses, $paidExpenses): array {
 
         $paidCents = [];
+        $paidFromSavings = [];
 
         foreach ($paidExpenses as $paid) {
             $key = $this->matchKey([
@@ -202,6 +203,18 @@ class MakePlanService
                 'date' => Carbon::parse($paid->date)->toDateString(),
             ]);
             $paidCents[$key] = ($paidCents[$key] ?? 0) + (int) round((float) $paid->amount * 100);
+
+            // A fifth weekly budget paid from the 5-Friday savings: it's
+            // there already (it has no amount to take off).
+            if ($paid->from_five_week_savings !== null) {
+                $paidFromSavings[$key] = true;
+            }
+        }
+
+        foreach ($expenses as $index => $expense) {
+            if (isset($expense['from_five_week_savings']) && !empty($paidFromSavings[$this->matchKey($expense)])) {
+                unset($expenses[$index]);
+            }
         }
 
         foreach ($expenses as $index => $expense) {

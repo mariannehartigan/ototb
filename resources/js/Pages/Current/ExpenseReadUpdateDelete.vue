@@ -13,7 +13,15 @@
     </div>
       <input v-model="formattedDate" />
     <input v-model="form.description" />
-    <input v-model="form.amount" />
+    <!-- A month's fifth weekly budget is paid from the 5-Friday savings. -->
+    <input
+      v-if="fromSavings"
+      :value="fiveWeekName"
+      readonly
+      tabindex="-1"
+      :title="`Paid from the ${fiveWeekName} savings (${Number(expense.from_five_week_savings).toFixed(2)})`"
+    />
+    <input v-else v-model="form.amount" />
     <input v-model="form.account_taken_from" />
     <input v-model="form.manual_or_automatic" />
     <input v-model="form.notes" />
@@ -37,6 +45,10 @@ import { isSelected, toggleRow } from './planSelection.js'
 const { expense } = defineProps({
   expense: Object
 })
+
+// A fifth weekly budget: e.g. "5-Friday" (its budget day).
+const fromSavings = computed(() => expense.from_five_week_savings != null)
+const fiveWeekName = computed(() => '5-' + new Date(expense.date + 'T00:00:00').toLocaleString('en-CA', { weekday: 'long' }))
 
 const formattedDate = computed({
   get() {

@@ -62,6 +62,23 @@ class IncomeController extends Controller
 
         Expense::whereIn('id', $budgets->pluck('id'))->update(['paid' => $paid]);
 
+        // A fifth weekly budget (e.g. a 5th Friday) is paid from its 5-Friday
+        // savings: out of that balance and into the weekly budget's tally.
+        foreach ($budgets->whereNotNull('from_five_week_savings') as $fifth) {
+            $amount = round((float) $fifth->from_five_week_savings, 2);
+            if (! $amount) {
+                continue;
+            }
+            $this->addToBalance(BudgetBalance::where('account_id', activeAccountId())
+                ->where('is_five_week_savings', true)
+                ->when($fifth->weekly_budget_id, fn ($query, $id) => $query->where('weekly_budget_id', $id), fn ($query) => $query->whereNull('weekly_budget_id')),
+                ['is_five_week_savings' => true, 'weekly_budget_id' => $fifth->weekly_budget_id],
+                $paid ? -$amount : $amount);
+            $this->addToBalance(BudgetBalance::weeklyBudgetTally(activeAccountId(), $fifth->weekly_budget_id),
+                ['is_weekly_budget_tally' => true, 'weekly_budget_id' => $fifth->weekly_budget_id],
+                $paid ? $amount : -$amount);
+        }
+
         foreach ($budgets->groupBy(fn ($budget) => $budget->weekly_budget_id ?? '') as $key => $ofOneWeeklyBudget) {
             $weeklyBudgetId = $key === '' ? null : (int) $key;
             $amount = round($ofOneWeeklyBudget->sum(fn ($budget) => (float) $budget->amount), 2);
@@ -80,6 +97,20 @@ class IncomeController extends Controller
                 'account_id' => activeAccountId(),
             ]);
         }
+    }
+
+    // A new entry (dated today) of a balance, $change more than its latest.
+    // $entries: the balance's entries; $kind: what kind of balance it is.
+    private function addToBalance($entries, array $kind, float $change): void
+    {
+        $latest = BudgetBalance::latestOf($entries->get());
+
+        BudgetBalance::create($kind + [
+            'description' => $latest?->description ?? (! empty($kind['is_five_week_savings']) ? WeeklyBudget::fiveWeekSavingsName(null) : WeeklyBudget::DEFAULT_NAME),
+            'amount' => round((float) ($latest?->amount ?? 0) + $change, 2),
+            'date' => now()->toDateString(),
+            'account_id' => activeAccountId(),
+        ]);
     }
 
     // Ticks the income's budget items (monthly, quarterly, yearly, one-time)
