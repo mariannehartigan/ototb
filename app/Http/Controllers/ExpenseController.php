@@ -7,13 +7,62 @@ use Illuminate\Support\Facades\DB;
 use App\Models\AccountBalance;
 use App\Models\DebitCreditAccount;
 use App\Models\Expense;
+use App\Services\AddedExpenseService;
 use App\Services\BudgetLinePaymentService;
+use Carbon\Carbon;
+use Illuminate\Validation\ValidationException;
 
 class ExpenseController extends Controller
 {
-    public function store(Request $request)
+    // The Plan tab's "Add an expense": one expense on the plan only (not
+    // on the Bills tab), from the income chosen: "best" (whatever works best,
+    // see AddedExpenseService), "still_to_come" (Bills still to come out: an
+    // income already received) or an income not received yet that comes in
+    // on or before the due date.
+    public function store(Request $request, AddedExpenseService $added)
     {
-        //
+        $validated = $request->validate([
+            'description' => ['required', 'string', 'max:255'],
+            'amount' => ['required', 'numeric', 'min:0', 'max:99999999'],
+            'date' => ['required', 'date_format:Y-m-d'],
+            'account_taken_from' => ['nullable', 'string', 'max:255'],
+            'manual_or_automatic' => ['nullable', 'in:manual,automatic'],
+            'notes' => ['nullable', 'string', 'max:1000'],
+            'income' => ['required', 'string'],
+        ]);
+
+        $date = $validated['date'];
+        $amount = round((float) $validated['amount'], 2);
+
+        $income = match ($validated['income']) {
+            'best' => $added->bestIncome($date, $amount),
+            'still_to_come' => $added->stillToComeIncome($date),
+            default => $added->openIncomes($date)->firstWhere('id', (int) $validated['income']),
+        };
+
+        if (! $income) {
+            throw ValidationException::withMessages([
+                'income' => $validated['income'] === 'still_to_come'
+                    ? 'No income has been received yet, so it can\'t go in Bills still to come out.'
+                    : 'That income can\'t pay it: pick one not received yet that comes in on or before the due date.',
+            ]);
+        }
+
+        Expense::create([
+            'description' => $validated['description'],
+            'amount' => $amount,
+            'date' => $date,
+            'month_year' => Carbon::parse($date)->startOfMonth()->toDateString(),
+            'account_taken_from' => $validated['account_taken_from'] ?? null,
+            'manual_or_automatic' => $validated['manual_or_automatic'] ?? null,
+            'notes' => $validated['notes'] ?? null,
+            'paid' => false,
+            'income_id' => $income->id,
+            'added_by_hand' => true,
+            'account_id' => activeAccountId(),
+        ]);
+
+        return back();
     }
 
     public function update(Request $request, expense $expense)

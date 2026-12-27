@@ -17,6 +17,7 @@ class MakePlanService
         private InitialExpenseAssignmentService $initialExpenseAssignmentService,
         private BalanceExpensesService $balanceExpensesService,
         private InsertExpensesIntoDatabaseService $insertExpensesIntoDatabaseService,
+        private AddedExpenseService $addedExpenseService,
     ) {}
 
     // Making or re-running the plan writes incomes and expenses by itself, so
@@ -57,6 +58,7 @@ class MakePlanService
         $expenses = $this->balanceExpensesService->balanceExpenses($date, $expenses);
         $expenses = $this->addTithesService->settleTithes($date, $expenses, final: true);
         $this->insertExpensesIntoDatabaseService->insertExpensesIntoDatabase($expenses);
+        $this->addedExpenseService->placeOrphans();
     }
 
 
@@ -76,8 +78,10 @@ class MakePlanService
                     ->where('received', false)
                     ->pluck('id');
 
+                // (Not one added on the Plan tab: it's kept.)
                 rowByRow(Expense::where('account_id', activeAccountId())
                     ->where('paid', false)
+                    ->where('added_by_hand', false)
                     ->where(fn ($query) => $query
                         ->whereDate('month_year', $monthStart->toDateString())
                         ->orWhereIn('income_id', $incomeIds)));
@@ -141,9 +145,11 @@ class MakePlanService
 
         DB::transaction(function () use ($monthStart) {
 
+            // (Not one added on the Plan tab: it's kept, on its income.)
             rowByRow(Expense::where('account_id', activeAccountId())
                 ->whereDate('month_year', $monthStart->toDateString())
-                ->where('paid', false));
+                ->where('paid', false)
+                ->where('added_by_hand', false));
 
             $this->insertIncomesService->insertIncomes($monthStart);
 
@@ -155,6 +161,16 @@ class MakePlanService
             $expenses = $this->getExpensesService->getExpenses($monthStart);
             $expenses = $this->addTithesService->addTithes($monthStart, $expenses);
             $expenses = $this->takeOffPaidAmounts($expenses, $paidExpenses);
+
+            // Added on the Plan tab and not paid: stays on its income, and
+            // counts toward its Remaining like a paid one (nothing is taken
+            // off a bill for it).
+            $paidExpenses = $paidExpenses->concat(Expense::where('account_id', activeAccountId())
+                ->whereDate('month_year', $monthStart->toDateString())
+                ->where('paid', false)
+                ->where('added_by_hand', true)
+                ->whereNotNull('income_id')
+                ->get());
 
             // Paid expenses stay on their incomes and count toward their Remaining,
             // but aren't moved, split or inserted again.
@@ -179,6 +195,8 @@ class MakePlanService
             $this->insertExpensesIntoDatabaseService->insertExpensesIntoDatabase(
                 array_values(array_filter($expenses, fn ($expense) => empty($expense['already_saved'])))
             );
+
+            $this->addedExpenseService->placeOrphans();
         });
     }
 

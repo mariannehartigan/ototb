@@ -65,3 +65,31 @@
 .tabs button.setupTab .tabLabel::after {
   opacity: 1;
 }
+
+/* The Plan tab, the one used most: it stands out from the others. Filled
+   green with bold white text, a little bigger, with space above and below.
+   Open: white with a thick green edge, so it still looks like the open tab. */
+.tabs button.primaryTab {
+  height: 6.2vh;
+  margin-top: 1.2vw;
+  margin-bottom: 1.2vw;
+  font-size: 1.15em;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #ffffff;
+  background-color: #558B2F;
+  border-radius: 0.4vw 0 0 0.4vw;
+  box-shadow: 0 0.2vh 0.6vh rgba(51, 105, 30, 0.35);
+}
+
+.tabs button.primaryTab:hover {
+  background-color: #4A7A28;
+}
+
+.tabs button.primaryTab.active {
+  color: #33691E;
+  background-color: #ffffff;
+  border-left: 0.5vw solid #558B2F;
+  padding-left: 0.7vw;
+  box-shadow: none;
+}

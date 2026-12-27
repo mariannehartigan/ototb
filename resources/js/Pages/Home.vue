@@ -25,7 +25,7 @@
         v-for="tab in visibleTabs"
         :key="tab.id"
         @click="activeTab = tab"
-        :class="{ active: activeTab.id === tab.id, setupStep: tab.id in setupDone, setupTab: tab.id in setupDone && !setupDone[tab.id] }"
+        :class="{ active: activeTab.id === tab.id, primaryTab: tab.id === 'current', setupStep: tab.id in setupDone, setupTab: tab.id in setupDone && !setupDone[tab.id] }"
       ><span class="tabLabel">{{ tab.label }}</span>
       </button>
     </div>

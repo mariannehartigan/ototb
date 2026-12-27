@@ -68,8 +68,9 @@ class InsertIncomesService
             if (isset($kept[$saved->id]) || $saved->received) {
                 continue;
             }
-            // Unpaid expenses on it are planned again with the rest.
-            rowByRow(Expense::where('income_id', $saved->id)->where('paid', false));
+            // Unpaid expenses on it are planned again with the rest (one
+            // added on the Plan tab is kept, and goes on another income).
+            rowByRow(Expense::where('income_id', $saved->id)->where('paid', false)->where('added_by_hand', false));
             rowByRow(Expense::where('income_id', $saved->id), ['income_id' => null]);
             $saved->delete();
         }

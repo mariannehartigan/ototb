@@ -5,10 +5,15 @@
          shown, only what under it isn't paid yet (an income not received
          shows everything, as a bill is sometimes paid early). Remembered
          for next time. -->
-    <div class="currentViewToggle" role="group" aria-label="View">
-      <button type="button" :class="{ active: !condensed }" :aria-pressed="!condensed" @click="condensed = false">Expanded</button>
-      <button type="button" :class="{ active: condensed }" :aria-pressed="condensed" @click="condensed = true">Condensed</button>
+    <!-- "Add an expense" (to the plan only) opens its form below. -->
+    <div class="currentToolbar">
+      <button v-if="!readonly" type="button" class="currentAddExpense" :class="{ open: adding }" @click="adding = !adding">Add an expense</button>
+      <div class="currentViewToggle" role="group" aria-label="View">
+        <button type="button" :class="{ active: !condensed }" :aria-pressed="!condensed" @click="condensed = false">Expanded</button>
+        <button type="button" :class="{ active: condensed }" :aria-pressed="condensed" @click="condensed = true">Condensed</button>
+      </div>
     </div>
+    <AddExpense v-if="adding && !readonly" @close="adding = false" />
 
     <!-- Expanded: each income with its expenses under it (they can be
          dragged to another income). -->
@@ -129,6 +134,10 @@ import { router, usePage } from '@inertiajs/vue3'
 import Draggable from 'vuedraggable'
 import CurrentIncomeReadUpdateDelete from './CurrentIncomeReadUpdateDelete.vue'
 import ExpenseReadUpdateDelete from './ExpenseReadUpdateDelete.vue'
+import AddExpense from './AddExpense.vue'
+
+// The "Add an expense" form is open.
+const adding = ref(false)
 
 // Expanded or Condensed (see the template), kept in this browser.
 const condensed = ref(localStorage.getItem('planCondensed') === '1')

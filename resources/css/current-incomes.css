@@ -175,10 +175,102 @@
 }
 
 /* Expanded / Condensed, at the top right above the column headings. */
-.currentViewToggle {
+/* "Add an expense", then Expanded / Condensed, at the top right. */
+.currentToolbar {
   display: flex;
   justify-content: flex-end;
+  align-items: center;
+  gap: 1vw;
   margin: -1vw 0 0.8vh;
+}
+
+.currentViewToggle {
+  display: flex;
+}
+
+.currentAddExpense {
+  padding: 0.4vh 0.9vw;
+  color: #558B2F;
+  background-color: #ffffff;
+  border: 0.1vw solid #558B2F;
+  border-radius: 0.3vw;
+  cursor: pointer;
+}
+
+.currentAddExpense:hover,
+.currentAddExpense.open {
+  color: #ffffff;
+  background-color: #558B2F;
+}
+
+/* The "Add an expense" form. */
+.addExpense {
+  margin: 0 0 2vh;
+  padding: 1.2vh 1vw;
+  border: 0.1vw solid #558B2F;
+  border-radius: 0.4vw;
+  background-color: #F7FAF4;
+}
+
+.addExpenseTitle {
+  margin-bottom: 0.8vh;
+  font-weight: 700;
+  color: #33691E;
+}
+
+.addExpenseFields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8vh 1vw;
+}
+
+.addExpenseFields label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3vh;
+  font-size: 0.85em;
+  color: #558B2F;
+}
+
+.addExpenseFields input,
+.addExpenseFields select {
+  font-size: 1.15em;
+}
+
+.addExpenseDescription input {
+  width: 14vw;
+}
+
+.addExpenseFields input[type="number"] {
+  width: 7vw;
+}
+
+.addExpenseError {
+  margin: 0.8vh 0 0;
+  color: #A0362B;
+}
+
+.addExpenseButtons {
+  display: flex;
+  gap: 0.6vw;
+  margin-top: 1vh;
+}
+
+.addExpenseButtons button {
+  padding: 0.4vh 1.2vw;
+  border: 0.1vw solid #558B2F;
+  border-radius: 0.3vw;
+  cursor: pointer;
+}
+
+.addExpenseSave {
+  color: #ffffff;
+  background-color: #558B2F;
+}
+
+.addExpenseCancel {
+  color: #558B2F;
+  background-color: #ffffff;
 }
 
 .currentViewToggle button {
