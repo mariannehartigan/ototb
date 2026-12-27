@@ -95,6 +95,16 @@
             >
         </div>
 
+        <!-- Tithe (set on the bill, not on a future change) -->
+        <div class="upcomingFixedExpenseTitheCol">
+            <label v-if="labelled" class="addIncomeLabel">Is tithe?</label>
+            <input
+                v-if="!isFutureChange"
+                v-model="billForm.tithe"
+                type="checkbox"
+            >
+        </div>
+
         <!-- Assigned to income. Adding a bill: tick the box to pick an income.
              (A future change just has the list; blank keeps what it was.) -->
         <div class="upcomingFixedExpenseAssignedToIncomeCol">
@@ -129,16 +139,6 @@
                 <input v-model="billForm.oneTime" type="checkbox">
                 One-time change
             </label>
-        </div>
-
-        <!-- Tithe (set on the bill, not on a future change) -->
-        <div class="upcomingFixedExpenseTitheCol">
-            <label v-if="labelled" class="addIncomeLabel">Is tithe?</label>
-            <input
-                v-if="!isFutureChange"
-                v-model="billForm.tithe"
-                type="checkbox"
-            >
         </div>
 
         <!-- Notes -->
@@ -203,7 +203,9 @@ const billForm = useForm({
   accountTakenFrom: isFutureChange ? '' : onlyDebitAccountName(),
   plannedIncomeId: null,
   endDate: '',
-  frequency: '',
+  // A new bill starts monthly. (A future change starts blank: blank keeps the
+  // frequency it has.)
+  frequency: isFutureChange ? '' : 'monthly',
   dueDateForBiweeklyQuarterlyYearlyOnetime: '',
   dayOfWeekForWeeklyBiweekly: '',
   dayDueForMonthly: '',

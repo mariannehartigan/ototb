@@ -108,6 +108,16 @@
                 >
             </div>
 
+            <!-- Tithe (set on the bill, so only on its first row) -->
+            <div class="upcomingFixedExpenseTitheCol">
+                <input
+                    v-if="!row.future"
+                    v-model="billForm.tithe"
+                    type="checkbox"
+                    @change="updateBill"
+                />
+            </div>
+
             <!-- Assigned to income -->
             <div class="upcomingFixedExpenseAssignedToIncomeCol" :class="{ sameAsPrevious: row.same.income }">
                 <select
@@ -135,16 +145,6 @@
                     :time-config="{ enableTimePicker: false }"
                     :formats="{ input: 'MMM d, yyyy' }"
                     @update:model-value="updateBill"
-                />
-            </div>
-
-            <!-- Tithe (set on the bill, so only on its first row) -->
-            <div class="upcomingFixedExpenseTitheCol">
-                <input
-                    v-if="!row.future"
-                    v-model="billForm.tithe"
-                    type="checkbox"
-                    @change="updateBill"
                 />
             </div>
 

@@ -487,6 +487,6 @@
 /* Added but not saved yet (see showNow.js): shown faded, and it can't be
    changed until the server has saved it. */
 .pendingRow {
-    opacity: 0.85;
+    opacity: 0.75;
     pointer-events: none;
 }
