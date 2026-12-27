@@ -4,10 +4,11 @@
         13vw    /* Description (and a future change's takes-effect date) */
         6vw     /* Amount */
         7.5vw   /* Frequency */
-        15vw    /* Deposited */
+        13vw    /* Deposited */
+        8vw     /* Deposited To */
         10vw    /* End Date */
         6vw     /* Tithe */
-        11vw    /* Notes */
+        9vw     /* Notes */
         4vw;    /* Add */
     column-gap: 0.6vw;
     align-items: start;
@@ -15,7 +16,7 @@
 
 /* "Tithe from all incomes" in Settings: the same columns without Tithe. */
 .incomeWithoutTithe .upcomingIncomeRow {
-    grid-template-columns: 13vw 6vw 7.5vw 15vw 10vw 11vw 4vw;
+    grid-template-columns: 13vw 6vw 7.5vw 13vw 8vw 10vw 9vw 4vw;
 }
 
 .incomeWithoutTithe .upcomingIncomeTitheCol {
@@ -51,6 +52,14 @@
 .upcomingIncomeEffectiveDateCol {
     width: 100%;
     white-space: nowrap;
+}
+
+.upcomingIncomeDepositAccountCol {
+    width: 100%;
+}
+
+.upcomingIncomeDepositAccountCol select {
+    width: 100%;
 }
 
 .upcomingIncomeEndDateCol {

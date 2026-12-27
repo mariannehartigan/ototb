@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Models\DebitCreditAccount;
 use App\Models\PlannedIncome;
 use App\Models\PlannedIncomeDetail;
 use App\Models\Income;
@@ -75,6 +76,8 @@ class PlannedIncomeController extends Controller
             // The form has no first-pay date, so a new income starts at the
             // beginning of this month unless dates are sent.
             $startDate = $request->startDate ?: now()->startOfMonth()->toDateString();
+            // Deposited To: the account picked (none: the first bank account).
+            $depositAccountId = $this->depositAccountId($request->depositAccountId);
             $effectiveDate = $request->effectiveDate ?: $startDate;
             if ($request->frequency === 'monthly') {
 
@@ -85,6 +88,7 @@ class PlannedIncomeController extends Controller
                         'start_date' => $startDate,
                         'end_date' => $request->endDate,
                         'notes' => $request->notes,
+                        'debit_credit_account_id' => $depositAccountId,
                         'account_id' => activeAccountId(),
                     ]);
 
@@ -107,6 +111,7 @@ class PlannedIncomeController extends Controller
                     'start_date' => $startDate,
                     'end_date' => $request->endDate,
                     'notes' => $request->notes,
+                    'debit_credit_account_id' => $depositAccountId,
                     'account_id' => activeAccountId(),
                 ]);
 
@@ -189,12 +194,21 @@ public function update(Request $request, PlannedIncome $plannedincome)
 {
     abort_unless((int) $plannedincome->account_id === activeAccountId(), 403);
 
+    $oldDepositAccountId = $plannedincome->debit_credit_account_id;
+
     $plannedincome->update([
         'description' => $request->description,
         'start_date' => $request->startDate,
         'end_date' => $request->endDate,
         'notes' => $request->notes,
+        'debit_credit_account_id' => $request->has('depositAccountId')
+            ? $this->depositAccountId($request->depositAccountId)
+            : $oldDepositAccountId,
     ]);
+
+    if ((int) $plannedincome->debit_credit_account_id !== (int) $oldDepositAccountId) {
+        $this->followDepositAccount($plannedincome, $oldDepositAccountId);
+    }
 
     // Details are normally saved one at a time (PlannedIncomeDetailController),
     // so the Income page doesn't send them here.
@@ -225,6 +239,44 @@ public function update(Request $request, PlannedIncome $plannedincome)
         );
 
     return back();
+}
+
+
+// Deposited To: one of the account's bank (debit) accounts (none picked, or
+// not one of them: the first one).
+private function depositAccountId($picked): ?int
+{
+    $debits = DebitCreditAccount::where('account_id', activeAccountId())
+        ->where('type', 'debit')
+        ->orderBy('id')
+        ->pluck('id');
+
+    return $debits->contains((int) $picked) ? (int) $picked : $debits->first();
+}
+
+// Deposited To changed: the plan's pays of it not received yet go to the new
+// account, and so do their Tithes not paid that were taken from the old one
+// (or from none). (Received pays and paid Tithes stay as they were.)
+private function followDepositAccount(PlannedIncome $plannedIncome, $oldAccountId): void
+{
+    $names = DebitCreditAccount::where('account_id', activeAccountId())->pluck('description', 'id');
+    $oldName = $oldAccountId ? $names->get($oldAccountId) : null;
+    $newName = $names->get($plannedIncome->debit_credit_account_id);
+
+    $incomes = Income::where('account_id', activeAccountId())
+        ->where('planned_income_id', $plannedIncome->id)
+        ->where('received', false);
+
+    rowByRow(Expense::where('account_id', activeAccountId())
+        ->whereIn('income_id', (clone $incomes)->pluck('id'))
+        ->where('automatically_generated_tithe', true)
+        ->where('paid', false)
+        ->where(fn ($query) => $query->whereNull('account_taken_from')
+            ->orWhere('account_taken_from', '')
+            ->when($oldName, fn ($query) => $query->orWhere('account_taken_from', $oldName))),
+        ['account_taken_from' => $newName]);
+
+    rowByRow($incomes, ['debit_credit_account_id' => $plannedIncome->debit_credit_account_id]);
 }
 
 

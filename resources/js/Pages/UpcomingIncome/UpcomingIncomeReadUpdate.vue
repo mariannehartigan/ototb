@@ -104,6 +104,15 @@
                 </template>
             </div>
 
+            <!-- Deposited To (the income's, not a future change's). -->
+            <div class="upcomingIncomeDepositAccountCol">
+                <DepositAccountDropdown
+                    v-if="!row.future"
+                    v-model="plannedIncomeForm.depositAccountId"
+                    @update:model-value="updateIncome"
+                />
+            </div>
+
             <!-- End date -->
             <div class="upcomingIncomeEndDateCol">
                 <VueDatePicker
@@ -182,6 +191,7 @@ function deleteIncome() {
 }
 import AddIncome from './AddIncome.vue'
 import FrequencyDropdown from '../Components/FrequencyDropdown.vue'
+import DepositAccountDropdown from '../Components/DepositAccountDropdown.vue'
 import MonthDayDropdown from '../Components/MonthDayDropdown.vue'
 import QuarterlyDatesDropdown from '../Components/QuarterlyDatesDropdown.vue'
 import DayOfWeekDropdown from '../Components/DayOfWeekDropdown.vue'
@@ -286,6 +296,7 @@ const plannedIncomeForm = useForm({
   startDate: props.plannedIncome.start_date,
   endDate: props.plannedIncome.end_date,
   notes: props.plannedIncome.notes,
+  depositAccountId: props.plannedIncome.debit_credit_account_id,
 })
 
 const updateIncome = () => {

@@ -140,6 +140,13 @@
         </div>
 
 
+        <!-- Deposited To: the bank account it goes into (the first one to
+             start with). A future change doesn't change it. -->
+        <div class="upcomingIncomeDepositAccountCol">
+            <label v-if="labelled" class="addIncomeLabel">Deposited to</label>
+            <DepositAccountDropdown v-if="!isFutureChange" v-model="plannedIncomeForm.depositAccountId" />
+        </div>
+
         <!-- End date -->
         <div class="upcomingIncomeEndDateCol">
             <label v-if="labelled" class="addIncomeLabel">End date <span class="addIncomeOptional">(if known)</span></label>
@@ -206,6 +213,7 @@ import DayOfMonthDropdown from '../Components/DayOfMonthDropdown.vue'
 import MonthDayDropdown from '../Components/MonthDayDropdown.vue'
 import QuarterlyDatesDropdown from '../Components/QuarterlyDatesDropdown.vue'
 import FrequencyDropdown from '../Components/FrequencyDropdown.vue'
+import DepositAccountDropdown from '../Components/DepositAccountDropdown.vue'
 
 const props = defineProps({
   type: String,
@@ -270,6 +278,8 @@ const plannedIncomeForm = useForm({
   // A new income follows the Tithe setting on the Settings tab.
   tithe: isFutureChange ? Boolean(detailInEffectOn(today)?.tithe) : Boolean(usePage().props.settings?.[0]?.tithe ?? true),
   notes: '',
+  // Deposited To: the first bank account to start with.
+  depositAccountId: (usePage().props.debitCreditAccounts ?? []).find(account => account.type === 'debit')?.id ?? null,
   // A monthly income has one pay a month here (a second pay in the month is
   // added as its own income).
   monthlyPays: [
@@ -357,6 +367,7 @@ function submitIncome() {
         start_date: monthStart(),
         end_date: data.endDate || null,
         notes: data.notes,
+        debit_credit_account_id: data.depositAccountId,
         planned_income_details: [pendingDetail(data, id, monthStart())],
       }
   const options = showNow(['plannedIncomes'], pageProps => {

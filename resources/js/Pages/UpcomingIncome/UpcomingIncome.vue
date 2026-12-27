@@ -10,6 +10,7 @@
         <div class="upcomingIncomeAmountCol">Amount</div>
         <div class="upcomingIncomeFrequencyCol">Frequency</div>
         <div class="upcomingIncomeDepositedCol">Deposited</div>
+        <div class="upcomingIncomeDepositAccountCol">Deposited To</div>
         <div class="upcomingIncomeEndDateCol">End Date (if known)</div>
         <div class="upcomingIncomeTitheCol">Tithe from this Income</div>
         <div class="upcomingIncomeNotesCol">Notes</div>
