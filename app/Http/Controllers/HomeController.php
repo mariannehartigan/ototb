@@ -81,11 +81,13 @@ class HomeController extends Controller
       $query->orderBy('position');
     }])->get(); */
 
-    // Each income's expenses: in the order they were dragged into (made by
-    // the plan: none yet), then its Tithe first, then by date.
+    // Each income's expenses: its weekly budgets all together at the bottom;
+    // otherwise in the order they were dragged into (made by the plan: none
+    // yet), then its Tithe first, then by date.
     $incomesWithExpenses = Income::with([
       'expenses' => function ($query) {
-          $query->orderBy('position')
+          $query->orderBy('is_weekly_budget')
+            ->orderBy('position')
             ->orderByDesc('automatically_generated_tithe')
             ->orderBy('date')
             ->orderBy('id');
@@ -294,6 +296,7 @@ $plannedFixedExpenses = PlannedExpense::with('plannedExpenseDetails')
 
     return collect($tithe ? [$tithe] : [])->concat(BudgetBalance::where('account_id', activeAccountId())
       ->where('is_five_week_savings', false)
+      ->where('is_weekly_budget_tally', false)
       ->where('is_tithe', false)
       ->where('is_plan_only', false)
       ->orderBy('planned_budget_id')
@@ -305,6 +308,44 @@ $plannedFixedExpenses = PlannedExpense::with('plannedExpenseDetails')
       ->values())
       ->concat($fiveWeekSavings)
       ->concat($this->planOnlyBalances())
+      ->concat($this->weeklyBudgetTallies())
+      ->values();
+  }
+
+  // The running tally of each weekly budget with weekly items (the latest
+  // entry; the first time, one at nothing), at the bottom of the budget
+  // balances. Ticking an income received adds the weekly budgets it pays.
+  // Named for the weekly budget, e.g. "Weekly Budget".
+  private function weeklyBudgetTallies() {
+    $setting = Setting::where('account_id', activeAccountId())->first();
+
+    $weeklyBudgets = collect([['id' => null, 'name' => $setting?->weekly_budget_name ?: WeeklyBudget::DEFAULT_NAME]])
+      ->concat(WeeklyBudget::where('account_id', activeAccountId())->orderBy('id')->get()
+        ->map(fn ($weeklyBudget) => ['id' => $weeklyBudget->id, 'name' => $weeklyBudget->displayName()]));
+
+    // The weekly budgets that have items (null: the first one).
+    $withItems = PlannedBudget::where('account_id', activeAccountId())
+      ->whereHas('plannedBudgetDetails', fn ($query) => $query->where('frequency', 'weekly'))
+      ->pluck('weekly_budget_id')
+      ->map(fn ($id) => $id === null ? null : (int) $id)
+      ->unique();
+
+    return $weeklyBudgets
+      ->filter(fn ($weeklyBudget) => $withItems->contains(fn ($id) => $id === $weeklyBudget['id']))
+      ->map(function ($weeklyBudget) {
+        $latest = BudgetBalance::latestOf(BudgetBalance::weeklyBudgetTally(activeAccountId(), $weeklyBudget['id'])->get())
+          ?? BudgetBalance::create([
+            'is_weekly_budget_tally' => true,
+            'weekly_budget_id' => $weeklyBudget['id'],
+            'description' => $weeklyBudget['name'],
+            'account_id' => activeAccountId(),
+          ])->fresh();
+
+        // Its name now (it can be renamed).
+        $latest->description = $weeklyBudget['name'];
+
+        return $latest;
+      })
       ->values();
   }
 

@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\DB;
 use App\Models\BudgetBalance;
 use App\Models\Expense;
 use App\Models\Income;
+use App\Models\WeeklyBudget;
 
 class IncomeController extends Controller
 {
@@ -27,14 +28,55 @@ class IncomeController extends Controller
             // Just received: the tithe on it is paid too, and goes into the
             // Tithe balance (the Plan tab's Balances). Unticked again (e.g.
             // ticked by mistake): the tithe is unpaid and comes back out.
+            // Its weekly budgets are paid too, and each goes into its weekly
+            // budget's running tally (and back out again if unticked).
             if (! $wasReceived && $income->received) {
                 $this->changeTithe($income, paid: true);
+                $this->changeWeeklyBudgets($income, paid: true);
             } elseif ($wasReceived && ! $income->received) {
                 $this->changeTithe($income, paid: false);
+                $this->changeWeeklyBudgets($income, paid: false);
             }
         });
 
         return back();
+    }
+
+    // Ticks the income's weekly budgets paid (or unpaid) and adds them to
+    // (or takes them off) each weekly budget's running tally: a new entry
+    // dated today, like changing a balance by hand. (A weekly budget split
+    // between incomes: just this income's share.)
+    private function changeWeeklyBudgets(Income $income, bool $paid): void
+    {
+        $budgets = Expense::where('income_id', $income->id)
+            ->where('is_weekly_budget', true)
+            ->where('paid', ! $paid)
+            ->get();
+
+        if ($budgets->isEmpty()) {
+            return;
+        }
+
+        Expense::whereIn('id', $budgets->pluck('id'))->update(['paid' => $paid]);
+
+        foreach ($budgets->groupBy(fn ($budget) => $budget->weekly_budget_id ?? '') as $key => $ofOneWeeklyBudget) {
+            $weeklyBudgetId = $key === '' ? null : (int) $key;
+            $amount = round($ofOneWeeklyBudget->sum(fn ($budget) => (float) $budget->amount), 2);
+            if (! $amount) {
+                continue;
+            }
+
+            $latest = BudgetBalance::latestOf(BudgetBalance::weeklyBudgetTally(activeAccountId(), $weeklyBudgetId)->get());
+
+            BudgetBalance::create([
+                'is_weekly_budget_tally' => true,
+                'weekly_budget_id' => $weeklyBudgetId,
+                'description' => $latest?->description ?? WeeklyBudget::DEFAULT_NAME,
+                'amount' => round((float) ($latest?->amount ?? 0) + ($paid ? $amount : -$amount), 2),
+                'date' => now()->toDateString(),
+                'account_id' => activeAccountId(),
+            ]);
+        }
     }
 
     // Ticks the income's tithe paid (or unpaid) and adds it to (or takes it

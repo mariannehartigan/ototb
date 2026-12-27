@@ -119,9 +119,9 @@ class SettingController extends Controller
                 $plannedBudget->delete();
             }
 
-            // Its 5-Friday savings balance goes too.
+            // Its 5-Friday savings balance and running tally go too.
             BudgetBalance::where('account_id', activeAccountId())
-                ->where('is_five_week_savings', true)
+                ->where(fn ($query) => $query->where('is_five_week_savings', true)->orWhere('is_weekly_budget_tally', true))
                 ->whereNull('weekly_budget_id')
                 ->delete();
 

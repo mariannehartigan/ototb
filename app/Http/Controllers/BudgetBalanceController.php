@@ -38,7 +38,8 @@ class BudgetBalanceController extends Controller
 
         $validated = $request->validate([
             'amount' => ['required', 'numeric'],
-            'description' => [$budgetbalance->is_plan_only ? 'sometimes' : 'prohibited', 'required', 'string', 'max:255'],
+            // Only a line typed in here has a name to change.
+            'description' => $budgetbalance->is_plan_only ? ['sometimes', 'required', 'string', 'max:255'] : ['prohibited'],
         ]);
 
         $description = $budgetbalance->description;
@@ -54,6 +55,7 @@ class BudgetBalanceController extends Controller
         BudgetBalance::create([
             'planned_budget_id' => $budgetbalance->planned_budget_id,
             'is_five_week_savings' => $budgetbalance->is_five_week_savings,
+            'is_weekly_budget_tally' => $budgetbalance->is_weekly_budget_tally,
             'weekly_budget_id' => $budgetbalance->weekly_budget_id,
             'is_tithe' => $budgetbalance->is_tithe,
             'is_plan_only' => $budgetbalance->is_plan_only,
