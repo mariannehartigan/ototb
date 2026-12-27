@@ -490,3 +490,9 @@
     opacity: 0.75;
     pointer-events: none;
 }
+
+/* A box or tick box changed but not saved yet (see showNow.js): faded like
+   an added line, but it can still be typed in. */
+[data-saving] {
+    opacity: 0.75;
+}

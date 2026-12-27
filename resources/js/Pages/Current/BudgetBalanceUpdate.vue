@@ -1,17 +1,20 @@
 <template>
-  <!-- A balance in the Plan tab's Balances: its name, then its amount (saved
-       on leaving the box). A line typed straight in here (not on the Budget
-       tab) can be renamed too; clearing its name deletes it. -->
-  <!-- A budget item's balance or a line typed in here has a square at its
-       right that selects it (a box goes around it); then the Delete key
-       deletes it. Tithe and 5-Friday don't (they come from the settings and
-       the weekly budgets). -->
   <form
     class="budgetBalanceRow"
     :class="{ planSelectable: deletable, planSelected: selected }"
     @change="update"
     @submit.prevent="update"
   >
+    <!-- A balance in the Plan tab's Balances: its name, then its amount (saved
+         on leaving the box). A line typed straight in here (not on the Budget
+         tab) can be renamed too; clearing its name deletes it. -->
+    <!-- A budget item's balance or a line typed in here has a square at its
+         right that selects it (a box goes around it); then a Remove button
+         takes the square's place, and the Delete key deletes it too. Tithe and 5-Friday don't (they come from the settings and
+         the weekly budgets). -->
+    <!-- (These notes are inside the form: the Plan tab's balances can be
+         dragged, and the drag needs the form to be the only thing at the
+         top.) -->
     <input
       v-if="budgetBalance.is_plan_only"
       v-model="form.description"
@@ -23,9 +26,16 @@
     <input v-model="form.amount" type="text" inputmode="decimal" />
     <div v-if="form.errors.amount" class="error">{{ form.errors.amount }}</div>
     <div v-if="form.errors.description" class="error">{{ form.errors.description }}</div>
-    <!-- (Last, so the columns count as before; it sits at the right.) -->
+    <!-- (Last, so the columns count as before; it sits at the right.)
+         Selected: a Remove button in its place (as well as the Delete key). -->
     <button
-      v-if="deletable"
+      v-if="deletable && selected"
+      type="button"
+      class="balanceRemove"
+      @click="deleteBalance"
+    >Remove</button>
+    <button
+      v-else-if="deletable"
       type="button"
       class="planHandle"
       :aria-pressed="selected"

@@ -423,7 +423,7 @@ $plannedFixedExpenses = PlannedExpense::with('plannedExpenseDetails')
     $fiveWeekSavings = $this->fiveWeekSavingsBalances();
     $tithe = $this->titheBalance();
 
-    return collect($tithe ? [$tithe] : [])->concat(BudgetBalance::where('account_id', activeAccountId())
+    $balances = collect($tithe ? [$tithe] : [])->concat(BudgetBalance::where('account_id', activeAccountId())
       ->where('is_five_week_savings', false)
       ->where('is_weekly_budget_tally', false)
       ->where('is_tithe', false)
@@ -441,6 +441,33 @@ $plannedFixedExpenses = PlannedExpense::with('plannedExpenseDetails')
       ->push($this->monthSurplusBalance())
       // Lines typed in on the Plan tab: last, under Month surplus/shortage.
       ->concat($this->planOnlyBalances())
+      ->values();
+
+    return $this->inDraggedOrder($balances);
+  }
+
+  // In the order the balances were dragged into on the Plan tab (each with
+  // its order_key). Ones not placed yet (e.g. a budget item added since) stay
+  // where the usual order puts them, after the one before them.
+  private function inDraggedOrder($balances) {
+    $balances->each(fn ($balance) => $balance->order_key = BudgetBalance::orderKey($balance));
+
+    $order = Setting::where('account_id', activeAccountId())->value('balance_order');
+    $order = is_string($order) ? json_decode($order, true) : $order;
+    if (! $order) {
+      return $balances;
+    }
+    $placeOf = array_flip($order);
+
+    // Each one's place: its dragged place, or just after the one before it.
+    $place = -1;
+    return $balances
+      ->map(function ($balance, $index) use ($placeOf, &$place) {
+        $place = isset($placeOf[$balance->order_key]) ? $placeOf[$balance->order_key] : $place + 0.001;
+        return [$place, $index, $balance];
+      })
+      ->sort(fn ($a, $b) => [$a[0], $a[1]] <=> [$b[0], $b[1]])
+      ->map(fn ($item) => $item[2])
       ->values();
   }
 

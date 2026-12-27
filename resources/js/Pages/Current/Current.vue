@@ -10,6 +10,9 @@
       <button type="button" :class="{ active: condensed }" :aria-pressed="condensed" @click="condensed = true">Condensed</button>
     </div>
 
+    <!-- Expanded: each income with its expenses under it (they can be
+         dragged to another income). -->
+    <template v-if="!condensed">
     <!-- One heading row for incomes and the expenses under them (they share
          the columns; an expense has no Remaining, and its notes open on a
          line below it; an income has no account or preauthorized or
@@ -24,9 +27,6 @@
       <div>Remaining</div>
     </div>
 
-    <!-- Expanded: each income with its expenses under it (they can be
-         dragged to another income). -->
-    <template v-if="!condensed">
     <div v-for="income in incomesWithExpenses" :key="income.id">
       <!-- Each month starts with its name and e.g. "Rerun December's plan"
            (this month and later ones; not for a read-only account). -->
@@ -52,7 +52,7 @@
         @end = "onDragEnd"
       >
         <template #item="{ element }">
-          <ExpenseReadUpdateDelete :expense="element" />
+          <ExpenseReadUpdateDelete :expense="element" :income-received="!!income.received" />
         </template>
       </Draggable>
       <!-- After a month's last income: its incomes' Remainings added up. -->
@@ -69,15 +69,30 @@
     </div>
     </template>
 
-    <!-- Condensed: each month in one list with no gaps, in date order
-         (earliest first): the incomes not received yet with all their
-         expenses, and of the incomes received, only the expenses not paid
-         yet. (Not dragged: drag in Expanded.) -->
+    <!-- Condensed: first "Bills still to come out", what's not paid yet
+         under the incomes already received (not shown), in date order. Then
+         the headings, and each month's incomes not received yet with all
+         their expenses, in one list with no gaps, in date order (earliest
+         first). (Not dragged: drag in Expanded.) -->
     <template v-else>
+    <div class="currentStillToComeTitle">Bills still to come out</div>
+    <div v-for="expense in stillToCome" :key="expense.id" class="currentExpenseRow">
+      <ExpenseReadUpdateDelete :expense="expense" income-received />
+    </div>
+    <p v-if="!stillToCome.length" class="currentStillToComeEmpty">Nothing still to come out.</p>
+
+    <div class="currentHeading currentGrid">
+      <div>Rec'd/Paid</div>
+      <div>Date</div>
+      <div>Description</div>
+      <div>Amount</div>
+      <div>From Account</div>
+      <div title="Preauthorized or Manual">Preauth/Manual</div>
+      <div>Remaining</div>
+    </div>
+
     <div v-for="month in condensedMonths" :key="month.key" class="currentCondensedMonth">
-      <!-- Its name, Rerun button and total: not once all the month's
-           incomes are received (just any unpaid lines left). -->
-      <div v-if="!month.allReceived" class="currentMonth">
+      <div class="currentMonth">
         <span class="currentMonthName">{{ monthName(month.first.date) }}</span>
         <button
           v-if="!readonly && monthKey(month.first.date) >= thisMonth"
@@ -94,7 +109,7 @@
           <ExpenseReadUpdateDelete :expense="row.item" />
         </div>
       </template>
-      <div v-if="!month.allReceived" class="currentGrid currentMonthTotal">
+      <div class="currentGrid currentMonthTotal">
         <div></div>
         <div></div>
         <div class="currentMonthTotalLabel">{{ monthOnly(month.last.date) }} total remaining</div>
@@ -119,33 +134,43 @@ import ExpenseReadUpdateDelete from './ExpenseReadUpdateDelete.vue'
 const condensed = ref(localStorage.getItem('planCondensed') === '1')
 watch(condensed, value => localStorage.setItem('planCondensed', value ? '1' : '0'))
 
-// Condensed: each month's rows in date order (an income before its
-// expenses on the same day; otherwise in the Expanded order).
+// Rows in date order (an income before its expenses on the same day;
+// otherwise in the Expanded order).
+const day = date => String(date).slice(0, 10)
+const byDate = rows => rows
+  .map((row, index) => ({ ...row, index }))
+  .sort((a, b) => a.day.localeCompare(b.day) || a.order - b.order || a.index - b.index)
+
+// Condensed, "Bills still to come out": what's not paid yet under the
+// incomes already received.
+const stillToCome = computed(() => byDate(incomesWithExpenses.value
+  .filter(income => income.received)
+  .flatMap(income => income.expenses.filter(expense => !expense.paid))
+  .map(expense => ({ item: expense, day: day(expense.date), order: 1 })))
+  .map(row => row.item))
+
+// Condensed, under the headings: each month with incomes not received yet,
+// those incomes and all their expenses. (Its total: all the month's
+// incomes', as in Expanded.)
 const condensedMonths = computed(() => {
   const months = []
   for (const income of incomesWithExpenses.value) {
     const key = monthKey(income.date)
     let month = months.at(-1)
     if (month?.key !== key) {
-      month = { key, first: income, last: income, rows: [], allReceived: true }
+      month = { key, first: null, last: income, rows: [] }
       months.push(month)
     }
     month.last = income
-    if (!income.received) month.allReceived = false
-    const day = String(income.date).slice(0, 10)
-    if (!income.received) month.rows.push({ kind: 'income', item: income, day, order: 0 })
+    if (income.received) continue
+    month.first ??= income
+    month.rows.push({ kind: 'income', item: income, day: day(income.date), order: 0 })
     for (const expense of income.expenses) {
-      if (income.received && expense.paid) continue
-      month.rows.push({ kind: 'expense', item: expense, day: String(expense.date).slice(0, 10), order: 1 })
+      month.rows.push({ kind: 'expense', item: expense, day: day(expense.date), order: 1 })
     }
   }
-  for (const month of months) {
-    month.rows = month.rows
-      .map((row, index) => ({ ...row, index }))
-      .sort((a, b) => a.day.localeCompare(b.day) || a.order - b.order || a.index - b.index)
-  }
-  // (A month all received with nothing left unpaid: nothing to show.)
-  return months.filter(month => !month.allReceived || month.rows.length)
+  for (const month of months) month.rows = byDate(month.rows)
+  return months.filter(month => month.first)
 })
 
 // Read-only accounts can't reorder expenses.

@@ -1,11 +1,13 @@
 <template>
-  <!-- A Tithe less than 10% of its income says why when hovered. -->
   <form
     ref="row"
-    :class="{ planBudget: isBudget, planBill: isBill }"
+    :class="{ planBudget: isBudget, planBill: isBill, planManualDue: manualStillToCome }"
     :title="expense.tithe_note || null"
     @change="update"
   >
+    <!-- A Tithe less than 10% of its income says why when hovered. (Notes
+         go inside the form: rows are dragged, and the drag needs the form
+         to be the only thing at the top.) -->
     <div class="currentExpensePaidCol">
       <input v-model="form.paid" type="checkbox" />
     </div>
@@ -21,8 +23,9 @@
     />
     <input v-else v-model="form.amount" />
     <FromAccountDropdown v-model="accountTakenFrom" class="currentExpenseAccount" placeholder="--account taken from--" />
-    <!-- Saved as "automatic" or "manual"; shown as Preauthorized or Manual. -->
-    <select v-model="preauthorizedOrManual" class="currentExpensePreauthorized">
+    <!-- Saved as "automatic" or "manual"; shown as Preauthorized or Manual.
+         Not for a budget (it's neither). -->
+    <select v-if="!isBudget" v-model="preauthorizedOrManual" class="currentExpensePreauthorized">
       <option value="">--select--</option>
       <option value="automatic">Preauthorized</option>
       <option value="manual">Manual</option>
@@ -54,8 +57,10 @@ import { router, useForm, usePage } from '@inertiajs/vue3'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import FromAccountDropdown from '../Components/FromAccountDropdown.vue'
 
-const { expense } = defineProps({
-  expense: Object
+const { expense, incomeReceived } = defineProps({
+  expense: Object,
+  // Its income is received (for a manual bill still to pay: red).
+  incomeReceived: Boolean,
 })
 
 // Its account, preauthorized or manual, and notes: shown when opened.
@@ -86,6 +91,11 @@ const preauthorizedOrManual = computed({
 const isBudget = computed(() => !!(expense.is_weekly_budget || expense.planned_budget_id))
 // A bill (slightly bold text).
 const isBill = computed(() => !!expense.planned_expense_id)
+
+// A manual bill not paid yet, its income already received: it still has to
+// be paid by hand (brick red text).
+const manualStillToCome = computed(() => incomeReceived && !isBudget.value
+  && form.manual_or_automatic === 'manual' && !form.paid)
 
 // A fifth weekly budget: e.g. "5-Friday" (its budget day).
 const fromSavings = computed(() => expense.from_five_week_savings != null)

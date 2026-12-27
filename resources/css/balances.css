@@ -103,3 +103,24 @@
   background-color: #558B2F;
   border-color: #558B2F;
 }
+
+/* A selected balance: Remove where its square was (a third column, so the
+   name and amount stay in view). */
+.budgetBalanceRow.planSelected {
+  grid-template-columns: 1fr 8vw auto;
+}
+
+.balanceRemove {
+  grid-row: 1;
+  grid-column: 3;
+  padding: 0 0.6vw;
+  color: #b23b3b;
+  background-color: #ffffff;
+  border: 0.1vw solid #b23b3b;
+  border-radius: 0.3vw;
+  cursor: pointer;
+}
+
+.balanceRemove:hover {
+  background-color: #fbeaea;
+}

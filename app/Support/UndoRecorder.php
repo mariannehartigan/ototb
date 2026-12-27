@@ -228,6 +228,66 @@ class UndoRecorder
         self::$writes++;
     }
 
+    // Column names worded for people, when the change log doesn't say.
+    private const FIELDS = [
+        'manual_or_automatic' => 'preauthorized or manual',
+        'account_taken_from' => 'from account',
+        'income_id' => 'which income',
+        'position' => 'order',
+        'budget_position' => 'order',
+        'day_of_week' => 'day of the week',
+        'budget_day_of_week' => 'budget day',
+        'save_for_five_budget_months' => 'save for 5-week months',
+    ];
+
+    // Not worth naming (they change with everything).
+    private const UNNAMED_FIELDS = ['updated_at', 'created_at', 'remaining', 'month_year', 'split_group'];
+
+    // When the change log has nothing (e.g. the settings, or a plan line's
+    // preauthorized or manual): the first thing the save changed, e.g.
+    // "Changed Rent: preauthorized or manual", "Added Gifts".
+    private static function describeRows(): string
+    {
+        $row = self::$rows[0] ?? null;
+        if (! $row) {
+            return 'Change';
+        }
+
+        if (in_array($row['table'], ['settings', 'setting_changes'], true)) {
+            return 'Changed the settings';
+        }
+
+        $name = $row['after']['description'] ?? $row['before']['description']
+            ?? $row['after']['name'] ?? $row['before']['name'] ?? null;
+        if ($name === null && $row['op'] === 'updated') {
+            try {
+                $current = (array) DB::table($row['table'])->where('id', $row['row_id'])->first();
+                $name = $current['description'] ?? $current['name'] ?? null;
+            } catch (\Throwable) {
+                $name = null;
+            }
+        }
+        $name = $name !== null && $name !== '' ? (string) $name : 'a line';
+
+        $label = match ($row['op']) {
+            'created' => "Added {$name}",
+            'deleted' => "Removed {$name}",
+            default => "Changed {$name}",
+        };
+
+        if ($row['op'] === 'updated') {
+            $fields = array_values(array_unique(array_map(
+                fn ($column) => self::FIELDS[$column] ?? str_replace('_', ' ', $column),
+                array_diff(array_keys($row['after'] ?? []), self::UNNAMED_FIELDS),
+            )));
+            if ($fields) {
+                $label .= ': ' . implode(', ', $fields);
+            }
+        }
+
+        return mb_strimwidth($label, 0, 200, '…');
+    }
+
     // Values as the database keeps them (true: 1; a date: its text).
     private static function raw(array $values): array
     {
@@ -248,7 +308,7 @@ class UndoRecorder
 
         $entries = array_values(self::$logEntries);
         if (! $entries) {
-            return 'Last change';
+            return self::describeRows();
         }
 
         $first = $entries[0];

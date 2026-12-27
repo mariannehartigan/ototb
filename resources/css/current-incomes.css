@@ -254,3 +254,23 @@
   font-size: 1.2em;
   cursor: pointer;
 }
+
+/* Condensed: "Bills still to come out", where the headings are in Expanded
+   (they come under its list). */
+.currentStillToComeTitle {
+  padding-bottom: 0.5vw;
+  font-weight: bold;
+  color: #558B2F;
+}
+
+.currentStillToComeEmpty {
+  margin: 0 0 1vh;
+  color: #8BAA6E;
+  font-style: italic;
+}
+
+/* The headings under it: a little space above. */
+.currentStillToComeEmpty + .currentHeading,
+.currentExpenseRow + .currentHeading {
+  margin-top: 2vh;
+}

@@ -107,3 +107,9 @@
 .currentExpenseRow form.planBill select {
     -webkit-text-stroke: 0.15px currentColor;
 }
+
+/* A manual bill still to pay, its income already received: brick red. */
+.currentExpenseRow form.planManualDue input:not([type=checkbox]),
+.currentExpenseRow form.planManualDue select {
+    color: #A0362B;
+}

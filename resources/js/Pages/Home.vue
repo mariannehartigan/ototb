@@ -138,8 +138,8 @@ const tabs = [
 ]
 
 // Tabs kept on the page once opened (see Home's template): Income, Accounts,
-// Bills, Budget and Debts. openedTabs is filled in below.
-const keptTabs = ['upcomingIncome', 'assets', 'debts', 'upcomingFixedExpenses', 'upcomingBudget']
+// Bills, Budget, Debts and Plan. openedTabs is filled in below.
+const keptTabs = ['upcomingIncome', 'assets', 'debts', 'upcomingFixedExpenses', 'upcomingBudget', 'current']
 const openedTabs = reactive(new Set())
 
 const visibleTabs = computed(() => tabs)

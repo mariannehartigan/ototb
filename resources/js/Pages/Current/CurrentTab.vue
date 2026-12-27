@@ -12,7 +12,10 @@
         >{{ tab.label }}</button>
       </div>
 
-      <component :is="activeTab.component" />
+      <!-- (Kept while the other one shows, so anything typed in stays.) -->
+      <KeepAlive>
+        <component :is="activeTab.component" />
+      </KeepAlive>
     </div>
 
     <Balances />

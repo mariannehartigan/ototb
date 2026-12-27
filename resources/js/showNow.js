@@ -8,16 +8,43 @@ import { router, usePage } from '@inertiajs/vue3'
 let saving = Promise.resolve()
 const visit = router.visit.bind(router)
 
+// ---- Greyed until saved ----
+//
+// A box or tick box changed (its change event) that sends a save straight
+// away is greyed (data-saving; see upcoming-income.css) from then until the
+// save is done, waiting its turn included. Typing in it can go on meanwhile.
+let justChanged = null
+document.addEventListener('change', event => {
+  justChanged = event.target
+  // (The save, if any, is sent from this same change event.)
+  setTimeout(() => { justChanged = null }, 0)
+}, true)
+
+const savingCounts = new WeakMap()
+function markSaving(element) {
+  savingCounts.set(element, (savingCounts.get(element) ?? 0) + 1)
+  element.dataset.saving = ''
+}
+function unmarkSaving(element) {
+  const left = (savingCounts.get(element) ?? 1) - 1
+  savingCounts.set(element, left)
+  if (left <= 0) delete element.dataset.saving
+}
+
 router.visit = (href, options = {}) => {
   if ((options.method ?? 'get').toLowerCase() === 'get') {
     return visit(href, options)
   }
+
+  const changed = justChanged
+  if (changed) markSaving(changed)
 
   saving = saving.then(() => new Promise(done => {
     visit(href, {
       ...options,
       onFinish: (...args) => {
         try {
+          if (changed) unmarkSaving(changed)
           options.onFinish?.(...args)
         } finally {
           done()

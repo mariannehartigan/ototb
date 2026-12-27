@@ -24,6 +24,7 @@ use App\Http\Controllers\ReceiptController;
 use App\Http\Controllers\MortgageController;
 use App\Http\Controllers\AccountInvitationController;
 use App\Http\Controllers\UndoController;
+use App\Http\Controllers\BalanceOrderController;
 use App\Http\Middleware\EnsureAccountIsEditable;
 use App\Http\Middleware\RecordUndo;
 
@@ -86,6 +87,8 @@ Route::middleware([EnsureAccountIsEditable::class, RecordUndo::class])->group(fu
 
     // (store and destroy: lines typed straight into the Plan tab's Balances)
     Route::resource('/budgetbalance', BudgetBalanceController::class)->only(['store', 'update', 'destroy']);
+    // The Plan tab's budget balances dragged into a new order.
+    Route::put('/balanceorder', [BalanceOrderController::class, 'update']);
     Route::resource('/account', AccountController::class)->only(['store', 'update']);
     Route::resource('/receipt', ReceiptController::class)->only(['store']);
     Route::resource('/mortgage', MortgageController::class)->only(['store', 'update']);

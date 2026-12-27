@@ -85,6 +85,20 @@ class BudgetBalance extends Model
         return static::where('account_id', $accountId)->where('is_month_surplus', true);
     }
 
+    // Which balance it is, for the order the Plan tab's balances are dragged
+    // into (the same for all its entries), e.g. "item:12", "tithe".
+    public static function orderKey(self $balance): string
+    {
+        return match (true) {
+            (bool) $balance->is_plan_only => 'line:' . $balance->plan_only_group,
+            (bool) $balance->is_tithe => 'tithe',
+            (bool) $balance->is_month_surplus => 'surplus',
+            (bool) $balance->is_weekly_budget_tally => 'tally:' . ($balance->weekly_budget_id ?? 'first'),
+            (bool) $balance->is_five_week_savings => 'fiveweek:' . ($balance->weekly_budget_id ?? 'first'),
+            default => 'item:' . $balance->planned_budget_id,
+        };
+    }
+
     // The latest of some entries (latest date; on the same date, the one
     // added last), or null.
     public static function latestOf($entries): ?self
