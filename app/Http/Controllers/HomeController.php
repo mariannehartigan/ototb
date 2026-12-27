@@ -277,8 +277,6 @@ $plannedFixedExpenses = PlannedExpense::with('plannedExpenseDetails')
         $covered->push("tithe items in weekly budgets {$money($inWeeklyBudgets)}");
       }
 
-      $monthName = Carbon::parse($month . '-01')->format('F');
-
       foreach ($ofMonth as $income) {
         $tithe = $income->expenses->firstWhere('automatically_generated_tithe', true);
         $tenPercent = round((float) $income->amount * 0.1, 2);
@@ -289,10 +287,8 @@ $plannedFixedExpenses = PlannedExpense::with('plannedExpenseDetails')
         }
 
         $tithe->setAttribute('tithe_note',
-          "10% of this income is {$money($tenPercent)}. This Tithe is {$money($tithe->amount)} because things marked tithe in "
-          . "{$monthName}'s plan count toward its 10%"
-          . ($covered->isNotEmpty() ? ': ' . $covered->join(', ') : '')
-          . ". They come off the earliest incomes' tithes first."
+          ($covered->isNotEmpty() ? $covered->join(', ') . '. ' : '')
+          . "They come off the earliest incomes' tithes first."
         );
       }
     }
