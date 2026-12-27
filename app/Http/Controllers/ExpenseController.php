@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\DB;
 use App\Models\AccountBalance;
 use App\Models\DebitCreditAccount;
 use App\Models\Expense;
+use App\Services\BudgetLinePaymentService;
 
 class ExpenseController extends Controller
 {
@@ -26,8 +27,11 @@ class ExpenseController extends Controller
 
             // A bill taken from a credit account: ticked paid, it's added to
             // that account's balance on the right (unticked: taken off again).
+            // A budget line (Tithe, weekly budget, budget item): into (or out
+            // of) its balance on the right.
             if ($wasPaid !== (bool) $expense->paid) {
                 $this->changeCreditAccount($expense, paid: (bool) $expense->paid);
+                app(BudgetLinePaymentService::class)->changed(collect([$expense]), (bool) $expense->paid);
             }
         });
 
