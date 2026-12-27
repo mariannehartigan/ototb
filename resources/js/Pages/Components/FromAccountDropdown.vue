@@ -3,7 +3,7 @@
        accounts. The account's name is saved, as the box was free text before;
        an older typed-in value that isn't an account's name is still offered. -->
   <select v-model="model">
-    <option value="">--select--</option>
+    <option value="">{{ placeholder }}</option>
     <option v-if="model && !names.includes(model)" :value="model">{{ model }}</option>
     <optgroup v-if="debitAccounts.length" label="Bank accounts">
       <option v-for="account in debitAccounts" :key="account.id" :value="account.description">{{ account.description }}</option>
@@ -19,6 +19,8 @@ import { computed } from 'vue'
 import { usePage } from '@inertiajs/vue3'
 
 const model = defineModel({ default: '' })
+// The blank choice's text.
+defineProps({ placeholder: { type: String, default: '--select--' } })
 
 const accounts = computed(() => usePage().props.debitCreditAccounts ?? [])
 const debitAccounts = computed(() => accounts.value.filter(account => account.type === 'debit'))

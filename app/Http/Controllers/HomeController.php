@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\Auth;
 use App\Services\MakePlanService;
 use App\Services\AddTithesService;
 use App\Services\WeeklyBudgetReleaseService;
+use App\Services\MonthSurplusService;
 
 class HomeController extends Controller
 {
@@ -78,7 +79,12 @@ class HomeController extends Controller
 
     // Budget days that have come: each weekly budget goes from its tally
     // into its items' balances.
-    app(WeeklyBudgetReleaseService::class)->releaseDueBudgets();
+    // (Shown for a few seconds, e.g. "Weekly Budget January 1st was applied".)
+    $budgetsApplied = app(WeeklyBudgetReleaseService::class)->releaseDueBudgets();
+
+    // A received income's Remaining changed since it went into Month
+    // surplus/shortage (e.g. a rerun): the balance follows.
+    app(MonthSurplusService::class)->followRemainings();
 
 /*     if (!isPlanGenerated()->previousMonth) { makePlan(Carbon::now()->subMonth()); }
     if (!isPlanGenerated()->currentMonth) { makePlan(Carbon::now()); }
@@ -208,6 +214,7 @@ $plannedFixedExpenses = PlannedExpense::with('plannedExpenseDetails')
         ->orderBy('id')
         ->get(['id', 'description', 'type']),
       'bottomLine' => $this->bottomLine(),
+      'budgetsApplied' => $budgetsApplied,
       // Accounts the logged-in user can see, for the Account menu
       // (editable first, read-only last).
       'accounts' => userAccounts()->map(fn ($account) => [
@@ -412,6 +419,7 @@ $plannedFixedExpenses = PlannedExpense::with('plannedExpenseDetails')
       ->where('is_five_week_savings', false)
       ->where('is_weekly_budget_tally', false)
       ->where('is_tithe', false)
+      ->where('is_month_surplus', false)
       ->where('is_plan_only', false)
       ->orderBy('planned_budget_id')
       ->get()
@@ -423,7 +431,20 @@ $plannedFixedExpenses = PlannedExpense::with('plannedExpenseDetails')
       ->concat($fiveWeekSavings)
       ->concat($this->planOnlyBalances())
       ->concat($this->weeklyBudgetTallies())
+      ->push($this->monthSurplusBalance())
       ->values();
+  }
+
+  // "Month surplus/shortage" (the latest entry; the first time, one at
+  // nothing), last in the budget balances. Ticking an income received adds
+  // its Remaining; unticking takes it off.
+  private function monthSurplusBalance() {
+    return BudgetBalance::latestOf(BudgetBalance::monthSurplus(activeAccountId())->get())
+      ?? BudgetBalance::create([
+        'is_month_surplus' => true,
+        'description' => BudgetBalance::MONTH_SURPLUS_NAME,
+        'account_id' => activeAccountId(),
+      ])->fresh();
   }
 
   // The running tally of each weekly budget with weekly items (the latest

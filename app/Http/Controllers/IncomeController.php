@@ -9,6 +9,7 @@ use App\Models\Expense;
 use App\Models\Income;
 use App\Models\PlannedBudget;
 use App\Models\WeeklyBudget;
+use App\Services\MonthSurplusService;
 
 class IncomeController extends Controller
 {
@@ -31,14 +32,18 @@ class IncomeController extends Controller
             // ticked by mistake): the tithe is unpaid and comes back out.
             // Its weekly budgets and budget items are paid too, and each goes
             // into its balance on the right (and back out again if unticked).
+            // And its Remaining goes into (or comes out of) Month
+            // surplus/shortage.
             if (! $wasReceived && $income->received) {
                 $this->changeTithe($income, paid: true);
                 $this->changeWeeklyBudgets($income, paid: true);
                 $this->changeBudgetItems($income, paid: true);
+                app(MonthSurplusService::class)->received($income);
             } elseif ($wasReceived && ! $income->received) {
                 $this->changeTithe($income, paid: false);
                 $this->changeWeeklyBudgets($income, paid: false);
                 $this->changeBudgetItems($income, paid: false);
+                app(MonthSurplusService::class)->unreceived($income);
             }
         });
 

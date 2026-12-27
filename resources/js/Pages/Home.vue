@@ -56,6 +56,8 @@
       </fieldset>
     </div>
 
+    <BudgetAppliedNotice />
+
     <div class="column3"></div>
     
     <div class="footer"></div>
@@ -77,6 +79,7 @@ import ChangeLog from './ChangeLog.vue'
 import DebitCreditAccounts from './DebitCreditAccounts/DebitCreditAccounts.vue'
 import Debts from './Debts/Debts.vue'
 import AccountTabs from './AccountTabs/AccountTabs.vue'
+import BudgetAppliedNotice from './Components/BudgetAppliedNotice.vue'
 import NewAccount from './AccountTabs/NewAccount.vue'
 import { accountSwitch } from '../accountSwitch.js'
 

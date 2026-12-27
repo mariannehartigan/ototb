@@ -1,10 +1,8 @@
 <template>
-  <!-- The square at its right selects it (a box goes around it); then the
-       Delete or Backspace key deletes it. -->
   <!-- A Tithe less than 10% of its income says why when hovered. -->
   <form
-    class="planSelectable"
-    :class="{ planSelected: selected, planBudget: isBudget, planBill: isBill }"
+    ref="row"
+    :class="{ planBudget: isBudget, planBill: isBill }"
     :title="expense.tithe_note || null"
     @change="update"
   >
@@ -22,28 +20,67 @@
       :title="`Paid from the ${fiveWeekName} savings (${Number(expense.from_five_week_savings).toFixed(2)})`"
     />
     <input v-else v-model="form.amount" />
-    <input v-model="form.account_taken_from" />
-    <input v-model="form.manual_or_automatic" />
-    <input v-model="form.notes" />
-    <!-- (Last, so the columns count as before; it sits at the right.) -->
+    <!-- Shows or hides the line below with its account, preauthorized or
+         manual, and notes. -->
     <button
-      v-if="!readonly"
       type="button"
-      class="planHandle"
-      :aria-pressed="selected"
-      title="Select this expense (then press Delete or Backspace to delete it)"
-      @click="select"
-    />
+      class="currentExpandToggle"
+      :class="{ open: expanded }"
+      :aria-expanded="expanded"
+      :title="expanded ? 'Hide details' : 'Show account, preauthorized or manual, and notes'"
+      @click="expanded = !expanded"
+    >&#9656;</button>
+    <div v-if="expanded" class="currentExpenseDetails">
+      <FromAccountDropdown v-model="accountTakenFrom" placeholder="--account taken from--" />
+      <!-- Saved as "automatic" or "manual"; shown as Preauthorized or Manual. -->
+      <select v-model="preauthorizedOrManual">
+        <option value="">--preauthorized or manual--</option>
+        <option value="automatic">Preauthorized</option>
+        <option value="manual">Manual</option>
+      </select>
+      <input v-model="form.notes" placeholder="Notes" />
+      <!-- Only the expense goes, not the bill or budget it came from. -->
+      <button
+        v-if="!readonly"
+        type="button"
+        class="currentExpenseRemove"
+        @click="deleteExpense"
+      >Remove</button>
+    </div>
   </form>
 </template>
 
 <script setup>
 import { router, useForm, usePage } from '@inertiajs/vue3'
-import { computed, watch } from 'vue'
-import { isSelected, toggleRow } from './planSelection.js'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import FromAccountDropdown from '../Components/FromAccountDropdown.vue'
 
 const { expense } = defineProps({
   expense: Object
+})
+
+// Its account, preauthorized or manual, and notes: shown when opened.
+const expanded = ref(false)
+
+// A click anywhere outside this expense closes it again.
+const row = ref(null)
+function closeIfOutside(event) {
+  if (row.value && !row.value.contains(event.target)) expanded.value = false
+}
+watch(expanded, open => {
+  if (open) document.addEventListener('pointerdown', closeIfOutside)
+  else document.removeEventListener('pointerdown', closeIfOutside)
+})
+onBeforeUnmount(() => document.removeEventListener('pointerdown', closeIfOutside))
+
+// Blank until chosen (some are saved as null or "0").
+const accountTakenFrom = computed({
+  get: () => form.account_taken_from ?? '',
+  set: value => { form.account_taken_from = value },
+})
+const preauthorizedOrManual = computed({
+  get: () => ['automatic', 'manual'].includes(form.manual_or_automatic) ? form.manual_or_automatic : '',
+  set: value => { form.manual_or_automatic = value || null },
 })
 
 // A budget item or weekly budget (green text).
@@ -99,14 +136,9 @@ const update = () => {
   form.put(`/expense/${expense.id}`)
 }
 
-// Selecting (not on a read-only account) and deleting: only the expense goes,
-// not the bill or budget it came from.
+// Removing (not on a read-only account): only the expense goes, not the
+// bill or budget it came from.
 const readonly = computed(() => !!usePage().props.activeAccount?.readonly)
-const selected = computed(() => isSelected('expense', expense.id))
-
-function select() {
-  toggleRow('expense', expense.id, deleteExpense)
-}
 
 function deleteExpense() {
   router.delete(`/expense/${expense.id}`, { preserveScroll: true, preserveState: true })

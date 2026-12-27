@@ -32,12 +32,12 @@ class BudgetBalance extends Model
         return ['balance' => [$previous, $this->amount]];
     }
 
-    protected $fillable = ['planned_budget_id', 'is_five_week_savings', 'is_weekly_budget_tally', 'weekly_budget_id', 'is_tithe', 'is_plan_only', 'plan_only_group', 'description', 'amount', 'date', 'account_id'];
+    protected $fillable = ['planned_budget_id', 'is_five_week_savings', 'is_weekly_budget_tally', 'weekly_budget_id', 'is_tithe', 'is_month_surplus', 'is_plan_only', 'plan_only_group', 'description', 'amount', 'date', 'account_id'];
 
     // The entries of the same balance as $balance: a budget item's, a weekly
     // budget's 5-Friday savings or running tally (no weekly budget: the first
-    // one's), the account's Tithe, or a line typed into the Plan tab's
-    // Balances.
+    // one's), the account's Tithe or Month surplus/shortage, or a line typed
+    // into the Plan tab's Balances.
     public static function sameBalance(self $balance)
     {
         if ($balance->is_plan_only) {
@@ -45,6 +45,9 @@ class BudgetBalance extends Model
         }
         if ($balance->is_tithe) {
             return static::where('account_id', $balance->account_id)->where('is_tithe', true);
+        }
+        if ($balance->is_month_surplus) {
+            return static::where('account_id', $balance->account_id)->where('is_month_surplus', true);
         }
         if ($balance->is_weekly_budget_tally) {
             return static::weeklyBudgetTally($balance->account_id, $balance->weekly_budget_id);
@@ -74,6 +77,14 @@ class BudgetBalance extends Model
             );
     }
 
+    // The Month surplus/shortage balance's entries.
+    public const MONTH_SURPLUS_NAME = 'Month surplus/shortage';
+
+    public static function monthSurplus(int $accountId)
+    {
+        return static::where('account_id', $accountId)->where('is_month_surplus', true);
+    }
+
     // The latest of some entries (latest date; on the same date, the one
     // added last), or null.
     public static function latestOf($entries): ?self
@@ -92,6 +103,7 @@ class BudgetBalance extends Model
         'is_five_week_savings' => 'boolean',
         'is_weekly_budget_tally' => 'boolean',
         'is_tithe' => 'boolean',
+        'is_month_surplus' => 'boolean',
         'is_plan_only' => 'boolean',
     ];
 

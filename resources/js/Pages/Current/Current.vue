@@ -2,17 +2,14 @@
   <div class="current-container">
 
     <!-- One heading row for incomes and the expenses under them (they share
-         the columns; an expense has no Remaining, an income has no account,
-         preauthorized or manual, or notes). -->
+         the columns; an expense has no Remaining, and its account,
+         preauthorized or manual, and notes open on a line below it). -->
     <div class="currentHeading currentGrid">
       <div>Rec'd/Paid</div>
       <div>Date</div>
       <div>Description</div>
       <div>Amount</div>
       <div>Remaining</div>
-      <div>Account Taken From</div>
-      <div>Preauthorized or Manual</div>
-      <div>Notes</div>
     </div>
 
     <div v-for="income in incomesWithExpenses" :key="income.id">

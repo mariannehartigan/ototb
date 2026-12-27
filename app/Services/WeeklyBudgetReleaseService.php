@@ -6,6 +6,7 @@ use Carbon\Carbon;
 use App\Models\BudgetBalance;
 use App\Models\Expense;
 use App\Models\PlannedBudget;
+use App\Models\Setting;
 use App\Models\WeeklyBudget;
 use App\Models\WeeklyBudgetRelease;
 use App\Services\GetExpensesService\GenerateBudgetsService;
@@ -24,13 +25,15 @@ class WeeklyBudgetReleaseService
     // account is looked at on or after the day (e.g. just after midnight).
     // The first time ever, the budget days already gone by are only marked
     // done (no balances change).
-    public function releaseDueBudgets(): void
+    // Returns what was applied, e.g. ["Weekly Budget January 1st was applied"].
+    public function releaseDueBudgets(): array
     {
-        ChangeRecorder::paused(fn () => $this->release());
+        return ChangeRecorder::paused(fn () => $this->release());
     }
 
-    private function release(): void
+    private function release(): array
     {
+        $applied = [];
         $accountId = activeAccountId();
         $today = now()->toDateString();
         $key = fn ($weeklyBudgetId, $date) => ($weeklyBudgetId ?? '') . '|' . substr((string) $date, 0, 10);
@@ -43,7 +46,7 @@ class WeeklyBudgetReleaseService
             ->get(['weekly_budget_id', 'date', 'from_five_week_savings']);
 
         if ($lines->isEmpty()) {
-            return;
+            return $applied;
         }
 
         $done = WeeklyBudgetRelease::where('account_id', $accountId)->get()
@@ -60,19 +63,34 @@ class WeeklyBudgetReleaseService
             $date = Carbon::parse(substr((string) $ofDay->first()->date, 0, 10));
 
             if (! $firstTime || $date->toDateString() === $today) {
-                $this->releaseDay($weeklyBudgetId, $date, fifth: $ofDay->whereNotNull('from_five_week_savings')->isNotEmpty());
+                if ($this->releaseDay($weeklyBudgetId, $date, fifth: $ofDay->whereNotNull('from_five_week_savings')->isNotEmpty())) {
+                    $applied[] = $this->budgetName($weeklyBudgetId) . ' ' . $date->format('F jS') . ' was applied';
+                }
             }
 
             WeeklyBudgetRelease::create(['account_id' => $accountId, 'weekly_budget_id' => $weeklyBudgetId, 'date' => $date->toDateString()]);
             $done->put($dayKey, true);
         }
+
+        return $applied;
     }
 
-    private function releaseDay(?int $weeklyBudgetId, Carbon $date, bool $fifth): void
+    // e.g. "Weekly Budget" (the first one's name is on the settings).
+    private function budgetName(?int $weeklyBudgetId): string
+    {
+        if ($weeklyBudgetId) {
+            return WeeklyBudget::find($weeklyBudgetId)?->displayName() ?? WeeklyBudget::DEFAULT_NAME;
+        }
+
+        return Setting::where('account_id', activeAccountId())->value('weekly_budget_name') ?: WeeklyBudget::DEFAULT_NAME;
+    }
+
+    // (True if anything moved.)
+    private function releaseDay(?int $weeklyBudgetId, Carbon $date, bool $fifth): bool
     {
         // An extra weekly budget deleted since: nothing to move.
         if ($weeklyBudgetId && ! WeeklyBudget::whereKey($weeklyBudgetId)->exists()) {
-            return;
+            return false;
         }
 
         $items = $this->itemAmounts($weeklyBudgetId, $date);
@@ -85,7 +103,7 @@ class WeeklyBudgetReleaseService
             : 0;
 
         if (! $itemsTotal && ! $savings) {
-            return;
+            return false;
         }
 
         foreach ($items as $plannedBudgetId => $amount) {
@@ -105,6 +123,8 @@ class WeeklyBudgetReleaseService
         $this->addToBalance(BudgetBalance::weeklyBudgetTally(activeAccountId(), $weeklyBudgetId),
             ['is_weekly_budget_tally' => true, 'weekly_budget_id' => $weeklyBudgetId], -round($itemsTotal + $savings, 2),
             fn () => WeeklyBudget::DEFAULT_NAME);
+
+        return true;
     }
 
     // The weekly budget's items (planned budget id => amount) on $date: the

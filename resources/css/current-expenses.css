@@ -6,16 +6,56 @@
 
 .currentExpenseRow form {
     display: grid;
-    grid-template-columns: calc(5vw - 1vw) 7vw 14vw 5vw 6vw 9vw 11vw 8vw;
+    grid-template-columns: calc(5vw - 1vw) 7vw 16vw 6vw 6vw 2vw;
     align-items: start;
 }
 
-/* No Remaining for an expense: its account goes under Account Taken From. */
-.currentExpenseRow form > :nth-child(5) {
+/* No Remaining for an expense: the toggle goes in the column after it. */
+.currentExpenseRow form > .currentExpandToggle {
     grid-column: 6;
 }
 
-.currentExpenseRow form input:not([type=checkbox]) {
+.currentExpandToggle {
+    justify-self: center;
+    padding: 0 0.3vw;
+    border: none;
+    background: none;
+    color: #558B2F;
+    cursor: pointer;
+    line-height: 1.6;
+    transition: transform 0.15s;
+}
+
+.currentExpandToggle.open {
+    transform: rotate(90deg);
+}
+
+/* The opened line: under Date to the end. */
+.currentExpenseRow form > .currentExpenseDetails {
+    grid-column: 2 / -1;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.5fr auto;
+    align-items: center;
+    gap: 0.5vw;
+    margin: 0.3vh 0 0.8vh;
+}
+
+.currentExpenseRemove {
+    padding: 0.3vh 0.8vw;
+    color: #b23b3b;
+    background-color: #ffffff;
+    border: 0.1vw solid #b23b3b;
+    border-radius: 0.3vw;
+    cursor: pointer;
+}
+
+.currentExpenseRemove:hover {
+    background-color: #fbeaea;
+}
+
+
+.currentExpenseRow form input:not([type=checkbox]),
+.currentExpenseRow form select {
     width: 100%;
     box-sizing: border-box;
 }
@@ -47,12 +87,14 @@
 
 
 /* Budgets (items and weekly budgets) in green text. */
-.currentExpenseRow form.planBudget input:not([type=checkbox]) {
+.currentExpenseRow form.planBudget input:not([type=checkbox]),
+.currentExpenseRow form.planBudget select {
     color: #2A5A1E;
 }
 
 /* Bills in slightly heavier text (a thin outline on the letters: the font
    has no weight between normal and bold). */
-.currentExpenseRow form.planBill input:not([type=checkbox]) {
+.currentExpenseRow form.planBill input:not([type=checkbox]),
+.currentExpenseRow form.planBill select {
     -webkit-text-stroke: 0.15px currentColor;
 }

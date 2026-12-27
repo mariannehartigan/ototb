@@ -77,7 +77,7 @@
     >
       <div class="upcomingBudgetRow incomeTableRow noDueColumn">
         <div><input :value="fiveWeekName" readonly tabindex="-1"></div>
-        <div><input :value="fiveWeekSavings.toFixed(2)" readonly tabindex="-1"></div>
+        <div><input :value="fiveWeekSavings.toFixed(2)" readonly tabindex="-1" :title="fiveWeekExplanation"></div>
         <div></div>
         <div></div>
         <div></div>
@@ -170,6 +170,14 @@ const fiveWeekName = computed(() => '5-' + (form.day || 'week'))
 const fiveWeekPercent = (FIVE_WEEK_SAVINGS_FACTOR * 100).toFixed(1)
 const fiveWeekSavings = computed(() =>
   form.saveForFive ? Math.round(itemsTotal.value * FIVE_WEEK_SAVINGS_FACTOR * 100) / 100 : 0)
+
+// How the amount is worked out, for its tooltip.
+// (365.25 days a year ÷ 7 ÷ 12 = 4.348 weeks a month, 0.348 more than its 4
+// weekly budgets; each of the 4 puts aside a quarter of that.)
+const fiveWeekExplanation = computed(() =>
+  `(365.25 d/y ÷ 7 d/w ÷ 12 m/y − 4 w/m) ÷ 4 w/m = ${fiveWeekPercent}%\n` +
+  `$${itemsTotal.value.toFixed(2)} (total of the items above) × ${fiveWeekPercent}% = $${fiveWeekSavings.value.toFixed(2)}\n` +
+  `Putting this aside each week means a fifth ${form.day || 'budget day'} in a month is already paid for.`)
 
 // The weekly budget each week now, with the 5-Friday savings.
 const total = computed(() => itemsTotal.value + fiveWeekSavings.value)

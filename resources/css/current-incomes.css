@@ -73,10 +73,10 @@
 
 /* The Plan's columns, shared by its one heading row, the incomes and the
    expenses under them (see current-expenses.css): Rec'd/Paid, Date,
-   Description, Amount, Remaining, Account Taken From, Preauthorized or
-   Manual, Notes. */
+   Description, Amount, Remaining, then a narrow one for an expense's
+   show-details toggle. */
 .current-container {
-  --current-columns: 5vw 7vw 14vw 5vw 6vw 9vw 11vw 8vw;
+  --current-columns: 5vw 7vw 16vw 6vw 6vw 2vw;
 }
 
 .currentHeading {
@@ -145,4 +145,25 @@
 /* Its tooltip on one line. */
 .current-redo.hasTooltip::after {
   max-width: none;
+}
+
+/* "Weekly Budget January 1st was applied", at the top of the page. */
+.budgetAppliedNotices {
+  position: fixed;
+  top: 2vh;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5vh;
+}
+
+.budgetAppliedNotice {
+  padding: 1vh 1.5vw;
+  color: #ffffff;
+  background-color: #558B2F;
+  border-radius: 0.3vw;
+  box-shadow: 0 0.2vh 0.8vh rgba(0, 0, 0, 0.2);
+  cursor: pointer;
 }

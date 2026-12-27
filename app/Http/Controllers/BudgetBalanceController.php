@@ -58,6 +58,7 @@ class BudgetBalanceController extends Controller
             'is_weekly_budget_tally' => $budgetbalance->is_weekly_budget_tally,
             'weekly_budget_id' => $budgetbalance->weekly_budget_id,
             'is_tithe' => $budgetbalance->is_tithe,
+            'is_month_surplus' => $budgetbalance->is_month_surplus,
             'is_plan_only' => $budgetbalance->is_plan_only,
             'plan_only_group' => $budgetbalance->plan_only_group,
             'description' => $description,
