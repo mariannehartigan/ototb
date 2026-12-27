@@ -572,6 +572,8 @@ private function pushBudgets(
             'description' => $schedule['name'] . ' ' . $budgetDate->format('F j'),
             'amount' => $weeklyBudgetAmount,
             'sum_of_tithe_items' => $sumOfTitheItems,
+            // What share of it is tithe items (kept if it's split or partly paid).
+            'tithe_ratio' => $weeklyBudgetAmount > 0 ? $sumOfTitheItems / $weeklyBudgetAmount : 0,
             'date' => $budgetDate->toDateString(),
             'month_year' => $monthStart->toDateString(),
             'day_due' => $budgetDate->day,

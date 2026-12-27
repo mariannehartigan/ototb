@@ -13,11 +13,12 @@ class AddTithesService
     //
     // - Only when the Tithe setting is on, and then from every income or only
     //   the incomes with 'tithe' set (the "tithe from" setting).
-    // - Each income's tithe is 10% of it. Together they come to 10% of all tithe
-    //   incomes for the month.
-    // - Expenses already marked tithe (bills, and tithe items inside budgets) count
-    //   toward that 10%. Their total is taken off the earliest incomes' tithes first.
+    // - Each income's tithe starts at 10% of it. Together they come to 10% of
+    //   all tithe incomes for the month.
     // - Each Tithe is assigned to its own income.
+    // - Expenses already marked tithe (bills, budget items, tithe items inside
+    //   weekly budgets) count toward that 10%: settleTithes takes them off,
+    //   once every expense has its income.
     public function addTithes(Carbon $date, array $expenses): array {
 
         $monthStart = $date->copy()->startOfMonth();
@@ -28,43 +29,15 @@ class AddTithesService
             return $expenses;
         }
 
-        // 10% of all tithe incomes, in cents, split across the incomes so the
-        // pieces add up exactly (leftover cents from rounding go to the earliest).
-        $totalTitheIncome = array_sum(array_column($titheIncomes, 'cents'));
-        $requiredTithe = (int) round($totalTitheIncome * 0.1);
-
-        $tithes = [];
-        foreach ($titheIncomes as $key => $income) {
-            $tithes[$key] = intdiv($income['cents'], 10);
-        }
-
-        $leftover = $requiredTithe - array_sum($tithes);
-        foreach (array_keys($tithes) as $key) {
-            if ($leftover <= 0) {
-                break;
-            }
-            $tithes[$key]++;
-            $leftover--;
-        }
-
-        // Take expenses already marked tithe off the earliest tithes first.
-        $existingTithe = $this->sumExistingTithe($expenses);
-
-        foreach ($tithes as $key => $amount) {
-            $taken = min($amount, $existingTithe);
-            $tithes[$key] -= $taken;
-            $existingTithe -= $taken;
-        }
+        $shares = self::shares(array_column($titheIncomes, 'cents'));
 
         foreach ($titheIncomes as $key => $income) {
-
-            if ($tithes[$key] <= 0) {
-                continue;
-            }
 
             $expenses[] = [
                 'description' => 'Tithe',
-                'amount' => $tithes[$key] / 100,
+                'amount' => $shares[$key] / 100,
+                // The full 10% share, before tithe expenses are taken off.
+                'tithe_share_cents' => $shares[$key],
                 'date' => $income['date'],
                 'month_year' => $monthStart->toDateString(),
                 'manual_or_automatic' => null,
@@ -86,23 +59,175 @@ class AddTithesService
     }
 
 
-    // Tithe-marked expenses in this month's plan, in cents.
-    private function sumExistingTithe(array $expenses): int {
+    // Sets each automatic Tithe's amount: its 10% share, less the tithe
+    // expenses taken off it (see distribute), less what's already been paid
+    // of it. $final: a Tithe left at nothing is taken out (before that it's
+    // kept, at nothing, so it can be settled again after the balancing).
+    public function settleTithes(Carbon $date, array $expenses, bool $final): array {
 
-        $total = 0;
+        $monthStart = $date->copy()->startOfMonth();
+        $titheIncomes = $this->getTitheIncomes($monthStart);
+
+        if (empty($titheIncomes)) {
+            return $expenses;
+        }
+
+        $position = array_flip(array_column($titheIncomes, 'id'));
+        $shares = self::shares(array_column($titheIncomes, 'cents'));
+        $incomeDates = $this->incomeDates($monthStart);
+
+        $items = [];
+        $paid = array_fill_keys(array_keys($titheIncomes), 0);
 
         foreach ($expenses as $expense) {
 
-            if ($expense['tithe'] ?? false) {
-                // Individual tithe expense (bill or tithe budget).
-                $total += $this->toCents($expense['amount'] ?? 0);
-            } else {
-                // Tithe items inside a combined weekly budget.
-                $total += $this->toCents($expense['sum_of_tithe_items'] ?? 0);
+            if ($expense['automatically_generated_tithe'] ?? false) {
+                // An automatic Tithe paid already: counts as given from its share.
+                if (($expense['already_saved'] ?? false) && isset($position[$expense['income_id'] ?? null])) {
+                    $paid[$position[$expense['income_id']]] += $this->toCents($expense['amount'] ?? 0);
+                }
+                continue;
+            }
+
+            $cents = self::titheCents($expense);
+            if ($cents > 0) {
+                $items[] = self::startOf($expense['income_id'] ?? null, $position, $titheIncomes, $incomeDates) + ['cents' => $cents];
             }
         }
 
-        return $total;
+        [$left] = self::distribute($shares, $items);
+
+        foreach ($expenses as $index => $expense) {
+
+            if (!($expense['automatically_generated_tithe'] ?? false) || ($expense['already_saved'] ?? false)) {
+                continue;
+            }
+
+            $key = $position[$expense['income_id'] ?? null] ?? null;
+            if ($key === null) {
+                continue;
+            }
+
+            $cents = max(0, $left[$key] - $paid[$key]);
+            // (Paid already counted once: not again if settled a second time.)
+            $paid[$key] = 0;
+
+            if ($final && $cents <= 0) {
+                unset($expenses[$index]);
+            } else {
+                $expenses[$index]['amount'] = $cents / 100;
+            }
+        }
+
+        return array_values($expenses);
+    }
+
+
+    // 10% of each income (in cents), so the pieces add up to exactly 10% of
+    // them all (leftover cents from rounding go to the earliest).
+    public static function shares(array $incomeCents): array {
+
+        $shares = array_map(fn ($cents) => intdiv($cents, 10), $incomeCents);
+        $leftover = (int) round(array_sum($incomeCents) * 0.1) - array_sum($shares);
+
+        foreach (array_keys($shares) as $key) {
+            if ($leftover <= 0) {
+                break;
+            }
+            $shares[$key]++;
+            $leftover--;
+        }
+
+        return $shares;
+    }
+
+
+    // What of an expense is tithe, in cents: all of a bill or budget item
+    // marked tithe; the tithe items' part of a weekly budget.
+    public static function titheCents(array $expense): int {
+
+        $amount = (float) ($expense['amount'] ?? 0);
+
+        if ($expense['tithe'] ?? false) {
+            return (int) round($amount * 100);
+        }
+
+        return (int) round($amount * (float) ($expense['tithe_ratio'] ?? 0) * 100);
+    }
+
+
+    // Where a tithe expense starts taking off: its own income's Tithe ('own'),
+    // or, on an income with no Tithe, the next Tithe after it (none: after
+    // the last; not this month's income: the first).
+    // $titheIncomes: [['id', 'date'], ...] in date order; $incomeDates: income id => date.
+    public static function startOf($incomeId, array $position, array $titheIncomes, array $incomeDates): array {
+
+        if (isset($position[$incomeId])) {
+            return ['start' => $position[$incomeId], 'own' => true];
+        }
+
+        $date = $incomeDates[$incomeId] ?? null;
+        if ($date === null) {
+            return ['start' => 0, 'own' => false];
+        }
+
+        foreach ($titheIncomes as $key => $income) {
+            if ($income['date'] > $date) {
+                return ['start' => $key, 'own' => false];
+            }
+        }
+
+        return ['start' => count($titheIncomes), 'own' => false];
+    }
+
+
+    // Takes tithe expenses off the Tithes ($shares: each Tithe's cents, in
+    // date order). Each expense comes off its own income's Tithe first; what
+    // doesn't fit there comes off the next Tithes down (later), then, when
+    // there are none left below, the ones above (earlier), nearest first.
+    // $items: [['start', 'own', 'cents'], ...] (see startOf).
+    // Gives [what's left of each Tithe, taken[item][tithe] = cents].
+    public static function distribute(array $shares, array $items): array {
+
+        $left = $shares;
+        $taken = [];
+        $remaining = array_column($items, 'cents');
+        $count = count($shares);
+
+        $take = function (int $item, int $key) use (&$left, &$taken, &$remaining) {
+            $cents = min($left[$key], $remaining[$item]);
+            if ($cents <= 0) {
+                return;
+            }
+            $left[$key] -= $cents;
+            $remaining[$item] -= $cents;
+            $taken[$item][$key] = ($taken[$item][$key] ?? 0) + $cents;
+        };
+
+        // Each one off its own income's Tithe.
+        foreach ($items as $item => $data) {
+            if ($data['own']) {
+                $take($item, $data['start']);
+            }
+        }
+
+        // What's left over: down, then up (earliest incomes' leftovers first).
+        $order = array_keys($items);
+        usort($order, fn ($a, $b) => $items[$a]['start'] <=> $items[$b]['start'] ?: $a <=> $b);
+
+        foreach ($order as $item) {
+            $start = $items[$item]['start'];
+            $first = $items[$item]['own'] ? $start + 1 : $start;
+
+            for ($key = $first; $key < $count && $remaining[$item] > 0; $key++) {
+                $take($item, $key);
+            }
+            for ($key = min($start, $count) - 1; $key >= 0 && $remaining[$item] > 0; $key--) {
+                $take($item, $key);
+            }
+        }
+
+        return [$left, $taken];
     }
 
 
@@ -133,6 +258,20 @@ class AddTithesService
                 'cents' => $this->toCents($income->amount),
             ])
             ->values()
+            ->all();
+    }
+
+
+    // This month's incomes (all of them): id => date.
+    private function incomeDates(Carbon $monthStart): array {
+
+        return Income::where('account_id', activeAccountId())
+            ->whereBetween('date', [
+                $monthStart->toDateString(),
+                $monthStart->copy()->endOfMonth()->toDateString(),
+            ])
+            ->get(['id', 'date'])
+            ->mapWithKeys(fn ($income) => [$income->id => Carbon::parse($income->date)->toDateString()])
             ->all();
     }
 

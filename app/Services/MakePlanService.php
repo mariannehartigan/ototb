@@ -51,7 +51,11 @@ class MakePlanService
         $expenses = $this->getExpensesService->getExpenses($date);
         $expenses = $this->addTithesService->addTithes($date, $expenses);
         $expenses = $this->initialExpenseAssignmentService->initialExpenseAssignment($date, $expenses);
+        // Tithe expenses come off their incomes' Tithes (before the balancing,
+        // so it sees the Tithes' amounts, and again after, as it moves things).
+        $expenses = $this->addTithesService->settleTithes($date, $expenses, final: false);
         $expenses = $this->balanceExpensesService->balanceExpenses($date, $expenses);
+        $expenses = $this->addTithesService->settleTithes($date, $expenses, final: true);
         $this->insertExpensesIntoDatabaseService->insertExpensesIntoDatabase($expenses);
     }
 
@@ -162,13 +166,17 @@ class MakePlanService
                     'amount' => (float) $paid->amount,
                     'date' => Carbon::parse($paid->date)->toDateString(),
                     'tithe' => (bool) $paid->tithe,
+                    'automatically_generated_tithe' => (bool) $paid->automatically_generated_tithe,
+                    'tithe_ratio' => (float) $paid->amount > 0 ? (float) $paid->tithe_part / (float) $paid->amount : 0,
                     'income_id' => $paid->income_id,
                     'already_saved' => true,
                 ];
             }
 
             $expenses = $this->initialExpenseAssignmentService->initialExpenseAssignment($monthStart, $expenses);
+            $expenses = $this->addTithesService->settleTithes($monthStart, $expenses, final: false);
             $expenses = $this->balanceExpensesService->balanceExpenses($monthStart, $expenses);
+            $expenses = $this->addTithesService->settleTithes($monthStart, $expenses, final: true);
 
             $this->insertExpensesIntoDatabaseService->insertExpensesIntoDatabase(
                 array_values(array_filter($expenses, fn ($expense) => empty($expense['already_saved'])))

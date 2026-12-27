@@ -19,6 +19,10 @@ class InsertExpensesIntoDatabaseService
                 'manual_or_automatic' => $expense['manual_or_automatic'] ?? null,
                 'tithe' => $expense['tithe'] ?? null,
                 'automatically_generated_tithe' => $expense['automatically_generated_tithe'] ?? false,
+                // A weekly budget line's tithe items' part (a split piece: its share).
+                'tithe_part' => empty($expense['tithe_ratio'])
+                    ? null
+                    : round((float) ($expense['amount'] ?? 0) * $expense['tithe_ratio'], 2),
                 'planned_budget_id' => $expense['planned_budget_id'] ?? null,
                 'planned_budget_detail_id' => $expense['planned_budget_detail_id'] ?? null,
                 'is_weekly_budget' => $expense['is_weekly_budget'] ?? false,
