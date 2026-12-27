@@ -218,7 +218,7 @@
 
 .balanceHistoryRow {
   display: grid;
-  grid-template-columns: 6.5vw 5vw 4.5vw 1fr 5vw;
+  grid-template-columns: 6.5vw 4.5vw 5vw 1fr 5vw;
   column-gap: 0.4vw;
   align-items: start;
   padding: 0.25vh 0;

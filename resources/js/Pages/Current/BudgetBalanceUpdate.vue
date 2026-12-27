@@ -75,7 +75,7 @@
 </template>
 
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import BalanceHistory from './BalanceHistory.vue'
 import { router, useForm, usePage } from '@inertiajs/vue3'
 import { isSelected, toggleRow } from './planSelection.js'
@@ -96,6 +96,13 @@ const row = ref(null)
 // The explanation box is showing (the cursor is in the line).
 const editing = ref(false)
 const showHistory = ref(false)
+// A click anywhere outside the line closes its history again.
+const closeIfOutside = event => { if (!row.value?.contains(event.target)) showHistory.value = false }
+watch(showHistory, open => {
+  if (open) document.addEventListener('pointerdown', closeIfOutside)
+  else document.removeEventListener('pointerdown', closeIfOutside)
+})
+onBeforeUnmount(() => document.removeEventListener('pointerdown', closeIfOutside))
 // Counts saves, so an open history is fetched again.
 const saves = ref(0)
 
