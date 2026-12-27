@@ -7,6 +7,7 @@ use App\Models\Setting;
 use App\Models\PlannedIncome;
 use App\Models\PlannedExpense;
 use App\Models\PlannedBudget;
+use App\Models\PlannedBudgetDetail;
 use App\Models\WeeklyBudget;
 use App\Models\Income;
 use App\Models\Expense;
@@ -81,22 +82,42 @@ class HomeController extends Controller
       $query->orderBy('position');
     }])->get(); */
 
-    // Each income's expenses: its weekly budgets all together at the bottom;
-    // otherwise in the order they were dragged into (made by the plan: none
-    // yet), then its Tithe first, then by date.
+    // Each income's expenses, in groups: its Tithe, the bills, then the
+    // budget items from the least often to the most often (one-time, yearly,
+    // quarterly, monthly), then its weekly budgets. Within a group: in the
+    // order they were dragged into (made by the plan: none yet), then by date.
     $incomesWithExpenses = Income::with([
       'expenses' => function ($query) {
-          $query->orderBy('is_weekly_budget')
-            ->orderBy('position')
-            ->orderByDesc('automatically_generated_tithe')
+          $query->orderBy('position')
             ->orderBy('date')
             ->orderBy('id');
       }
     ])
     ->where('account_id', activeAccountId())
     ->orderBy('date', 'asc')
-    ->get()
-    ->each(function ($income) {
+    ->get();
+
+    // Each budget item line's frequency (from the details it was made from).
+    $budgetFrequencies = PlannedBudgetDetail::whereIn(
+      'id',
+      $incomesWithExpenses->flatMap->expenses->pluck('planned_budget_detail_id')->filter()->unique()
+    )->pluck('frequency', 'id');
+
+    $group = function ($expense) use ($budgetFrequencies) {
+      if ($expense->automatically_generated_tithe) return 0;
+      if ($expense->is_weekly_budget) return 7;
+      if (! $expense->planned_budget_id) return 1;
+      return [
+        'onetime' => 2, 'yearly' => 3, 'quarterly' => 4, 'monthly' => 5, 'weekly' => 6,
+      ][$budgetFrequencies[$expense->planned_budget_detail_id] ?? ''] ?? 2;
+    };
+
+    $incomesWithExpenses->each(function ($income) use ($group) {
+      // (A stable sort: the order above is kept within each group.)
+      $income->setRelation('expenses', $income->expenses
+        ->sortBy(fn ($expense) => $group($expense), SORT_NUMERIC)
+        ->values());
+
       // Remaining = income amount minus the expenses currently assigned to it.
       $income->remaining = round(
         (float) $income->amount - $income->expenses->sum(fn ($expense) => (float) $expense->amount),
