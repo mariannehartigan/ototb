@@ -82,3 +82,15 @@ function activeAccountIsReadonly(): bool
 {
     return (bool) activeAccount()?->pivot?->readonly;
 }
+
+/**
+ * Removes (no $values) or changes the rows a query finds one at a time,
+ * through their models, so Undo can put each back (one query changing many
+ * rows can't be). Not in the change log, as such a query wasn't.
+ */
+function rowByRow($query, ?array $values = null): void
+{
+    \App\Support\ChangeRecorder::paused(fn () => $query->get()->each(
+        fn ($model) => $values === null ? $model->delete() : $model->forceFill($values)->save()
+    ));
+}

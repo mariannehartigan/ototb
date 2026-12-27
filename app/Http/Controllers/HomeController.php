@@ -228,7 +228,9 @@ $plannedFixedExpenses = PlannedExpense::with('plannedExpenseDetails')
         'lastViewed' => $account->pivot->last_viewed_at ? strtotime($account->pivot->last_viewed_at) : null,
       ]),
       // The Change Log tab: the latest changes to this account, newest first.
-      'changeLogs' => ChangeLog::with('user:id,name')
+      // (undo: 'can' for the person's own change Undo can still put back,
+      // 'done' once it has been; null otherwise.)
+      'changeLogs' => ChangeLog::with(['user:id,name', 'undoAction:id,user_id,undoable,undone_at'])
         ->where('account_id', activeAccountId())
         ->orderByDesc('id')
         ->limit(500)
@@ -241,6 +243,12 @@ $plannedFixedExpenses = PlannedExpense::with('plannedExpenseDetails')
           'item' => $log->item,
           'action' => $log->action,
           'changes' => $log->changes ?? [],
+          'undoActionId' => $log->undo_action_id,
+          'undo' => match (true) {
+            ! $log->undoAction || $log->undoAction->user_id !== Auth::id() || ! $log->undoAction->undoable => null,
+            (bool) $log->undoAction->undone_at => 'done',
+            default => 'can',
+          },
         ]),
       // The account whose data is shown. Read only: nothing can be changed.
       'activeAccount' => activeAccount() ? [

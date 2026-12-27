@@ -207,3 +207,50 @@
 .currentCondensedMonth {
   margin-bottom: 2vh;
 }
+
+/* "Ticked Pay (Dec 15) received · Undo", at the bottom of the page. */
+.undoNotice {
+  position: fixed;
+  bottom: 4vh;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 1vw;
+  max-width: 60vw;
+  padding: 1vh 1.2vw;
+  color: #ffffff;
+  background-color: #333333;
+  border-radius: 0.3vw;
+  box-shadow: 0 0.2vh 0.8vh rgba(0, 0, 0, 0.25);
+}
+
+.undoNoticeText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.undoNoticeButton {
+  padding: 0.3vh 0.8vw;
+  color: #333333;
+  background-color: #DCEDC8;
+  border: none;
+  border-radius: 0.3vw;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.undoNoticeButton:hover {
+  background-color: #ffffff;
+}
+
+.undoNoticeClose {
+  padding: 0 0.3vw;
+  color: #cccccc;
+  background: none;
+  border: none;
+  font-size: 1.2em;
+  cursor: pointer;
+}

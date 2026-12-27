@@ -98,12 +98,11 @@ class SettingController extends Controller
         abort_unless($change, 404);
 
         DB::transaction(function () use ($setting, $change) {
-            Expense::where('account_id', activeAccountId())
+            rowByRow(Expense::where('account_id', activeAccountId())
                 ->where('is_weekly_budget', true)
                 ->whereNull('weekly_budget_id')
                 ->where('paid', false)
-                ->whereDate('month_year', '>=', now()->startOfMonth()->toDateString())
-                ->delete();
+                ->whereDate('month_year', '>=', now()->startOfMonth()->toDateString()));
 
             // Its items: weekly now, with no weekly budget of their own.
             $plannedBudgets = PlannedBudget::where('account_id', activeAccountId())
@@ -113,17 +112,16 @@ class SettingController extends Controller
                 ->filter(fn ($plannedBudget) => $this->frequencyNow($plannedBudget) === 'weekly');
 
             foreach ($plannedBudgets as $plannedBudget) {
-                Expense::where('planned_budget_id', $plannedBudget->id)
-                    ->update(['planned_budget_id' => null, 'planned_budget_detail_id' => null]);
-                PlannedBudgetDetail::where('planned_budget_id', $plannedBudget->id)->delete();
+                rowByRow(Expense::where('planned_budget_id', $plannedBudget->id),
+                    ['planned_budget_id' => null, 'planned_budget_detail_id' => null]);
+                rowByRow(PlannedBudgetDetail::where('planned_budget_id', $plannedBudget->id));
                 $plannedBudget->delete();
             }
 
             // Its 5-Friday savings balance and running tally go too.
-            BudgetBalance::where('account_id', activeAccountId())
+            rowByRow(BudgetBalance::where('account_id', activeAccountId())
                 ->where(fn ($query) => $query->where('is_five_week_savings', true)->orWhere('is_weekly_budget_tally', true))
-                ->whereNull('weekly_budget_id')
-                ->delete();
+                ->whereNull('weekly_budget_id'));
 
             $next = WeeklyBudget::where('account_id', activeAccountId())->orderBy('id')->first();
 
@@ -142,9 +140,9 @@ class SettingController extends Controller
                 'save_for_five_budget_months' => $next->save_for_five_budget_months,
             ]);
 
-            PlannedBudget::where('weekly_budget_id', $next->id)->update(['weekly_budget_id' => null]);
-            Expense::where('weekly_budget_id', $next->id)->update(['weekly_budget_id' => null]);
-            BudgetBalance::where('weekly_budget_id', $next->id)->update(['weekly_budget_id' => null]);
+            rowByRow(PlannedBudget::where('weekly_budget_id', $next->id), ['weekly_budget_id' => null]);
+            rowByRow(Expense::where('weekly_budget_id', $next->id), ['weekly_budget_id' => null]);
+            rowByRow(BudgetBalance::where('weekly_budget_id', $next->id), ['weekly_budget_id' => null]);
             $next->delete();
         });
 

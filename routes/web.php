@@ -23,7 +23,9 @@ use App\Http\Controllers\ActiveAccountController;
 use App\Http\Controllers\ReceiptController;
 use App\Http\Controllers\MortgageController;
 use App\Http\Controllers\AccountInvitationController;
+use App\Http\Controllers\UndoController;
 use App\Http\Middleware\EnsureAccountIsEditable;
+use App\Http\Middleware\RecordUndo;
 
 Route::get('/', [HomeController::class, 'index']);
 
@@ -48,8 +50,15 @@ Route::get('/invitation/{token}', [AccountInvitationController::class, 'accept']
 // Another account's page data (JSON), loaded ahead so switching to it is instant.
 Route::get('/accountdata/{account}', [HomeController::class, 'accountData'])->whereNumber('account');
 
-// Everything below changes data, so it is blocked when the active account is read only.
-Route::middleware(EnsureAccountIsEditable::class)->group(function () {
+// Undo: puts back the person's latest change (not itself noted for undo).
+Route::post('/undo', [UndoController::class, 'store'])->middleware(EnsureAccountIsEditable::class);
+// A Change Log entry's Undo: that change.
+Route::post('/undo/{undoAction}', [UndoController::class, 'one'])
+    ->middleware(EnsureAccountIsEditable::class)->whereNumber('undoAction');
+
+// Everything below changes data, so it is blocked when the active account is
+// read only. Each save is noted so Undo can put it back.
+Route::middleware([EnsureAccountIsEditable::class, RecordUndo::class])->group(function () {
     Route::resource('/plannedincome', PlannedIncomeController::class)->only(['store', 'update', 'destroy']);
     Route::resource('/plannedincomedetail', PlannedIncomeDetailController::class)
         ->only(['update']);

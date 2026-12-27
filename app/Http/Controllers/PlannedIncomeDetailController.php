@@ -64,12 +64,11 @@ class PlannedIncomeDetailController extends Controller
             ->whereDate('effective_date', '>', $detail->effective_date ?? '0000-01-01')
             ->min('effective_date');
 
-        Income::where('account_id', activeAccountId())
+        rowByRow(Income::where('account_id', activeAccountId())
             ->where('planned_income_id', $detail->planned_income_id)
             ->where('received', false)
             ->when($detail->effective_date, fn ($query, $date) => $query->whereDate('date', '>=', $date))
-            ->when($nextChangeDate, fn ($query, $date) => $query->whereDate('date', '<', $date))
-            ->update(['tithe' => (bool) $detail->tithe]);
+            ->when($nextChangeDate, fn ($query, $date) => $query->whereDate('date', '<', $date)), ['tithe' => (bool) $detail->tithe]);
     }
 
 }

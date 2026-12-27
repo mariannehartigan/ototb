@@ -174,7 +174,7 @@ class PlannedIncomeController extends Controller
         }
 
 /*         Income::where('received', false)->each(function ($income) {
-            $income->expenses()->delete();
+            rowByRow($income->expenses());
             $income->delete();
         }); */
 /*
@@ -216,7 +216,7 @@ public function update(Request $request, PlannedIncome $plannedincome)
     }
 
 /*         Income::where('received', false)->each(function ($income) {
-            $income->expenses()->delete();
+            rowByRow($income->expenses());
             $income->delete();
         }); */
 
@@ -246,15 +246,15 @@ public function destroy(PlannedIncome $plannedincome)
             ->whereDate('date', '>=', Carbon::now()->startOfMonth()->toDateString())
             ->pluck('id');
 
-        Expense::whereIn('income_id', $incomeIds)->where('paid', false)->delete();
-        Expense::whereIn('income_id', $incomeIds)->update(['income_id' => null]);
-        Income::whereIn('id', $incomeIds)->delete();
+        rowByRow(Expense::whereIn('income_id', $incomeIds)->where('paid', false));
+        rowByRow(Expense::whereIn('income_id', $incomeIds), ['income_id' => null]);
+        rowByRow(Income::whereIn('id', $incomeIds));
 
-        Income::where('planned_income_id', $plannedincome->id)->update(['planned_income_id' => null]);
-        PlannedExpenseDetail::where('planned_income_id', $plannedincome->id)->update(['planned_income_id' => null]);
-        PlannedBudgetDetail::where('planned_income_id', $plannedincome->id)->update(['planned_income_id' => null]);
+        rowByRow(Income::where('planned_income_id', $plannedincome->id), ['planned_income_id' => null]);
+        rowByRow(PlannedExpenseDetail::where('planned_income_id', $plannedincome->id), ['planned_income_id' => null]);
+        rowByRow(PlannedBudgetDetail::where('planned_income_id', $plannedincome->id), ['planned_income_id' => null]);
 
-        $plannedincome->plannedIncomeDetails()->delete();
+        rowByRow($plannedincome->plannedIncomeDetails());
         $plannedincome->delete();
     });
 

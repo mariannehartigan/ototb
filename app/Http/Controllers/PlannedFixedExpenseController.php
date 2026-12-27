@@ -156,16 +156,15 @@ public function destroy(PlannedExpense $plannedfixedexpense)
     abort_unless((int) $plannedfixedexpense->account_id === activeAccountId(), 403);
 
     DB::transaction(function () use ($plannedfixedexpense) {
-        Expense::where('account_id', activeAccountId())
+        rowByRow(Expense::where('account_id', activeAccountId())
             ->where('planned_expense_id', $plannedfixedexpense->id)
             ->where('paid', false)
-            ->whereDate('month_year', '>=', now()->startOfMonth()->toDateString())
-            ->delete();
+            ->whereDate('month_year', '>=', now()->startOfMonth()->toDateString()));
 
-        Expense::where('planned_expense_id', $plannedfixedexpense->id)
-            ->update(['planned_expense_id' => null]);
+        rowByRow(Expense::where('planned_expense_id', $plannedfixedexpense->id),
+            ['planned_expense_id' => null]);
 
-        PlannedExpenseDetail::where('planned_expense_id', $plannedfixedexpense->id)->delete();
+        rowByRow(PlannedExpenseDetail::where('planned_expense_id', $plannedfixedexpense->id));
         $plannedfixedexpense->delete();
     });
 

@@ -65,7 +65,7 @@ class OneTimeChangeService
     private function deleteRow(Model $detail): void
     {
         if ($detail instanceof PlannedBudgetDetail) {
-            Expense::where('planned_budget_detail_id', $detail->id)->update(['planned_budget_detail_id' => null]);
+            rowByRow(Expense::where('planned_budget_detail_id', $detail->id), ['planned_budget_detail_id' => null]);
         }
 
         $detail->delete();

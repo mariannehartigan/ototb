@@ -77,6 +77,7 @@ class ExpenseController extends Controller
     }
 
     public function reorder(Request $request) {
+      \App\Support\UndoRecorder::describe('Moved an expense');
       // Saved one by one (not as a bulk update) so a bill moved to another
       // income shows in the Change Log. (Its position alone isn't logged.)
       foreach ($request->input('expenses') as $expenseData) {

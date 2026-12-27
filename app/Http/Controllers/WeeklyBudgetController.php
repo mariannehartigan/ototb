@@ -73,19 +73,18 @@ class WeeklyBudgetController extends Controller
         abort_unless((int) $weeklybudget->account_id === activeAccountId(), 403);
 
         DB::transaction(function () use ($weeklybudget) {
-            Expense::where('account_id', activeAccountId())
+            rowByRow(Expense::where('account_id', activeAccountId())
                 ->where('weekly_budget_id', $weeklybudget->id)
                 ->where('paid', false)
-                ->whereDate('month_year', '>=', now()->startOfMonth()->toDateString())
-                ->delete();
+                ->whereDate('month_year', '>=', now()->startOfMonth()->toDateString()));
 
             // Paid ones keep their weekly_budget_id (null would make them the
             // first weekly budget's).
 
             foreach (PlannedBudget::where('weekly_budget_id', $weeklybudget->id)->get() as $plannedBudget) {
-                Expense::where('planned_budget_id', $plannedBudget->id)
-                    ->update(['planned_budget_id' => null, 'planned_budget_detail_id' => null]);
-                PlannedBudgetDetail::where('planned_budget_id', $plannedBudget->id)->delete();
+                rowByRow(Expense::where('planned_budget_id', $plannedBudget->id),
+                    ['planned_budget_id' => null, 'planned_budget_detail_id' => null]);
+                rowByRow(PlannedBudgetDetail::where('planned_budget_id', $plannedBudget->id));
                 $plannedBudget->delete();
             }
 

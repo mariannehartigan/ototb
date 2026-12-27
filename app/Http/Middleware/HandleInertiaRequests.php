@@ -45,6 +45,16 @@ class HandleInertiaRequests extends Middleware
         return $invitation ? ['email' => $invitation->email, 'from' => $invitation->inviter?->name ?? 'Someone'] : null;
     }
 
+    private function lastUndo(Request $request): ?array
+    {
+        if (! $request->user() || ! ($accountId = activeAccountId()) || activeAccountIsReadonly()) {
+            return null;
+        }
+        $action = \App\Models\UndoAction::latestFor($request->user()->id, $accountId);
+
+        return $action ? ['id' => $action->id, 'label' => $action->label, 'undoable' => $action->undoable] : null;
+    }
+
     /**
      * Define the props that are shared by default.
      *
@@ -62,6 +72,10 @@ class HandleInertiaRequests extends Middleware
       ] : null,
         // A one-time message for the header (e.g. an invitation accepted).
         'notice' => fn () => $request->session()->get('notice'),
+        // The person's latest change on this account that Undo would put
+        // back, and the message after an undo.
+        'lastUndo' => fn () => $this->lastUndo($request),
+        'undoMessage' => fn () => $request->hasSession() ? $request->session()->get('undoMessage') : null,
         // Who invited them, while an invitation waits for them to sign in.
         'pendingInvitation' => fn () => $this->pendingInvitation($request),
       ]);

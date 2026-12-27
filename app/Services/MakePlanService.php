@@ -76,14 +76,13 @@ class MakePlanService
                     ->where('received', false)
                     ->pluck('id');
 
-                Expense::where('account_id', activeAccountId())
+                rowByRow(Expense::where('account_id', activeAccountId())
                     ->where('paid', false)
                     ->where(fn ($query) => $query
                         ->whereDate('month_year', $monthStart->toDateString())
-                        ->orWhereIn('income_id', $incomeIds))
-                    ->delete();
-                Expense::whereIn('income_id', $incomeIds)->update(['income_id' => null]);
-                \App\Models\Income::whereIn('id', $incomeIds)->delete();
+                        ->orWhereIn('income_id', $incomeIds)));
+                rowByRow(Expense::whereIn('income_id', $incomeIds), ['income_id' => null]);
+                rowByRow(\App\Models\Income::whereIn('id', $incomeIds));
             });
 
             $this->makePlanUnrecorded($monthStart);
@@ -142,10 +141,9 @@ class MakePlanService
 
         DB::transaction(function () use ($monthStart) {
 
-            Expense::where('account_id', activeAccountId())
+            rowByRow(Expense::where('account_id', activeAccountId())
                 ->whereDate('month_year', $monthStart->toDateString())
-                ->where('paid', false)
-                ->delete();
+                ->where('paid', false));
 
             $this->insertIncomesService->insertIncomes($monthStart);
 

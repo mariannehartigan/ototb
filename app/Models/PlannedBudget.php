@@ -31,7 +31,7 @@ class PlannedBudget extends Model
 
         static::updated(function (PlannedBudget $plannedBudget) {
             if ($plannedBudget->wasChanged('description')) {
-                $plannedBudget->budgetBalances()->update(['description' => $plannedBudget->description]);
+                rowByRow($plannedBudget->budgetBalances(), ['description' => $plannedBudget->description]);
             }
         });
     }

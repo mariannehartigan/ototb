@@ -8,6 +8,7 @@ use App\Models\Expense;
 use App\Models\Income;
 use App\Services\BudgetLinePaymentService;
 use App\Services\MonthSurplusService;
+use App\Support\ChangeRecorder;
 
 class IncomeController extends Controller
 {
@@ -57,7 +58,9 @@ class IncomeController extends Controller
             return;
         }
 
-        Expense::whereIn('id', $lines->pluck('id'))->update(['paid' => $paid]);
+        // (One by one, so Undo can put each back; not in the change log, as
+        // ticking the income is.)
+        ChangeRecorder::paused(fn () => $lines->each(fn ($line) => $line->update(['paid' => $paid])));
 
         app(BudgetLinePaymentService::class)->changed($lines, $paid);
     }

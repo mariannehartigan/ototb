@@ -63,11 +63,11 @@ class MonthSurplusService
             - (float) Expense::where('income_id', $income->id)->sum('amount'), 2);
     }
 
-    // (Not through update(): surplus_added isn't fillable from the page.)
+    // (forceFill: surplus_added isn't fillable from the page. Saved through
+    // the model so Undo can put it back; not in the change log.)
     private function remember(Income $income, ?float $added): void
     {
-        Income::whereKey($income->id)->update(['surplus_added' => $added]);
-        $income->surplus_added = $added;
+        ChangeRecorder::paused(fn () => $income->forceFill(['surplus_added' => $added])->save());
     }
 
     // A new entry (dated today), $change more than the latest.

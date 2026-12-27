@@ -24,7 +24,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // Undo notes what each save changes.
+        \App\Support\UndoRecorder::listen();
+
         // autologin:
 /*         if (app()->environment('local')) {
             Auth::loginUsingId(1);

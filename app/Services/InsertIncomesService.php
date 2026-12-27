@@ -69,8 +69,8 @@ class InsertIncomesService
                 continue;
             }
             // Unpaid expenses on it are planned again with the rest.
-            Expense::where('income_id', $saved->id)->where('paid', false)->delete();
-            Expense::where('income_id', $saved->id)->update(['income_id' => null]);
+            rowByRow(Expense::where('income_id', $saved->id)->where('paid', false));
+            rowByRow(Expense::where('income_id', $saved->id), ['income_id' => null]);
             $saved->delete();
         }
     }

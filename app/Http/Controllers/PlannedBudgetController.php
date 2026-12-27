@@ -52,7 +52,7 @@ class PlannedBudgetController extends Controller
             // Its balance (in the Plan tab's Balances; made with the item, at
             // nothing) starts at the starting amount typed in.
             if ($request->filled('startingAmount')) {
-                $plannedBudget->budgetBalances()->update(['amount' => round((float) $request->startingAmount, 2)]);
+                rowByRow($plannedBudget->budgetBalances(), ['amount' => round((float) $request->startingAmount, 2)]);
             }
 
             // A new budget item starts at the beginning of this month.
@@ -125,7 +125,7 @@ class PlannedBudgetController extends Controller
             if (! $request->boolean('withBalance')) {
                 $group = $plannedbudget->budgetBalances()->min('id');
                 if ($group) {
-                    $plannedbudget->budgetBalances()->update([
+                    rowByRow($plannedbudget->budgetBalances(), [
                         'is_plan_only' => true,
                         'plan_only_group' => $group,
                         'planned_budget_id' => null,
@@ -133,16 +133,15 @@ class PlannedBudgetController extends Controller
                 }
             }
 
-            Expense::where('account_id', activeAccountId())
+            rowByRow(Expense::where('account_id', activeAccountId())
                 ->where('planned_budget_id', $plannedbudget->id)
                 ->where('paid', false)
-                ->whereDate('month_year', '>=', now()->startOfMonth()->toDateString())
-                ->delete();
+                ->whereDate('month_year', '>=', now()->startOfMonth()->toDateString()));
 
-            Expense::where('planned_budget_id', $plannedbudget->id)
-                ->update(['planned_budget_id' => null, 'planned_budget_detail_id' => null]);
+            rowByRow(Expense::where('planned_budget_id', $plannedbudget->id),
+                ['planned_budget_id' => null, 'planned_budget_detail_id' => null]);
 
-            PlannedBudgetDetail::where('planned_budget_id', $plannedbudget->id)->delete();
+            rowByRow(PlannedBudgetDetail::where('planned_budget_id', $plannedbudget->id));
             $plannedbudget->delete();
         });
 

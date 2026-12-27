@@ -45,7 +45,7 @@ class BudgetBalanceController extends Controller
         $description = $budgetbalance->description;
         if ($budgetbalance->is_plan_only && isset($validated['description']) && trim($validated['description']) !== $budgetbalance->description) {
             $description = trim($validated['description']);
-            BudgetBalance::sameBalance($budgetbalance)->update(['description' => $description]);
+            BudgetBalance::sameBalance($budgetbalance)->get()->each->update(['description' => $description]);
         }
 
         if (round((float) $validated['amount'], 2) === round((float) $budgetbalance->amount, 2)) {

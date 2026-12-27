@@ -20,6 +20,7 @@ class PlanController extends Controller
         $month = Carbon::createFromFormat('Y-m-d', $validated['month'] . '-01')->startOfMonth();
         abort_if($month->lt(now()->startOfMonth()), 422, 'Only this month and later months can be planned again.');
 
+        \App\Support\UndoRecorder::describe("Rerun {$month->format('F')}'s plan");
         $makePlanService->redoMonth($month);
 
         return back();

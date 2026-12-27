@@ -48,15 +48,16 @@
              afresh.) Each is wrapped in a div, as some have more than one root. -->
         <template v-for="tab in visibleTabs" :key="tab.id">
           <div v-if="keptTabs.includes(tab.id) && openedTabs.has(tab.id)" v-show="activeTab.id === tab.id">
-            <component :is="tab.component" @go="goToTab" />
+            <component :is="tab.component" :key="undoState.generation" @go="goToTab" />
           </div>
         </template>
         <!-- The other tabs are built afresh each time they're opened. -->
-        <component v-if="!keptTabs.includes(activeTab.id)" :is="activeTab.component" @go="goToTab" />
+        <component v-if="!keptTabs.includes(activeTab.id)" :is="activeTab.component" :key="undoState.generation" @go="goToTab" />
       </fieldset>
     </div>
 
     <BudgetAppliedNotice />
+    <UndoNotice v-if="user" />
 
     <div class="column3"></div>
     
@@ -80,6 +81,8 @@ import DebitCreditAccounts from './DebitCreditAccounts/DebitCreditAccounts.vue'
 import Debts from './Debts/Debts.vue'
 import AccountTabs from './AccountTabs/AccountTabs.vue'
 import BudgetAppliedNotice from './Components/BudgetAppliedNotice.vue'
+import UndoNotice from './Components/UndoNotice.vue'
+import { undoState } from '../undo.js'
 import NewAccount from './AccountTabs/NewAccount.vue'
 import { accountSwitch } from '../accountSwitch.js'
 
