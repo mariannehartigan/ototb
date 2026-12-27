@@ -1,9 +1,11 @@
 <template>
   <!-- The square at its right selects it (a box goes around it); then the
        Delete or Backspace key deletes it. -->
+  <!-- A Tithe less than 10% of its income says why when hovered. -->
   <form
     class="planSelectable"
     :class="{ planSelected: selected }"
+    :title="expense.tithe_note || null"
     @change="update"
   >
     <div class="currentExpensePaidCol">

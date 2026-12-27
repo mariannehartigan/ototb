@@ -125,6 +125,8 @@ class HomeController extends Controller
       );
     });
 
+    $this->explainSmallTithes($incomesWithExpenses);
+
 
 // get $plannedFixedExpenses
 $today = now()->toDateString();
@@ -237,6 +239,63 @@ $plannedFixedExpenses = PlannedExpense::with('plannedExpenseDetails')
         'created' => activeAccount()->created_at?->timestamp,
       ] : null,
     ];
+  }
+
+  // A Tithe less than 10% of its income gets a tithe_note (its tooltip on the
+  // Plan tab) saying why: things marked tithe in the month's plan (bills,
+  // budget items, tithe items in weekly budgets) count toward the month's
+  // 10%, and come off the earliest incomes' tithes first (AddTithesService).
+  private function explainSmallTithes($incomes): void {
+    $setting = Setting::where('account_id', activeAccountId())->first();
+    if (! $setting?->tithe) {
+      return;
+    }
+
+    $money = fn ($amount) => '$' . number_format((float) $amount, 2);
+
+    foreach ($incomes->groupBy(fn ($income) => substr((string) $income->date, 0, 7)) as $month => $ofMonth) {
+      $expenses = Expense::where('account_id', activeAccountId())
+        ->whereDate('month_year', $month . '-01')
+        ->get();
+
+      // The month's 10%, from the incomes it's taken from.
+      $titheIncomes = $setting->tithe_all_incomes ? $ofMonth : $ofMonth->where('tithe', true);
+      $required = round($titheIncomes->sum(fn ($income) => (float) $income->amount) * 0.1, 2);
+      $generated = round($expenses->where('automatically_generated_tithe', true)->sum(fn ($e) => (float) $e->amount), 2);
+
+      // Bills and budget items marked tithe (a split one's pieces together).
+      $marked = $expenses
+        ->filter(fn ($e) => $e->tithe && ! $e->automatically_generated_tithe)
+        ->groupBy('description')
+        ->map(fn ($group) => round($group->sum(fn ($e) => (float) $e->amount), 2));
+
+      // The rest of what's covered: tithe items inside the weekly budgets.
+      $inWeeklyBudgets = round($required - $generated - $marked->sum(), 2);
+
+      $covered = $marked->map(fn ($amount, $description) => "{$description} {$money($amount)}")->values();
+      if ($inWeeklyBudgets >= 0.01 && $expenses->where('is_weekly_budget', true)->isNotEmpty()) {
+        $covered->push("tithe items in weekly budgets {$money($inWeeklyBudgets)}");
+      }
+
+      $monthName = Carbon::parse($month . '-01')->format('F');
+
+      foreach ($ofMonth as $income) {
+        $tithe = $income->expenses->firstWhere('automatically_generated_tithe', true);
+        $tenPercent = round((float) $income->amount * 0.1, 2);
+
+        // (A cent less is just rounding.)
+        if (! $tithe || (float) $tithe->amount >= $tenPercent - 0.01) {
+          continue;
+        }
+
+        $tithe->setAttribute('tithe_note',
+          "10% of this income is {$money($tenPercent)}. This Tithe is {$money($tithe->amount)} because things marked tithe in "
+          . "{$monthName}'s plan count toward its 10%"
+          . ($covered->isNotEmpty() ? ': ' . $covered->join(', ') : '')
+          . ". They come off the earliest incomes' tithes first."
+        );
+      }
+    }
   }
 
   // The debit account's balance, and what's left of it after:
