@@ -20,24 +20,23 @@
       :title="`Paid from the ${fiveWeekName} savings (${Number(expense.from_five_week_savings).toFixed(2)})`"
     />
     <input v-else v-model="form.amount" />
-    <!-- Shows or hides the line below with its account, preauthorized or
-         manual, and notes. -->
+    <FromAccountDropdown v-model="accountTakenFrom" class="currentExpenseAccount" placeholder="--account taken from--" />
+    <!-- Saved as "automatic" or "manual"; shown as Preauthorized or Manual. -->
+    <select v-model="preauthorizedOrManual" class="currentExpensePreauthorized">
+      <option value="">--select--</option>
+      <option value="automatic">Preauthorized</option>
+      <option value="manual">Manual</option>
+    </select>
+    <!-- Shows or hides the line below with notes and Remove. -->
     <button
       type="button"
       class="currentExpandToggle"
       :class="{ open: expanded }"
       :aria-expanded="expanded"
-      :title="expanded ? 'Hide details' : 'Show account, preauthorized or manual, and notes'"
+      title="Notes / Delete"
       @click="expanded = !expanded"
     >&#9656;</button>
     <div v-if="expanded" class="currentExpenseDetails">
-      <FromAccountDropdown v-model="accountTakenFrom" placeholder="--account taken from--" />
-      <!-- Saved as "automatic" or "manual"; shown as Preauthorized or Manual. -->
-      <select v-model="preauthorizedOrManual">
-        <option value="">--preauthorized or manual--</option>
-        <option value="automatic">Preauthorized</option>
-        <option value="manual">Manual</option>
-      </select>
       <input v-model="form.notes" placeholder="Notes" />
       <!-- Only the expense goes, not the bill or budget it came from. -->
       <button

@@ -73,10 +73,16 @@
 
 /* The Plan's columns, shared by its one heading row, the incomes and the
    expenses under them (see current-expenses.css): Rec'd/Paid, Date,
-   Description, Amount, Remaining, then a narrow one for an expense's
-   show-details toggle. */
+   Description, Amount, From Account, Preauthorized or Manual, Remaining,
+   then a narrow one for an expense's show-details toggle. */
 .current-container {
-  --current-columns: 5vw 7vw 16vw 6vw 6vw 2vw;
+  --current-columns: 3.5vw 5vw 10vw 5vw 6vw 5.5vw 5vw 1.5vw;
+}
+
+/* An income has no account or preauthorized or manual: its Remaining goes
+   under Remaining. */
+.currentIncomeRow > :nth-child(5) {
+  grid-column: 7;
 }
 
 .currentHeading {

@@ -11,13 +11,16 @@
     </div>
 
     <!-- One heading row for incomes and the expenses under them (they share
-         the columns; an expense has no Remaining, and its account,
-         preauthorized or manual, and notes open on a line below it). -->
+         the columns; an expense has no Remaining, and its notes open on a
+         line below it; an income has no account or preauthorized or
+         manual). -->
     <div class="currentHeading currentGrid">
       <div>Rec'd/Paid</div>
       <div>Date</div>
       <div>Description</div>
       <div>Amount</div>
+      <div>From Account</div>
+      <div title="Preauthorized or Manual">Preauth/Manual</div>
       <div>Remaining</div>
     </div>
 
@@ -58,6 +61,8 @@
         <div></div>
         <div class="currentMonthTotalLabel">{{ monthOnly(income.date) }} total remaining</div>
         <div></div>
+        <div></div>
+        <div></div>
         <div class="currentMonthTotalAmount">{{ monthTotals.get(income.id).toFixed(2) }}</div>
       </div>
       <br />
@@ -70,7 +75,9 @@
          yet. (Not dragged: drag in Expanded.) -->
     <template v-else>
     <div v-for="month in condensedMonths" :key="month.key" class="currentCondensedMonth">
-      <div class="currentMonth">
+      <!-- Its name, Rerun button and total: not once all the month's
+           incomes are received (just any unpaid lines left). -->
+      <div v-if="!month.allReceived" class="currentMonth">
         <span class="currentMonthName">{{ monthName(month.first.date) }}</span>
         <button
           v-if="!readonly && monthKey(month.first.date) >= thisMonth"
@@ -87,10 +94,12 @@
           <ExpenseReadUpdateDelete :expense="row.item" />
         </div>
       </template>
-      <div class="currentGrid currentMonthTotal">
+      <div v-if="!month.allReceived" class="currentGrid currentMonthTotal">
         <div></div>
         <div></div>
         <div class="currentMonthTotalLabel">{{ monthOnly(month.last.date) }} total remaining</div>
+        <div></div>
+        <div></div>
         <div></div>
         <div class="currentMonthTotalAmount">{{ monthTotals.get(month.last.id).toFixed(2) }}</div>
       </div>
@@ -118,10 +127,11 @@ const condensedMonths = computed(() => {
     const key = monthKey(income.date)
     let month = months.at(-1)
     if (month?.key !== key) {
-      month = { key, first: income, last: income, rows: [] }
+      month = { key, first: income, last: income, rows: [], allReceived: true }
       months.push(month)
     }
     month.last = income
+    if (!income.received) month.allReceived = false
     const day = String(income.date).slice(0, 10)
     if (!income.received) month.rows.push({ kind: 'income', item: income, day, order: 0 })
     for (const expense of income.expenses) {
@@ -134,7 +144,8 @@ const condensedMonths = computed(() => {
       .map((row, index) => ({ ...row, index }))
       .sort((a, b) => a.day.localeCompare(b.day) || a.order - b.order || a.index - b.index)
   }
-  return months
+  // (A month all received with nothing left unpaid: nothing to show.)
+  return months.filter(month => !month.allReceived || month.rows.length)
 })
 
 // Read-only accounts can't reorder expenses.
