@@ -17,6 +17,10 @@ class InitialExpenseAssignmentService
     //   their due date, are assigned to the last income of the previous month.
     // - Expenses that already have an income_id (the automatic Tithes from
     //   AddTithesService) keep it, and count toward that income's share.
+    // - Budget lines go on the income nearest before their date that still
+    //   has room in its share (none has: the nearest), and stay there. Weekly
+    //   budgets pick first, then monthly, quarterly, yearly and one-time ones.
+    //   The bills are then spread around them.
     public function initialExpenseAssignment(Carbon $date, array $expenses): array {
 
         $monthStart = $date->copy()->startOfMonth();
@@ -108,9 +112,34 @@ class InitialExpenseAssignmentService
                 + $cost($to, $loads[$to] + $amount) - $cost($to, $loads[$to]);
         };
 
-        // INITIAL PLACEMENT: put each expense on the eligible income it fits best.
+        // BUDGETS: each on the nearest income before it with room, weekly ones
+        // first. Then they're fixed, like the Tithes.
         $assigned = [];
+        $rank = ['weekly' => 0, 'monthly' => 1, 'quarterly' => 2, 'yearly' => 3, 'onetime' => 4];
+        $budgets = array_values(array_filter($toBalance, fn ($index) => isset($expenses[$index]['budget_frequency'])));
 
+        usort($budgets, fn ($a, $b) =>
+            ($rank[$expenses[$a]['budget_frequency']] ?? 5) <=> ($rank[$expenses[$b]['budget_frequency']] ?? 5)
+            ?: strcmp($expenses[$a]['date'], $expenses[$b]['date'])
+            ?: $cents[$b] <=> $cents[$a]
+            ?: $a <=> $b);
+
+        foreach ($budgets as $index) {
+            $nearestFirst = array_reverse($eligible[$index]);
+            $best = $nearestFirst[0];
+            foreach ($nearestFirst as $incomeKey) {
+                if ($loads[$incomeKey] + $cents[$index] <= $targets[$incomeKey] + 0.5) {
+                    $best = $incomeKey;
+                    break;
+                }
+            }
+            $assigned[$index] = $best;
+            $loads[$best] += $cents[$index];
+        }
+
+        $toBalance = array_values(array_diff($toBalance, $budgets));
+
+        // INITIAL PLACEMENT: put each bill on the eligible income it fits best.
         foreach ($toBalance as $index) {
 
             $best = null;

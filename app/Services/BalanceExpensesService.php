@@ -16,7 +16,7 @@ class BalanceExpensesService
     // - Runs after InitialExpenseAssignmentService, starting from its whole-expense assignment.
     // - A piece can only go to an income that comes in on or before the expense's due date.
     // - No piece is smaller than the "Minimum split amount" setting (if set).
-    // - Automatic Tithes and expenses paid from last month's income are not split.
+    // - Automatic Tithes, budgets and expenses paid from last month's income are not split.
     // - Each piece becomes its own expense (same description and due date),
     //   and pieces of the same expense share a 'split_group'.
     public function balanceExpenses(Carbon $date, array $expenses): array {
@@ -72,6 +72,8 @@ class BalanceExpensesService
 
             if (
                 ($expense['automatically_generated_tithe'] ?? false) ||
+                // Budgets stay on the income nearest before them (InitialExpenseAssignmentService).
+                isset($expense['budget_frequency']) ||
                 ($expense['fund_from_previous_month'] ?? false) ||
                 ($expense['already_saved'] ?? false) ||
                 $cents <= 0

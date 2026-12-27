@@ -593,6 +593,8 @@ private function pushBudgets(
             'tithe' => false,
             'income_id' => null,
             'is_weekly_budget' => true,
+            // (For placing it on the income nearest before it: see InitialExpenseAssignmentService.)
+            'budget_frequency' => 'weekly',
             'weekly_budget_id' => $schedule['id'],
             'account_id' => activeAccountId(),
         ];
@@ -698,6 +700,7 @@ private function pushBudgets(
                     'income_id' => null,
                     'planned_budget_id' => $plannedBudget->id,
                     'planned_budget_detail_id' => $detail->id,
+                    'budget_frequency' => $detail->frequency,
                     'is_weekly_budget' => false,
                     'account_id' => activeAccountId(),
                 ];
