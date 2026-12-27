@@ -47,7 +47,7 @@
       <label v-if="form.split_expenses" class="minimum">
         Minimum split amount (optional)
         <input
-          v-model="form.split_expenses_minimum"
+          v-model="form.split_expenses_minimum" v-money
           type="number"
           min="0"
           step="0.01"

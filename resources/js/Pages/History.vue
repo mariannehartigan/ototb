@@ -222,7 +222,8 @@ function downloadAll() {
   downloadWorkbook(fileName('All'), allSheets.value)
 }
 
-const money = value => '$' + Number(value ?? 0).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+import { moneyWithCommas } from '../money.js'
+const money = value => '$' + moneyWithCommas(value)
 const shortDate = value =>
   value ? new Date(String(value).slice(0, 10) + 'T00:00:00').toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' }) : ''
 </script>

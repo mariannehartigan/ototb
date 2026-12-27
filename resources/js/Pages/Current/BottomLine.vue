@@ -2,7 +2,7 @@
   <div v-if="bottomLine" class="bottomLine">
     <form class="budgetBalanceRow" @change="updateBalance" @submit.prevent="updateBalance">
       <div>{{ bottomLine.description }} Balance</div>
-      <input v-model="form.amount" type="text" inputmode="decimal" />
+      <input v-model="form.amount" v-money type="text" inputmode="decimal" />
       <div v-if="form.errors.amount" class="error">{{ form.errors.amount }}</div>
     </form>
     <div class="budgetBalanceRow">
@@ -22,7 +22,7 @@ import { useForm, usePage } from '@inertiajs/vue3'
 
 const bottomLine = computed(() => usePage().props.bottomLine)
 
-const money = (amount) => Number(amount).toFixed(2)
+import { money } from '../../money.js'
 
 // Changing the balance adds a new entry for the debit account (like credit accounts).
 const form = useForm({

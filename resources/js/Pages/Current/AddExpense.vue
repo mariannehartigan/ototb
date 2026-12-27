@@ -18,7 +18,7 @@
         <!-- (Typed in, no arrows; a $ in front.) -->
         <span class="addExpenseMoney">
           <span>$</span>
-          <input v-model="form.amount" class="addExpenseAmount" inputmode="decimal" placeholder="0.00" required />
+          <input v-model="form.amount" v-money class="addExpenseAmount" inputmode="decimal" placeholder="0.00" required />
         </span>
       </label>
       <label>

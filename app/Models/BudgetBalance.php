@@ -14,14 +14,32 @@ class BudgetBalance extends Model
     public function changeLogSection(): string { return 'Budget'; }
     public function changeLogItem(): string { return (string) ($this->plannedBudget?->description ?? $this->description ?? ''); }
 
-    // Balances are kept as new rows, so a new row reads as a change.
-    public function changeLogAction(string $action): string { return $action === 'added' ? 'changed' : $action; }
+    // Balances are kept as new rows, so a new row reads as a change, except
+    // a line just typed into the Plan tab's Balances: that's added.
+    public function changeLogAction(string $action): string
+    {
+        if ($action !== 'added') {
+            return $action;
+        }
+        return $this->isNewPlanLine() ? 'added' : 'changed';
+    }
+
+    // A line typed into the Plan tab's Balances, just made (its first row:
+    // it has no group yet, see BudgetBalanceController::store).
+    private function isNewPlanLine(): bool
+    {
+        return $this->is_plan_only && $this->plan_only_group === null;
+    }
 
     // A new balance row is a change of the budget's balance: from the one before.
     public function changeLogDiff(string $action): array
     {
         if ($action !== 'added') {
             return $action === 'changed' && $this->wasChanged('amount') ? ['balance' => [$this->getRawOriginal('amount'), $this->amount]] : [];
+        }
+        // A new line typed in: its amount, if it has one.
+        if ($this->isNewPlanLine()) {
+            return (float) $this->amount ? ['balance' => [null, $this->amount]] : [];
         }
         $previous = static::sameBalance($this)
             ->where('id', '<', $this->id)->orderByDesc('date')->orderByDesc('id')->value('amount');

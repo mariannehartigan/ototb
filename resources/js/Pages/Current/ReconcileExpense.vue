@@ -39,7 +39,7 @@
             {{ description }}
           </option>
         </select>
-        <input v-for="(rate, r) in rates" :key="r" v-model="line.amounts[r]" type="text" inputmode="decimal" />
+        <input v-for="(rate, r) in rates" :key="r" v-model="line.amounts[r]" v-money type="text" inputmode="decimal" />
         <input v-model="line.noTax" type="text" inputmode="decimal" />
         <div class="reconcileTotal">{{ money(lineTotal(line)) }}</div>
       </div>
@@ -111,7 +111,7 @@ const toNumber = (value) => parseFloat(String(value ?? '').replace(/[$,\s]/g, ''
 
 const round2 = (value) => Math.round(value * 100) / 100
 
-const money = (value) => value.toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+import { moneyWithCommas as money } from '../../money.js'
 
 // Each amount plus its sales tax, plus the no-tax amount.
 const lineTotal = (line) => round2(

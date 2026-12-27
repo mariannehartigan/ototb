@@ -31,7 +31,7 @@
             <label v-if="labelled" class="addIncomeLabel">Amount</label>
             <input
                 type="text"
-                v-model="billForm.amount"
+                v-model="billForm.amount" v-money
                 :placeholder="isFutureChange ? '' : 'amount'">
         </div>
 

@@ -41,7 +41,7 @@
       </div>
       <div>
         <label class="addIncomeLabel">Balance</label>
-        <input type="text" v-model="form.amount" placeholder="0.00">
+        <input type="text" v-model="form.amount" v-money placeholder="0.00">
       </div>
       <div></div>
       <div class="assetAddCol">
@@ -58,6 +58,7 @@
 <script setup>
 import { ref } from 'vue'
 import { router, useForm } from '@inertiajs/vue3'
+import { money as formatMoney } from '../../money.js'
 
 const props = defineProps({
   // 'debit' or 'credit'
@@ -70,7 +71,7 @@ const props = defineProps({
 })
 
 function money(amount) {
-  return Number(amount ?? 0).toFixed(2)
+  return formatMoney(amount ?? 0)
 }
 
 // e.g. "Dec 8, 2026"

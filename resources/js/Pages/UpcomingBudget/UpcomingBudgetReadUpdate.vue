@@ -35,7 +35,7 @@
             <!-- Amount -->
             <div :class="{ sameAsPrevious: row.same.amount }">
                 <input
-                    v-model="row.detail.amount"
+                    v-model="row.detail.amount" v-money
                     @change="updateDetail(row.detail, row.future)"
                 />
             </div>

@@ -35,7 +35,7 @@
             <div>
                 <input
                     type="text"
-                    v-model="plannedIncomeForm.amount"
+                    v-model="plannedIncomeForm.amount" v-money
                     :placeholder="isFutureChange ? '' : 'amount'">
             </div>
 

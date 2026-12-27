@@ -12,7 +12,7 @@
     </div>
 
     <div>
-      <input type="text" v-model="form.amount" :placeholder="isNew ? 'amount' : ''" @change="changed">
+      <input type="text" v-model="form.amount" v-money :placeholder="isNew ? 'amount' : ''" @change="changed">
     </div>
 
     <div>
@@ -36,7 +36,7 @@
     </div>
 
     <div>
-      <input type="text" v-model="form.amountOwing" placeholder="0.00" @change="changed">
+      <input type="text" v-model="form.amountOwing" v-money placeholder="0.00" @change="changed">
     </div>
 
     <div>
@@ -96,7 +96,7 @@ const payment = props.mortgage?.current_details?.[0] ?? props.mortgage?.planned_
 
 // Show stored numbers without trailing zeros (4.250 → 4.25), blank if none.
 const plain = value => (value == null || value === '' ? '' : String(Number(value)))
-const money = value => (value == null || value === '' ? '' : Number(value).toFixed(2))
+import { money } from '../money.js'
 const day = value => String(value ?? '').slice(0, 10)
 
 const form = useForm({

@@ -456,3 +456,82 @@
   color: #ffffff;
   background-color: #558B2F;
 }
+
+/* Expanded: each income is a card, the income on a pale green band and its
+   expenses under it, with a faint line down their left side. (No padding on
+   the sides, so the columns stay under the headings.) */
+.currentIncomeCard {
+  /* Its edge a little out to the left, so the tick boxes aren't on it (the
+     columns stay where they are). */
+  margin-left: -0.5vw;
+  padding-left: 0.5vw;
+  margin-bottom: 1.6vh;
+  border: 1px solid #DCE8D2;
+  border-radius: 0.4vw;
+  background-color: #ffffff;
+  box-shadow: 0 0.1vh 0.4vh rgba(51, 105, 30, 0.08);
+}
+
+.currentIncomeCard > .currentIncomeRow {
+  align-items: center;
+  /* The band out to the card's edge. */
+  margin-left: -0.5vw;
+  padding: 0.6vh 0 0.6vh 0.5vw;
+  background-color: #EEF5E6;
+  border-bottom: 1px solid #C5E1A5;
+  border-radius: 0.4vw 0.4vw 0 0;
+}
+
+.currentIncomeCard > .currentIncomeRow input:not([type=checkbox]) {
+  font-weight: 700;
+  color: #33691E;
+  background-color: transparent !important;
+}
+
+.currentIncomeCard > .currentIncomeRow .remainingCol {
+  font-weight: 700;
+  color: #33691E;
+}
+
+/* Spending more than it brings in: its Remaining in brick red. */
+.currentIncomeRow .remainingCol.shortfall {
+  color: #A0362B;
+}
+
+/* Already received: a quieter band. */
+.currentIncomeCard.received > .currentIncomeRow {
+  background-color: #F5F8F1;
+}
+
+/* The expenses: a little space above and below, a faint line down their
+   left, and a soft highlight on the one under the mouse. (Room to drop an
+   expense on an income with none.) */
+.currentIncomeCard > .currentExpenseRow {
+  min-height: 1.5vh;
+  padding-top: 0.4vh;
+  padding-bottom: 0.4vh;
+  /* (0.6 + 0.15 + 0.25 = the 1vw the expenses are indented by elsewhere.) */
+  margin-left: 0.6vw;
+  padding-left: 0.25vw;
+  border-left: 0.15vw solid #DCEDC8;
+}
+
+.currentIncomeCard > .currentExpenseRow > form {
+  border-radius: 0.2vw;
+}
+
+.currentIncomeCard > .currentExpenseRow > form:hover {
+  background-color: #F7FAF4;
+}
+
+/* The month's total sits just under its last card. */
+.currentIncomeCard + .currentMonthTotal {
+  margin-top: 0;
+  margin-bottom: 2vh;
+}
+
+/* "January total remaining" on one line (it runs into the empty columns
+   after it). */
+.currentMonthTotalLabel {
+  white-space: nowrap;
+}

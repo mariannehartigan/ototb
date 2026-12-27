@@ -50,7 +50,37 @@
 /* The add line at the bottom of the budget balances, and the name box of a
    line typed in there. */
 .addPlanBalance {
+  position: relative;
   margin-top: 0.4vw;
+}
+
+/* The plus beside the amount box (out to the right, where the rows above
+   have their Select square, so the boxes stay lined up with them). */
+.addPlanBalanceSave {
+  position: absolute;
+  right: -1.5vw;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1.2vw;
+  height: 1.2vw;
+  min-width: 16px;
+  min-height: 16px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1em;
+  font-weight: 700;
+  line-height: 1;
+  color: #ffffff;
+  background-color: #558B2F;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.addPlanBalanceSave:hover {
+  background-color: #33691E;
 }
 
 /* Boxed, so they read as places to type. */

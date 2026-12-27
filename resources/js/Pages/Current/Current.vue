@@ -46,6 +46,9 @@
           @click="rerunMonth(monthKey(income.date))"
         >{{ rerunning === monthKey(income.date) ? 'Rerunning plan...' : `Rerun ${monthOnly(income.date)}'s plan` }}</button>
       </div>
+      <!-- A card for each income: the income on a pale green band, its
+           expenses under it. -->
+      <div class="currentIncomeCard" :class="{ received: income.received }">
       <CurrentIncomeReadUpdateDelete :income="income" class="currentIncomeRow" />
       <Draggable 
         v-model="income.expenses" 
@@ -60,6 +63,7 @@
           <ExpenseReadUpdateDelete :expense="element" :income-received="!!income.received" />
         </template>
       </Draggable>
+      </div>
       <!-- After a month's last income: its incomes' Remainings added up. -->
       <div v-if="monthTotals.has(income.id)" class="currentGrid currentMonthTotal">
         <div></div>
@@ -68,9 +72,8 @@
         <div></div>
         <div></div>
         <div></div>
-        <div class="currentMonthTotalAmount">{{ monthTotals.get(income.id).toFixed(2) }}</div>
+        <div class="currentMonthTotalAmount">{{ money(monthTotals.get(income.id)) }}</div>
       </div>
-      <br />
     </div>
     </template>
 
@@ -133,7 +136,7 @@
         <div></div>
         <div></div>
         <div></div>
-        <div class="currentMonthTotalAmount">{{ monthTotals.get(month.last.id).toFixed(2) }}</div>
+        <div class="currentMonthTotalAmount">{{ money(monthTotals.get(month.last.id)) }}</div>
       </div>
     </div>
     </template>
@@ -147,6 +150,7 @@ import Draggable from 'vuedraggable'
 import CurrentIncomeReadUpdateDelete from './CurrentIncomeReadUpdateDelete.vue'
 import ExpenseReadUpdateDelete from './ExpenseReadUpdateDelete.vue'
 import AddExpense from './AddExpense.vue'
+import { money } from '../../money.js'
 
 // The "Add an expense" form is open.
 const adding = ref(false)

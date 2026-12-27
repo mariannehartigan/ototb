@@ -31,7 +31,7 @@
         <div>
             <input
                 type="text"
-                v-model="budgetForm.amount"
+                v-model="budgetForm.amount" v-money
                 :placeholder="isFutureChange ? '' : 'amount'">
         </div>
 
@@ -90,7 +90,7 @@
         <div>
             <input
                 v-if="!isFutureChange"
-                v-model="budgetForm.startingAmount"
+                v-model="budgetForm.startingAmount" v-money
                 type="text"
                 inputmode="decimal"
                 class="budgetStartingAmount"

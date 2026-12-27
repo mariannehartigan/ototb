@@ -11,11 +11,13 @@
       title="Description"
     />
     <input
-      v-model="form.amount"
+      v-model="form.amount" v-money
       type="text"
       inputmode="decimal"
       title="Amount"
     />
+    <!-- Another way to save it: the plus beside the amount. -->
+    <button type="button" class="addPlanBalanceSave" title="Add this line" aria-label="Add this line" @click="saveAndStay">+</button>
     <div v-if="error" class="error">{{ error }}</div>
   </div>
 </template>
@@ -33,13 +35,18 @@ const form = useForm({
   amount: '',
 })
 
+// The plus: save it, then back to the description for the next line.
+function saveAndStay() {
+  save(() => descriptionInput.value?.focus())
+}
+
 // Left the line (not just gone to its other box): save it.
 function saveOnLeaving(event) {
   if (row.value?.contains(event.relatedTarget)) return
   save()
 }
 
-function save() {
+function save(afterSaving) {
   if (form.processing) return
   const description = form.description.trim()
   if (!description) {
@@ -57,7 +64,7 @@ function save() {
     .post('/budgetbalance', {
       preserveScroll: true,
       preserveState: true,
-      onSuccess: () => form.reset(),
+      onSuccess: () => { form.reset(); afterSaving?.() },
       onError: errors => { error.value = errors.description || errors.amount || 'Not saved.' },
     })
 }

@@ -23,7 +23,7 @@
       title="Clear the name to delete this line"
     />
     <div v-else>{{ budgetBalance.description }}</div>
-    <input v-model="form.amount" type="text" inputmode="decimal" />
+    <input v-model="form.amount" v-money type="text" inputmode="decimal" />
     <div v-if="form.errors.amount" class="error">{{ form.errors.amount }}</div>
     <div v-if="form.errors.description" class="error">{{ form.errors.description }}</div>
     <!-- (Last, so the columns count as before; it sits at the right.)

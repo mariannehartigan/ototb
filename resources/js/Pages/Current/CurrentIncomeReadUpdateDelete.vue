@@ -10,10 +10,10 @@
         <input v-model="form.description" />
       </div>
       <div class="currentAmountCol">
-        <input v-model="form.amount" />
+        <input v-model="form.amount" v-money />
       </div>
-      <div class="remainingCol">
-        {{ income.remaining }}
+      <div class="remainingCol" :class="{ shortfall: Number(income.remaining) < 0 }">
+        {{ money(income.remaining) }}
       </div>
   </form>
 </template>
@@ -21,6 +21,7 @@
 <script setup>
 import { useForm } from '@inertiajs/vue3'
 import { computed } from 'vue'
+import { money } from '../../money.js'
 
 const { income } = defineProps({
   income: Object
