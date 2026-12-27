@@ -3,6 +3,9 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use App\Models\AccountBalance;
+use App\Models\DebitCreditAccount;
 use App\Models\Expense;
 
 class ExpenseController extends Controller
@@ -16,8 +19,46 @@ class ExpenseController extends Controller
     {
         abort_unless((int) $expense->account_id === activeAccountId(), 403);
 
-        $expense->update($request->all());
+        DB::transaction(function () use ($request, $expense) {
+            $wasPaid = (bool) $expense->paid;
+
+            $expense->update($request->all());
+
+            // A bill taken from a credit account: ticked paid, it's added to
+            // that account's balance on the right (unticked: taken off again).
+            if ($wasPaid !== (bool) $expense->paid) {
+                $this->changeCreditAccount($expense, paid: (bool) $expense->paid);
+            }
+        });
+
         return back();
+    }
+
+    // A new entry (dated today) of the bill's credit account, the bill's
+    // amount more (or less) than its latest.
+    private function changeCreditAccount(Expense $expense, bool $paid): void
+    {
+        if (! $expense->planned_expense_id || ! $expense->account_taken_from) {
+            return;
+        }
+
+        $account = DebitCreditAccount::with('balances')
+            ->where('account_id', activeAccountId())
+            ->where('type', 'credit')
+            ->where('description', $expense->account_taken_from)
+            ->first();
+
+        $amount = round((float) $expense->amount, 2);
+        if (! $account || ! $amount) {
+            return;
+        }
+
+        AccountBalance::create([
+            'debit_credit_account_id' => $account->id,
+            'amount' => round((float) ($account->latestBalance()?->amount ?? 0) + ($paid ? $amount : -$amount), 2),
+            'date' => now()->toDateString(),
+            'account_id' => activeAccountId(),
+        ]);
     }
 
     // Deletes one expense from the plan (the Plan tab: select it, then

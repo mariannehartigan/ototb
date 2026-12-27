@@ -4,7 +4,7 @@
   <!-- A Tithe less than 10% of its income says why when hovered. -->
   <form
     class="planSelectable"
-    :class="{ planSelected: selected }"
+    :class="{ planSelected: selected, planBudget: isBudget, planBill: isBill }"
     :title="expense.tithe_note || null"
     @change="update"
   >
@@ -45,6 +45,11 @@ import { isSelected, toggleRow } from './planSelection.js'
 const { expense } = defineProps({
   expense: Object
 })
+
+// A budget item or weekly budget (green text).
+const isBudget = computed(() => !!(expense.is_weekly_budget || expense.planned_budget_id))
+// A bill (slightly bold text).
+const isBill = computed(() => !!expense.planned_expense_id)
 
 // A fifth weekly budget: e.g. "5-Friday" (its budget day).
 const fromSavings = computed(() => expense.from_five_week_savings != null)

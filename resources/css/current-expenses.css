@@ -45,3 +45,14 @@
     width: 100%;
 }
 
+
+/* Budgets (items and weekly budgets) in green text. */
+.currentExpenseRow form.planBudget input:not([type=checkbox]) {
+    color: #2A5A1E;
+}
+
+/* Bills in slightly heavier text (a thin outline on the letters: the font
+   has no weight between normal and bold). */
+.currentExpenseRow form.planBill input:not([type=checkbox]) {
+    -webkit-text-stroke: 0.15px currentColor;
+}
