@@ -24,8 +24,8 @@
     <input v-else v-model="form.amount" />
     <FromAccountDropdown v-model="accountTakenFrom" class="currentExpenseAccount" placeholder="--account taken from--" />
     <!-- Saved as "automatic" or "manual"; shown as Preauthorized or Manual.
-         Not for a budget (it's neither). -->
-    <select v-if="!isBudget" v-model="preauthorizedOrManual" class="currentExpensePreauthorized">
+         Not for a budget line or a Tithe the plan made (they're neither). -->
+    <select v-if="hasPreauthorizedOrManual" v-model="preauthorizedOrManual" class="currentExpensePreauthorized">
       <option value="">--select--</option>
       <option value="automatic">Preauthorized</option>
       <option value="manual">Manual</option>
@@ -89,12 +89,15 @@ const preauthorizedOrManual = computed({
 
 // A budget item or weekly budget (green text).
 const isBudget = computed(() => !!(expense.is_weekly_budget || expense.planned_budget_id))
+// Preauthorized or Manual: not for a budget line or a Tithe the plan made
+// (they're neither).
+const hasPreauthorizedOrManual = computed(() => !isBudget.value && !expense.automatically_generated_tithe)
 // A bill (slightly bold text).
 const isBill = computed(() => !!expense.planned_expense_id)
 
 // A manual bill not paid yet, its income already received: it still has to
 // be paid by hand (brick red text).
-const manualStillToCome = computed(() => incomeReceived && !isBudget.value
+const manualStillToCome = computed(() => incomeReceived && hasPreauthorizedOrManual.value
   && form.manual_or_automatic === 'manual' && !form.paid)
 
 // A fifth weekly budget: e.g. "5-Friday" (its budget day).
