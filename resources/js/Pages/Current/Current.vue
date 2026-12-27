@@ -81,9 +81,21 @@
          first). (Not dragged: drag in Expanded.) -->
     <template v-else>
     <div class="currentStillToComeTitle">Bills still to come out</div>
-    <div v-for="expense in stillToCome" :key="expense.id" class="currentExpenseRow">
-      <ExpenseReadUpdateDelete :expense="expense" income-received />
-    </div>
+    <!-- (Dragged into an order of its own; see stillToCome.) -->
+    <Draggable
+      v-model="orderedStillToCome"
+      item-key="id"
+      animation="200"
+      :force-fallback="true"
+      :disabled="readonly"
+      @end="saveStillToComeOrder"
+    >
+      <template #item="{ element }">
+        <div class="currentExpenseRow">
+          <ExpenseReadUpdateDelete :expense="element" income-received />
+        </div>
+      </template>
+    </Draggable>
     <p v-if="!stillToCome.length" class="currentStillToComeEmpty">Nothing still to come out.</p>
 
     <div class="currentHeading currentGrid">
@@ -157,6 +169,34 @@ const stillToCome = computed(() => byDate(incomesWithExpenses.value
   .flatMap(income => income.expenses.filter(expense => !expense.paid))
   .map(expense => ({ item: expense, day: day(expense.date), order: 1 })))
   .map(row => row.item))
+
+// Dragged into an order of their own (each bill's still_to_come_position).
+// One not dragged yet goes by its date: just after the last bill on or
+// before its date (none: at the top).
+const stillToComeInOrder = computed(() => {
+  const placed = stillToCome.value
+    .filter(expense => expense.still_to_come_position != null)
+    .sort((a, b) => a.still_to_come_position - b.still_to_come_position)
+  if (!placed.length) return stillToCome.value
+  const list = [...placed]
+  for (const expense of stillToCome.value) {
+    if (expense.still_to_come_position != null) continue
+    let at = 0
+    list.forEach((other, index) => { if (day(other.date) <= day(expense.date)) at = index + 1 })
+    list.splice(at, 0, expense)
+  }
+  return list
+})
+const orderedStillToCome = ref([])
+
+// Saves the new order (all of the list, top first).
+function saveStillToComeOrder(event) {
+  if (event.oldIndex === event.newIndex) return
+  router.put('/stilltocomeorder', { ids: orderedStillToCome.value.map(expense => expense.id) }, {
+    preserveScroll: true,
+    preserveState: true,
+  })
+}
 
 // Condensed, under the headings: each month with incomes not received yet,
 // those incomes and all their expenses. (Its total: all the month's
@@ -244,6 +284,9 @@ watch(
     incomesWithExpenses.value = val.map(c => ({ ...c }))
   }
 )
+
+// (Here, after incomesWithExpenses, which it's made from.)
+watch(stillToComeInOrder, list => { orderedStillToCome.value = [...list] }, { immediate: true })
 
 function onDragEnd() {
   const newExpenseData = []

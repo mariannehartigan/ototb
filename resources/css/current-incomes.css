@@ -224,7 +224,8 @@
   gap: 0.8vh 1vw;
 }
 
-.addExpenseFields label {
+.addExpenseFields label,
+.addExpenseField {
   display: flex;
   flex-direction: column;
   gap: 0.3vh;
@@ -241,7 +242,16 @@
   width: 14vw;
 }
 
-.addExpenseFields input[type="number"] {
+/* Amount: "$" then the box. */
+.addExpenseMoney {
+  display: flex;
+  align-items: center;
+  gap: 0.3vw;
+  font-size: 1.15em;
+  color: #333333;
+}
+
+.addExpenseAmount {
   width: 7vw;
 }
 
@@ -365,4 +375,84 @@
 .currentStillToComeEmpty + .currentHeading,
 .currentExpenseRow + .currentHeading {
   margin-top: 2vh;
+}
+
+/* The due date's little calendar (DatePick). */
+.datePick {
+  position: relative;
+}
+
+.datePickButton {
+  min-width: 10vw;
+  padding: 0.3vh 0.5vw;
+  font-size: 1.15em;
+  text-align: left;
+  background-color: #ffffff;
+  border: 0.1vw solid #999999;
+  border-radius: 0.2vw;
+  cursor: pointer;
+}
+
+.datePickCalendar {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 0.4vh);
+  left: 0;
+  padding: 0.8vh 0.6vw;
+  background-color: #ffffff;
+  border: 0.1vw solid #558B2F;
+  border-radius: 0.4vw;
+  box-shadow: 0 0.4vh 1.2vh rgba(0, 0, 0, 0.18);
+}
+
+.datePickHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.6vh;
+  font-weight: 700;
+  color: #33691E;
+}
+
+.datePickHeader button {
+  padding: 0 0.6vw;
+  font-size: 1.3em;
+  color: #558B2F;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.datePickGrid {
+  display: grid;
+  grid-template-columns: repeat(7, 2.2vw);
+  gap: 0.2vw;
+  text-align: center;
+}
+
+.datePickWeekDay {
+  font-size: 0.85em;
+  color: #888888;
+}
+
+.datePickGrid button {
+  padding: 0.4vh 0;
+  background: none;
+  border: none;
+  border-radius: 0.2vw;
+  cursor: pointer;
+}
+
+.datePickGrid button:hover {
+  background-color: #E8F0E0;
+}
+
+.datePickGrid button.today {
+  font-weight: 700;
+  color: #33691E;
+}
+
+.datePickGrid button.picked {
+  color: #ffffff;
+  background-color: #558B2F;
 }

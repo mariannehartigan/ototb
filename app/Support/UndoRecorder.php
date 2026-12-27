@@ -234,6 +234,7 @@ class UndoRecorder
         'account_taken_from' => 'from account',
         'income_id' => 'which income',
         'position' => 'order',
+        'still_to_come_position' => 'order',
         'budget_position' => 'order',
         'day_of_week' => 'day of the week',
         'budget_day_of_week' => 'budget day',

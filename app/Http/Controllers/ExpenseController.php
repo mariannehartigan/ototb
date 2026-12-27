@@ -25,8 +25,8 @@ class ExpenseController extends Controller
             'description' => ['required', 'string', 'max:255'],
             'amount' => ['required', 'numeric', 'min:0', 'max:99999999'],
             'date' => ['required', 'date_format:Y-m-d'],
-            'account_taken_from' => ['nullable', 'string', 'max:255'],
-            'manual_or_automatic' => ['nullable', 'in:manual,automatic'],
+            'account_taken_from' => ['required', 'string', 'max:255'],
+            'manual_or_automatic' => ['required', 'in:manual,automatic'],
             'notes' => ['nullable', 'string', 'max:1000'],
             'income' => ['required', 'string'],
         ]);
@@ -53,8 +53,8 @@ class ExpenseController extends Controller
             'amount' => $amount,
             'date' => $date,
             'month_year' => Carbon::parse($date)->startOfMonth()->toDateString(),
-            'account_taken_from' => $validated['account_taken_from'] ?? null,
-            'manual_or_automatic' => $validated['manual_or_automatic'] ?? null,
+            'account_taken_from' => $validated['account_taken_from'],
+            'manual_or_automatic' => $validated['manual_or_automatic'],
             'notes' => $validated['notes'] ?? null,
             'paid' => false,
             'income_id' => $income->id,
@@ -121,6 +121,30 @@ class ExpenseController extends Controller
         abort_unless((int) $expense->account_id === activeAccountId(), 403);
 
         $expense->delete();
+
+        return back();
+    }
+
+    // The Plan tab's "Bills still to come out" (Condensed), dragged into a
+    // new order: each bill's place in it, top first. (Its own order: the
+    // bills stay where they are under their incomes.)
+    public function stillToComeOrder(Request $request)
+    {
+        $validated = $request->validate([
+            'ids' => ['required', 'array', 'max:1000'],
+            'ids.*' => ['integer'],
+        ]);
+
+        \App\Support\UndoRecorder::describe('Moved a bill still to come out');
+
+        $expenses = Expense::where('account_id', activeAccountId())
+            ->whereIn('id', $validated['ids'])
+            ->get()
+            ->keyBy('id');
+
+        foreach (array_values($validated['ids']) as $place => $id) {
+            $expenses->get($id)?->update(['still_to_come_position' => $place]);
+        }
 
         return back();
     }

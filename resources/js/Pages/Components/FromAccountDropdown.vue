@@ -1,8 +1,10 @@
 <template>
-  <!-- Which account a bill is paid from: any of the bank (debit) or credit
-       accounts. The account's name is saved, as the box was free text before;
-       an older typed-in value that isn't an account's name is still offered. -->
   <select v-model="model">
+    <!-- Which account a bill is paid from: any of the bank (debit) or credit
+         accounts. The account's name is saved, as the box was free text
+         before; an older typed-in value that isn't an account's name is still
+         offered. (Inside the select, so what's put on the dropdown, e.g. a
+         class or required, goes on the select.) -->
     <option value="">{{ placeholder }}</option>
     <option v-if="model && !names.includes(model)" :value="model">{{ model }}</option>
     <optgroup v-if="debitAccounts.length" label="Bank accounts">

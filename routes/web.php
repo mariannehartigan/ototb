@@ -71,6 +71,7 @@ Route::middleware([EnsureAccountIsEditable::class, RecordUndo::class])->group(fu
     Route::resource('/income', IncomeController::class)->only(['store', 'update', 'destroy']);
     Route::resource('/expense', ExpenseController::class)->only(['store', 'update', 'destroy']);
     Route::put('/reorderexpenses', [ExpenseController::class, 'reorder']);
+    Route::put('/stilltocomeorder', [ExpenseController::class, 'stillToComeOrder']);
     // The Plan tab's "Redo this month's plan".
     Route::post('/plan/redo', [PlanController::class, 'redo']);
 
