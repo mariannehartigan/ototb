@@ -1,6 +1,15 @@
 <template>
   <div class="current-container">
 
+    <!-- Expanded: everything. Condensed: an income already received isn't
+         shown, only what under it isn't paid yet (an income not received
+         shows everything, as a bill is sometimes paid early). Remembered
+         for next time. -->
+    <div class="currentViewToggle" role="group" aria-label="View">
+      <button type="button" :class="{ active: !condensed }" :aria-pressed="!condensed" @click="condensed = false">Expanded</button>
+      <button type="button" :class="{ active: condensed }" :aria-pressed="condensed" @click="condensed = true">Condensed</button>
+    </div>
+
     <!-- One heading row for incomes and the expenses under them (they share
          the columns; an expense has no Remaining, and its account,
          preauthorized or manual, and notes open on a line below it). -->
@@ -12,6 +21,9 @@
       <div>Remaining</div>
     </div>
 
+    <!-- Expanded: each income with its expenses under it (they can be
+         dragged to another income). -->
+    <template v-if="!condensed">
     <div v-for="income in incomesWithExpenses" :key="income.id">
       <!-- Each month starts with its name and e.g. "Rerun December's plan"
            (this month and later ones; not for a read-only account). -->
@@ -50,6 +62,40 @@
       </div>
       <br />
     </div>
+    </template>
+
+    <!-- Condensed: each month in one list with no gaps, in date order
+         (earliest first): the incomes not received yet with all their
+         expenses, and of the incomes received, only the expenses not paid
+         yet. (Not dragged: drag in Expanded.) -->
+    <template v-else>
+    <div v-for="month in condensedMonths" :key="month.key" class="currentCondensedMonth">
+      <div class="currentMonth">
+        <span class="currentMonthName">{{ monthName(month.first.date) }}</span>
+        <button
+          v-if="!readonly && monthKey(month.first.date) >= thisMonth"
+          type="button"
+          class="current-redo hasTooltip"
+          data-tooltip="Received income and paid expenses will not be affected"
+          :disabled="rerunning !== null"
+          @click="rerunMonth(monthKey(month.first.date))"
+        >{{ rerunning === monthKey(month.first.date) ? 'Rerunning plan...' : `Rerun ${monthOnly(month.first.date)}'s plan` }}</button>
+      </div>
+      <template v-for="row in month.rows" :key="row.kind + row.item.id">
+        <CurrentIncomeReadUpdateDelete v-if="row.kind === 'income'" :income="row.item" class="currentIncomeRow" />
+        <div v-else class="currentExpenseRow">
+          <ExpenseReadUpdateDelete :expense="row.item" />
+        </div>
+      </template>
+      <div class="currentGrid currentMonthTotal">
+        <div></div>
+        <div></div>
+        <div class="currentMonthTotalLabel">{{ monthOnly(month.last.date) }} total remaining</div>
+        <div></div>
+        <div class="currentMonthTotalAmount">{{ monthTotals.get(month.last.id).toFixed(2) }}</div>
+      </div>
+    </div>
+    </template>
   </div>
 </template>
 
@@ -59,6 +105,37 @@ import { router, usePage } from '@inertiajs/vue3'
 import Draggable from 'vuedraggable'
 import CurrentIncomeReadUpdateDelete from './CurrentIncomeReadUpdateDelete.vue'
 import ExpenseReadUpdateDelete from './ExpenseReadUpdateDelete.vue'
+
+// Expanded or Condensed (see the template), kept in this browser.
+const condensed = ref(localStorage.getItem('planCondensed') === '1')
+watch(condensed, value => localStorage.setItem('planCondensed', value ? '1' : '0'))
+
+// Condensed: each month's rows in date order (an income before its
+// expenses on the same day; otherwise in the Expanded order).
+const condensedMonths = computed(() => {
+  const months = []
+  for (const income of incomesWithExpenses.value) {
+    const key = monthKey(income.date)
+    let month = months.at(-1)
+    if (month?.key !== key) {
+      month = { key, first: income, last: income, rows: [] }
+      months.push(month)
+    }
+    month.last = income
+    const day = String(income.date).slice(0, 10)
+    if (!income.received) month.rows.push({ kind: 'income', item: income, day, order: 0 })
+    for (const expense of income.expenses) {
+      if (income.received && expense.paid) continue
+      month.rows.push({ kind: 'expense', item: expense, day: String(expense.date).slice(0, 10), order: 1 })
+    }
+  }
+  for (const month of months) {
+    month.rows = month.rows
+      .map((row, index) => ({ ...row, index }))
+      .sort((a, b) => a.day.localeCompare(b.day) || a.order - b.order || a.index - b.index)
+  }
+  return months
+})
 
 // Read-only accounts can't reorder expenses.
 const readonly = computed(() => !!usePage().props.activeAccount?.readonly)

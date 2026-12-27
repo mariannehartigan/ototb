@@ -167,3 +167,37 @@
   box-shadow: 0 0.2vh 0.8vh rgba(0, 0, 0, 0.2);
   cursor: pointer;
 }
+
+/* Expanded / Condensed, at the top right above the column headings. */
+.currentViewToggle {
+  display: flex;
+  justify-content: flex-end;
+  margin: -1vw 0 0.8vh;
+}
+
+.currentViewToggle button {
+  padding: 0.4vh 0.9vw;
+  color: #558B2F;
+  background-color: #ffffff;
+  border: 0.1vw solid #558B2F;
+  cursor: pointer;
+}
+
+.currentViewToggle button:first-child {
+  border-radius: 0.3vw 0 0 0.3vw;
+}
+
+.currentViewToggle button:last-child {
+  border-left: none;
+  border-radius: 0 0.3vw 0.3vw 0;
+}
+
+.currentViewToggle button.active {
+  color: #ffffff;
+  background-color: #558B2F;
+}
+
+/* Condensed: a little space between months (none between the rows). */
+.currentCondensedMonth {
+  margin-bottom: 2vh;
+}
