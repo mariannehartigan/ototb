@@ -148,6 +148,7 @@
                 v-if="!isFutureChange"
                 type="text"
                 v-model="billForm.notes"
+                class="notesBox" :class="{ notesEmpty: !billForm.notes }"
             >
         </div>
 

@@ -10,6 +10,8 @@ class BudgetBalance extends Model
 {
     // Changes show on the Change Log tab.
     use LogsChanges;
+    // Who made each entry, its explanation and (made by the app) why.
+    use \App\Models\Concerns\HasBalanceHistory;
 
     public function changeLogSection(): string { return 'Budget'; }
     public function changeLogItem(): string { return (string) ($this->plannedBudget?->description ?? $this->description ?? ''); }
@@ -35,11 +37,16 @@ class BudgetBalance extends Model
     public function changeLogDiff(string $action): array
     {
         if ($action !== 'added') {
-            return $action === 'changed' && $this->wasChanged('amount') ? ['balance' => [$this->getRawOriginal('amount'), $this->amount]] : [];
+            $diff = $action === 'changed' && $this->wasChanged('amount') ? ['balance' => [$this->getRawOriginal('amount'), $this->amount]] : [];
+            // An explanation added afterwards.
+            if ($action === 'changed' && $this->wasChanged('note')) {
+                $diff['note'] = [$this->getRawOriginal('note'), $this->note];
+            }
+            return $diff;
         }
         // A new line typed in: its amount, if it has one.
         if ($this->isNewPlanLine()) {
-            return (float) $this->amount ? ['balance' => [null, $this->amount]] : [];
+            return ((float) $this->amount ? ['balance' => [null, $this->amount]] : []) + $this->noteDiff();
         }
         $previous = static::sameBalance($this)
             ->where('id', '<', $this->id)->orderByDesc('date')->orderByDesc('id')->value('amount');
@@ -47,10 +54,16 @@ class BudgetBalance extends Model
         if ($previous === null && !(float) $this->amount) {
             return [];
         }
-        return ['balance' => [$previous, $this->amount]];
+        return ['balance' => [$previous, $this->amount]] + $this->noteDiff();
     }
 
-    protected $fillable = ['planned_budget_id', 'is_five_week_savings', 'is_weekly_budget_tally', 'weekly_budget_id', 'is_tithe', 'is_month_surplus', 'is_plan_only', 'plan_only_group', 'description', 'amount', 'date', 'account_id'];
+    // The explanation typed with the change, if any.
+    private function noteDiff(): array
+    {
+        return $this->note ? ['note' => [null, $this->note]] : [];
+    }
+
+    protected $fillable = ['planned_budget_id', 'is_five_week_savings', 'is_weekly_budget_tally', 'weekly_budget_id', 'is_tithe', 'is_month_surplus', 'is_plan_only', 'plan_only_group', 'description', 'amount', 'date', 'note', 'source', 'user_id', 'account_id'];
 
     // The entries of the same balance as $balance: a budget item's, a weekly
     // budget's 5-Friday savings or running tally (no weekly budget: the first

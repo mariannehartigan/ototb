@@ -24,6 +24,7 @@ use App\Http\Controllers\ReceiptController;
 use App\Http\Controllers\MortgageController;
 use App\Http\Controllers\AccountInvitationController;
 use App\Http\Controllers\UndoController;
+use App\Http\Controllers\BalanceNoteController;
 use App\Http\Controllers\BalanceOrderController;
 use App\Http\Middleware\EnsureAccountIsEditable;
 use App\Http\Middleware\RecordUndo;
@@ -50,6 +51,11 @@ Route::post('/accountinvitations', [AccountInvitationController::class, 'store']
 Route::get('/invitation/{token}', [AccountInvitationController::class, 'accept']);
 // Another account's page data (JSON), loaded ahead so switching to it is instant.
 Route::get('/accountdata/{account}', [HomeController::class, 'accountData'])->whereNumber('account');
+
+// A balance's changes (the Plan tab's arrow beside a budget balance or a
+// credit account), for looking at: read-only accounts too.
+Route::get('/budgetbalance/{budgetbalance}/history', [BudgetBalanceController::class, 'history'])->whereNumber('budgetbalance');
+Route::get('/account/{account}/history', [AccountController::class, 'history'])->whereNumber('account');
 
 // Undo: puts back the person's latest change (not itself noted for undo).
 Route::post('/undo', [UndoController::class, 'store'])->middleware(EnsureAccountIsEditable::class);
@@ -90,6 +96,9 @@ Route::middleware([EnsureAccountIsEditable::class, RecordUndo::class])->group(fu
     Route::resource('/budgetbalance', BudgetBalanceController::class)->only(['store', 'update', 'destroy']);
     // The Plan tab's budget balances dragged into a new order.
     Route::put('/balanceorder', [BalanceOrderController::class, 'update']);
+    // An explanation on one change of a balance (its history on the Plan tab).
+    Route::put('/balancenote/{kind}/{entry}', [BalanceNoteController::class, 'update'])
+        ->whereIn('kind', ['budget', 'account'])->whereNumber('entry');
     Route::resource('/account', AccountController::class)->only(['store', 'update']);
     Route::resource('/receipt', ReceiptController::class)->only(['store']);
     Route::resource('/mortgage', MortgageController::class)->only(['store', 'update']);

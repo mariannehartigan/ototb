@@ -17,6 +17,85 @@ export function moneyWithCommas(value) {
   return number.toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 }
 
+// A sum typed in a money box, like a calculator: "180.00+4" is 184. It can
+// use + - * / (x or × for times, ÷ for divided by), brackets and % (a
+// percent: "180*15%" is 27). $ and commas are fine. Null if it isn't a sum
+// (just a number, or something that doesn't work out).
+export function calculate(text) {
+  const source = String(text ?? '').replace(/[$,\s]/g, '').replace(/[x×]/gi, '*').replace(/÷/g, '/')
+  // Just a number (perhaps negative): nothing to work out.
+  if (!/[-+*/%()]/.test(source.replace(/^-/, ''))) return null
+  if (!/^[\d.+\-*/%()]+$/.test(source)) return null
+
+  let at = 0
+  const peek = () => source[at]
+  const number = () => {
+    const match = /^\d*\.?\d+|^\d+\.?/.exec(source.slice(at))
+    if (!match) throw new Error()
+    at += match[0].length
+    return Number(match[0])
+  }
+  // A number or a bracketed sum, perhaps with a sign in front or a % after.
+  const factor = () => {
+    if (peek() === '-') { at++; return -factor() }
+    if (peek() === '+') { at++; return factor() }
+    let value
+    if (peek() === '(') {
+      at++
+      value = sum()
+      if (peek() !== ')') throw new Error()
+      at++
+    } else {
+      value = number()
+    }
+    while (peek() === '%') { at++; value /= 100 }
+    return value
+  }
+  const product = () => {
+    let value = factor()
+    while (peek() === '*' || peek() === '/') {
+      const op = source[at++]
+      const next = factor()
+      value = op === '*' ? value * next : value / next
+    }
+    return value
+  }
+  const sum = () => {
+    let value = product()
+    while (peek() === '+' || peek() === '-') {
+      const op = source[at++]
+      const next = product()
+      value = op === '+' ? value + next : value - next
+    }
+    return value
+  }
+
+  try {
+    const value = sum()
+    if (at !== source.length || !Number.isFinite(value)) return null
+    return Math.round(value * 100) / 100
+  } catch {
+    return null
+  }
+}
+
+// A money box left (or Enter pressed) with a sum in it: the sum is worked out
+// before anything saves it (this runs first, before the page's own change
+// handlers), and what's saved is the answer.
+function workOutSum(event) {
+  const el = event.target
+  if (!el?.dataset || el.dataset.money === undefined) return
+  const answer = calculate(el.value)
+  if (answer === null) return
+  el.value = money(answer)
+  el.dispatchEvent(new Event('input', { bubbles: true }))
+}
+if (typeof document !== 'undefined') {
+  document.addEventListener('change', workOutSum, true)
+  // Enter in a box that sends its form straight away: work it out first.
+  document.addEventListener('keydown', event => { if (event.key === 'Enter') workOutSum(event) }, true)
+}
+
 // v-money on an amount box (after its v-model): shows its amount that way
 // while the cursor isn't in it. Only what's shown changes; what's typed is
 // what's saved.
@@ -28,6 +107,7 @@ function show(el) {
 
 export const moneyDirective = {
   mounted(el) {
+    el.dataset.money = ''
     show(el)
     el._moneyShow = () => show(el)
     el.addEventListener('blur', el._moneyShow)

@@ -60,6 +60,7 @@ import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { router, usePage } from '@inertiajs/vue3'
 import FromAccountDropdown from '../Components/FromAccountDropdown.vue'
 import DatePick from '../Components/DatePick.vue'
+import { calculate } from '../../money.js'
 
 const emit = defineEmits(['close'])
 
@@ -103,7 +104,9 @@ function save() {
     error.value = 'Pick a due date.'
     return
   }
-  const amount = String(form.amount).replace(/[$,\s]/g, '')
+  // (A sum typed in it, e.g. 40+5.99: its answer.)
+  const sum = calculate(form.amount)
+  const amount = sum === null ? String(form.amount).replace(/[$,\s]/g, '') : String(sum)
   if (!/^\d+(\.\d{0,2})?$|^\.\d{1,2}$/.test(amount)) {
     error.value = 'Type the amount as a number, e.g. 45.99.'
     return

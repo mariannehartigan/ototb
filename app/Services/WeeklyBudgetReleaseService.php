@@ -165,6 +165,8 @@ class WeeklyBudgetReleaseService
             'description' => $latest?->description ?? $name(),
             'amount' => round((float) ($latest?->amount ?? 0) + $change, 2),
             'date' => now()->toDateString(),
+            // (Why, in the balance's history.)
+            'source' => 'Weekly budget applied',
             'account_id' => activeAccountId(),
         ]);
     }

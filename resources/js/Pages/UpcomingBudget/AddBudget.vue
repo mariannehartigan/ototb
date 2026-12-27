@@ -105,7 +105,8 @@
                 v-if="!isFutureChange"
                 type="text"
                 v-model="budgetForm.notes"
-                class="budgetAddNotes"
+                class="budgetAddNotes notesBox"
+                :class="{ notesEmpty: !budgetForm.notes }"
                 placeholder="Notes"
                 title="Notes (optional)"
             >

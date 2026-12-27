@@ -301,6 +301,13 @@ class UndoRecorder
 
     // e.g. "Changed Hydro" or "Ticked Pay (Dec 15) received": the first thing
     // the save changed (what else that did, e.g. balances, goes with it).
+    // What the save so far did, in the Undo pop-up's words (e.g. "Ticked
+    // Pay received").
+    public static function currentLabel(): string
+    {
+        return self::label();
+    }
+
     private static function label(): string
     {
         if (self::$description) {

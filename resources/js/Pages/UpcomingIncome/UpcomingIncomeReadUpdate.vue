@@ -140,6 +140,7 @@
                 <input
                     v-if="!row.future"
                     v-model="plannedIncomeForm.notes"
+                    class="notesBox" :class="{ notesEmpty: !plannedIncomeForm.notes }"
                     @change="updateIncome"
                 />
             </div>

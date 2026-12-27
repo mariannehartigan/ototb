@@ -10,6 +10,8 @@ class AccountBalance extends Model
 {
     // Changes show on the Change Log tab.
     use LogsChanges;
+    // Who made each entry, its explanation and (made by the app) why.
+    use \App\Models\Concerns\HasBalanceHistory;
 
     public function changeLogSection(): string { return 'Accounts'; }
     public function changeLogItem(): string { return (string) ($this->debitCreditAccount?->description ?? ''); }
@@ -21,14 +23,19 @@ class AccountBalance extends Model
     public function changeLogDiff(string $action): array
     {
         if ($action !== 'added') {
-            return $action === 'changed' && $this->wasChanged('amount') ? ['balance' => [$this->getRawOriginal('amount'), $this->amount]] : [];
+            $diff = $action === 'changed' && $this->wasChanged('amount') ? ['balance' => [$this->getRawOriginal('amount'), $this->amount]] : [];
+            // An explanation added afterwards.
+            if ($action === 'changed' && $this->wasChanged('note')) {
+                $diff['note'] = [$this->getRawOriginal('note'), $this->note];
+            }
+            return $diff;
         }
         $previous = static::where('debit_credit_account_id', $this->debit_credit_account_id)
             ->where('id', '<', $this->id)->orderByDesc('date')->orderByDesc('id')->value('amount');
-        return ['balance' => [$previous, $this->amount]];
+        return ['balance' => [$previous, $this->amount]] + ($this->note ? ['note' => [null, $this->note]] : []);
     }
 
-    protected $fillable = ['debit_credit_account_id', 'amount', 'date', 'account_id'];
+    protected $fillable = ['debit_credit_account_id', 'amount', 'date', 'note', 'source', 'user_id', 'account_id'];
 
     protected $attributes = [
         'amount' => 0,

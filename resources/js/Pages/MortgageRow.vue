@@ -32,7 +32,7 @@
     </div>
 
     <div>
-      <input type="text" v-model="form.notes" @change="changed">
+      <input type="text" v-model="form.notes" class="notesBox" :class="{ notesEmpty: !form.notes }" @change="changed">
     </div>
 
     <div>

@@ -154,3 +154,106 @@
 .balanceRemove:hover {
   background-color: #fbeaea;
 }
+
+/* Each balance (and credit account) on the Plan tab: an arrow at its left
+   opens its history under it. */
+.budgetBalanceRow:not(.addPlanBalance) {
+  position: relative;
+}
+
+.balanceHistoryToggle {
+  position: absolute;
+  left: -0.95vw;
+  top: 0.75em;
+  transform: translateY(-50%);
+  padding: 0 0.15vw;
+  font-size: 0.8em;
+  line-height: 1;
+  color: #558B2F;
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+
+.balanceHistoryToggle.open {
+  transform: translateY(-50%) rotate(90deg);
+}
+
+/* (With the history open the line is taller: the Select square stays on
+   the first line.) */
+.budgetBalanceRow .planHandle {
+  top: 0.75em;
+}
+
+/* While the cursor is in the amount: a box beside it for an explanation
+   (the name's column gives up the room). */
+.budgetBalanceRow.noting {
+  grid-template-columns: 1fr 8vw 9vw;
+}
+
+.budgetBalanceRow.noting.planSelected {
+  grid-template-columns: 1fr 8vw 9vw auto;
+}
+
+.budgetBalanceRow.noting .balanceRemove {
+  grid-column: 4;
+}
+
+.balanceNote {
+  grid-row: 1;
+  grid-column: 3;
+}
+
+/* The history: under the line, across it. */
+.balanceHistory {
+  grid-column: 1 / -1;
+  margin: 0.4vh 0 1vh;
+  padding: 0.6vh 0.5vw;
+  font-size: 0.85em;
+  background-color: #F7FAF4;
+  border: 1px solid #DCE8D2;
+  border-radius: 0.3vw;
+}
+
+.balanceHistoryRow {
+  display: grid;
+  grid-template-columns: 6.5vw 5vw 4.5vw 1fr 5vw;
+  column-gap: 0.4vw;
+  align-items: start;
+  padding: 0.25vh 0;
+}
+
+.balanceHistoryRow + .balanceHistoryRow {
+  border-top: 1px solid #E8F0E0;
+}
+
+.balanceHistoryHeading {
+  color: #558B2F;
+  font-weight: 700;
+}
+
+.balanceHistoryRow .up {
+  color: #33691E;
+}
+
+.balanceHistoryRow .down {
+  color: #A0362B;
+}
+
+.balanceHistoryNote {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2vh;
+  min-width: 0;
+}
+
+.balanceHistorySource {
+  color: #8A8A8A;
+  font-style: italic;
+}
+
+.balanceHistoryEmpty {
+  margin: 0;
+  color: #8A8A8A;
+}

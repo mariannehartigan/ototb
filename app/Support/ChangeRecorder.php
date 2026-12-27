@@ -27,7 +27,7 @@ class ChangeRecorder
     // Columns never shown, on any model.
     private const IGNORED = [
         'id', 'account_id', 'created_at', 'updated_at',
-        'remaining', 'position', 'still_to_come_position', 'added_by_hand', 'month_year', 'split_group', 'budget_position',
+        'remaining', 'position', 'still_to_come_position', 'added_by_hand', 'source', 'user_id', 'month_year', 'split_group', 'budget_position',
         'is_mortgage', 'manual_or_automatic', 'automatically_generated_tithe',
         'planned_expense_id', 'planned_budget_id', 'planned_budget_detail_id', 'weekly_budget_id',
         'last_date_before_change', 'first_date_of_change',
@@ -35,6 +35,8 @@ class ChangeRecorder
 
     // Column names worded for people.
     private const LABELS = [
+        // A balance change's explanation (Plan tab).
+        'note' => 'Explanation',
         'description' => 'Description',
         'name' => 'Name',
         'day_of_week' => 'Day of the week',

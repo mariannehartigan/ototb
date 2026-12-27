@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\BalanceSources;
 use App\Support\UndoRecorder;
 use Closure;
 use Illuminate\Http\Request;
@@ -21,6 +22,7 @@ class RecordUndo
         $accountId = activeAccountId();
 
         UndoRecorder::start();
+        BalanceSources::forget();
         try {
             $response = $next($request);
         } catch (\Throwable $error) {
@@ -31,6 +33,10 @@ class RecordUndo
         // Refused (e.g. a box filled in wrongly): nothing was changed.
         $failed = $response->getStatusCode() >= 400
             || ($request->hasSession() && $request->session()->has('errors'));
+        // Balance entries the app made: why (what this save did).
+        if (! $failed) {
+            BalanceSources::fill(UndoRecorder::currentLabel());
+        }
         UndoRecorder::finish($request->user()->id, $failed ? null : $accountId);
 
         return $response;

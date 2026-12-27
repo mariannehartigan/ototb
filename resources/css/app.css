@@ -43,3 +43,19 @@ body:has(.sortable-chosen) ::selection,
 body:has(.sortable-fallback) ::selection {
   background: transparent;
 }
+
+/* A notes or explanation box with nothing in it yet: an empty box, so it's
+   clear there's a place to type one. (reset.css styles text boxes with
+   !important.) The explanation box beside a balance is always boxed. */
+input.notesBox.notesEmpty,
+input.balanceNote {
+  box-sizing: border-box;
+  padding: 0.1vw 0.3vw;
+  background-color: #ffffff !important;
+  border: 1px solid #C5E1A5 !important;
+  border-radius: 0.2vw;
+}
+
+input.notesBox.notesEmpty[readonly] {
+  border-color: #E3E3E3 !important;
+}

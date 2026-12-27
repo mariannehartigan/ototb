@@ -40,7 +40,7 @@
       @click="expanded = !expanded"
     >&#9656;</button>
     <div v-if="expanded" class="currentExpenseDetails">
-      <input v-model="form.notes" placeholder="Notes" />
+      <input v-model="form.notes" placeholder="Notes" class="notesBox" :class="{ notesEmpty: !form.notes }" />
       <!-- Only the expense goes, not the bill or budget it came from. -->
       <button
         v-if="!readonly"

@@ -181,6 +181,7 @@
                 v-if="type === 'addNewIncome'" 
                 type="text"
                 v-model="plannedIncomeForm.notes"
+                class="notesBox" :class="{ notesEmpty: !plannedIncomeForm.notes }"
                 :placeholder="labelled ? '' : 'notes'"
             >
 

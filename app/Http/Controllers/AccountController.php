@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\DebitCreditAccount;
+use App\Support\BalanceHistory;
 
 class AccountController extends Controller
 {
@@ -26,6 +27,7 @@ class AccountController extends Controller
         $account->balances()->create([
             'amount' => $validated['amount'] ?? 0,
             'date' => now()->toDateString(),
+            'source' => '',
             'account_id' => activeAccountId(),
         ]);
 
@@ -42,7 +44,10 @@ class AccountController extends Controller
         $validated = $request->validate([
             'description' => ['sometimes', 'required', 'string'],
             'amount' => ['sometimes', 'required', 'numeric'],
+            // An explanation of the change (not needed).
+            'note' => ['nullable', 'string', 'max:255'],
         ]);
+        $note = trim((string) ($validated['note'] ?? '')) ?: null;
 
         if (array_key_exists('description', $validated)) {
             $account->update(['description' => $validated['description']]);
@@ -55,15 +60,33 @@ class AccountController extends Controller
         $current = $account->latestBalance();
 
         if ($current && round((float) $validated['amount'], 2) === round((float) $current->amount, 2)) {
+            // Just an explanation: it goes with the amount as it is now.
+            if ($note) {
+                $current->update(['note' => $note]);
+            }
             return back();
         }
 
         $account->balances()->create([
             'amount' => $validated['amount'],
             'date' => now()->toDateString(),
+            'note' => $note,
+            // (Typed in: no reason needed.)
+            'source' => '',
             'account_id' => activeAccountId(),
         ]);
 
         return back();
+    }
+
+    // Every change of an account's balance, newest first (the Plan tab's
+    // arrow beside a credit account).
+    public function history(DebitCreditAccount $account)
+    {
+        abort_unless($account->account_id === activeAccountId(), 403);
+
+        return response()->json(BalanceHistory::of(
+            $account->balances()->with('user:id,name')->get()
+        ));
     }
 }

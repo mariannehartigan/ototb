@@ -9,7 +9,7 @@
            here, last. -->
       <Draggable
         v-model="orderedBalances"
-        item-key="id"
+        item-key="order_key"
         animation="200"
         :force-fallback="true"
         :disabled="readonly"
