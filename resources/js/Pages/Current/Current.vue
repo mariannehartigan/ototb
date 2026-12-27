@@ -43,6 +43,14 @@
           <ExpenseReadUpdateDelete :expense="element" />
         </template>
       </Draggable>
+      <!-- After a month's last income: its incomes' Remainings added up. -->
+      <div v-if="monthTotals.has(income.id)" class="currentGrid currentMonthTotal">
+        <div></div>
+        <div></div>
+        <div class="currentMonthTotalLabel">{{ monthOnly(income.date) }} total remaining</div>
+        <div></div>
+        <div class="currentMonthTotalAmount">{{ monthTotals.get(income.id).toFixed(2) }}</div>
+      </div>
       <br />
     </div>
   </div>
@@ -76,6 +84,25 @@ const monthStarts = computed(() => {
     month = monthKey(income.date)
   }
   return starts
+})
+
+// Each month's Remainings added up, by the id of its last income.
+const monthTotals = computed(() => {
+  const totals = new Map()
+  let month = null
+  let lastId = null
+  let sum = 0
+  for (const income of incomesWithExpenses.value) {
+    if (monthKey(income.date) !== month && lastId !== null) {
+      totals.set(lastId, Math.round(sum * 100) / 100)
+      sum = 0
+    }
+    month = monthKey(income.date)
+    lastId = income.id
+    sum += Number(income.remaining ?? 0)
+  }
+  if (lastId !== null) totals.set(lastId, Math.round(sum * 100) / 100)
+  return totals
 })
 
 // Plans the month again straight away: its incomes not received and

@@ -96,6 +96,14 @@
   box-sizing: border-box;
 }
 
+/* Under a month's last income: its Remainings added up. */
+.currentMonthTotal {
+  margin-top: 1vh;
+  padding-top: 0.5vh;
+  border-top: 1px solid #ccc;
+  font-weight: bold;
+}
+
 /* A month's name and "Rerun this month's plan", above its first income. */
 .currentMonth {
   display: flex;
