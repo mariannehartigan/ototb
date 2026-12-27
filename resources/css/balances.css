@@ -95,55 +95,12 @@
   color: inherit;
 }
 
-/* A row on the Plan tab that can be deleted (an expense or a balance): a
-   small square at its right end selects it, and a box goes around it. (An
-   expense row's right end is the box's visible edge; its columns can go on
-   past it.) */
-.planSelectable {
-  position: relative;
-}
-
-.planSelected {
-  outline: 0.15vw solid #558B2F;
-  outline-offset: 0.1vw;
-  border-radius: 0.2vw;
-}
-
-.planHandle {
-  position: absolute;
-  right: -0.9vw;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 0.6vw;
-  height: 0.6vw;
-  min-width: 8px;
-  min-height: 8px;
-  padding: 0;
-  background-color: #ffffff;
-  border: 0.1vw solid #9CB98A;
-  border-radius: 0.1vw;
-  cursor: pointer;
-}
-
-.planHandle:hover {
-  border-color: #558B2F;
-}
-
-.planSelected .planHandle {
-  background-color: #558B2F;
-  border-color: #558B2F;
-}
-
-/* A selected balance: Remove where its square was (a third column, so the
-   name and amount stay in view). */
-.budgetBalanceRow.planSelected {
-  grid-template-columns: 1fr 8vw auto;
-}
-
+/* Remove, under a balance's open history at its right. */
 .balanceRemove {
-  grid-row: 1;
-  grid-column: 3;
-  padding: 0 0.6vw;
+  grid-column: 1 / -1;
+  justify-self: end;
+  margin-bottom: 1vh;
+  padding: 0.2vh 0.8vw;
   color: #b23b3b;
   background-color: #ffffff;
   border: 0.1vw solid #b23b3b;
@@ -155,7 +112,7 @@
   background-color: #fbeaea;
 }
 
-/* Each balance (and credit account) on the Plan tab: an arrow at its left
+/* Each balance (and credit account) on the Plan tab: an arrow at its right
    opens its history under it. */
 .budgetBalanceRow:not(.addPlanBalance) {
   position: relative;
@@ -163,7 +120,7 @@
 
 .balanceHistoryToggle {
   position: absolute;
-  left: -0.95vw;
+  right: -1vw;
   top: 0.75em;
   transform: translateY(-50%);
   padding: 0 0.15vw;
@@ -180,24 +137,10 @@
   transform: translateY(-50%) rotate(90deg);
 }
 
-/* (With the history open the line is taller: the Select square stays on
-   the first line.) */
-.budgetBalanceRow .planHandle {
-  top: 0.75em;
-}
-
 /* While the cursor is in the amount: a box beside it for an explanation
    (the name's column gives up the room). */
 .budgetBalanceRow.noting {
   grid-template-columns: 1fr 8vw 9vw;
-}
-
-.budgetBalanceRow.noting.planSelected {
-  grid-template-columns: 1fr 8vw 9vw auto;
-}
-
-.budgetBalanceRow.noting .balanceRemove {
-  grid-column: 4;
 }
 
 .balanceNote {

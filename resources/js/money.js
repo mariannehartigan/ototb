@@ -85,12 +85,24 @@ export function calculate(text) {
 function workOutSum(event) {
   const el = event.target
   if (!el?.dataset || el.dataset.money === undefined) return
+  // An amount deleted (nothing left in a box that had one): 0. (A box that
+  // started empty, e.g. an add form, stays empty.)
+  if (el.value.trim() === '' && el._moneyHadValue) {
+    el.value = '0'
+    el.dispatchEvent(new Event('input', { bubbles: true }))
+    return
+  }
   const answer = calculate(el.value)
   if (answer === null) return
   el.value = money(answer)
   el.dispatchEvent(new Event('input', { bubbles: true }))
 }
 if (typeof document !== 'undefined') {
+  // (Whether a money box had an amount when the cursor went into it.)
+  document.addEventListener('focusin', event => {
+    const el = event.target
+    if (el?.dataset && el.dataset.money !== undefined) el._moneyHadValue = el.value.trim() !== ''
+  }, true)
   document.addEventListener('change', workOutSum, true)
   // Enter in a box that sends its form straight away: work it out first.
   document.addEventListener('keydown', event => { if (event.key === 'Enter') workOutSum(event) }, true)
