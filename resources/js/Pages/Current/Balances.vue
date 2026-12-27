@@ -54,7 +54,10 @@ const budgetBalances = computed(() => usePage().props.budgetBalances ?? [])
 const orderedBalances = ref([...budgetBalances.value])
 watch(budgetBalances, balances => { orderedBalances.value = [...balances] })
 
-function saveOrder() {
+// (Only when it was let go somewhere else: a click or a nudge that ends
+// where it started isn't a move.)
+function saveOrder(event) {
+  if (event.oldIndex === event.newIndex) return
   router.put('/balanceorder', { keys: orderedBalances.value.map(balance => balance.order_key) }, {
     preserveScroll: true,
     preserveState: true,

@@ -2,7 +2,7 @@
   <form class="addExpense" @submit.prevent="save">
     <!-- An expense on the plan only (not on the Bills tab), from the income
          chosen in "Comes from". A rerun keeps it. -->
-    <div class="addExpenseTitle">Add an expense</div>
+    <div class="addExpenseTitle">Add a one-time expense</div>
     <div class="addExpenseFields">
       <!-- (Not a label: a click in the calendar would press its button.) -->
       <div class="addExpenseField">

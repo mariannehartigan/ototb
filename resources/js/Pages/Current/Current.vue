@@ -7,7 +7,7 @@
          for next time. -->
     <!-- "Add an expense" (to the plan only) opens its form below. -->
     <div class="currentToolbar">
-      <button v-if="!readonly" type="button" class="currentAddExpense" :class="{ open: adding }" @click="adding = !adding">Add an expense</button>
+      <button v-if="!readonly" type="button" class="currentAddExpense" :class="{ open: adding }" @click="adding = !adding">Add a one-time expense</button>
       <div class="currentViewToggle" role="group" aria-label="View">
         <button type="button" :class="{ active: !condensed }" :aria-pressed="!condensed" @click="condensed = false">Expanded</button>
         <button type="button" :class="{ active: condensed }" :aria-pressed="condensed" @click="condensed = true">Condensed</button>
@@ -288,7 +288,9 @@ watch(
 // (Here, after incomesWithExpenses, which it's made from.)
 watch(stillToComeInOrder, list => { orderedStillToCome.value = [...list] }, { immediate: true })
 
-function onDragEnd() {
+// (Not when it was let go where it started: a click or a nudge isn't a move.)
+function onDragEnd(event) {
+  if (event.from === event.to && event.oldIndex === event.newIndex) return
   const newExpenseData = []
   incomesWithExpenses.value.forEach(income => {
     income.expenses.forEach((expense, index) => {
