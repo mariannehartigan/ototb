@@ -163,14 +163,13 @@
 
 
 <script setup>
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import { router, useForm, usePage } from '@inertiajs/vue3'
 import DayOfWeekDropdown from '../Components/DayOfWeekDropdown.vue'
 import DayOfMonthDropdown from '../Components/DayOfMonthDropdown.vue'
 import FrequencyDropdown from '../Components/FrequencyDropdown.vue'
 import FromAccountDropdown from '../Components/FromAccountDropdown.vue'
 import { monthStart, pendingId, showNow } from '../../showNow.js'
-import { onlyDebitAccountName } from '../Components/onlyDebitAccount.js'
 
 const props = defineProps({
   type: String,
@@ -198,9 +197,8 @@ const billForm = useForm({
   plannedFixedExpenseId: isFutureChange ? props.plannedFixedExpense.id : null,
   description: '',
   amount: '',
-  // A new bill starts on the bank account if there's only one. (A future
-  // change starts blank: blank keeps the account it has.)
-  accountTakenFrom: isFutureChange ? '' : onlyDebitAccountName(),
+  // Starts blank. (A future change left blank keeps the account it has.)
+  accountTakenFrom: '',
   plannedIncomeId: null,
   endDate: '',
   // A new bill starts monthly. (A future change starts blank: blank keeps the
@@ -214,23 +212,12 @@ const billForm = useForm({
   oneTime: false,
   // Ticked only for bills that are tithes themselves (e.g. a church donation).
   tithe: false,
-  // Most bills come out automatically.
-  preauthorized: true,
+  // Ticked for bills that come out automatically.
+  preauthorized: false,
   // Ticked for the bill that is the mortgage payment.
   isMortgage: false,
   notes: '',
 })
-
-// Bank accounts added (or taken away) while the box is open: follow along,
-// unless an account has been picked already.
-if (!isFutureChange) {
-  watch(onlyDebitAccountName, (name, before) => {
-    if (billForm.accountTakenFrom === '' || billForm.accountTakenFrom === before) {
-      billForm.accountTakenFrom = name
-    }
-    billForm.defaults('accountTakenFrom', name)
-  })
-}
 
 const usesDueDate = computed(() => ['biweekly', 'quarterly', 'yearly', 'onetime'].includes(billForm.frequency))
 
