@@ -2,7 +2,7 @@
   <form
     ref="row"
     class="budgetBalanceRow"
-    :class="{ noting: editing }"
+    :class="{ noting: editing, justChanged: highlighted }"
     @focusout="saveOnLeaving"
     @submit.prevent="update"
   >
@@ -43,6 +43,7 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useForm } from '@inertiajs/vue3'
 import BalanceHistory from './BalanceHistory.vue'
+import { justChanged } from './justChanged.js'
 
 const props = defineProps({
   account: Object
@@ -57,6 +58,11 @@ const form = useForm({
 const row = ref(null)
 // The explanation box is showing (the cursor is in the line).
 const editing = ref(false)
+
+// Lit up for a moment after an expense changes it (brought into view if the
+// list is scrolled past it).
+const highlighted = computed(() => justChanged.accounts.includes(props.account.id))
+watch(highlighted, lit => { if (lit && row.value?.offsetParent) row.value.scrollIntoView({ block: "nearest" }) })
 const showHistory = ref(false)
 // A click anywhere outside the line closes its history again.
 const closeIfOutside = event => { if (!row.value?.contains(event.target)) showHistory.value = false }

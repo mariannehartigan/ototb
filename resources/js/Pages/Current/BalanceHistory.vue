@@ -30,7 +30,7 @@
             @change="saveNote(entry)"
             @keydown.enter.prevent="$event.target.blur()"
           />
-          <span v-if="entry.source" class="balanceHistorySource">{{ entry.source }}</span>
+          <span v-if="entry.source" class="balanceHistorySource" :title="entry.source">{{ entry.source }}</span>
         </div>
         <div>{{ entry.user || '' }}</div>
       </div>

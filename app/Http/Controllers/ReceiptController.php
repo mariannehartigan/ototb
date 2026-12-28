@@ -19,7 +19,11 @@ class ReceiptController extends Controller
     // rates). Then updates the account's balance and each budget's balance.
     public function store(Request $request)
     {
+        // (What Undo, and the balances it changes, call it.)
+        \App\Support\UndoRecorder::describe('Reconciled expense');
+
         $validated = $request->validate([
+            'date' => ['required', 'date'],
             'receipt_total' => ['required', 'numeric'],
             // Only this account's own debit/credit accounts.
             'from_account' => ['required', 'integer', Rule::exists('debit_credit_accounts', 'id')->where('account_id', activeAccountId())],
@@ -31,6 +35,8 @@ class ReceiptController extends Controller
             'lines.*.amounts.*.amount' => ['required', 'numeric'],
             'lines.*.amounts.*.sales_tax_rate' => ['required', 'numeric', 'min:0'],
         ], [
+            'date.required' => 'Enter the Date.',
+            'date.date' => 'Enter the Date.',
             'lines.required' => 'Choose what it is applied to.',
             'lines.*.allocated_to.required' => 'Choose a budget for each line.',
             'lines.*.amounts.required' => 'Each line needs at least one amount.',
@@ -53,6 +59,7 @@ class ReceiptController extends Controller
         DB::transaction(function () use ($validated, $description) {
             $receipt = Receipt::create([
                 'account_id' => activeAccountId(),
+                'date' => $validated['date'],
                 'receipt_total' => $validated['receipt_total'],
                 'description' => $description,
                 'from_account' => $validated['from_account'],

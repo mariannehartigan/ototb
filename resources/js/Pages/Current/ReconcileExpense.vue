@@ -8,6 +8,7 @@
            another part of it. A line: Applied to | Description | each tax
            rate | No tax | Total. A new line appears once the last one is used. -->
       <div class="reconcileLine reconcileHeading" :style="gridColumns">
+        <div>Date</div>
         <div>Total</div>
         <div>From account</div>
         <div>Applied to</div>
@@ -24,6 +25,7 @@
       <div v-for="(line, l) in lines" :key="l" class="reconcileLine" :style="gridColumns">
         <!-- The receipt itself goes on the first line only. -->
         <template v-if="l === 0">
+          <input v-model="receiptDate" type="date" class="reconcileDate" />
           <MoneyInput type="text" v-model="receiptTotal" />
           <select v-model="fromAccount">
             <option :value="null" disabled>Choose account</option>
@@ -33,6 +35,7 @@
           </select>
         </template>
         <template v-else>
+          <div></div>
           <div></div>
           <div></div>
         </template>
@@ -73,7 +76,7 @@
           maxlength="255"
           :disabled="remaining === 0"
         />
-        <DollarAmount class="reconcileTotal" :style="{ gridColumn: rates.length + 6 }" :amount="remaining" commas />
+        <DollarAmount class="reconcileTotal" :style="{ gridColumn: rates.length + 7 }" :amount="remaining" commas />
       </div>
 
       <div v-if="errorMessages.length" class="error reconcileErrors">
@@ -88,6 +91,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { router, usePage } from '@inertiajs/vue3'
+import { showJustChanged } from './justChanged.js'
 
 // Debit and credit accounts for the From dropdown.
 const debitCreditAccounts = computed(() => usePage().props.debitCreditAccounts ?? [])
@@ -97,16 +101,23 @@ const allocatedToOptions = computed(() =>
   [...new Set((usePage().props.budgetBalances ?? []).map(balance => balance.description))]
 )
 
+// The day of the expense: today unless changed (the computer's own day,
+// not UTC's).
+const today = () => {
+  const now = new Date()
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`
+}
+const receiptDate = ref(today())
 const receiptTotal = ref('')
 const fromAccount = ref(null)
 
 // Sales tax rates, as percentages. Defaults: 13% and 5%.
 const rates = ref([13, 5])
 
-// Total, From account, Applied to, Description, one per tax rate, No tax,
+// Date, Total, From account, Applied to, Description, one per tax rate, No tax,
 // Total.
 const gridColumns = computed(() => ({
-  gridTemplateColumns: `minmax(0, 0.85fr) minmax(0, 1.1fr) minmax(0, 1.1fr) minmax(0, 1.5fr) repeat(${rates.value.length + 1}, minmax(0, 0.75fr)) minmax(0, 0.7fr)`,
+  gridTemplateColumns: `minmax(0, 1.3fr) minmax(0, 0.75fr) minmax(0, 1.3fr) minmax(0, 1.3fr) minmax(0, 1.2fr) repeat(${rates.value.length + 1}, minmax(0, 0.65fr)) minmax(0, 0.65fr)`,
 }))
 
 const newLine = () => ({
@@ -188,6 +199,7 @@ const errorMessages = computed(() => [...new Set(Object.values(errors.value))])
 // 0.00, or it has a To.
 function problems() {
   const found = []
+  if (!receiptDate.value) found.push('Enter the Date.')
   if (toNumber(receiptTotal.value) === 0) found.push('Enter the Total (at the left).')
   if (fromAccount.value === null) found.push('Choose a From account.')
   if (remaining.value !== 0 && remainingAllocatedTo.value === '') {
@@ -249,6 +261,7 @@ function save() {
 
   saving.value = true
   router.post('/receipt', {
+    date: receiptDate.value,
     receipt_total: toNumber(receiptTotal.value),
     from_account: fromAccount.value,
     lines: usedLines,
@@ -256,7 +269,10 @@ function save() {
     preserveScroll: true,
     preserveState: true,
     onSuccess: () => {
+      // Light up, on the right, the budgets and the account it changed.
+      showJustChanged({ budgets: usedLines.map(line => line.allocated_to), accounts: [fromAccount.value] })
       // Start a fresh receipt (keep the tax rates).
+      receiptDate.value = today()
       receiptTotal.value = ''
       fromAccount.value = null
       lines.value = [newLine()]

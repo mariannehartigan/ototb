@@ -60,7 +60,9 @@ class UndoController extends Controller
                 $query = DB::table($row->table)->where('id', $row->row_id);
                 match ($row->op) {
                     'created' => $query->delete(),
-                    'updated' => $query->update($row->before),
+                    // (Nothing to put back, e.g. the app filling in a new balance's
+                    // reason in the same save: the entry itself goes anyway.)
+                    'updated' => $row->before ? $query->update($row->before) : 0,
                     'deleted' => DB::table($row->table)->insert($row->before),
                 };
             }

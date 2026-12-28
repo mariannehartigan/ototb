@@ -15,7 +15,9 @@ class Receipt extends Model
     public function changeLogSection(): string { return 'Plan'; }
     public function changeLogItem(): string { return 'Receipt'; }
 
-    protected $fillable = ['account_id', 'receipt_total', 'description', 'from_account'];
+    protected $fillable = ['account_id', 'date', 'receipt_total', 'description', 'from_account'];
+
+    protected $casts = ['date' => 'date'];
 
     // The debit or credit account it was paid from.
     public function fromAccount(): BelongsTo {

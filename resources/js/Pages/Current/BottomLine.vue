@@ -1,6 +1,6 @@
 <template>
   <div v-if="bottomLine" class="bottomLine">
-    <form class="budgetBalanceRow" @change="updateBalance" @submit.prevent="updateBalance">
+    <form class="budgetBalanceRow" :class="{ justChanged: justChanged.accounts.includes(bottomLine.accountId) }" @change="updateBalance" @submit.prevent="updateBalance">
       <div>{{ bottomLine.description }} Balance</div>
       <MoneyInput type="text" v-model="form.amount" class="balanceAmount" />
       <div v-if="form.errors.amount" class="error">{{ form.errors.amount }}</div>
@@ -37,6 +37,7 @@
 <script setup>
 import { computed, watch } from 'vue'
 import { useForm, usePage } from '@inertiajs/vue3'
+import { justChanged } from './justChanged.js'
 
 const bottomLine = computed(() => usePage().props.bottomLine)
 

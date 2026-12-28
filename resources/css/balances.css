@@ -165,8 +165,8 @@
 
 .balanceHistoryRow {
   display: grid;
-  grid-template-columns: 6.5vw 4.5vw 5vw 1fr 5vw;
-  column-gap: 0.4vw;
+  grid-template-columns: 4.6vw 4vw 4.3vw 1fr 3.8vw;
+  column-gap: 0.3vw;
   align-items: start;
   padding: 0.25vh 0;
 }
@@ -188,14 +188,31 @@
   color: #A0362B;
 }
 
+/* The explanation, then (greyed) what the app did, e.g. "Reconciled
+   expense", on one line: the box only as wide as its words. */
 .balanceHistoryNote {
   display: flex;
-  flex-direction: column;
-  gap: 0.2vh;
+  align-items: baseline;
+  gap: 0.25vw;
   min-width: 0;
 }
 
+.budgetBalanceRow .balanceHistoryNote input {
+  width: auto;
+  field-sizing: content;
+  min-width: 1.8em;
+  max-width: 100%;
+  flex: 0 1 auto;
+}
+
 .balanceHistorySource {
+  display: inline;
+  flex: 0 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 0.88em;
   color: #8A8A8A;
   font-style: italic;
 }
@@ -270,4 +287,16 @@ input.balanceAmount.negative,
   width: 6em;
   max-width: 100%;
   margin-left: auto;
+}
+
+/* A budget or account an expense just changed: lit up for 10 seconds (and
+   fading back at the end). */
+.budgetBalanceRow {
+  transition: background-color 1s;
+}
+
+.budgetBalanceRow.justChanged {
+  background-color: #FFF59D;
+  border-radius: 0.2vw;
+  transition: none;
 }
