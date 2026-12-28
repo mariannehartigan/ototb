@@ -11,7 +11,7 @@ class ReceiptAllocatedTo extends Model
 {
     protected $table = 'receipt_allocated_to';
 
-    protected $fillable = ['receipt_id', 'allocated_to'];
+    protected $fillable = ['receipt_id', 'allocated_to', 'description'];
 
     public function receipt(): BelongsTo {
         return $this->belongsTo(\App\Models\Receipt::class);

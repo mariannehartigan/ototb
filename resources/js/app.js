@@ -32,5 +32,8 @@ createInertiaApp({
       .component('DollarAmount', DollarAmount)
       .mount(el)
   },
-  title: (title) => title ? `${import.meta.env.VITE_APP_NAME} - ${title}` : import.meta.env.VITE_APP_NAME,
+  // The browser tab: "On Top of the Bills" (the sign-in pages add theirs,
+  // e.g. "On Top of the Bills - Sign In"). Not the .env name, which can
+  // still be Laravel's default.
+  title: (title) => title && title !== 'Home' ? `On Top of the Bills - ${title}` : 'On Top of the Bills',
 })

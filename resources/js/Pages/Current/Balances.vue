@@ -2,9 +2,6 @@
   <!-- The right side of the Plan tab: the balances (scrolling), and under
        them, in a box of its own that's always showing, the bottom line. -->
   <div class="balances-column">
-    <!-- (Just above the balances, across from Current / Reconcile Expense.) -->
-    <button type="button" class="spreadsheetOpen" @click="emit('openSpreadsheet')">Spreadsheet</button>
-
     <div class="balances-container">
 
       <!-- Dragged into any order (kept for the account; not on a read-only
@@ -50,8 +47,6 @@ import AddPlanBalance from './AddPlanBalance.vue'
 import BudgetBalanceUpdate from './BudgetBalanceUpdate.vue'
 import AccountUpdate from './AccountUpdate.vue'
 import BottomLine from './BottomLine.vue'
-
-const emit = defineEmits(['openSpreadsheet'])
 
 const budgetBalances = computed(() => usePage().props.budgetBalances ?? [])
 

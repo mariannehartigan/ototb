@@ -1,7 +1,6 @@
 /* The right side of the Plan tab: the balances box (it scrolls) over the
    bottom line's box (always showing). */
 .balances-column {
-  position: relative;
   flex: 0 0 calc(40% - 0.5vw);
   min-height: 0;
   display: flex;

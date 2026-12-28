@@ -75,6 +75,7 @@ import UpcomingIncome from './UpcomingIncome/UpcomingIncome.vue'
 import UpcomingFixedExpenses from './UpcomingFixedExpenses/UpcomingFixedExpenses.vue'
 import Budget from './UpcomingBudget/UpcomingBudgets.vue'
 import Current from './Current/CurrentTab.vue'
+import SpreadsheetTab from './Current/SpreadsheetTab.vue'
 import History from './History.vue'
 import ChangeLog from './ChangeLog.vue'
 import DebitCreditAccounts from './DebitCreditAccounts/DebitCreditAccounts.vue'
@@ -126,6 +127,12 @@ const tabs = [
     component: markRaw(Current)
   },
   {
+    // The account's own sheets (Spreadsheet.vue).
+    id: 'spreadsheets',
+    label: 'Spreadsheets',
+    component: markRaw(SpreadsheetTab)
+  },
+  {
     id: 'changeLog',
     label: 'Change Log',
     component: markRaw(ChangeLog)
@@ -139,7 +146,7 @@ const tabs = [
 
 // Tabs kept on the page once opened (see Home's template): Income, Accounts,
 // Bills, Budget, Debts and Plan. openedTabs is filled in below.
-const keptTabs = ['upcomingIncome', 'assets', 'debts', 'upcomingFixedExpenses', 'upcomingBudget', 'current']
+const keptTabs = ['upcomingIncome', 'assets', 'debts', 'upcomingFixedExpenses', 'upcomingBudget', 'current', 'spreadsheets']
 const openedTabs = reactive(new Set())
 
 const visibleTabs = computed(() => tabs)
@@ -178,10 +185,7 @@ const savedTab = visibleTabs.value
 
 const tabById = id => tabs.find(tab => tab.id === id)
 const activeTab = ref(savedTab ?? tabById(hasNoIncome ? 'upcomingIncome' : 'current'))
-// (The Plan tab clicked while it's showing: back to the plan from its
-// Spreadsheet, as "Back to plan" does.)
 function chooseTab(tab) {
-  if (tab.id === 'current' && activeTab.value.id === 'current') window.dispatchEvent(new CustomEvent('plan-tab-again'))
   activeTab.value = tab
 }
 

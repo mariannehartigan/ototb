@@ -13,7 +13,9 @@ use App\Models\DebitCreditAccount;
 class ReceiptController extends Controller
 {
     // Saves a receipt from the Reconcile Expense form (Done): the total, the
-    // account it was paid from, and each line (budget + amounts at their tax
+    // account it was paid from, and each line (with what it was: its
+    // budget's explanation; together, the receipt's description and the
+    // account's explanation) (budget + amounts at their tax
     // rates). Then updates the account's balance and each budget's balance.
     public function store(Request $request)
     {
@@ -23,12 +25,15 @@ class ReceiptController extends Controller
             'from_account' => ['required', 'integer', Rule::exists('debit_credit_accounts', 'id')->where('account_id', activeAccountId())],
             'lines' => ['required', 'array', 'min:1'],
             'lines.*.allocated_to' => ['required', 'string'],
+            // What each part was.
+            'lines.*.description' => ['required', 'string', 'max:255'],
             'lines.*.amounts' => ['required', 'array', 'min:1'],
             'lines.*.amounts.*.amount' => ['required', 'numeric'],
             'lines.*.amounts.*.sales_tax_rate' => ['required', 'numeric', 'min:0'],
         ], [
-            'lines.required' => 'Add at least one line, with where it goes in To.',
-            'lines.*.allocated_to.required' => 'Choose where each line goes, in To.',
+            'lines.required' => 'Choose what it is applied to.',
+            'lines.*.allocated_to.required' => 'Choose a budget for each line.',
+            'lines.*.description.required' => 'Enter a description for each line.',
             'lines.*.amounts.required' => 'Each line needs at least one amount.',
         ]);
 
@@ -38,25 +43,30 @@ class ReceiptController extends Controller
         $unallocated = round((float) $validated['receipt_total'] - $allocated, 2);
         if ($unallocated != 0) {
             throw ValidationException::withMessages([
-                'receipt_total' => 'Choose where Remaining goes, in To, or make Remaining zero.',
+                'receipt_total' => 'Choose a budget for Remaining, or make Remaining zero.',
             ]);
         }
 
-        DB::transaction(function () use ($validated) {
+        // The receipt's description: its lines', e.g. "Groceries; Jerry can".
+        $description = mb_strimwidth(implode('; ', array_unique(array_map(fn ($line) => trim($line['description']), $validated['lines']))), 0, 255, '…');
+
+        DB::transaction(function () use ($validated, $description) {
             $receipt = Receipt::create([
                 'account_id' => activeAccountId(),
                 'receipt_total' => $validated['receipt_total'],
+                'description' => $description,
                 'from_account' => $validated['from_account'],
             ]);
 
             foreach ($validated['lines'] as $line) {
                 $allocatedTo = $receipt->allocatedTo()->create([
                     'allocated_to' => $line['allocated_to'],
+                    'description' => trim($line['description']),
                 ]);
                 $allocatedTo->amounts()->createMany($line['amounts']);
             }
 
-            $this->updateFromAccount($receipt->fromAccount, (float) $validated['receipt_total']);
+            $this->updateFromAccount($receipt->fromAccount, (float) $validated['receipt_total'], $description);
             $this->updateBudgetBalances($validated['lines']);
         });
 
@@ -76,7 +86,8 @@ class ReceiptController extends Controller
 
     // Debit account: the receipt total comes off. Credit account: it's added
     // on (more owing). Saved as a new balance entry dated today.
-    private function updateFromAccount(DebitCreditAccount $account, float $receiptTotal): void
+    // ($note: the receipt's description, as the entry's explanation.)
+    private function updateFromAccount(DebitCreditAccount $account, float $receiptTotal, string $note): void
     {
         $current = (float) ($account->latestBalance()?->amount ?? 0);
         $change = $account->type === 'credit' ? $receiptTotal : -$receiptTotal;
@@ -84,6 +95,7 @@ class ReceiptController extends Controller
         $account->balances()->create([
             'amount' => round($current + $change, 2),
             'date' => now()->toDateString(),
+            'note' => $note,
             'account_id' => activeAccountId(),
         ]);
     }
@@ -91,11 +103,15 @@ class ReceiptController extends Controller
     // Each budget's balance goes down by the total allocated to it (amounts
     // plus their sales tax). Lines for the same budget are added together, and
     // each budget gets one new balance entry dated today.
+    // Each entry's explanation: the description of the part (or parts, joined
+    // with "; ") that went to that budget.
     private function updateBudgetBalances(array $lines): void
     {
         $totals = [];
+        $notes = [];
         foreach ($lines as $line) {
             $totals[$line['allocated_to']] = ($totals[$line['allocated_to']] ?? 0) + $this->lineTotal($line);
+            $notes[$line['allocated_to']][] = trim($line['description']);
         }
 
         foreach ($totals as $description => $total) {
@@ -115,6 +131,7 @@ class ReceiptController extends Controller
                 'description' => $current->description,
                 'amount' => round((float) $current->amount - round($total, 2), 2),
                 'date' => now()->toDateString(),
+                'note' => mb_strimwidth(implode('; ', array_unique($notes[$description])), 0, 255, '…'),
                 'account_id' => activeAccountId(),
             ]);
         }

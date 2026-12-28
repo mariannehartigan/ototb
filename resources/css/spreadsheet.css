@@ -1,34 +1,24 @@
-/* The Spreadsheet button: just above the Plan tab's balances, at the right
-   (across from Current / Reconcile Expense). */
-.spreadsheetOpen {
-  position: absolute;
-  bottom: 100%;
-  right: 0;
-  margin-bottom: 0.6vh;
-  padding: 0.5vh 1.2vw;
-  color: #558B2F;
-  background-color: #ffffff;
-  border: 0.1vw solid #558B2F;
-  border-radius: 0.3vw;
-  cursor: pointer;
+/* The Spreadsheets tab: in the same place, and as big, as the Plan tab's
+   boxes (see .current-tab). */
+.spreadsheetTabPage {
+  position: fixed;
+  width: 75vw;
+  margin-top: 7vh;
+  margin-bottom: 7vh;
+  top: var(--top-height);
+  left: calc(var(--column1-width) + ((var(--column2-width) - 75vw) / 2));
+  bottom: var(--footer-height);
 }
 
-.spreadsheetOpen:hover {
-  background-color: #DCEDC8;
-}
-
-/* The Spreadsheet, over the whole Plan section (its tabs and buttons too). */
 .spreadsheetPage {
   position: absolute;
-  inset: -5vh 0 0 0;
-  z-index: 30;
+  inset: 0;
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
   padding: 1vh 1vw;
   background-color: #ffffff;
   border: 0.1vw solid #c2c2c2;
-  box-shadow: 0 0.4vh 1.5vh rgba(0, 0, 0, 0.12);
 }
 
 .spreadsheetTop {
@@ -97,15 +87,6 @@ input.spreadsheetTabName {
 
 .spreadsheetStatus.problem {
   color: #A0362B;
-}
-
-.spreadsheetClose {
-  margin-bottom: 0.6vh;
-  padding: 0.5vh 1.2vw;
-  color: #ffffff;
-  background-color: #558B2F;
-  border-radius: 0.3vw;
-  white-space: nowrap;
 }
 
 /* The selected cell's name, and what's typed in it. */

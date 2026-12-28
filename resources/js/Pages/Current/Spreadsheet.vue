@@ -1,5 +1,5 @@
 <template>
-  <!-- The Plan tab's Spreadsheet, over the whole Plan section: tabs across
+  <!-- The Spreadsheets tab (see SpreadsheetTab.vue): tabs across
        the top (sheets, each with the name it's given: double-click one to
        rename it), and a grid below. A number or a sum typed in a cell is
        worked out, no = needed (see spreadsheetCalc.js). Saved as it's typed
@@ -47,7 +47,6 @@
         <button type="button" class="spreadsheetZoomLevel" title="Back to 100%" @click="setZoom(100)">{{ zoom }}%</button>
         <button type="button" title="Zoom in" :disabled="zoom >= ZOOM_MAX" @click="zoomBy(10)">+</button>
       </div>
-      <button type="button" class="spreadsheetClose" @click="close">Back to plan</button>
     </div>
 
     <template v-if="activeSheet">
@@ -128,8 +127,6 @@ import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } 
 import { usePage } from '@inertiajs/vue3'
 import axios from 'axios'
 import { columnName, cellParts, workOut, shownNumber } from './spreadsheetCalc.js'
-
-const emit = defineEmits(['close'])
 
 const page = usePage()
 const readonly = computed(() => !!page.props.activeAccount?.readonly)
@@ -608,11 +605,6 @@ function onWheel(event) {
   zoomBy(event.deltaY < 0 ? 10 : -10)
 }
 
-function close() {
-  commit()
-  emit('close')
-}
-
 // Opened again: back on the grid.
-defineExpose({ focus: () => nextTick(() => gridWrap.value?.focus()), close })
+defineExpose({ focus: () => nextTick(() => gridWrap.value?.focus()) })
 </script>
