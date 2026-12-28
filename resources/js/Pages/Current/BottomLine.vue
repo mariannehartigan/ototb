@@ -7,9 +7,10 @@
     </form>
     <div class="budgetBalanceRow">
       <div>Balance after bills &amp; budget</div>
-      <!-- Hovered: how it's worked out, with the amounts. -->
+      <!-- Hovered: how it's worked out, with the amounts. (Always two
+           decimal places, even at nothing: 0.00.) -->
       <div class="bottomLineAmount bottomLineTooltip" tabindex="0">
-        {{ money(bottomLine.balanceAfterBillsAndBudget) }}
+        {{ Number(bottomLine.balanceAfterBillsAndBudget).toFixed(2) }}
         <span class="bottomLinePopup" role="tooltip">
           <template v-for="line in afterAllTip" :key="line.label">
             <span :class="{ bottomLineResult: line.result }">{{ line.label }}</span>
@@ -45,17 +46,18 @@ import { money } from '../../money.js'
 // answer, e.g. RBC balance $1,782.28 / − Bills still to come out $2,569.26
 // / = −$786.98.
 const dollars = value => (Number(value) < 0 ? '−$' : '$') + money(Math.abs(Number(value ?? 0)))
-const tipLines = (lines, result) => [
+// (exact: the answer always with two decimal places, even $0.00.)
+const tipLines = (lines, result, exact = false) => [
   { label: `${bottomLine.value.description} balance`, amount: dollars(bottomLine.value.balance) },
   ...lines.map(([label, value]) => ({ label: `− ${label}`, amount: dollars(value) })),
-  { label: '=', amount: dollars(result), result: true },
+  { label: '=', amount: exact ? (Number(result) < 0 ? '−$' : '$') + Math.abs(Number(result)).toFixed(2) : dollars(result), result: true },
 ]
 const billsLine = 'Bills still to come out (not paid, on incomes received)'
 const afterAllTip = computed(() => bottomLine.value ? tipLines([
   [billsLine, bottomLine.value.unpaidBills],
   ['Budget balances above (added up)', bottomLine.value.budgets],
   ['Credit accounts above (added up)', bottomLine.value.credit],
-], bottomLine.value.balanceAfterBillsAndBudget) : [])
+], bottomLine.value.balanceAfterBillsAndBudget, true) : [])
 const justBillsTip = computed(() => bottomLine.value ? tipLines([
   [billsLine, bottomLine.value.unpaidBills],
 ], bottomLine.value.justBills) : [])
