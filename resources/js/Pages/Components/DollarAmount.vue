@@ -33,7 +33,8 @@ const number = computed(() => {
   if (props.exact) {
     const cents = Math.round(Number(value) * 100)
     if (Number.isNaN(cents)) return String(value)
-    return (cents / 100).toLocaleString('en-CA', {
+    // (cents || 0: a hair under 0, which rounds to -0, is just 0.00.)
+    return ((cents || 0) / 100).toLocaleString('en-CA', {
       minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: props.commas,
     })
   }

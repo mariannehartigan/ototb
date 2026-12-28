@@ -46,11 +46,17 @@ import { money } from '../../money.js'
 // answer, e.g. RBC balance $1,782.28 / − Bills still to come out $2,569.26
 // / = −$786.98.
 const dollars = value => (Number(value) < 0 ? '−$' : '$') + money(Math.abs(Number(value ?? 0)))
+// Always two decimal places, worked out in cents, so a hair under 0 is
+// $0.00, not −$0.00.
+const exactDollars = value => {
+  const cents = Math.round(Number(value ?? 0) * 100)
+  return (cents < 0 ? '−$' : '$') + (Math.abs(cents) / 100).toFixed(2)
+}
 // (exact: the answer always with two decimal places, even $0.00.)
 const tipLines = (lines, result, exact = false) => [
   { label: `${bottomLine.value.description} balance`, amount: dollars(bottomLine.value.balance) },
   ...lines.map(([label, value]) => ({ label: `− ${label}`, amount: dollars(value) })),
-  { label: '=', amount: exact ? (Number(result) < 0 ? '−$' : '$') + Math.abs(Number(result)).toFixed(2) : dollars(result), result: true },
+  { label: '=', amount: exact ? exactDollars(result) : dollars(result), result: true },
 ]
 const billsLine = 'Bills still to come out (not paid, on incomes received)'
 const afterAllTip = computed(() => bottomLine.value ? tipLines([
