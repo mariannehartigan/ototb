@@ -23,7 +23,7 @@
 </template>
 
 <script setup>
-import { markRaw, ref } from 'vue'
+import { markRaw, ref, watch } from 'vue'
 import Current from './Current.vue'
 import ReconcileExpense from './ReconcileExpense.vue'
 import Balances from './Balances.vue'
@@ -33,6 +33,9 @@ const tabs = [
   { id: 'reconcileExpense', label: 'Reconcile Expense', component: markRaw(ReconcileExpense) },
 ]
 
-const activeTab = ref(tabs[0])
+// (Remembered through a refresh, like the tabs down the side.)
+const SUBTAB_KEY = 'planSubTab'
+const activeTab = ref(tabs.find(tab => tab.id === sessionStorage.getItem(SUBTAB_KEY)) ?? tabs[0])
+watch(activeTab, tab => sessionStorage.setItem(SUBTAB_KEY, tab.id))
 
 </script>

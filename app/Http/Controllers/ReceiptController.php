@@ -25,15 +25,14 @@ class ReceiptController extends Controller
             'from_account' => ['required', 'integer', Rule::exists('debit_credit_accounts', 'id')->where('account_id', activeAccountId())],
             'lines' => ['required', 'array', 'min:1'],
             'lines.*.allocated_to' => ['required', 'string'],
-            // What each part was.
-            'lines.*.description' => ['required', 'string', 'max:255'],
+            // What each part was (if given).
+            'lines.*.description' => ['nullable', 'string', 'max:255'],
             'lines.*.amounts' => ['required', 'array', 'min:1'],
             'lines.*.amounts.*.amount' => ['required', 'numeric'],
             'lines.*.amounts.*.sales_tax_rate' => ['required', 'numeric', 'min:0'],
         ], [
             'lines.required' => 'Choose what it is applied to.',
             'lines.*.allocated_to.required' => 'Choose a budget for each line.',
-            'lines.*.description.required' => 'Enter a description for each line.',
             'lines.*.amounts.required' => 'Each line needs at least one amount.',
         ]);
 
@@ -47,8 +46,9 @@ class ReceiptController extends Controller
             ]);
         }
 
-        // The receipt's description: its lines', e.g. "Groceries; Jerry can".
-        $description = mb_strimwidth(implode('; ', array_unique(array_map(fn ($line) => trim($line['description']), $validated['lines']))), 0, 255, '…');
+        // The receipt's description: its lines', e.g. "Groceries; Jerry can"
+        // (none given: none).
+        $description = $this->joined(array_map(fn ($line) => $line['description'] ?? '', $validated['lines']));
 
         DB::transaction(function () use ($validated, $description) {
             $receipt = Receipt::create([
@@ -61,7 +61,7 @@ class ReceiptController extends Controller
             foreach ($validated['lines'] as $line) {
                 $allocatedTo = $receipt->allocatedTo()->create([
                     'allocated_to' => $line['allocated_to'],
-                    'description' => trim($line['description']),
+                    'description' => trim($line['description'] ?? '') ?: null,
                 ]);
                 $allocatedTo->amounts()->createMany($line['amounts']);
             }
@@ -71,6 +71,15 @@ class ReceiptController extends Controller
         });
 
         return back();
+    }
+
+    // Descriptions joined with "; " (blank ones and repeats left out), or
+    // null if there aren't any.
+    private function joined(array $descriptions): ?string
+    {
+        $given = array_values(array_unique(array_filter(array_map(fn ($text) => trim((string) $text), $descriptions), fn ($text) => $text !== '')));
+
+        return $given ? mb_strimwidth(implode('; ', $given), 0, 255, '…') : null;
     }
 
     // A line's total: each amount plus its sales tax, rounded to the cent
@@ -87,7 +96,7 @@ class ReceiptController extends Controller
     // Debit account: the receipt total comes off. Credit account: it's added
     // on (more owing). Saved as a new balance entry dated today.
     // ($note: the receipt's description, as the entry's explanation.)
-    private function updateFromAccount(DebitCreditAccount $account, float $receiptTotal, string $note): void
+    private function updateFromAccount(DebitCreditAccount $account, float $receiptTotal, ?string $note): void
     {
         $current = (float) ($account->latestBalance()?->amount ?? 0);
         $change = $account->type === 'credit' ? $receiptTotal : -$receiptTotal;
@@ -111,7 +120,7 @@ class ReceiptController extends Controller
         $notes = [];
         foreach ($lines as $line) {
             $totals[$line['allocated_to']] = ($totals[$line['allocated_to']] ?? 0) + $this->lineTotal($line);
-            $notes[$line['allocated_to']][] = trim($line['description']);
+            $notes[$line['allocated_to']][] = $line['description'] ?? '';
         }
 
         foreach ($totals as $description => $total) {
@@ -131,7 +140,7 @@ class ReceiptController extends Controller
                 'description' => $current->description,
                 'amount' => round((float) $current->amount - round($total, 2), 2),
                 'date' => now()->toDateString(),
-                'note' => mb_strimwidth(implode('; ', array_unique($notes[$description])), 0, 255, '…'),
+                'note' => $this->joined($notes[$description]),
                 'account_id' => activeAccountId(),
             ]);
         }

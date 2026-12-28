@@ -5,12 +5,13 @@
 
       <!-- One grid: the receipt (its Total and From account) on the first
            line, with where it goes beside it; each line after that is
-           another part of it. A line: Budget | each tax rate | No tax |
-           Total | Description. A new line appears once the last one is used. -->
+           another part of it. A line: Applied to | Description | each tax
+           rate | No tax | Total. A new line appears once the last one is used. -->
       <div class="reconcileLine reconcileHeading" :style="gridColumns">
         <div>Total</div>
         <div>From account</div>
-        <div>Budget</div>
+        <div>Applied to</div>
+        <div>Description (optional)</div>
         <div v-for="(rate, r) in rates" :key="r" class="reconcileRate">
           <!-- Tax rates can be changed right here. -->
           <span class="reconcileRateWords">Amount at</span>
@@ -18,7 +19,6 @@
         </div>
         <div>No tax</div>
         <div class="reconcileTotal">Total</div>
-        <div>Description</div>
       </div>
 
       <div v-for="(line, l) in lines" :key="l" class="reconcileLine" :style="gridColumns">
@@ -43,17 +43,17 @@
             {{ description }}
           </option>
         </select>
-        <MoneyInput type="text" v-for="(rate, r) in rates" :key="r" v-model="line.amounts[r]" />
-        <MoneyInput type="text" v-model="line.noTax" />
-        <DollarAmount class="reconcileTotal" :amount="lineTotal(line)" commas />
-        <!-- What this part was (its budget's explanation on the right). -->
+        <!-- What this part was, if wanted (its budget's explanation on the
+             right). -->
         <input
           v-model="line.description"
           type="text"
           class="reconcileDescription"
           maxlength="255"
-          placeholder="Description"
         />
+        <MoneyInput type="text" v-for="(rate, r) in rates" :key="r" v-model="line.amounts[r]" @focus="line.splitting = true" @blur="stopSplitting(line)" />
+        <MoneyInput type="text" v-model="line.noTax" @focus="line.splitting = true" @blur="stopSplitting(line)" />
+        <DollarAmount class="reconcileTotal" :amount="totalOf(line, l)" commas />
       </div>
 
       <!-- Whatever is left of the receipt: the budget it goes to, and what it
@@ -66,15 +66,14 @@
             {{ description }}
           </option>
         </select>
-        <DollarAmount class="reconcileTotal" :style="{ gridColumn: rates.length + 5 }" :amount="remaining" commas />
         <input
           v-model="remainingDescription"
           type="text"
           class="reconcileDescription"
           maxlength="255"
-          placeholder="Description"
           :disabled="remaining === 0"
         />
+        <DollarAmount class="reconcileTotal" :style="{ gridColumn: rates.length + 6 }" :amount="remaining" commas />
       </div>
 
       <div v-if="errorMessages.length" class="error reconcileErrors">
@@ -104,9 +103,10 @@ const fromAccount = ref(null)
 // Sales tax rates, as percentages. Defaults: 13% and 5%.
 const rates = ref([13, 5])
 
-// Total, From account, Budget, one per tax rate, No tax, Total, Description.
+// Total, From account, Applied to, Description, one per tax rate, No tax,
+// Total.
 const gridColumns = computed(() => ({
-  gridTemplateColumns: `minmax(0, 0.85fr) minmax(0, 1.1fr) minmax(0, 1.1fr) repeat(${rates.value.length + 1}, minmax(0, 0.75fr)) minmax(0, 0.7fr) minmax(0, 1.5fr)`,
+  gridTemplateColumns: `minmax(0, 0.85fr) minmax(0, 1.1fr) minmax(0, 1.1fr) minmax(0, 1.5fr) repeat(${rates.value.length + 1}, minmax(0, 0.75fr)) minmax(0, 0.7fr)`,
 }))
 
 const newLine = () => ({
@@ -114,23 +114,41 @@ const newLine = () => ({
   description: '',
   amounts: rates.value.map(() => ''),
   noTax: '',
+  // In one of its amount boxes, or has amounts: no longer the whole Total.
+  splitting: false,
 })
 
 const lines = ref([newLine()])
 
 // (An amount deleted becomes 0, which is as good as nothing.)
 const hasAmount = (amount) => String(amount ?? '').trim() !== '' && toNumber(amount) !== 0
-const isUsed = (line) => line.allocatedTo !== '' || line.description.trim() !== '' || hasAmount(line.noTax) || line.amounts.some(hasAmount)
+const hasAmounts = (line) => hasAmount(line.noTax) || line.amounts.some(hasAmount)
+const isUsed = (line) => line.allocatedTo !== '' || line.description.trim() !== '' || hasAmounts(line)
 
-// Always one empty line at the bottom: when the last line gets filled in,
-// another empty one appears below it; and when a line is emptied again
-// (its budget, description and amounts taken off), the extra empty line
+// The first line, until an amount is typed on it, is the whole receipt: its
+// Total is the receipt's Total (so an expense for one budget is just Total,
+// From account and Applied to, and a Description if wanted).
+// As soon as one of its amount boxes is clicked into, it starts from 0 and
+// the Total goes to Remaining; left without an amount, it takes the whole
+// Total again.
+const takesWholeTotal = (line, l) => l === 0 && !line.splitting && !hasAmounts(line)
+const stopSplitting = (line) => {
+  if (!hasAmounts(line)) {
+    line.splitting = false
+  }
+}
+// Lines that go somewhere: used ones, and the first while it takes the
+// whole Total (once there is one).
+const counts = (line, l) => isUsed(line) || (takesWholeTotal(line, l) && toNumber(receiptTotal.value) !== 0)
+
+// Another line appears once the last one has an amount (the receipt being
+// split up); and when a line's amounts are taken off again, the empty line
 // under it goes.
 watch(lines, () => {
-  if (isUsed(lines.value[lines.value.length - 1])) {
+  if (hasAmounts(lines.value[lines.value.length - 1])) {
     lines.value.push(newLine())
   }
-  while (lines.value.length > 1 && !isUsed(lines.value[lines.value.length - 1]) && !isUsed(lines.value[lines.value.length - 2])) {
+  while (lines.value.length > 1 && !isUsed(lines.value[lines.value.length - 1]) && !hasAmounts(lines.value[lines.value.length - 2])) {
     lines.value.pop()
   }
 }, { deep: true })
@@ -153,9 +171,13 @@ const lineTotal = (line) => round2(
 const remainingAllocatedTo = ref('')
 const remainingDescription = ref('')
 
+// A line's Total as shown (the first one's is the receipt's, until it has
+// amounts of its own).
+const totalOf = (line, l) => takesWholeTotal(line, l) ? round2(toNumber(receiptTotal.value)) : lineTotal(line)
+
 // Total (at the left) minus every line's total.
 const remaining = computed(() => round2(
-  toNumber(receiptTotal.value) - lines.value.reduce((sum, line) => sum + lineTotal(line), 0)
+  toNumber(receiptTotal.value) - lines.value.reduce((sum, line, l) => sum + totalOf(line, l), 0)
 ))
 
 const saving = ref(false)
@@ -171,16 +193,10 @@ function problems() {
   if (remaining.value !== 0 && remainingAllocatedTo.value === '') {
     found.push('Choose a budget for Remaining.')
   }
-  if (remaining.value !== 0 && remainingDescription.value.trim() === '') {
-    found.push('Enter a description for Remaining.')
+  if (lines.value.some((line, l) => counts(line, l) && line.allocatedTo === '')) {
+    found.push('Choose what each line is applied to.')
   }
-  if (lines.value.some(line => isUsed(line) && line.allocatedTo === '')) {
-    found.push('Choose a budget for each line.')
-  }
-  if (lines.value.some(line => isUsed(line) && line.description.trim() === '')) {
-    found.push('Enter a description for each line.')
-  }
-  if (lines.value.some(line => isUsed(line) && !hasAmount(line.noTax) && !line.amounts.some(hasAmount))) {
+  if (lines.value.some((line, l) => counts(line, l) && !takesWholeTotal(line, l) && !hasAmounts(line))) {
     found.push('Enter an amount for each line.')
   }
   return found
@@ -209,11 +225,12 @@ function save() {
     return
   }
 
-  // Only the lines that were used, and only the amounts that were entered.
-  const usedLines = lines.value.filter(isUsed).map(line => ({
+  // Only the lines that were used, and only the amounts that were entered
+  // (the first line, with none, is the whole Total).
+  const usedLines = lines.value.map((line, l) => [line, l]).filter(([line, l]) => counts(line, l)).map(([line, l]) => ({
     allocated_to: line.allocatedTo,
     description: line.description.trim(),
-    amounts: [
+    amounts: takesWholeTotal(line, l) ? [{ amount: toNumber(receiptTotal.value), sales_tax_rate: 0 }] : [
       ...line.amounts
         .map((amount, r) => ({ amount, sales_tax_rate: toNumber(rates.value[r]) }))
         .filter(({ amount }) => amount !== ''),

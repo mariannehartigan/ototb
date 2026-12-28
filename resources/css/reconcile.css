@@ -104,7 +104,7 @@
   white-space: nowrap;
 }
 
-/* From account and each Budget: a box, so each reads as a place to
+/* From account and each Applied to: a box, so each reads as a place to
    choose. */
 .reconcileLine select {
   font-weight: 400;
