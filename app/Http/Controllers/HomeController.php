@@ -382,6 +382,10 @@ $plannedFixedExpenses = PlannedExpense::with('plannedExpenseDetails')
         2
       ),
       'justBills' => round((float) $debitAccount->amount - (float) $unpaidBills, 2),
+      // What's taken off (for the tooltips that show how).
+      'unpaidBills' => round((float) $unpaidBills, 2),
+      'budgets' => round((float) $budgets, 2),
+      'credit' => round((float) $credit, 2),
     ];
   }
 

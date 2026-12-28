@@ -200,3 +200,56 @@
   margin: 0;
   color: #8A8A8A;
 }
+
+/* The bottom line's how-it's-worked-out tooltips: hovered (or tabbed to),
+   a little table above the amount, opening to the left (the amounts are at
+   the right edge). */
+.bottomLineTooltip {
+  position: relative;
+  cursor: help;
+}
+
+.bottomLinePopup {
+  position: absolute;
+  bottom: calc(100% + 0.8vh);
+  right: 0;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: auto auto;
+  column-gap: 1.2vw;
+  row-gap: 0.2vh;
+  padding: 0.8vh 0.8vw;
+  white-space: nowrap;
+  font-size: 0.85em;
+  font-weight: normal;
+  line-height: 1.3;
+  color: #ffffff;
+  background-color: #558B2F;
+  border-radius: 0.3vw;
+  box-shadow: 0 0.3vh 1vh rgba(0, 0, 0, 0.2);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.15s;
+}
+
+/* (reset.css shows spans as display: contents; here they're the cells.) */
+.bottomLinePopup > span {
+  display: block;
+}
+
+.bottomLinePopup > span:nth-child(even) {
+  text-align: right;
+}
+
+.bottomLinePopup > .bottomLineResult {
+  padding-top: 0.3vh;
+  border-top: 1px solid rgba(255, 255, 255, 0.6);
+  font-weight: 700;
+}
+
+.bottomLineTooltip:hover .bottomLinePopup,
+.bottomLineTooltip:focus .bottomLinePopup {
+  opacity: 1;
+  visibility: visible;
+}

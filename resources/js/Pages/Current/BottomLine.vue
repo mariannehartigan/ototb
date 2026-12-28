@@ -7,11 +7,28 @@
     </form>
     <div class="budgetBalanceRow">
       <div>Balance after bills &amp; budget</div>
-      <div class="bottomLineAmount">{{ money(bottomLine.balanceAfterBillsAndBudget) }}</div>
+      <!-- Hovered: how it's worked out, with the amounts. -->
+      <div class="bottomLineAmount bottomLineTooltip" tabindex="0">
+        {{ money(bottomLine.balanceAfterBillsAndBudget) }}
+        <span class="bottomLinePopup" role="tooltip">
+          <template v-for="line in afterAllTip" :key="line.label">
+            <span :class="{ bottomLineResult: line.result }">{{ line.label }}</span>
+            <span :class="{ bottomLineResult: line.result }">{{ line.amount }}</span>
+          </template>
+        </span>
+      </div>
     </div>
     <div class="budgetBalanceRow">
       <div>Just bills</div>
-      <div class="bottomLineAmount">{{ money(bottomLine.justBills) }}</div>
+      <div class="bottomLineAmount bottomLineTooltip" tabindex="0">
+        {{ money(bottomLine.justBills) }}
+        <span class="bottomLinePopup" role="tooltip">
+          <template v-for="line in justBillsTip" :key="line.label">
+            <span :class="{ bottomLineResult: line.result }">{{ line.label }}</span>
+            <span :class="{ bottomLineResult: line.result }">{{ line.amount }}</span>
+          </template>
+        </span>
+      </div>
     </div>
   </div>
 </template>
@@ -23,6 +40,25 @@ import { useForm, usePage } from '@inertiajs/vue3'
 const bottomLine = computed(() => usePage().props.bottomLine)
 
 import { money } from '../../money.js'
+
+// How each is worked out: a line for each amount (in a column), then the
+// answer, e.g. RBC balance $1,782.28 / − Bills still to come out $2,569.26
+// / = −$786.98.
+const dollars = value => (Number(value) < 0 ? '−$' : '$') + money(Math.abs(Number(value ?? 0)))
+const tipLines = (lines, result) => [
+  { label: `${bottomLine.value.description} balance`, amount: dollars(bottomLine.value.balance) },
+  ...lines.map(([label, value]) => ({ label: `− ${label}`, amount: dollars(value) })),
+  { label: '=', amount: dollars(result), result: true },
+]
+const billsLine = 'Bills still to come out (not paid, on incomes received)'
+const afterAllTip = computed(() => bottomLine.value ? tipLines([
+  [billsLine, bottomLine.value.unpaidBills],
+  ['Budget balances above (added up)', bottomLine.value.budgets],
+  ['Credit accounts above (added up)', bottomLine.value.credit],
+], bottomLine.value.balanceAfterBillsAndBudget) : [])
+const justBillsTip = computed(() => bottomLine.value ? tipLines([
+  [billsLine, bottomLine.value.unpaidBills],
+], bottomLine.value.justBills) : [])
 
 // Changing the balance adds a new entry for the debit account (like credit accounts).
 const form = useForm({
