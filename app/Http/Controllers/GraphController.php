@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\BudgetBalance;
 use App\Models\DebitCreditAccount;
 use App\Models\Expense;
 use App\Models\PlannedExpense;
@@ -89,8 +90,10 @@ class GraphController extends Controller
     // What was spent, item by item and month by month (the Graphs tab's pie):
     //  - bills: each bill's payments ticked paid (by their month),
     //  - budgets: what was spent on each budget on Reconcile Expense, tax
-    //    included (by the receipt's date). (Money only put into a budget
-    //    isn't spending until it's spent.)
+    //    included (by the receipt's date), and each time a budget's amount
+    //    was typed lower on the Plan tab (by the change's date). (Money only
+    //    put into a budget isn't spending until it's spent, so typing an
+    //    amount higher doesn't count.)
     // [{ key, category: 'bills'|'budgets', name, months: { 'YYYY-MM': amount } }]
     public function spending()
     {
@@ -117,12 +120,25 @@ class GraphController extends Controller
             ->where('receipts.account_id', $accountId)
             ->get(['lines.allocated_to', 'receipts.date', 'receipts.created_at', 'amounts.amount', 'amounts.sales_tax_rate']);
 
-        foreach ($spent->groupBy(fn ($row) => trim((string) $row->allocated_to)) as $name => $rows) {
+        // Each budget's spending: [date, amount] (by its name, so a budget's
+        // receipts and its typed-in changes are one slice).
+        $budgets = [];
+        foreach ($spent as $row) {
+            $name = trim((string) $row->allocated_to);
+            $budgets[mb_strtolower($name)]['name'] ??= $name !== '' ? $name : '(No budget)';
+            $budgets[mb_strtolower($name)]['rows'][] = [$row->date ?? $row->created_at, (float) $row->amount * (1 + (float) $row->sales_tax_rate / 100)];
+        }
+        foreach ($this->typedLower($accountId) as [$name, $date, $amount]) {
+            $budgets[mb_strtolower($name)]['name'] ??= $name;
+            $budgets[mb_strtolower($name)]['rows'][] = [$date, $amount];
+        }
+
+        foreach ($budgets as $key => $budget) {
             $items[] = [
-                'key' => 'budget:' . mb_strtolower($name),
+                'key' => 'budget:' . $key,
                 'category' => 'budgets',
-                'name' => $name !== '' ? $name : '(No budget)',
-                'months' => $this->byMonth($rows, fn ($row) => $row->date ?? $row->created_at, fn ($row) => (float) $row->amount * (1 + (float) $row->sales_tax_rate / 100)),
+                'name' => $budget['name'],
+                'months' => $this->byMonth($budget['rows'], fn ($row) => $row[0], fn ($row) => $row[1]),
             ];
         }
 
@@ -132,6 +148,31 @@ class GraphController extends Controller
     }
 
     // Amounts added up by month: ['YYYY-MM' => amount].
+    // Each time a budget's amount was typed lower on the Plan tab: [the
+    // budget's name (as it is now), the change's date, how much lower]. (A
+    // typed-in change is an entry with no reason; the first entry of a line
+    // typed in isn't a change.)
+    private function typedLower(int $accountId): array
+    {
+        $lower = [];
+        $balances = BudgetBalance::where('account_id', $accountId)->get()
+            ->groupBy(fn ($entry) => BudgetBalance::orderKey($entry));
+
+        foreach ($balances as $entries) {
+            $entries = $entries->sortBy(fn ($entry) => sprintf('%s|%012d', $entry->date?->toDateString() ?? '0000-00-00', $entry->id))->values();
+            $name = trim((string) $entries->last()->description);
+            for ($e = 1; $e < $entries->count(); $e++) {
+                $entry = $entries[$e];
+                $drop = round((float) $entries[$e - 1]->amount - (float) $entry->amount, 2);
+                if ($entry->source === '' && $entry->receipt_id === null && $drop > 0 && $name !== '') {
+                    $lower[] = [$name, $entry->date ?? $entry->created_at, $drop];
+                }
+            }
+        }
+
+        return $lower;
+    }
+
     private function byMonth($rows, callable $date, callable $amount): array
     {
         $months = [];
