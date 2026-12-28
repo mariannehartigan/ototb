@@ -2,7 +2,7 @@
   <div v-if="bottomLine" class="bottomLine">
     <form class="budgetBalanceRow" @change="updateBalance" @submit.prevent="updateBalance">
       <div>{{ bottomLine.description }} Balance</div>
-      <input v-model="form.amount" v-money type="text" inputmode="decimal" />
+      <MoneyInput type="text" v-model="form.amount" class="balanceAmount" />
       <div v-if="form.errors.amount" class="error">{{ form.errors.amount }}</div>
     </form>
     <div class="budgetBalanceRow">
@@ -10,7 +10,7 @@
       <!-- Hovered: how it's worked out, with the amounts. (Always two
            decimal places, even at nothing: 0.00.) -->
       <div class="bottomLineAmount bottomLineTooltip" tabindex="0">
-        {{ Number(bottomLine.balanceAfterBillsAndBudget).toFixed(2) }}
+        <DollarAmount :amount="bottomLine.balanceAfterBillsAndBudget" exact />
         <span class="bottomLinePopup" role="tooltip">
           <template v-for="line in afterAllTip" :key="line.label">
             <span :class="{ bottomLineResult: line.result }">{{ line.label }}</span>
@@ -22,7 +22,7 @@
     <div class="budgetBalanceRow">
       <div>Just bills</div>
       <div class="bottomLineAmount bottomLineTooltip" tabindex="0">
-        {{ money(bottomLine.justBills) }}
+        <DollarAmount :amount="bottomLine.justBills" />
         <span class="bottomLinePopup" role="tooltip">
           <template v-for="line in justBillsTip" :key="line.label">
             <span :class="{ bottomLineResult: line.result }">{{ line.label }}</span>

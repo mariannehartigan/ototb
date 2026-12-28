@@ -39,9 +39,9 @@
             {{ description }}
           </option>
         </select>
-        <input v-for="(rate, r) in rates" :key="r" v-model="line.amounts[r]" v-money type="text" inputmode="decimal" />
+        <MoneyInput type="text" v-for="(rate, r) in rates" :key="r" v-model="line.amounts[r]" />
         <input v-model="line.noTax" type="text" inputmode="decimal" />
-        <div class="reconcileTotal">{{ money(lineTotal(line)) }}</div>
+        <DollarAmount class="reconcileTotal" :amount="lineTotal(line)" commas />
       </div>
 
       <!-- Whatever is left of the receipt goes to the budget picked here. -->
@@ -54,7 +54,7 @@
             {{ description }}
           </option>
         </select>
-        <div class="reconcileTotal" :style="{ gridColumn: '-2' }">{{ money(remaining) }}</div>
+        <DollarAmount class="reconcileTotal" :style="{ gridColumn: '-2' }" :amount="remaining" commas />
       </div>
 
       <div v-if="errorMessages.length" class="error reconcileErrors">
@@ -111,7 +111,7 @@ const toNumber = (value) => parseFloat(String(value ?? '').replace(/[$,\s]/g, ''
 
 const round2 = (value) => Math.round(value * 100) / 100
 
-import { moneyWithCommas as money } from '../../money.js'
+import { dollarsWithCommas as money } from '../../money.js'
 
 // Each amount plus its sales tax, plus the no-tax amount.
 const lineTotal = (line) => round2(

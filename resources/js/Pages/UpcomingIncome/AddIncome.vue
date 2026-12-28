@@ -33,10 +33,9 @@
             <!-- One amount for every frequency, so it's kept when the frequency
                  is picked after it (a monthly income's one pay gets it on Add). -->
             <div>
-                <input
-                    type="text"
-                    v-model="plannedIncomeForm.amount" v-money
-                    :placeholder="isFutureChange ? '' : 'amount'">
+                <MoneyInput type="text"
+                    v-model="plannedIncomeForm.amount"
+                    :placeholder="isFutureChange ? '' : 'amount'" />
             </div>
 
         </div>

@@ -15,11 +15,8 @@
       </label>
       <label>
         <span>Amount</span>
-        <!-- (Typed in, no arrows; a $ in front.) -->
-        <span class="addExpenseMoney">
-          <span>$</span>
-          <input v-model="form.amount" v-money class="addExpenseAmount" inputmode="decimal" placeholder="0.00" required />
-        </span>
+        <!-- (Typed in, no arrows; shown with a $.) -->
+        <MoneyInput v-model="form.amount" class="addExpenseAmount" placeholder="0.00" required />
       </label>
       <label>
         <span>From account</span>

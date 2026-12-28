@@ -72,7 +72,7 @@
         <div></div>
         <div></div>
         <div></div>
-        <div class="currentMonthTotalAmount">{{ money(monthTotals.get(income.id)) }}</div>
+        <DollarAmount class="currentMonthTotalAmount" :amount="monthTotals.get(income.id)" />
       </div>
     </div>
     </template>
@@ -136,7 +136,7 @@
         <div></div>
         <div></div>
         <div></div>
-        <div class="currentMonthTotalAmount">{{ money(monthTotals.get(month.last.id)) }}</div>
+        <DollarAmount class="currentMonthTotalAmount" :amount="monthTotals.get(month.last.id)" />
       </div>
     </div>
     </template>
@@ -150,7 +150,6 @@ import Draggable from 'vuedraggable'
 import CurrentIncomeReadUpdateDelete from './CurrentIncomeReadUpdateDelete.vue'
 import ExpenseReadUpdateDelete from './ExpenseReadUpdateDelete.vue'
 import AddExpense from './AddExpense.vue'
-import { money } from '../../money.js'
 
 // The "Add an expense" form is open.
 const adding = ref(false)

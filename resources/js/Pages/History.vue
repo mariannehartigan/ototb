@@ -66,7 +66,7 @@
         <div v-for="income in incomeRows" :key="income.id" class="historyRow historyIncomeRow incomeTableRow">
           <div>{{ shortDate(income.date) }}</div>
           <div>{{ income.description }}</div>
-          <div class="historyAmount">{{ money(income.amount) }}</div>
+          <DollarAmount class="historyAmount" :amount="income.amount" commas />
           <div>{{ income.received ? 'yes' : '' }}</div>
         </div>
       </template>
@@ -83,7 +83,7 @@
         <div v-for="expense in expenseRows" :key="expense.id" class="historyRow incomeTableRow">
           <div>{{ shortDate(expense.date) }}</div>
           <div>{{ expense.description }}</div>
-          <div class="historyAmount">{{ money(expense.amount) }}</div>
+          <DollarAmount class="historyAmount" :amount="expense.amount" commas />
           <div>{{ expense.paid ? 'yes' : '' }}</div>
         </div>
       </template>
@@ -222,8 +222,8 @@ function downloadAll() {
   downloadWorkbook(fileName('All'), allSheets.value)
 }
 
-import { moneyWithCommas } from '../money.js'
-const money = value => '$' + moneyWithCommas(value)
+import { dollarsWithCommas } from '../money.js'
+const money = value => dollarsWithCommas(value)
 const shortDate = value =>
   value ? new Date(String(value).slice(0, 10) + 'T00:00:00').toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' }) : ''
 </script>

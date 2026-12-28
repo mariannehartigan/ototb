@@ -17,6 +17,15 @@ export function moneyWithCommas(value) {
   return number.toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 }
 
+// Shown with a $: "$45.00", "-$12.50", "$0" (a plain 0 stays "$0"). Text
+// that isn't a number is left as it is.
+function withDollar(shown) {
+  if (!/^-?[\d,]*\.?\d*$/.test(shown) || !/\d/.test(shown)) return shown
+  return shown.startsWith('-') ? '-$' + shown.slice(1) : '$' + shown
+}
+export const dollars = value => withDollar(money(value))
+export const dollarsWithCommas = value => withDollar(moneyWithCommas(value))
+
 // A sum typed in a money box, like a calculator: "180.00+4" is 184. It can
 // use + - * / (x or × for times, ÷ for divided by), brackets and % (a
 // percent: "180*15%" is 27). $ and commas are fine. Null if it isn't a sum
@@ -93,7 +102,15 @@ function workOutSum(event) {
     return
   }
   const answer = calculate(el.value)
-  if (answer === null) return
+  if (answer === null) {
+    // Just an amount, typed with a $ or commas ("$1,200"): saved as 1200.
+    const plain = el.value.replace(/[$,\s]/g, '')
+    if (plain !== el.value && /^-?\d*\.?\d+$|^-?\d+\.$/.test(plain)) {
+      el.value = plain
+      el.dispatchEvent(new Event('input', { bubbles: true }))
+    }
+    return
+  }
   el.value = money(answer)
   el.dispatchEvent(new Event('input', { bubbles: true }))
 }
@@ -108,9 +125,9 @@ if (typeof document !== 'undefined') {
   document.addEventListener('keydown', event => { if (event.key === 'Enter') workOutSum(event) }, true)
 }
 
-// v-money on an amount box (after its v-model): shows its amount that way
-// while the cursor isn't in it. Only what's shown changes; what's typed is
-// what's saved.
+// v-money on an amount box (MoneyInput puts it on its box, with the $
+// beside it): shows its amount that way while the cursor isn't in it. Only
+// what's shown changes; what's typed is what's saved.
 function show(el) {
   if (document.activeElement === el) return
   const shown = money(el.value)

@@ -22,8 +22,8 @@
             />
           </div>
           <div>
-            <input
-              :value="money(account.amount)"
+            <MoneyInput
+              :model-value="money(account.amount)"
               @change="event => save(account, { amount: event.target.value })"
             />
           </div>
@@ -41,7 +41,7 @@
       </div>
       <div>
         <label class="addIncomeLabel">Balance</label>
-        <input type="text" v-model="form.amount" v-money placeholder="0.00">
+        <MoneyInput type="text" v-model="form.amount" placeholder="0.00" />
       </div>
       <div></div>
       <div class="assetAddCol">

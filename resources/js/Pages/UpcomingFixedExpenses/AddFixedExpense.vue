@@ -29,10 +29,9 @@
         <!-- Amount -->
         <div class="upcomingFixedExpenseAmountCol">
             <label v-if="labelled" class="addIncomeLabel">Amount</label>
-            <input
-                type="text"
-                v-model="billForm.amount" v-money
-                :placeholder="isFutureChange ? '' : 'amount'">
+            <MoneyInput type="text"
+                v-model="billForm.amount"
+                :placeholder="isFutureChange ? '' : 'amount'" />
         </div>
 
         <!-- Frequency -->

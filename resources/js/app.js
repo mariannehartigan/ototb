@@ -7,6 +7,8 @@ import InertiaPersistentLayout from './Pages/InertiaPersistentLayout.vue';
 import './showNow.js'
 import './tabSwitchHold.js'
 import { moneyDirective } from './money.js'
+import MoneyInput from './Pages/Components/MoneyInput.vue'
+import DollarAmount from './Pages/Components/DollarAmount.vue'
 import '../css/app.css'
 import { VueDatePicker } from '@vuepic/vue-datepicker'
 import '@vuepic/vue-datepicker/dist/main.css'
@@ -25,6 +27,9 @@ createInertiaApp({
       .component('VueDatePicker', VueDatePicker)
       // Amount boxes: two decimal places (see money.js).
       .directive('money', moneyDirective)
+      // Amounts with the $ at the left and the number at the right, lined up.
+      .component('MoneyInput', MoneyInput)
+      .component('DollarAmount', DollarAmount)
       .mount(el)
   },
   title: (title) => title ? `${import.meta.env.VITE_APP_NAME} - ${title}` : import.meta.env.VITE_APP_NAME,

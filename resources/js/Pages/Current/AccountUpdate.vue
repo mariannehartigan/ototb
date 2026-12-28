@@ -11,7 +11,7 @@
          when the cursor leaves the line (or on Enter), and the box goes away.
          The arrow at the left opens every change of it. -->
     <div>{{ account.description }}</div>
-    <input v-model="form.amount" v-money type="text" inputmode="decimal" @focus="editing = true" />
+    <MoneyInput type="text" v-model="form.amount" class="balanceAmount" @focus="editing = true" />
     <input
       v-if="editing"
       v-model="form.note"

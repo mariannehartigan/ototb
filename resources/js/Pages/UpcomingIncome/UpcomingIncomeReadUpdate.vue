@@ -33,10 +33,9 @@
 
             <!-- Amount -->
             <div class="upcomingIncomeAmountCol" :class="{ sameAsPrevious: row.same.amount }">
-                <input
-                    v-model="row.detail.amount" v-money
-                    @change="updateDetail(row.detail)"
-                />
+                <MoneyInput
+                    v-model="row.detail.amount"
+                    @change="updateDetail(row.detail)" />
             </div>
 
             <!-- Frequency -->

@@ -29,10 +29,9 @@
 
         <!-- Amount -->
         <div>
-            <input
-                type="text"
-                v-model="budgetForm.amount" v-money
-                :placeholder="isFutureChange ? '' : 'amount'">
+            <MoneyInput type="text"
+                v-model="budgetForm.amount"
+                :placeholder="isFutureChange ? '' : 'amount'" />
         </div>
 
         <!-- Due (none for weekly items: they're on their weekly budget's day) -->
@@ -88,15 +87,12 @@
              there; not shown on the Budget tab). On the add line it's under
              the Notes heading, and Notes goes in the last cell, before Add. -->
         <div>
-            <input
+            <MoneyInput type="text"
                 v-if="!isFutureChange"
-                v-model="budgetForm.startingAmount" v-money
-                type="text"
-                inputmode="decimal"
+                v-model="budgetForm.startingAmount"
                 class="budgetStartingAmount"
                 placeholder="Starting amount"
-                title="Starting amount (optional): where its balance on the Plan tab starts"
-            >
+                title="Starting amount (optional): where its balance on the Plan tab starts" />
         </div>
 
         <!-- Notes, then Add. -->

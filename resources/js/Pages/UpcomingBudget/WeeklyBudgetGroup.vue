@@ -88,7 +88,7 @@
     <!-- What this weekly budget comes to each week now. -->
     <div v-if="items.length" class="upcomingBudgetRow noDueColumn weeklyBudgetTotal">
       <div>Weekly total</div>
-      <div>{{ money(total) }}</div>
+      <DollarAmount :amount="total" />
     </div>
 
     <!-- An extra weekly budget's items need it saved first (a draft). -->
@@ -105,7 +105,6 @@
 import { computed, onMounted, ref } from 'vue'
 import { router, useForm, usePage } from '@inertiajs/vue3'
 import { isPending, showNow } from '../../showNow.js'
-import { money } from '../../money.js'
 import DayOfWeekDropdown from '../Components/DayOfWeekDropdown.vue'
 import FromAccountDropdown from '../Components/FromAccountDropdown.vue'
 import { onlyDebitAccountName } from '../Components/onlyDebitAccount.js'

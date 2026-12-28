@@ -108,24 +108,24 @@
 /* In a column the table's columns share half the width. */
 .budgetColumn .upcomingBudgetRow {
     grid-template-columns:
-        minmax(0, 2.2fr)    /* Description */
-        minmax(0, 1.1fr)    /* Amount */
-        minmax(0, 1.8fr)    /* Due */
-        minmax(0, 1.6fr)    /* From Account */
-        minmax(0, 1.6fr)    /* End Date */
+        minmax(0, 2fr)      /* Description */
+        minmax(0, 1.7fr)    /* Amount (room for its $ and the cents) */
+        minmax(0, 1.6fr)    /* Due */
+        minmax(0, 1.5fr)    /* From Account */
+        minmax(0, 1.5fr)    /* End Date */
         minmax(0, 0.8fr)    /* Tithe */
-        minmax(0, 1.5fr)    /* Notes */
+        minmax(0, 1.3fr)    /* Notes */
         9vw;                /* Delete / Add (fixed, so every line lines up; the two buttons stack) */
     column-gap: 0.4vw;
 }
 
 .budgetColumn .upcomingBudgetRow.noDueColumn {
     grid-template-columns:
-        minmax(0, 2.2fr)    /* Description */
-        minmax(0, 1.1fr)    /* Amount */
-        minmax(0, 1.6fr)    /* End Date */
+        minmax(0, 2fr)      /* Description */
+        minmax(0, 1.5fr)    /* Amount (room for its $ and the cents) */
+        minmax(0, 1.5fr)    /* End Date */
         minmax(0, 0.8fr)    /* Tithe */
-        minmax(0, 1.5fr)    /* Notes */
+        minmax(0, 1.4fr)    /* Notes */
         9vw;                /* Delete / Add (fixed, so every line lines up; the two buttons stack) */
 }
 

@@ -10,12 +10,10 @@
       type="text"
       title="Description"
     />
-    <input
-      v-model="form.amount" v-money
-      type="text"
-      inputmode="decimal"
-      title="Amount"
-    />
+    <MoneyInput type="text"
+      v-model="form.amount"
+      class="balanceAmount"
+      title="Amount" />
     <!-- Another way to save it: the plus beside the amount. -->
     <button type="button" class="addPlanBalanceSave" title="Add this line" aria-label="Add this line" @click="saveAndStay">+</button>
     <div v-if="error" class="error">{{ error }}</div>

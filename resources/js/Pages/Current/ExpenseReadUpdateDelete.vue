@@ -21,7 +21,7 @@
       tabindex="-1"
       :title="`Paid from the ${fiveWeekName} savings (${Number(expense.from_five_week_savings).toFixed(2)})`"
     />
-    <input v-else v-model="form.amount" v-money />
+    <MoneyInput v-else v-model="form.amount" />
     <FromAccountDropdown v-model="accountTakenFrom" class="currentExpenseAccount" placeholder="--account taken from--" />
     <!-- Saved as "automatic" or "manual"; shown as Preauthorized or Manual.
          Not for a budget line or a Tithe the plan made (they're neither). -->

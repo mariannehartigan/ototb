@@ -113,3 +113,9 @@
 .currentExpenseRow form.planManualDue select {
     color: #A0362B;
 }
+
+/* A little room between an amount and the account after it. */
+.currentExpenseRow .moneyBox > input,
+.currentIncomeRow .moneyBox > input {
+    padding-right: 0.8vw;
+}

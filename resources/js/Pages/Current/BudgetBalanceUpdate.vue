@@ -28,7 +28,7 @@
       title="Clear the name to delete this line"
     />
     <div v-else>{{ budgetBalance.description }}</div>
-    <input v-model="form.amount" v-money type="text" inputmode="decimal" @focus="editing = true" />
+    <MoneyInput type="text" v-model="form.amount" class="balanceAmount" :class="{ negative: Number(form.amount) < 0 }" @focus="editing = true" />
     <input
       v-if="editing"
       v-model="form.note"

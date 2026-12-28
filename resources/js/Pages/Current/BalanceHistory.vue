@@ -17,8 +17,8 @@
       </div>
       <div v-for="entry in entries" :key="entry.id" class="balanceHistoryRow">
         <div :title="entry.time ? `${niceDate(entry.date)}, ${entry.time}` : niceDate(entry.date)">{{ niceDate(entry.date) }}</div>
-        <div :class="{ up: entry.change > 0, down: entry.change < 0 }">{{ change(entry.change) }}</div>
-        <div>{{ money(entry.amount) }}</div>
+        <DollarAmount :class="{ up: entry.change > 0, down: entry.change < 0 }" :amount="entry.change" plus />
+        <DollarAmount :amount="entry.amount" />
         <div class="balanceHistoryNote">
           <input
             v-model="notes[entry.id]"
@@ -41,7 +41,6 @@
 <script setup>
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { router, usePage } from '@inertiajs/vue3'
-import { money } from '../../money.js'
 
 const props = defineProps({
   // Where the history comes from, e.g. /budgetbalance/12/history.
@@ -86,7 +85,6 @@ function saveNote(entry) {
 }
 
 // e.g. "+4.00", "-20.00" (the first entry: nothing).
-const change = value => value === null || value === undefined ? '' : (value > 0 ? '+' : '') + money(value)
 
 // e.g. "Dec 27, 2026"
 const niceDate = date => date

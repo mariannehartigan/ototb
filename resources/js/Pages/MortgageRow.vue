@@ -12,7 +12,7 @@
     </div>
 
     <div>
-      <input type="text" v-model="form.amount" v-money :placeholder="isNew ? 'amount' : ''" @change="changed">
+      <MoneyInput type="text" v-model="form.amount" :placeholder="isNew ? 'amount' : ''" @change="changed" />
     </div>
 
     <div>
@@ -36,7 +36,7 @@
     </div>
 
     <div>
-      <input type="text" v-model="form.amountOwing" v-money placeholder="0.00" @change="changed">
+      <MoneyInput type="text" v-model="form.amountOwing" placeholder="0.00" @change="changed" />
     </div>
 
     <div>

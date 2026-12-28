@@ -22,6 +22,10 @@
   flex: 0 0 auto;
   box-sizing: border-box;
   padding: 1vw;
+  /* The same room at the right as the scrolling list above keeps for its
+     scrollbar, so the amounts line up with the ones above. */
+  overflow-y: auto;
+  scrollbar-gutter: stable;
   background-color: white;
   border: 0.1vw solid #c2c2c2;
 }
@@ -252,4 +256,10 @@
 .bottomLineTooltip:focus .bottomLinePopup {
   opacity: 1;
   visibility: visible;
+}
+
+/* A budget balance below 0: brick red, like a Remaining that's short. */
+input.balanceAmount.negative,
+.moneyBox:has(> input.balanceAmount.negative) > .moneySign {
+  color: #A0362B;
 }
