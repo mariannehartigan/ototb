@@ -1,0 +1,256 @@
+/* The Spreadsheet button: just above the Plan tab's balances, at the right
+   (across from Current / Reconcile Expense). */
+.spreadsheetOpen {
+  position: absolute;
+  bottom: 100%;
+  right: 0;
+  margin-bottom: 0.6vh;
+  padding: 0.5vh 1.2vw;
+  color: #558B2F;
+  background-color: #ffffff;
+  border: 0.1vw solid #558B2F;
+  border-radius: 0.3vw;
+  cursor: pointer;
+}
+
+.spreadsheetOpen:hover {
+  background-color: #DCEDC8;
+}
+
+/* The Spreadsheet, over the whole Plan section (its tabs and buttons too). */
+.spreadsheetPage {
+  position: absolute;
+  inset: -5vh 0 0 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding: 1vh 1vw;
+  background-color: #ffffff;
+  border: 0.1vw solid #c2c2c2;
+  box-shadow: 0 0.4vh 1.5vh rgba(0, 0, 0, 0.12);
+}
+
+.spreadsheetTop {
+  display: flex;
+  align-items: flex-end;
+  gap: 1vw;
+  border-bottom: 0.1vw solid #C5E1A5;
+}
+
+/* The sheets' tabs, named by the person. */
+.spreadsheetTabs {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.3vw;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.spreadsheetTab {
+  display: flex;
+  align-items: center;
+  gap: 0.4vw;
+  padding: 0.7vh 1vw;
+  color: #558B2F;
+  background-color: #DCEDC8;
+  border: 0.1vw solid #c2c2c2;
+  border-bottom: none;
+  border-radius: 0.3vw 0.3vw 0 0;
+  cursor: pointer;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.spreadsheetTab.active {
+  color: #33691E;
+  font-weight: 700;
+  background-color: #ffffff;
+}
+
+input.spreadsheetTabName {
+  width: 9vw;
+  font-weight: 400;
+  border-bottom: 1px solid #558B2F !important;
+}
+
+.spreadsheetTabRemove {
+  color: #A0362B;
+  font-size: 1.1em;
+  line-height: 1;
+}
+
+.spreadsheetAddTab {
+  padding: 0.5vh 0.8vw;
+  color: #558B2F;
+  font-size: 1.2em;
+  font-weight: 700;
+}
+
+.spreadsheetStatus {
+  padding-bottom: 0.8vh;
+  color: #8a8a8a;
+  font-size: 0.85em;
+  white-space: nowrap;
+}
+
+.spreadsheetStatus.problem {
+  color: #A0362B;
+}
+
+.spreadsheetClose {
+  margin-bottom: 0.6vh;
+  padding: 0.5vh 1.2vw;
+  color: #ffffff;
+  background-color: #558B2F;
+  border-radius: 0.3vw;
+  white-space: nowrap;
+}
+
+/* The selected cell's name, and what's typed in it. */
+.spreadsheetBar {
+  display: flex;
+  align-items: center;
+  gap: 0.6vw;
+  padding: 0.8vh 0;
+}
+
+.spreadsheetCellName {
+  display: block;
+  min-width: 3vw;
+  color: #558B2F;
+  font-weight: 700;
+}
+
+input.spreadsheetBarInput {
+  flex: 1 1 auto;
+  padding: 0.3vh 0.4vw;
+  border: 0.1vw solid #C5E1A5 !important;
+}
+
+/* The grid: its own scrolling, with the letters and numbers kept showing. */
+.spreadsheetGridWrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  border: 0.1vw solid #c2c2c2;
+  outline: none;
+}
+
+.spreadsheetGrid {
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  font-variant-numeric: tabular-nums;
+}
+
+.spreadsheetGrid th,
+.spreadsheetGrid td {
+  box-sizing: border-box;
+  height: 3.2vh;
+  border-right: 1px solid #e3e3e3;
+  border-bottom: 1px solid #e3e3e3;
+}
+
+.spreadsheetGrid thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  width: 7.5vw;
+  min-width: 7.5vw;
+  color: #558B2F;
+  font-weight: 400;
+  text-align: center;
+  background-color: #F1F8E9;
+}
+
+.spreadsheetGrid tbody th {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  width: 3vw;
+  min-width: 3vw;
+  padding: 0 0.4vw;
+  color: #558B2F;
+  font-weight: 400;
+  text-align: right;
+  background-color: #F1F8E9;
+}
+
+.spreadsheetGrid thead th.spreadsheetCorner {
+  left: 0;
+  z-index: 3;
+  width: 3vw;
+  min-width: 3vw;
+}
+
+.spreadsheetGrid td {
+  max-width: 7.5vw;
+  padding: 0 0.3vw;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  cursor: cell;
+}
+
+/* Numbers (and sums) at the right, lined up by the decimal point. */
+.spreadsheetGrid td.number {
+  text-align: right;
+}
+
+.spreadsheetGrid td.negative {
+  color: #A0362B;
+}
+
+.spreadsheetGrid td.error {
+  color: #A0362B;
+  font-style: italic;
+}
+
+.spreadsheetGrid td.selected {
+  outline: 2px solid #558B2F;
+  outline-offset: -2px;
+  background-color: #F9FCF5;
+}
+
+input.spreadsheetEditor {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: none !important;
+  background-color: #ffffff !important;
+}
+
+
+.spreadsheetEmpty {
+  padding: 4vh 1vw;
+  color: #558B2F;
+}
+
+.spreadsheetFirst {
+  margin-top: 1vh;
+  padding: 0.5vh 1.2vw;
+  color: #ffffff;
+  background-color: #558B2F;
+  border-radius: 0.3vw;
+}
+
+/* A block of cells selected (dragged across, or with Shift). */
+.spreadsheetGrid td.inRange {
+  background-color: #E6F2D8;
+}
+
+/* The cells being put into a sum (clicked or dragged across while typing). */
+.spreadsheetGrid td.pointedAt {
+  outline: 2px dashed #1E88E5;
+  outline-offset: -2px;
+  background-color: #EEF6FD;
+}
+
+/* The selected cells' total, average and count. */
+.spreadsheetStats {
+  color: #33691E;
+  font-size: 0.9em;
+  white-space: nowrap;
+}

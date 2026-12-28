@@ -1,6 +1,7 @@
 /* The right side of the Plan tab: the balances box (it scrolls) over the
    bottom line's box (always showing). */
 .balances-column {
+  position: relative;
   flex: 0 0 calc(40% - 0.5vw);
   min-height: 0;
   display: flex;
@@ -262,4 +263,12 @@
 input.balanceAmount.negative,
 .moneyBox:has(> input.balanceAmount.negative) > .moneySign {
   color: #A0362B;
+}
+
+/* Amounts on the right: just wide enough for "-10000.00", at the right of
+   their column, so each $ sits close to its number (as on the left). */
+.budgetBalanceRow .moneyBox {
+  width: 6em;
+  max-width: 100%;
+  margin-left: auto;
 }

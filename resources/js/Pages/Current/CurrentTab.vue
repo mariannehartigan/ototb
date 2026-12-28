@@ -18,7 +18,12 @@
       </KeepAlive>
     </div>
 
-    <Balances />
+    <Balances @open-spreadsheet="openSpreadsheet" />
+
+    <!-- The Spreadsheet button (above the balances): over the whole Plan
+         section until "Back to the plan". (Made the first time it's opened,
+         then kept, so it's just as it was left.) -->
+    <Spreadsheet v-if="spreadsheetMade" v-show="spreadsheetOpen" ref="spreadsheet" @close="spreadsheetOpen = false" />
   </div>
 </template>
 
@@ -27,6 +32,7 @@ import { markRaw, ref } from 'vue'
 import Current from './Current.vue'
 import ReconcileExpense from './ReconcileExpense.vue'
 import Balances from './Balances.vue'
+import Spreadsheet from './Spreadsheet.vue'
 
 const tabs = [
   { id: 'current', label: 'Current', component: markRaw(Current) },
@@ -34,5 +40,14 @@ const tabs = [
 ]
 
 const activeTab = ref(tabs[0])
+
+const spreadsheetMade = ref(false)
+const spreadsheetOpen = ref(false)
+const spreadsheet = ref(null)
+function openSpreadsheet() {
+  spreadsheetMade.value = true
+  spreadsheetOpen.value = true
+  spreadsheet.value?.focus()
+}
 
 </script>

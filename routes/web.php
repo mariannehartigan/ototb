@@ -25,6 +25,7 @@ use App\Http\Controllers\MortgageController;
 use App\Http\Controllers\AccountInvitationController;
 use App\Http\Controllers\UndoController;
 use App\Http\Controllers\BalanceNoteController;
+use App\Http\Controllers\SpreadsheetController;
 use App\Http\Controllers\BalanceOrderController;
 use App\Http\Middleware\EnsureAccountIsEditable;
 use App\Http\Middleware\RecordUndo;
@@ -56,6 +57,16 @@ Route::get('/accountdata/{account}', [HomeController::class, 'accountData'])->wh
 // credit account), for looking at: read-only accounts too.
 Route::get('/budgetbalance/{budgetbalance}/history', [BudgetBalanceController::class, 'history'])->whereNumber('budgetbalance');
 Route::get('/account/{account}/history', [AccountController::class, 'history'])->whereNumber('account');
+
+// The Plan tab's Spreadsheet: its sheets, for looking at (read-only accounts
+// too); and, on an account that can be changed, sheets added, renamed,
+// typed in and removed. (Not part of Undo or the Change Log.)
+Route::get('/spreadsheets', [SpreadsheetController::class, 'index']);
+Route::middleware(EnsureAccountIsEditable::class)->group(function () {
+    Route::post('/spreadsheets', [SpreadsheetController::class, 'store']);
+    Route::put('/spreadsheets/{spreadsheet}', [SpreadsheetController::class, 'update'])->whereNumber('spreadsheet');
+    Route::delete('/spreadsheets/{spreadsheet}', [SpreadsheetController::class, 'destroy'])->whereNumber('spreadsheet');
+});
 
 // Undo: puts back the person's latest change (not itself noted for undo).
 Route::post('/undo', [UndoController::class, 'store'])->middleware(EnsureAccountIsEditable::class);

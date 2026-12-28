@@ -25,6 +25,8 @@ class UndoRecorder
     private const IGNORED_TABLES = [
         'change_logs', 'undo_actions', 'undo_rows', 'sessions', 'cache', 'cache_locks',
         'jobs', 'job_batches', 'failed_jobs', 'password_reset_tokens', 'migrations',
+        // (The Plan tab's Spreadsheet: the person's own working out.)
+        'spreadsheets',
     ];
 
     // Removing a whole account or login can't be undone.
