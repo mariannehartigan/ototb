@@ -1,7 +1,7 @@
 <template>
   <!-- Same box (size and border) as Current.vue. -->
   <div class="current-container">
-    <form class="reconcile" @submit.prevent="save">
+    <form ref="form" class="reconcile" @submit.prevent="save">
 
       <!-- One grid: the receipt (its Total and From account) on the first
            line, with where it goes beside it; each line after that is
@@ -64,10 +64,10 @@
       </div>
 
       <!-- Whatever is left of the receipt: the budget it goes to, and what it
-           was (nothing to choose when nothing is left). -->
+           was. The budget can always be chosen, even before anything is left. -->
       <div class="reconcileLine reconcileRemaining" :style="gridColumns">
         <div class="reconcileRemainingLabel">Remaining</div>
-        <select v-model="remainingAllocatedTo" :disabled="remaining === 0" :title="remaining === 0 ? 'Nothing is left to go anywhere' : null">
+        <select v-model="remainingAllocatedTo">
           <option value="" disabled>Choose budget</option>
           <option v-for="balance in allocatedToOptions" :key="balance.order_key" :value="balance.order_key">
             {{ balance.description }}
@@ -94,7 +94,7 @@
 </template>
 
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, onActivated, onMounted, ref, watch } from 'vue'
 import { router, usePage } from '@inertiajs/vue3'
 import { showJustChanged } from './justChanged.js'
 import StorePicker from './StorePicker.vue'
@@ -117,6 +117,12 @@ const today = () => {
 }
 const receiptDate = ref(today())
 const receiptTotal = ref('')
+
+// Opening Reconcile Expense puts the cursor in the Total, ready to type.
+const form = ref(null)
+const focusTotal = () => nextTick(() => form.value?.querySelector('.moneyBox input')?.focus())
+onMounted(focusTotal)
+onActivated(focusTotal)
 const fromAccount = ref(null)
 
 // Sales tax rates, as percentages. Defaults: 13% and 5%.
