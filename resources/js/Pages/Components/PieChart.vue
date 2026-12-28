@@ -34,7 +34,7 @@
       </text>
     </svg>
 
-    <div v-if="hoveredSlice" class="graphTooltip graphPieTooltip">
+    <div v-if="hoveredSlice" class="graphTooltip graphPieTooltip" :style="{ left: `${size / 2 - 90}px`, top: `${size / 2 - 40}px` }">
       <slot name="tooltip" :slice="hoveredSlice" />
     </div>
   </div>
@@ -50,14 +50,16 @@ const props = defineProps({
   centerTitle: { type: String, default: '' },
   centerAmount: { type: String, default: '' },
   label: { type: String, default: '' },
+  // Its width and height (px).
+  size: { type: Number, default: 380 },
 })
 
-const SIZE = 380
-const OUTER = 176
-const INNER = 104
-const C = SIZE / 2
+const SIZE = computed(() => props.size)
+const OUTER = computed(() => props.size * 0.463)
+const INNER = computed(() => props.size * 0.274)
+const C = computed(() => props.size / 2)
 
-const point = (angle, radius) => [C + radius * Math.sin(angle), C - radius * Math.cos(angle)]
+const point = (angle, radius) => [C.value + radius * Math.sin(angle), C.value - radius * Math.cos(angle)]
 
 const arcs = computed(() => {
   const total = props.slices.reduce((sum, slice) => sum + slice.value, 0) || 1
@@ -69,18 +71,19 @@ const arcs = computed(() => {
     const end = angle + Math.min(share, 0.99999) * 2 * Math.PI
     angle += share * 2 * Math.PI
     const large = end - start > Math.PI ? 1 : 0
-    const [x0, y0] = point(start, OUTER)
-    const [x1, y1] = point(end, OUTER)
-    const [x2, y2] = point(end, INNER)
-    const [x3, y3] = point(start, INNER)
+    const [outer, inner] = [OUTER.value, INNER.value]
+    const [x0, y0] = point(start, outer)
+    const [x1, y1] = point(end, outer)
+    const [x2, y2] = point(end, inner)
+    const [x3, y3] = point(start, inner)
     const middle = (start + end) / 2
     const [lx, ly] = point(middle, 6)
     return {
       ...slice,
       share,
-      path: `M${x0},${y0} A${OUTER},${OUTER} 0 ${large} 1 ${x1},${y1} L${x2},${y2} A${INNER},${INNER} 0 ${large} 0 ${x3},${y3} Z`,
-      labelAt: point(middle, (OUTER + INNER) / 2),
-      lift: `translate(${lx - C},${ly - C})`,
+      path: `M${x0},${y0} A${outer},${outer} 0 ${large} 1 ${x1},${y1} L${x2},${y2} A${inner},${inner} 0 ${large} 0 ${x3},${y3} Z`,
+      labelAt: point(middle, (outer + inner) / 2),
+      lift: `translate(${lx - C.value},${ly - C.value})`,
     }
   })
 })

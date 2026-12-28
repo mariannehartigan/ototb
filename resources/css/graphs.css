@@ -17,13 +17,6 @@
     color: #33691E;
 }
 
-.graphNote {
-    margin-top: 0.4vh;
-    max-width: 48vw;
-    color: #616161;
-    font-size: 0.9em;
-}
-
 /* Show (the months), for both graphs. */
 .graphRange {
     display: flex;
@@ -36,8 +29,75 @@
     width: 10vw;
 }
 
-.graph + .graph {
-    margin-top: 5vh;
+/* The four graphs, two by two; one shown on its own takes the whole width. */
+.graphCards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.6vw;
+    margin-top: 2vh;
+}
+
+.graphCards.graphCardsOne {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.graphCard {
+    margin-top: 0;
+    min-width: 0;
+    padding: 1.4vh 1vw;
+    border: 1px solid #DCEDC8;
+    border-radius: 8px;
+    cursor: zoom-in;
+    transition: box-shadow 0.15s;
+}
+
+.graphCard:hover {
+    box-shadow: 0 2px 10px rgba(85, 139, 47, 0.15);
+}
+
+.graphCard.graphCardExpanded {
+    cursor: default;
+    box-shadow: none;
+}
+
+/* The buttons and boxes on the right of a graph's title. */
+.graphHeaderRight {
+    display: flex;
+    align-self: flex-start;
+    align-items: center;
+    gap: 0.6vw;
+    flex: none;
+}
+
+.graphExpand {
+    width: 2em;
+    height: 2em;
+    border-radius: 4px;
+    color: #558B2F;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.graphExpand:hover {
+    background-color: #DCEDC8;
+}
+
+/* Small: the breakdown's list (just Bills and Budgets) under each other. */
+.graphCard:not(.graphCardExpanded) .graphSpendList {
+    flex-direction: column;
+    gap: 0;
+    align-self: center;
+}
+
+.graphCard:not(.graphCardExpanded) .graphPieBox {
+    gap: 1.5vw;
+}
+
+/* The title and note take what's left, so the buttons stay on the right. */
+.graphHeader > div:first-child {
+    flex: 1;
+    min-width: 0;
 }
 
 .graphHeader .addIncomeButton {
@@ -103,6 +163,15 @@
     stroke-linecap: round;
 }
 
+/* Below $0 (income minus spending): red. */
+.graphBelowZero .graphLine {
+    stroke: #C62828;
+}
+
+.graphPoint.graphBelowZero {
+    fill: #C62828;
+}
+
 /* This month, not over yet. */
 .graphLineSoFar {
     stroke-dasharray: 4 4;
@@ -150,19 +219,8 @@
     font-weight: 600;
 }
 
-/* The table view. */
-.graphTableRow {
-    display: grid;
-    grid-template-columns: 10vw repeat(5, 8vw);
-    column-gap: 1vw;
-}
-
-.graphTableRow.incomeTableRow > div {
-    padding-left: calc(0.4vw + 1px);
-}
-
-/* The yearly bars: green above $0, purple below (told apart with red-green
-   colour blindness too); this year (not over) lighter. */
+/* The yearly bars: green above $0, red below (and below the $0 line, with
+   "−$" on it); this year (not over) lighter. */
 .graphBar {
     fill: #558B2F;
     stroke: #FFFFFF;
@@ -170,7 +228,7 @@
 }
 
 .graphBar.graphBarBelow {
-    fill: #8E44AD;
+    fill: #C62828;
 }
 
 .graphBar.graphBarSoFar {
@@ -182,7 +240,7 @@
 }
 
 .graphBar.graphBarBelow.graphBarHovered {
-    fill: #6C3483;
+    fill: #8E1C1C;
 }
 
 .graphBarValue {
@@ -227,7 +285,6 @@
 }
 
 .graphPieEmpty {
-    width: 380px;
     flex: none;
 }
 
@@ -255,8 +312,6 @@
 
 /* In the middle of the donut (its hole), out of the way of the slices. */
 .graphPieTooltip {
-    left: 100px;
-    top: 150px;
     width: 180px;
 }
 

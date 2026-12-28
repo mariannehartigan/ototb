@@ -1,9 +1,9 @@
 <template>
   <!-- A bar graph, one bar each (the Graphs tab's yearly one). Bars go up from
-       $0 (green) or down from it (purple, below $0), each with its amount on
+       $0 (green) or down from it (red, below $0), each with its amount on
        it. Hovering a bar shows the "tooltip" slot (given its index) beside it. -->
   <div ref="plotBox" class="graphPlot" @mouseleave="hovered = null">
-    <svg :width="width" :height="HEIGHT" role="img" :aria-label="label">
+    <svg :width="width" :height="height" role="img" :aria-label="label">
       <g class="graphGrid">
         <template v-for="tick in yTicks" :key="tick">
           <line :x1="PAD.left" :x2="width - PAD.right" :y1="y(tick)" :y2="y(tick)" :class="{ graphZero: tick === 0 }" />
@@ -24,14 +24,14 @@
           :y="value < 0 ? y(value) + 16 : y(value) - 6"
           text-anchor="middle"
         >{{ shortMoney(value) }}</text>
-        <text class="graphBarLabel" :x="barX(i) + barWidth / 2" :y="HEIGHT - PAD.bottom + 20" text-anchor="middle">{{ labels[i] }}</text>
+        <text class="graphBarLabel" :x="barX(i) + barWidth / 2" :y="height - PAD.bottom + 20" text-anchor="middle">{{ labels[i] }}</text>
         <!-- (Hovering anywhere in its column, not only on the bar.) -->
         <rect
           class="graphBarHit"
           :x="barX(i) - gap / 2"
           :y="PAD.top"
           :width="barWidth + gap"
-          :height="HEIGHT - PAD.top - PAD.bottom"
+          :height="height - PAD.top - PAD.bottom"
           @mouseenter="hovered = i"
         />
       </g>
@@ -53,10 +53,11 @@ const props = defineProps({
   // The last bar isn't finished yet (lighter).
   soFar: { type: Boolean, default: false },
   label: { type: String, default: '' },
+  // Its height (px).
+  height: { type: Number, default: 320 },
 })
 
 // ---- Size ----
-const HEIGHT = 320
 const PAD = { top: 24, right: 24, bottom: 36, left: 84 }
 const plotBox = ref(null)
 const width = ref(800)
@@ -80,7 +81,7 @@ const yTicks = computed(() => {
 })
 const yMin = computed(() => yTicks.value[0])
 const yMax = computed(() => yTicks.value[yTicks.value.length - 1])
-const y = value => PAD.top + (yMax.value - value) / ((yMax.value - yMin.value) || 1) * (HEIGHT - PAD.top - PAD.bottom)
+const y = value => PAD.top + (yMax.value - value) / ((yMax.value - yMin.value) || 1) * (props.height - PAD.top - PAD.bottom)
 
 // Bars no wider than 120px, with room between them.
 const slot = computed(() => (width.value - PAD.left - PAD.right) / Math.max(1, props.values.length))

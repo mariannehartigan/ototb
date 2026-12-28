@@ -4,7 +4,7 @@
        shows a line down through the nearest month and the "tooltip" slot
        (given that month's index) beside it. -->
   <div ref="plotBox" class="graphPlot" @mouseleave="hovered = null">
-    <svg :width="width" :height="HEIGHT" role="img" :aria-label="label" @mousemove="hover">
+    <svg :width="width" :height="height" role="img" :aria-label="label" @mousemove="hover">
       <!-- Grid and the $ amounts on the left. -->
       <g class="graphGrid">
         <template v-for="tick in yTicks" :key="tick">
@@ -15,15 +15,22 @@
 
       <!-- The months along the bottom (as many as fit). -->
       <g class="graphXLabels">
-        <text v-for="label in xLabels" :key="label.i" :x="x(label.i)" :y="HEIGHT - PAD.bottom + 20" text-anchor="middle">{{ label.text }}</text>
+        <text v-for="label in xLabels" :key="label.i" :x="x(label.i)" :y="height - PAD.bottom + 20" text-anchor="middle">{{ label.text }}</text>
       </g>
 
-      <path class="graphLine" :d="linePath(complete)" />
-      <path v-if="soFarSegment" class="graphLine graphLineSoFar" :d="soFarSegment" />
+      <!-- (Red below $0: the same line again, each part cut off at $0.) -->
+      <defs v-if="redBelowZero">
+        <clipPath :id="`${uid}-above`"><rect x="0" y="0" :width="width" :height="y(0)" /></clipPath>
+        <clipPath :id="`${uid}-below`"><rect x="0" :y="y(0)" :width="width" :height="height" /></clipPath>
+      </defs>
+      <g v-for="part in parts" :key="part.id" :clip-path="part.clip" :class="part.class">
+        <path class="graphLine" :d="linePath(complete)" />
+        <path v-if="soFarSegment" class="graphLine graphLineSoFar" :d="soFarSegment" />
+      </g>
 
       <template v-if="hovered !== null">
-        <line class="graphCrosshair" :x1="x(hovered)" :x2="x(hovered)" :y1="PAD.top" :y2="HEIGHT - PAD.bottom" />
-        <circle class="graphPoint" :cx="x(hovered)" :cy="y(values[hovered])" r="5" />
+        <line class="graphCrosshair" :x1="x(hovered)" :x2="x(hovered)" :y1="PAD.top" :y2="height - PAD.bottom" />
+        <circle class="graphPoint" :class="{ graphBelowZero: redBelowZero && values[hovered] < 0 }" :cx="x(hovered)" :cy="y(values[hovered])" r="5" />
       </template>
     </svg>
 
@@ -43,12 +50,15 @@ const props = defineProps({
   values: { type: Array, required: true },
   // The last month isn't over yet.
   soFar: { type: Boolean, default: false },
+  // Green above $0, red below it (e.g. income minus spending).
+  redBelowZero: { type: Boolean, default: false },
   // What the graph shows, for screen readers.
   label: { type: String, default: '' },
+  // Its height (px).
+  height: { type: Number, default: 360 },
 })
 
 // ---- Size ----
-const HEIGHT = 360
 const PAD = { top: 16, right: 24, bottom: 36, left: 84 }
 const plotBox = ref(null)
 const width = ref(800)
@@ -73,7 +83,7 @@ const yTicks = computed(() => {
 })
 const yMin = computed(() => yTicks.value[0])
 const yMax = computed(() => yTicks.value[yTicks.value.length - 1])
-const y = value => PAD.top + (yMax.value - value) / ((yMax.value - yMin.value) || 1) * (HEIGHT - PAD.top - PAD.bottom)
+const y = value => PAD.top + (yMax.value - value) / ((yMax.value - yMin.value) || 1) * (props.height - PAD.top - PAD.bottom)
 
 const x = i => {
   const n = props.months.length
@@ -101,6 +111,18 @@ const complete = computed(() => {
   return props.months.map((m, i) => i).filter(i => i < last)
 })
 const linePath = indexes => indexes.map((i, k) => `${k ? 'L' : 'M'}${x(i)},${y(props.values[i])}`).join(' ')
+// The line once, or (redBelowZero) twice: green cut off at $0 from above,
+// red from below.
+const uid = `graph${Math.random().toString(36).slice(2, 9)}`
+const parts = computed(() =>
+  props.redBelowZero
+    ? [
+        { id: 'above', clip: `url(#${uid}-above)`, class: '' },
+        { id: 'below', clip: `url(#${uid}-below)`, class: 'graphBelowZero' },
+      ]
+    : [{ id: 'all', clip: null, class: '' }]
+)
+
 const soFarSegment = computed(() => {
   const last = props.months.length - 1
   return props.soFar && last > 0 ? linePath([last - 1, last]) : ''
