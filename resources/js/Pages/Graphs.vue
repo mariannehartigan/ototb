@@ -1,39 +1,30 @@
 <template>
-  <!-- The Graphs tab (below Spreadsheets): four graphs, two by two. Clicking
-       one (or its ⤢) shows it on its own, the whole width; "All graphs" (or
-       Esc) goes back. -->
+  <!-- The Graphs tab (below Spreadsheets): four graphs, two by two. The
+       arrows at the top right of one show it on its own, the whole width; the
+       arrows pointing in (or Esc) go back. Each has its own Time. -->
   <div class="incomePage graphsPage">
     <h2 class="addIncomeTitle">Graphs</h2>
-
-    <!-- What the months shown are, for the graphs by month and the breakdown. -->
-    <div class="graphRange">
-      <label class="addIncomeLabel" for="graphRange">Show</label>
-      <select id="graphRange" v-model="range">
-        <option value="12">Last 12 months</option>
-        <option value="24">Last 2 years</option>
-        <option value="all">All</option>
-      </select>
-    </div>
 
     <div class="graphCards" :class="{ graphCardsOne: expanded }">
       <section
         v-show="!expanded || expanded === 'monthly'"
         class="graph graphCard"
         :class="{ graphCardExpanded: expanded === 'monthly' }"
-        @click="expand('monthly', $event)"
       >
         <div class="graphHeader">
           <div>
             <h3 class="graphTitle">Income minus spending monthly</h3>
           </div>
           <div class="graphHeaderRight">
-            <button v-if="expanded === 'monthly'" type="button" class="addIncomeButton" @click="expanded = null">← All graphs</button>
+            <TimePicker v-model="netTime" :options="MONTH_OPTIONS" />
+            <button v-if="expanded === 'monthly'" type="button" class="graphExpand" title="Back to all the graphs" aria-label="Back to all the graphs" @click="expanded = null"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M13.5 2.5 9 7M9 3.5V7h3.5M2.5 13.5 7 9M7 12.5V9H3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
             <button v-else type="button" class="graphExpand" title="Show it bigger" aria-label="Show it bigger" @click="expanded = 'monthly'"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M9.5 2.5h4v4M13.5 2.5 9 7M6.5 13.5h-4v-4M2.5 13.5 7 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
           </div>
         </div>
 
         <p v-if="netLoading" class="historyEmpty">Loading…</p>
-        <p v-else-if="!netShown.length" class="historyEmpty">No balances yet: add a bank account to see this.</p>
+        <p v-else-if="!netMonths.length" class="historyEmpty">No balances yet: add a bank account to see this.</p>
+        <p v-else-if="!netShown.length" class="historyEmpty">Nothing in these months.</p>
 
         <LineChart
           :height="chartHeight"
@@ -57,14 +48,14 @@
         v-show="!expanded || expanded === 'debts'"
         class="graph graphCard"
         :class="{ graphCardExpanded: expanded === 'debts' }"
-        @click="expand('debts', $event)"
       >
         <div class="graphHeader">
           <div>
             <h3 class="graphTitle">Debts over time</h3>
           </div>
           <div class="graphHeaderRight">
-            <button v-if="expanded === 'debts'" type="button" class="addIncomeButton" @click="expanded = null">← All graphs</button>
+            <TimePicker v-model="debtTime" :options="MONTH_OPTIONS" />
+            <button v-if="expanded === 'debts'" type="button" class="graphExpand" title="Back to all the graphs" aria-label="Back to all the graphs" @click="expanded = null"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M13.5 2.5 9 7M9 3.5V7h3.5M2.5 13.5 7 9M7 12.5V9H3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
             <button v-else type="button" class="graphExpand" title="Show it bigger" aria-label="Show it bigger" @click="expanded = 'debts'"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M9.5 2.5h4v4M13.5 2.5 9 7M6.5 13.5h-4v-4M2.5 13.5 7 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
           </div>
         </div>
@@ -87,17 +78,18 @@
           </div>
 
           <p v-if="!picked.length" class="historyEmpty">Tick a debt to see it.</p>
+          <p v-else-if="!debtMonths.length" class="historyEmpty">Nothing in these months.</p>
 
           <LineChart
             :height="chartHeight"
             v-else
             :months="debtMonths"
             :values="debtTotals"
-            so-far
+            :so-far="debtMonths[debtMonths.length - 1] === thisMonth"
             :label="`Line graph of total debts for ${debtMonths.length} months`"
           >
             <template #tooltip="{ index }">
-              <div class="graphTooltipMonth">{{ monthName(debtMonths[index], index === debtMonths.length - 1) }}</div>
+              <div class="graphTooltipMonth">{{ monthName(debtMonths[index], debtMonths[index] === thisMonth) }}</div>
               <div v-for="debt in byAmountAt(index)" :key="debt.key" class="graphTooltipRow">
                 <div>{{ debt.name }}</div><div>{{ money(debt.shownValues[index]) }}</div>
               </div>
@@ -111,20 +103,21 @@
         v-show="!expanded || expanded === 'yearly'"
         class="graph graphCard"
         :class="{ graphCardExpanded: expanded === 'yearly' }"
-        @click="expand('yearly', $event)"
       >
         <div class="graphHeader">
           <div>
             <h3 class="graphTitle">Income minus spending yearly</h3>
           </div>
           <div class="graphHeaderRight">
-            <button v-if="expanded === 'yearly'" type="button" class="addIncomeButton" @click="expanded = null">← All graphs</button>
+            <TimePicker v-model="yearTime" :options="YEAR_OPTIONS" />
+            <button v-if="expanded === 'yearly'" type="button" class="graphExpand" title="Back to all the graphs" aria-label="Back to all the graphs" @click="expanded = null"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M13.5 2.5 9 7M9 3.5V7h3.5M2.5 13.5 7 9M7 12.5V9H3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
             <button v-else type="button" class="graphExpand" title="Show it bigger" aria-label="Show it bigger" @click="expanded = 'yearly'"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M9.5 2.5h4v4M13.5 2.5 9 7M6.5 13.5h-4v-4M2.5 13.5 7 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
           </div>
         </div>
 
         <p v-if="netLoading" class="historyEmpty">Loading…</p>
-        <p v-else-if="!years.length" class="historyEmpty">No balances yet: add a bank account to see this.</p>
+        <p v-else-if="!netMonths.length" class="historyEmpty">No balances yet: add a bank account to see this.</p>
+        <p v-else-if="!years.length" class="historyEmpty">Nothing in these years.</p>
 
         <BarChart
           :height="chartHeight"
@@ -147,11 +140,10 @@
         v-show="!expanded || expanded === 'breakdown'"
         class="graph graphCard"
         :class="{ graphCardExpanded: expanded === 'breakdown' }"
-        @click="expand('breakdown', $event)"
       >
         <div class="graphHeader">
           <div>
-            <h3 class="graphTitle">Detailed breakdown</h3>
+            <h3 class="graphTitle">Detailed spending breakdown</h3>
           </div>
           <div class="graphHeaderRight">
             <div class="graphSliceBy">
@@ -161,13 +153,14 @@
                 <option value="categories">Bills and Budgets</option>
               </select>
             </div>
-            <button v-if="expanded === 'breakdown'" type="button" class="addIncomeButton" @click="expanded = null">← All graphs</button>
+            <TimePicker v-model="spendTime" :options="MONTH_OPTIONS" />
+            <button v-if="expanded === 'breakdown'" type="button" class="graphExpand" title="Back to all the graphs" aria-label="Back to all the graphs" @click="expanded = null"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M13.5 2.5 9 7M9 3.5V7h3.5M2.5 13.5 7 9M7 12.5V9H3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
             <button v-else type="button" class="graphExpand" title="Show it bigger" aria-label="Show it bigger" @click="expanded = 'breakdown'"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M9.5 2.5h4v4M13.5 2.5 9 7M6.5 13.5h-4v-4M2.5 13.5 7 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
           </div>
         </div>
 
         <p v-if="spendLoading" class="historyEmpty">Loading…</p>
-        <p v-else-if="!spendGroups.some(g => g.items.length)" class="historyEmpty">Nothing spent in these months yet.</p>
+        <p v-else-if="!spendGroups.some(g => g.items.length)" class="historyEmpty">Nothing spent in these months.</p>
 
         <div v-else class="graphPieBox">
           <p v-if="!slices.length" class="historyEmpty graphPieEmpty">Tick something to see it.</p>
@@ -226,30 +219,31 @@ import { usePage } from '@inertiajs/vue3'
 import LineChart from './Components/LineChart.vue'
 import BarChart from './Components/BarChart.vue'
 import PieChart from './Components/PieChart.vue'
+import TimePicker from './Components/TimePicker.vue'
+import { MONTH_OPTIONS, YEAR_OPTIONS, inRange, rangeOf, thisMonth, timeStartingAt } from './graphTime.js'
 import { dollarsWithCommas } from '../money.js'
 
-const range = ref('all')
+// Each graph's Time (see graphTime.js): a year to start with (the yearly
+// one: every year).
+const netTime = ref(timeStartingAt('last12'))
+const debtTime = ref(timeStartingAt('last12'))
+const yearTime = ref(timeStartingAt('all'))
+const spendTime = ref(timeStartingAt('last12'))
 
 // The graph shown on its own, the whole width ('monthly', 'debts', 'yearly',
-// 'breakdown'), or null: all four. Clicking a graph shows it (not clicking a
-// box, button or tick box in it).
+// 'breakdown'), or null: all four (its arrows at the top right).
 const expanded = ref(null)
-function expand(id, event) {
-  if (expanded.value || event.target.closest('input, select, button, label, a')) return
-  expanded.value = id
-}
 const closeOnEscape = event => { if (event.key === 'Escape') expanded.value = null }
 onMounted(() => window.addEventListener('keydown', closeOnEscape))
 onBeforeUnmount(() => window.removeEventListener('keydown', closeOnEscape))
 // Taller on its own.
 const chartHeight = computed(() => (expanded.value ? 440 : 260))
-const lastOf = list => (range.value === 'all' ? list : list.slice(-Number(range.value)))
 
 // ---- Income minus spending ----
 // Each month: { month: 'YYYY-MM', start, end, income, spending, net, so_far }.
 const netMonths = ref([])
 const netLoading = ref(true)
-const netShown = computed(() => lastOf(netMonths.value))
+const netShown = computed(() => netMonths.value.filter(m => inRange(m.month, rangeOf(netTime.value))))
 
 // ---- Each year ----
 // The months added up by year: { year, start (its first month's), end (its
@@ -263,7 +257,8 @@ const years = computed(() => {
     if (!byYear.has(year)) byYear.set(year, [])
     byYear.get(year).push(m)
   }
-  return [...byYear].map(([year, ms]) => ({
+  const [from, to] = rangeOf(yearTime.value)
+  return [...byYear].filter(([year]) => (!from || year >= from.slice(0, 4)) && (!to || year <= to.slice(0, 4))).map(([year, ms]) => ({
     year,
     start: ms[0].start,
     end: ms[ms.length - 1].end,
@@ -285,15 +280,6 @@ const yearName = y =>
 const spendItems = ref([])
 const spendLoading = ref(true)
 const sliceBy = ref('items')
-
-// The months in Show (all, or the last 12 or 24, up to this month).
-const spendFrom = computed(() => {
-  if (range.value === 'all') return ''
-  const d = new Date()
-  d.setDate(1)
-  d.setMonth(d.getMonth() - (Number(range.value) - 1))
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
-})
 
 // What's unticked, remembered in this browser for each account (so a bill or
 // budget added later starts ticked).
@@ -324,7 +310,7 @@ const spendGroups = computed(() =>
       .map(item => ({
         key: item.key,
         name: item.name,
-        value: cents(Object.entries(item.months).filter(([m]) => m >= spendFrom.value).reduce((sum, [, amount]) => sum + amount, 0)),
+        value: cents(Object.entries(item.months).filter(([m]) => inRange(m, rangeOf(spendTime.value))).reduce((sum, [, amount]) => sum + amount, 0)),
       }))
       .filter(item => item.value > 0)
       .sort((a, b) => b.value - a.value)
@@ -365,7 +351,12 @@ const percent = value => (tickedTotal.value ? `${(value / tickedTotal.value * 10
 const debtData = ref({ months: [], debts: [] })
 const debtLoading = ref(true)
 const debts = computed(() => debtData.value.debts)
-const debtMonths = computed(() => lastOf(debtData.value.months))
+// Which of the months are in its Time (their places in the list).
+const debtIndexes = computed(() => {
+  const range = rangeOf(debtTime.value)
+  return debtData.value.months.map((m, i) => i).filter(i => inRange(debtData.value.months[i], range))
+})
+const debtMonths = computed(() => debtIndexes.value.map(i => debtData.value.months[i]))
 
 // The debts unticked, remembered in this browser for each account (so one
 // added later starts ticked).
@@ -380,7 +371,7 @@ const toggle = key => {
 const picked = computed(() =>
   debts.value
     .filter(debt => !off.value.includes(debt.key))
-    .map(debt => ({ ...debt, shownValues: lastOf(debt.values) }))
+    .map(debt => ({ ...debt, shownValues: debtIndexes.value.map(i => debt.values[i]) }))
 )
 const debtTotals = computed(() =>
   debtMonths.value.map((m, i) => Math.round(picked.value.reduce((sum, debt) => sum + debt.shownValues[i], 0) * 100) / 100)

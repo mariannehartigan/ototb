@@ -6,6 +6,8 @@
 /* The title and note on the left; Show and the table button on the right. */
 .graphHeader {
     display: flex;
+    flex-wrap: wrap;
+    row-gap: 1vh;
     justify-content: space-between;
     align-items: flex-end;
     gap: 2vw;
@@ -15,18 +17,6 @@
 .graphTitle {
     font-size: 1.1em;
     color: #33691E;
-}
-
-/* Show (the months), for both graphs. */
-.graphRange {
-    display: flex;
-    align-items: center;
-    gap: 0.6vw;
-    margin-top: 1vh;
-}
-
-.graphRange select {
-    width: 10vw;
 }
 
 /* The four graphs, two by two; one shown on its own takes the whole width. */
@@ -47,22 +37,16 @@
     padding: 1.4vh 1vw;
     border: 1px solid #DCEDC8;
     border-radius: 8px;
-    cursor: zoom-in;
-    transition: box-shadow 0.15s;
-}
-
-.graphCard:hover {
-    box-shadow: 0 2px 10px rgba(85, 139, 47, 0.15);
-}
-
-.graphCard.graphCardExpanded {
-    cursor: default;
-    box-shadow: none;
 }
 
 /* The buttons and boxes on the right of a graph's title. */
 .graphHeaderRight {
     display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    row-gap: 0.8vh;
+    margin-left: auto;
+    max-width: 100%;
     align-self: flex-start;
     align-items: center;
     gap: 0.6vw;
@@ -96,7 +80,7 @@
 
 /* The title and note take what's left, so the buttons stay on the right. */
 .graphHeader > div:first-child {
-    flex: 1;
+    flex: 1 1 12em;
     min-width: 0;
 }
 
@@ -375,4 +359,38 @@
     color: #757575;
     font-size: 0.9em;
     padding-left: 1.2vw;
+}
+
+/* A graph's Time; for Custom, From and To months too. */
+.graphTime {
+    display: flex;
+    align-items: center;
+    gap: 0.4vw;
+    white-space: nowrap;
+}
+
+.graphTime select {
+    width: 8.5vw;
+}
+
+.graphMonthInput {
+    width: 10.5em;
+    border: 1px solid #C5E1A5;
+    border-radius: 4px;
+    padding: 0.2vh 0.3vw;
+}
+
+/* × to cancel Custom. */
+.graphTimeCancel {
+    width: 1.6em;
+    height: 1.6em;
+    border-radius: 50%;
+    color: #757575;
+    font-size: 1.1em;
+    line-height: 1;
+}
+
+.graphTimeCancel:hover {
+    background-color: #EEEEEE;
+    color: #212121;
 }
