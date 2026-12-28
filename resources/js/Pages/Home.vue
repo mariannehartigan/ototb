@@ -24,7 +24,7 @@
       <button v-if="user"
         v-for="tab in visibleTabs"
         :key="tab.id"
-        @click="activeTab = tab"
+        @click="chooseTab(tab)"
         :class="{ active: activeTab.id === tab.id, primaryTab: tab.id === 'current', setupStep: tab.id in setupDone, setupTab: tab.id in setupDone && !setupDone[tab.id] }"
       ><span class="tabLabel">{{ tab.label }}</span>
       </button>
@@ -178,6 +178,12 @@ const savedTab = visibleTabs.value
 
 const tabById = id => tabs.find(tab => tab.id === id)
 const activeTab = ref(savedTab ?? tabById(hasNoIncome ? 'upcomingIncome' : 'current'))
+// (The Plan tab clicked while it's showing: back to the plan from its
+// Spreadsheet, as "Back to plan" does.)
+function chooseTab(tab) {
+  if (tab.id === 'current' && activeTab.value.id === 'current') window.dispatchEvent(new CustomEvent('plan-tab-again'))
+  activeTab.value = tab
+}
 
 watch(activeTab, tab => sessionStorage.setItem(savedTabKey, tab.id))
 watch(activeTab, tab => openedTabs.add(tab.id), { immediate: true })

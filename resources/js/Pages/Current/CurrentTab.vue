@@ -21,14 +21,14 @@
     <Balances @open-spreadsheet="openSpreadsheet" />
 
     <!-- The Spreadsheet button (above the balances): over the whole Plan
-         section until "Back to the plan". (Made the first time it's opened,
+         section until "Back to plan". (Made the first time it's opened,
          then kept, so it's just as it was left.) -->
     <Spreadsheet v-if="spreadsheetMade" v-show="spreadsheetOpen" ref="spreadsheet" @close="spreadsheetOpen = false" />
   </div>
 </template>
 
 <script setup>
-import { markRaw, ref } from 'vue'
+import { markRaw, onBeforeUnmount, onMounted, ref } from 'vue'
 import Current from './Current.vue'
 import ReconcileExpense from './ReconcileExpense.vue'
 import Balances from './Balances.vue'
@@ -44,6 +44,14 @@ const activeTab = ref(tabs[0])
 const spreadsheetMade = ref(false)
 const spreadsheetOpen = ref(false)
 const spreadsheet = ref(null)
+// The Plan tab clicked again (see Home.vue): back to the plan, as "Back to plan"
+// does (what's being typed in a cell is kept).
+function backToPlan() {
+  if (spreadsheetOpen.value) spreadsheet.value?.close()
+}
+onMounted(() => window.addEventListener('plan-tab-again', backToPlan))
+onBeforeUnmount(() => window.removeEventListener('plan-tab-again', backToPlan))
+
 function openSpreadsheet() {
   spreadsheetMade.value = true
   spreadsheetOpen.value = true

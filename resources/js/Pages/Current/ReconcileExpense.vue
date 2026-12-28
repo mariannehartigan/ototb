@@ -3,58 +3,69 @@
   <div class="current-container">
     <form class="reconcile" @submit.prevent="save">
 
-      <!-- One grid, one row per line:
-           Receipt Total | From Account | Allocated To | each tax rate | No tax | Total.
-           A new line appears once the last one is used. -->
-      <div class="reconcileLine reconcileHeading" :style="gridColumns">
-        <div>Receipt Total</div>
-        <div>From Account</div>
-        <div>Allocated To</div>
-        <div v-for="(rate, r) in rates" :key="r" class="reconcileRate">
-          <!-- Tax rates can be changed right here. -->
-          Amount at <input v-model="rates[r]" type="text" inputmode="decimal" />%
-        </div>
-        <div>No tax</div>
-        <div class="reconcileTotal">Total</div>
+      <!-- The receipt: its total, the account it's paid from, and where it
+           goes (all of it, or whatever isn't split off below). -->
+      <div class="reconcileReceipt reconcileHeading">
+        <div>Total</div>
+        <div>From</div>
+        <div>To</div>
       </div>
-
-      <div v-for="(line, l) in lines" :key="l" class="reconcileLine" :style="gridColumns">
-        <!-- The receipt itself goes on the first line only. -->
-        <template v-if="l === 0">
-          <input v-model="receiptTotal" type="text" inputmode="decimal" />
-          <select v-model="fromAccount">
-            <option :value="null" disabled>Choose an account</option>
-            <option v-for="account in debitCreditAccounts" :key="account.id" :value="account.id">
-              {{ account.description }}
-            </option>
-          </select>
-        </template>
-        <template v-else>
-          <div></div>
-          <div></div>
-        </template>
-        <select v-model="line.allocatedTo">
-          <option value=""></option>
-          <option v-for="description in allocatedToOptions" :key="description" :value="description">
-            {{ description }}
+      <div class="reconcileReceipt">
+        <MoneyInput type="text" v-model="receiptTotal" />
+        <select v-model="fromAccount">
+          <option :value="null" disabled>Choose an account</option>
+          <option v-for="account in debitCreditAccounts" :key="account.id" :value="account.id">
+            {{ account.description }}
           </option>
         </select>
-        <MoneyInput type="text" v-for="(rate, r) in rates" :key="r" v-model="line.amounts[r]" />
-        <input v-model="line.noTax" type="text" inputmode="decimal" />
-        <DollarAmount class="reconcileTotal" :amount="lineTotal(line)" commas />
-      </div>
-
-      <!-- Whatever is left of the receipt goes to the budget picked here. -->
-      <div class="reconcileLine reconcileRemaining" :style="gridColumns">
-        <div></div>
-        <div>Remaining</div>
         <select v-model="remainingAllocatedTo">
-          <option value=""></option>
+          <option value="" disabled>Choose a budget</option>
           <option v-for="description in allocatedToOptions" :key="description" :value="description">
             {{ description }}
           </option>
         </select>
-        <DollarAmount class="reconcileTotal" :style="{ gridColumn: '-2' }" :amount="remaining" commas />
+      </div>
+
+      <!-- …or split it up: under the To (lined up with it), parts that go
+           somewhere else. -->
+      <div class="reconcileReceipt">
+        <div class="reconcileOr">or</div>
+      </div>
+      <div class="reconcileReceipt">
+        <div class="reconcileSplit">
+          <!-- One line each: where it goes | each tax rate | No tax | Total.
+               A new line appears once the last one is used. -->
+          <div class="reconcileLine reconcileHeading reconcileSplitHeading" :style="gridColumns">
+            <div class="reconcileSplitTitle">Split it up</div>
+            <div v-for="(rate, r) in rates" :key="r" class="reconcileRate">
+              <!-- Tax rates can be changed right here. -->
+              <span class="reconcileRateWords">Amount at</span>
+              <span class="reconcileRateNumber"><input v-model="rates[r]" type="text" inputmode="decimal" />%</span>
+            </div>
+            <div>No tax</div>
+            <div class="reconcileTotal">Total</div>
+          </div>
+
+          <div v-for="(line, l) in lines" :key="l" class="reconcileLine" :style="gridColumns">
+            <select v-model="line.allocatedTo">
+              <!-- (Can be chosen again, to take a split back off.) -->
+              <option value="">Choose a budget</option>
+              <option v-for="description in allocatedToOptions" :key="description" :value="description">
+                {{ description }}
+              </option>
+            </select>
+            <MoneyInput type="text" v-for="(rate, r) in rates" :key="r" v-model="line.amounts[r]" />
+            <MoneyInput type="text" v-model="line.noTax" />
+            <DollarAmount class="reconcileTotal" :amount="lineTotal(line)" commas />
+          </div>
+
+          <!-- Whatever isn't split off goes to the To at the top. -->
+          <div class="reconcileLine reconcileRemaining" :style="gridColumns">
+            <div>Remaining</div>
+            <div class="reconcileRemainingTo">{{ remainingAllocatedTo ? `goes to ${remainingAllocatedTo}` : '' }}</div>
+            <DollarAmount class="reconcileTotal" :style="{ gridColumn: '-2' }" :amount="remaining" commas />
+          </div>
+        </div>
       </div>
 
       <div v-if="errorMessages.length" class="error reconcileErrors">
@@ -70,10 +81,10 @@
 import { computed, ref, watch } from 'vue'
 import { router, usePage } from '@inertiajs/vue3'
 
-// Debit and credit accounts for the From Account dropdown.
+// Debit and credit accounts for the From dropdown.
 const debitCreditAccounts = computed(() => usePage().props.debitCreditAccounts ?? [])
 
-// Budget descriptions (from budget_balances) for the Allocated To dropdown.
+// Budget descriptions (from budget_balances) for the To dropdown.
 const allocatedToOptions = computed(() =>
   [...new Set((usePage().props.budgetBalances ?? []).map(balance => balance.description))]
 )
@@ -84,9 +95,10 @@ const fromAccount = ref(null)
 // Sales tax rates, as percentages. Defaults: 13% and 5%.
 const rates = ref([13, 5])
 
-// Receipt Total, From Account, Allocated To, one per tax rate, No tax, Total.
+// Split it up: where it goes (as wide as the To above), then one per tax
+// rate, No tax and Total sharing the rest.
 const gridColumns = computed(() => ({
-  gridTemplateColumns: `minmax(0, 1.1fr) minmax(0, 1.5fr) minmax(0, 1.7fr) repeat(${rates.value.length + 1}, minmax(0, 1fr)) minmax(0, 1fr)`,
+  gridTemplateColumns: `minmax(0, 1.3fr) repeat(${rates.value.length + 2}, minmax(0, ${(2.8 / (rates.value.length + 2)).toFixed(3)}fr))`,
 }))
 
 const newLine = () => ({
@@ -119,10 +131,11 @@ const lineTotal = (line) => round2(
   + toNumber(line.noTax)
 )
 
-// The budget that whatever is left of the receipt goes to.
+// Where the receipt goes (the To at the top): all of it, or whatever
+// isn't split off.
 const remainingAllocatedTo = ref('')
 
-// Receipt Total minus every line's total.
+// Total (at the left) minus every line's total.
 const remaining = computed(() => round2(
   toNumber(receiptTotal.value) - lines.value.reduce((sum, line) => sum + lineTotal(line), 0)
 ))
@@ -132,22 +145,21 @@ const errors = ref({})
 const errorMessages = computed(() => [...new Set(Object.values(errors.value))])
 
 // Reasons Done can't save yet. Every penny has to be allocated: Remaining is
-// 0.00, or it has an Allocated To.
+// 0.00, or it has a To.
 function problems() {
   const found = []
-  if (toNumber(receiptTotal.value) === 0) found.push('Enter the Receipt Total.')
-  if (fromAccount.value === null) found.push('Choose the From Account.')
-  if (lines.value.some(line => isUsed(line) && line.allocatedTo === '')) {
-    found.push('Choose an Allocated To for every line with an amount.')
-  }
+  if (toNumber(receiptTotal.value) === 0) found.push('Enter the Total (at the left).')
+  if (fromAccount.value === null) found.push('Choose an account in From.')
   if (remaining.value !== 0 && remainingAllocatedTo.value === '') {
-    found.push('Choose an Allocated To for Remaining or make Remaining zero.')
+    found.push('Choose where it goes, in To.')
+  }
+  if (lines.value.some(line => isUsed(line) && line.allocatedTo === '')) {
+    found.push('Choose where each split goes, in its To.')
   }
   return found
 }
 
-// Nothing entered at all: blank Receipt Total, no From Account, no lines,
-// no Remaining budget. (The tax rates don't count.)
+// Nothing entered at all: blank Total, no From, no To, no splits. (The tax rates don't count.)
 const isEmpty = () =>
   String(receiptTotal.value).trim() === ''
   && fromAccount.value === null

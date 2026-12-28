@@ -254,3 +254,36 @@ input.spreadsheetEditor {
   font-size: 0.9em;
   white-space: nowrap;
 }
+
+/* Zoom: − 100% + */
+.spreadsheetZoom {
+  display: flex;
+  align-items: center;
+  margin-bottom: 0.6vh;
+  border: 0.1vw solid #558B2F;
+  border-radius: 0.3vw;
+  overflow: hidden;
+}
+
+.spreadsheetZoom button {
+  padding: 0.4vh 0.7vw;
+  color: #558B2F;
+  background-color: #ffffff;
+  font-weight: 700;
+}
+
+.spreadsheetZoom button:hover:not(:disabled) {
+  background-color: #DCEDC8;
+}
+
+.spreadsheetZoom button:disabled {
+  color: #bdbdbd;
+  cursor: default;
+}
+
+.spreadsheetZoom .spreadsheetZoomLevel {
+  min-width: 3.5vw;
+  font-weight: 400;
+  border-left: 0.1vw solid #C5E1A5;
+  border-right: 0.1vw solid #C5E1A5;
+}

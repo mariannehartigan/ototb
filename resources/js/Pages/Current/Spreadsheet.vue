@@ -40,7 +40,14 @@
         <button v-if="!readonly" type="button" class="spreadsheetAddTab" title="Add a sheet" @click="addSheet">+</button>
       </div>
       <span class="spreadsheetStatus" :class="{ problem: status.problem }">{{ status.text }}</span>
-      <button type="button" class="spreadsheetClose" @click="close">Back to the plan</button>
+      <!-- Zoom: the grid bigger or smaller (also Ctrl and the mouse wheel
+           over it); the % puts it back to 100%. Kept for next time. -->
+      <div class="spreadsheetZoom">
+        <button type="button" title="Zoom out" :disabled="zoom <= ZOOM_MIN" @click="zoomBy(-10)">−</button>
+        <button type="button" class="spreadsheetZoomLevel" title="Back to 100%" @click="setZoom(100)">{{ zoom }}%</button>
+        <button type="button" title="Zoom in" :disabled="zoom >= ZOOM_MAX" @click="zoomBy(10)">+</button>
+      </div>
+      <button type="button" class="spreadsheetClose" @click="close">Back to plan</button>
     </div>
 
     <template v-if="activeSheet">
@@ -71,8 +78,9 @@
         @copy="onCopy"
         @cut="onCut"
         @paste="onPaste"
+        @wheel="onWheel"
       >
-        <table class="spreadsheetGrid">
+        <table class="spreadsheetGrid" :style="{ zoom: zoom / 100 }">
           <thead>
             <tr>
               <th class="spreadsheetCorner"></th>
@@ -582,11 +590,29 @@ function onPaste(event) {
   setCells(changes)
 }
 
+// ── Zoom ────────────────────────────────────────────────────────────────
+
+const ZOOM_MIN = 50
+const ZOOM_MAX = 200
+const ZOOM_KEY = 'spreadsheetZoom'
+const zoom = ref(Number(localStorage.getItem(ZOOM_KEY)) || 100)
+function setZoom(value) {
+  zoom.value = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Math.round(value / 10) * 10))
+  localStorage.setItem(ZOOM_KEY, String(zoom.value))
+}
+const zoomBy = step => setZoom(zoom.value + step)
+// Ctrl (or ⌘) and the wheel over the grid: zooms the grid, not the page.
+function onWheel(event) {
+  if (!(event.ctrlKey || event.metaKey)) return
+  event.preventDefault()
+  zoomBy(event.deltaY < 0 ? 10 : -10)
+}
+
 function close() {
   commit()
   emit('close')
 }
 
 // Opened again: back on the grid.
-defineExpose({ focus: () => nextTick(() => gridWrap.value?.focus()) })
+defineExpose({ focus: () => nextTick(() => gridWrap.value?.focus()), close })
 </script>

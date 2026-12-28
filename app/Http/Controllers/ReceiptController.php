@@ -27,8 +27,8 @@ class ReceiptController extends Controller
             'lines.*.amounts.*.amount' => ['required', 'numeric'],
             'lines.*.amounts.*.sales_tax_rate' => ['required', 'numeric', 'min:0'],
         ], [
-            'lines.required' => 'Add at least one Allocated To line.',
-            'lines.*.allocated_to.required' => 'Choose what each line is allocated to.',
+            'lines.required' => 'Add at least one line, with where it goes in To.',
+            'lines.*.allocated_to.required' => 'Choose where each line goes, in To.',
             'lines.*.amounts.required' => 'Each line needs at least one amount.',
         ]);
 
@@ -38,7 +38,7 @@ class ReceiptController extends Controller
         $unallocated = round((float) $validated['receipt_total'] - $allocated, 2);
         if ($unallocated != 0) {
             throw ValidationException::withMessages([
-                'receipt_total' => 'Choose an Allocated To for Remaining or make Remaining zero.',
+                'receipt_total' => 'Choose where Remaining goes, in To, or make Remaining zero.',
             ]);
         }
 
