@@ -12,6 +12,7 @@
         <div>Total</div>
         <div>From account</div>
         <div>Applied to</div>
+        <div>Store (optional)</div>
         <div>Description (optional)</div>
         <div v-for="(rate, r) in rates" :key="r" class="reconcileRate">
           <!-- Tax rates can be changed right here. -->
@@ -42,10 +43,13 @@
         <select v-model="line.allocatedTo">
           <!-- (Can be chosen again, to take a line back off.) -->
           <option value="">Choose budget</option>
-          <option v-for="description in allocatedToOptions" :key="description" :value="description">
-            {{ description }}
+          <option v-for="balance in allocatedToOptions" :key="balance.order_key" :value="balance.order_key">
+            {{ balance.description }}
           </option>
         </select>
+        <!-- Where it was bought: one for the whole expense (first line). -->
+        <StorePicker v-if="l === 0" v-model="store" />
+        <div v-else></div>
         <!-- What this part was, if wanted (its budget's explanation on the
              right). -->
         <input
@@ -65,10 +69,11 @@
         <div class="reconcileRemainingLabel">Remaining</div>
         <select v-model="remainingAllocatedTo" :disabled="remaining === 0" :title="remaining === 0 ? 'Nothing is left to go anywhere' : null">
           <option value="" disabled>Choose budget</option>
-          <option v-for="description in allocatedToOptions" :key="description" :value="description">
-            {{ description }}
+          <option v-for="balance in allocatedToOptions" :key="balance.order_key" :value="balance.order_key">
+            {{ balance.description }}
           </option>
         </select>
+        <div></div>
         <input
           v-model="remainingDescription"
           type="text"
@@ -76,7 +81,7 @@
           maxlength="255"
           :disabled="remaining === 0"
         />
-        <DollarAmount class="reconcileTotal" :style="{ gridColumn: rates.length + 7 }" :amount="remaining" commas />
+        <DollarAmount class="reconcileTotal" :style="{ gridColumn: rates.length + 8 }" :amount="remaining" commas />
       </div>
 
       <div v-if="errorMessages.length" class="error reconcileErrors">
@@ -92,14 +97,17 @@
 import { computed, ref, watch } from 'vue'
 import { router, usePage } from '@inertiajs/vue3'
 import { showJustChanged } from './justChanged.js'
+import StorePicker from './StorePicker.vue'
 
 // Debit and credit accounts for the From dropdown.
-const debitCreditAccounts = computed(() => usePage().props.debitCreditAccounts ?? [])
+// The most used first; until then (and among ones used as often), in the
+// order they were added.
+const debitCreditAccounts = computed(() => [...(usePage().props.debitCreditAccounts ?? [])]
+  .sort((a, b) => (b.uses ?? 0) - (a.uses ?? 0) || a.id - b.id))
 
-// Budget descriptions (from budget_balances) for the To dropdown.
-const allocatedToOptions = computed(() =>
-  [...new Set((usePage().props.budgetBalances ?? []).map(balance => balance.description))]
-)
+// The budget balances, as on the right, for Applied to: each by its key
+// (two can have the same name, e.g. Tithe).
+const allocatedToOptions = computed(() => usePage().props.budgetBalances ?? [])
 
 // The day of the expense: today unless changed (the computer's own day,
 // not UTC's).
@@ -114,10 +122,10 @@ const fromAccount = ref(null)
 // Sales tax rates, as percentages. Defaults: 13% and 5%.
 const rates = ref([13, 5])
 
-// Date, Total, From account, Applied to, Description, one per tax rate, No tax,
+// Date, Total, From account, Applied to, Store, Description, one per tax rate, No tax,
 // Total.
 const gridColumns = computed(() => ({
-  gridTemplateColumns: `minmax(0, 1.3fr) minmax(0, 0.75fr) minmax(0, 1.3fr) minmax(0, 1.3fr) minmax(0, 1.2fr) repeat(${rates.value.length + 1}, minmax(0, 0.65fr)) minmax(0, 0.65fr)`,
+  gridTemplateColumns: `minmax(0, 1.2fr) minmax(0, 0.65fr) minmax(0, 1.15fr) minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr) repeat(${rates.value.length + 1}, minmax(0, 0.62fr)) minmax(0, 0.6fr)`,
 }))
 
 const newLine = () => ({
@@ -181,6 +189,8 @@ const lineTotal = (line) => round2(
 // it was.
 const remainingAllocatedTo = ref('')
 const remainingDescription = ref('')
+// Where it was bought (a name: a new one is added to the list on saving).
+const store = ref('')
 
 // A line's Total as shown (the first one's is the receipt's, until it has
 // amounts of its own).
@@ -221,6 +231,7 @@ const isEmpty = () =>
   && fromAccount.value === null
   && remainingAllocatedTo.value === ''
   && remainingDescription.value.trim() === ''
+  && store.value.trim() === ''
   && !lines.value.some(isUsed)
 
 function save() {
@@ -240,7 +251,7 @@ function save() {
   // Only the lines that were used, and only the amounts that were entered
   // (the first line, with none, is the whole Total).
   const usedLines = lines.value.map((line, l) => [line, l]).filter(([line, l]) => counts(line, l)).map(([line, l]) => ({
-    allocated_to: line.allocatedTo,
+    budget: line.allocatedTo,
     description: line.description.trim(),
     amounts: takesWholeTotal(line, l) ? [{ amount: toNumber(receiptTotal.value), sales_tax_rate: 0 }] : [
       ...line.amounts
@@ -253,7 +264,7 @@ function save() {
   // Remaining goes to its budget as one more line (no tax: it's already a final amount).
   if (remainingAllocatedTo.value !== '' && remaining.value !== 0) {
     usedLines.push({
-      allocated_to: remainingAllocatedTo.value,
+      budget: remainingAllocatedTo.value,
       description: remainingDescription.value.trim(),
       amounts: [{ amount: remaining.value, sales_tax_rate: 0 }],
     })
@@ -264,13 +275,14 @@ function save() {
     date: receiptDate.value,
     receipt_total: toNumber(receiptTotal.value),
     from_account: fromAccount.value,
+    store: store.value.trim(),
     lines: usedLines,
   }, {
     preserveScroll: true,
     preserveState: true,
     onSuccess: () => {
       // Light up, on the right, the budgets and the account it changed.
-      showJustChanged({ budgets: usedLines.map(line => line.allocated_to), accounts: [fromAccount.value] })
+      showJustChanged({ budgets: usedLines.map(line => line.budget), accounts: [fromAccount.value] })
       // Start a fresh receipt (keep the tax rates).
       receiptDate.value = today()
       receiptTotal.value = ''
@@ -278,6 +290,7 @@ function save() {
       lines.value = [newLine()]
       remainingAllocatedTo.value = ''
       remainingDescription.value = ''
+      store.value = ''
       errors.value = {}
     },
     onError: (e) => { errors.value = e },

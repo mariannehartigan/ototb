@@ -55,6 +55,7 @@ class ChangeRecorder
         'planned_income_id' => 'Paid from income',
         'debit_credit_account_id' => 'Account',
         'from_account' => 'From account',
+        'store_id' => 'Store',
         'account_taken_from' => 'Taken from',
         'day_of_week_for_weekly' => 'Day of the week',
         'day_of_week_for_weekly_biweekly' => 'Day of the week',
@@ -197,6 +198,8 @@ class ChangeRecorder
                 return $income ? trim($income->description . ' (' . self::date($income->date) . ')') : '';
             case 'planned_income_id':
                 return (string) (PlannedIncome::find($value)?->description ?? '');
+            case 'store_id':
+                return is_numeric($value) ? (string) (\App\Models\Store::find($value)?->name ?? '') : '';
             case 'debit_credit_account_id':
             case 'from_account':
             case 'account_taken_from':

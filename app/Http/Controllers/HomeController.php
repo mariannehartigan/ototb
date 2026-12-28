@@ -208,11 +208,16 @@ $plannedFixedExpenses = PlannedExpense::with('plannedExpenseDetails')
       'budgetBalances' => $this->budgetBalances(),
       'creditAccounts' => $this->latestAccounts('credit'),
       'debitAccounts' => $this->latestAccounts('debit'),
+      // Reconcile Expense's stores, the most picked first.
+      'stores' => \App\Models\Store::forAccount(activeAccountId()),
       // All the debit and credit accounts (debit first), for the From Account dropdown.
       'debitCreditAccounts' => DebitCreditAccount::where('account_id', activeAccountId())
         ->orderByRaw("type = 'credit'")
         ->orderBy('id')
-        ->get(['id', 'description', 'type']),
+        // (uses: how many expenses were reconciled from it.)
+        ->select(['id', 'description', 'type'])
+        ->withCount(['receipts as uses'])
+        ->get(),
       'bottomLine' => $this->bottomLine(),
       'budgetsApplied' => $budgetsApplied,
       // Accounts the logged-in user can see, for the Account menu

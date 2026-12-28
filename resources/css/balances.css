@@ -300,3 +300,28 @@ input.balanceAmount.negative,
   border-radius: 0.2vw;
   transition: none;
 }
+
+/* A change's date in the history: clicked, a calendar to move it to another
+   day (the date box itself is unseen, over the words). */
+.balanceHistoryDate {
+  position: relative;
+}
+
+.balanceHistoryDate.changeable {
+  cursor: pointer;
+}
+
+.balanceHistoryDate.changeable:hover {
+  color: #33691E;
+  text-decoration: underline dotted;
+}
+
+.budgetBalanceRow .balanceHistoryDate input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  opacity: 0;
+  cursor: pointer;
+}

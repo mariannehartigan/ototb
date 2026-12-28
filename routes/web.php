@@ -25,6 +25,8 @@ use App\Http\Controllers\MortgageController;
 use App\Http\Controllers\AccountInvitationController;
 use App\Http\Controllers\UndoController;
 use App\Http\Controllers\BalanceNoteController;
+use App\Http\Controllers\BalanceDateController;
+use App\Http\Controllers\StoreController;
 use App\Http\Controllers\SpreadsheetController;
 use App\Http\Controllers\BalanceOrderController;
 use App\Http\Middleware\EnsureAccountIsEditable;
@@ -110,7 +112,13 @@ Route::middleware([EnsureAccountIsEditable::class, RecordUndo::class])->group(fu
     // An explanation on one change of a balance (its history on the Plan tab).
     Route::put('/balancenote/{kind}/{entry}', [BalanceNoteController::class, 'update'])
         ->whereIn('kind', ['budget', 'account'])->whereNumber('entry');
+    // The day of one change of a balance (and the rest of its reconciled
+    // expense, if it came from one).
+    Route::put('/balancedate/{kind}/{entry}', [BalanceDateController::class, 'update'])
+        ->whereIn('kind', ['budget', 'account'])->whereNumber('entry');
     Route::resource('/account', AccountController::class)->only(['store', 'update']);
     Route::resource('/receipt', ReceiptController::class)->only(['store']);
+    // Reconcile Expense's stores: renamed (or merged into another of the same name).
+    Route::put('/stores/{store}', [StoreController::class, 'update'])->whereNumber('store');
     Route::resource('/mortgage', MortgageController::class)->only(['store', 'update']);
 });

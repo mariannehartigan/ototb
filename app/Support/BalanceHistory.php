@@ -12,7 +12,9 @@ class BalanceHistory
     public static function of(Collection $entries): array
     {
         $oldestFirst = $entries
-            ->sortBy(fn ($entry) => sprintf('%s|%012d', self::day($entry), $entry->id))
+            // (As the balance itself goes: one with no date, a starting
+            // balance, is the oldest; it still shows the day it was made.)
+            ->sortBy(fn ($entry) => sprintf('%s|%012d', $entry->date ? self::day($entry) : '0000-00-00', $entry->id))
             ->values();
 
         $rows = [];
@@ -27,6 +29,8 @@ class BalanceHistory
                 'change' => $previous === null ? null : round($amount - $previous, 2),
                 'note' => $entry->note,
                 'source' => $entry->source ?: null,
+                // From reconciling an expense (its date moves the rest of it too).
+                'receipt' => (bool) $entry->receipt_id,
                 'user' => $entry->user?->name,
             ];
             $previous = $amount;

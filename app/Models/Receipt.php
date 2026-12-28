@@ -15,13 +15,18 @@ class Receipt extends Model
     public function changeLogSection(): string { return 'Plan'; }
     public function changeLogItem(): string { return 'Receipt'; }
 
-    protected $fillable = ['account_id', 'date', 'receipt_total', 'description', 'from_account'];
+    protected $fillable = ['account_id', 'date', 'receipt_total', 'description', 'from_account', 'store_id'];
 
     protected $casts = ['date' => 'date'];
 
     // The debit or credit account it was paid from.
     public function fromAccount(): BelongsTo {
         return $this->belongsTo(\App\Models\DebitCreditAccount::class, 'from_account');
+    }
+
+    // Where it was bought (if given).
+    public function store(): BelongsTo {
+        return $this->belongsTo(\App\Models\Store::class);
     }
 
     // The budgets the receipt is split between.

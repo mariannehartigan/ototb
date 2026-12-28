@@ -16,7 +16,24 @@
         <div>By</div>
       </div>
       <div v-for="entry in entries" :key="entry.id" class="balanceHistoryRow">
-        <div :title="entry.time ? `${niceDate(entry.date)}, ${entry.time}` : niceDate(entry.date)">{{ niceDate(entry.date) }}</div>
+        <!-- Clicked: a calendar to move it to another day (one from
+             reconciling an expense takes the rest of that expense with it).
+             Not the first, where the balance started. -->
+        <div
+          class="balanceHistoryDate"
+          :class="{ changeable: canMove(entry) }"
+          :title="[niceDate(entry.date) + (entry.time ? `, ${entry.time}` : ''), canMove(entry) ? (entry.receipt ? 'Click to change the date (the rest of this reconciled expense moves with it)' : 'Click to change the date') : ''].filter(Boolean).join(' · ')"
+        >
+          {{ niceDate(entry.date) }}
+          <input
+            v-if="canMove(entry)"
+            type="date"
+            :value="entry.date"
+            :max="today()"
+            @click="$event.target.showPicker?.()"
+            @change="saveDate(entry, $event.target.value)"
+          />
+        </div>
         <DollarAmount :class="{ up: entry.change > 0, down: entry.change < 0 }" :amount="entry.change" plus />
         <DollarAmount :amount="entry.amount" />
         <div class="balanceHistoryNote">
@@ -81,6 +98,23 @@ function saveNote(entry) {
     preserveScroll: true,
     preserveState: true,
     onSuccess: () => { entry.note = notes[entry.id] },
+  })
+}
+
+const canMove = entry => !readonly.value && entry.change !== null
+
+// The computer's own day (not UTC's): no later than today.
+const today = () => {
+  const now = new Date()
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+}
+
+function saveDate(entry, date) {
+  if (!date || date === entry.date || date > today()) return
+  router.put(`/balancedate/${props.kind}/${entry.id}`, { date }, {
+    preserveScroll: true,
+    preserveState: true,
+    onFinish: load,
   })
 }
 

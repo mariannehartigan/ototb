@@ -9,6 +9,9 @@ use Illuminate\Validation\ValidationException;
 use App\Models\Receipt;
 use App\Models\BudgetBalance;
 use App\Models\DebitCreditAccount;
+use App\Models\AccountBalance;
+use App\Models\Store;
+use App\Support\BalanceDates;
 
 class ReceiptController extends Controller
 {
@@ -23,12 +26,17 @@ class ReceiptController extends Controller
         \App\Support\UndoRecorder::describe('Reconciled expense');
 
         $validated = $request->validate([
-            'date' => ['required', 'date'],
+            'date' => ['required', 'date', 'before_or_equal:today'],
             'receipt_total' => ['required', 'numeric'],
             // Only this account's own debit/credit accounts.
+            // Where it was bought (if given): a store already in the list, or
+            // a new one.
+            'store' => ['nullable', 'string', 'max:100'],
             'from_account' => ['required', 'integer', Rule::exists('debit_credit_accounts', 'id')->where('account_id', activeAccountId())],
             'lines' => ['required', 'array', 'min:1'],
-            'lines.*.allocated_to' => ['required', 'string'],
+            // Which balance (its key, e.g. "item:12", "tithe": two can have the
+            // same name).
+            'lines.*.budget' => ['required', 'string'],
             // What each part was (if given).
             'lines.*.description' => ['nullable', 'string', 'max:255'],
             'lines.*.amounts' => ['required', 'array', 'min:1'],
@@ -37,8 +45,9 @@ class ReceiptController extends Controller
         ], [
             'date.required' => 'Enter the Date.',
             'date.date' => 'Enter the Date.',
+            'date.before_or_equal' => 'The Date cannot be after today.',
             'lines.required' => 'Choose what it is applied to.',
-            'lines.*.allocated_to.required' => 'Choose a budget for each line.',
+            'lines.*.budget.required' => 'Choose a budget for each line.',
             'lines.*.amounts.required' => 'Each line needs at least one amount.',
         ]);
 
@@ -56,13 +65,26 @@ class ReceiptController extends Controller
         // (none given: none).
         $description = $this->joined(array_map(fn ($line) => $line['description'] ?? '', $validated['lines']));
 
-        DB::transaction(function () use ($validated, $description) {
+        // Each line's balance as it is now (one not of this account, or gone
+        // since the page was loaded: choose again).
+        $balances = BudgetBalance::where('account_id', activeAccountId())->get()
+            ->groupBy(fn ($entry) => BudgetBalance::orderKey($entry))
+            ->map(fn ($entries) => BudgetBalance::latestOf($entries));
+        foreach ($validated['lines'] as $l => $line) {
+            if (! isset($balances[$line['budget']])) {
+                throw ValidationException::withMessages(['lines' => 'That budget is no longer there: choose it again.']);
+            }
+            $validated['lines'][$l]['allocated_to'] = $balances[$line['budget']]->description;
+        }
+
+        DB::transaction(function () use ($validated, $description, $balances) {
             $receipt = Receipt::create([
                 'account_id' => activeAccountId(),
                 'date' => $validated['date'],
                 'receipt_total' => $validated['receipt_total'],
                 'description' => $description,
                 'from_account' => $validated['from_account'],
+                'store_id' => $this->storeNamed($validated['store'] ?? null)?->id,
             ]);
 
             foreach ($validated['lines'] as $line) {
@@ -73,11 +95,48 @@ class ReceiptController extends Controller
                 $allocatedTo->amounts()->createMany($line['amounts']);
             }
 
-            $this->updateFromAccount($receipt->fromAccount, (float) $validated['receipt_total'], $description);
-            $this->updateBudgetBalances($validated['lines']);
+            $entries = [
+                $this->updateFromAccount($receipt, (float) $validated['receipt_total'], $description),
+                ...$this->updateBudgetBalances($receipt, $validated['lines'], $balances),
+            ];
+
+            // Each change on the expense's Date (made today, then moved
+            // there: the balances in between follow).
+            foreach ($entries as $entry) {
+                BalanceDates::move($entry, $validated['date']);
+            }
         });
 
         return back();
+    }
+
+    // The store of that name (spaces and capitals aside), made if it's new;
+    // none given: none.
+    private function storeNamed(?string $name): ?Store
+    {
+        $name = trim(preg_replace('/\s+/', ' ', (string) $name));
+        if ($name === '') {
+            return null;
+        }
+
+        return Store::named(activeAccountId(), $name)
+            ?? Store::create(['account_id' => activeAccountId(), 'name' => $name]);
+    }
+
+    // What makes a budget balance entry part of its balance (see
+    // BudgetBalance::sameBalance).
+    public static function kindOf(BudgetBalance $entry): array
+    {
+        return [
+            'planned_budget_id' => $entry->planned_budget_id,
+            'is_five_week_savings' => $entry->is_five_week_savings,
+            'is_weekly_budget_tally' => $entry->is_weekly_budget_tally,
+            'weekly_budget_id' => $entry->weekly_budget_id,
+            'is_tithe' => $entry->is_tithe,
+            'is_month_surplus' => $entry->is_month_surplus,
+            'is_plan_only' => $entry->is_plan_only,
+            'plan_only_group' => $entry->plan_only_group,
+        ];
     }
 
     // Descriptions joined with "; " (blank ones and repeats left out), or
@@ -103,15 +162,17 @@ class ReceiptController extends Controller
     // Debit account: the receipt total comes off. Credit account: it's added
     // on (more owing). Saved as a new balance entry dated today.
     // ($note: the receipt's description, as the entry's explanation.)
-    private function updateFromAccount(DebitCreditAccount $account, float $receiptTotal, ?string $note): void
+    private function updateFromAccount(Receipt $receipt, float $receiptTotal, ?string $note): AccountBalance
     {
+        $account = $receipt->fromAccount;
         $current = (float) ($account->latestBalance()?->amount ?? 0);
         $change = $account->type === 'credit' ? $receiptTotal : -$receiptTotal;
 
-        $account->balances()->create([
+        return $account->balances()->create([
             'amount' => round($current + $change, 2),
             'date' => now()->toDateString(),
             'note' => $note,
+            'receipt_id' => $receipt->id,
             'account_id' => activeAccountId(),
         ]);
     }
@@ -121,35 +182,32 @@ class ReceiptController extends Controller
     // each budget gets one new balance entry dated today.
     // Each entry's explanation: the description of the part (or parts, joined
     // with "; ") that went to that budget.
-    private function updateBudgetBalances(array $lines): void
+    // ($balances: each balance's latest entry, by its key.)
+    private function updateBudgetBalances(Receipt $receipt, array $lines, $balances): array
     {
+        $made = [];
         $totals = [];
         $notes = [];
         foreach ($lines as $line) {
-            $totals[$line['allocated_to']] = ($totals[$line['allocated_to']] ?? 0) + $this->lineTotal($line);
-            $notes[$line['allocated_to']][] = $line['description'] ?? '';
+            $totals[$line['budget']] = ($totals[$line['budget']] ?? 0) + $this->lineTotal($line);
+            $notes[$line['budget']][] = $line['description'] ?? '';
         }
 
-        foreach ($totals as $description => $total) {
-            $current = BudgetBalance::where('account_id', activeAccountId())
-                ->where('description', $description)
-                ->get()
-                ->sortByDesc(fn ($entry) => sprintf('%s|%012d', $entry->date?->toDateString() ?? '0000-00-00', $entry->id))
-                ->first();
+        foreach ($totals as $key => $total) {
+            $current = $balances[$key];
 
-            // Not a budget of this account: nothing to take it off.
-            if (!$current) {
-                continue;
-            }
-
-            BudgetBalance::create([
-                'planned_budget_id' => $current->planned_budget_id,
+            // (The same balance, whatever kind it is: a budget item, Tithe, a
+            // weekly budget, a line typed into the Plan tab's Balances...)
+            $made[] = BudgetBalance::create(self::kindOf($current) + [
                 'description' => $current->description,
                 'amount' => round((float) $current->amount - round($total, 2), 2),
                 'date' => now()->toDateString(),
-                'note' => $this->joined($notes[$description]),
+                'note' => $this->joined($notes[$key]),
+                'receipt_id' => $receipt->id,
                 'account_id' => activeAccountId(),
             ]);
         }
+
+        return $made;
     }
 }

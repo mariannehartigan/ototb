@@ -45,7 +45,12 @@ class UndoRecorder
         'planned_incomes' => [['incomes', 'planned_income_id', 'null']],
         'planned_budgets' => [['budget_balances', 'planned_budget_id', 'cascade']],
         'weekly_budgets' => [['budget_balances', 'weekly_budget_id', 'cascade']],
-        'receipts' => [['receipt_allocated_to', 'receipt_id', 'cascade']],
+        'receipts' => [
+            ['receipt_allocated_to', 'receipt_id', 'cascade'],
+            ['budget_balances', 'receipt_id', 'null'],
+            ['account_balances', 'receipt_id', 'null'],
+        ],
+        'stores' => [['receipts', 'store_id', 'null']],
         'receipt_allocated_to' => [['receipt_allocated_to_amounts', 'receipt_allocated_to_id', 'cascade']],
     ];
 

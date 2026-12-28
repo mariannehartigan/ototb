@@ -1,6 +1,6 @@
 import { reactive } from 'vue'
 
-// What an expense just changed (budgets by name, accounts by id), so the
+// What an expense just changed (budgets by their key, accounts by id), so the
 // Balances on the right can light them up for a moment.
 const HIGHLIGHT_MS = 10000
 

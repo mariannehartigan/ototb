@@ -87,7 +87,7 @@ const editing = ref(false)
 
 // Lit up for a moment after an expense changes it (brought into view if the
 // list is scrolled past it).
-const highlighted = computed(() => justChanged.budgets.includes(props.budgetBalance.description))
+const highlighted = computed(() => justChanged.budgets.includes(props.budgetBalance.order_key))
 watch(highlighted, lit => { if (lit && row.value?.offsetParent) row.value.scrollIntoView({ block: "nearest" }) })
 const showHistory = ref(false)
 // A click anywhere outside the line closes its history again.

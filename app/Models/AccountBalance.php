@@ -35,7 +35,7 @@ class AccountBalance extends Model
         return ['balance' => [$previous, $this->amount]] + ($this->note ? ['note' => [null, $this->note]] : []);
     }
 
-    protected $fillable = ['debit_credit_account_id', 'amount', 'date', 'note', 'source', 'user_id', 'account_id'];
+    protected $fillable = ['debit_credit_account_id', 'amount', 'date', 'note', 'source', 'receipt_id', 'user_id', 'account_id'];
 
     protected $attributes = [
         'amount' => 0,

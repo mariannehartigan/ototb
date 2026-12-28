@@ -30,6 +30,11 @@ class DebitCreditAccount extends Model
             ->first();
     }
 
+    // Expenses reconciled from it (Reconcile Expense's From account).
+    public function receipts(): HasMany {
+        return $this->hasMany(\App\Models\Receipt::class, 'from_account');
+    }
+
     public function incomes(): HasMany {
         return $this->hasMany(\App\Models\Income::class, 'debit_credit_account_id');
     }
