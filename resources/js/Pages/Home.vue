@@ -34,12 +34,14 @@
     <div class="column2" @keydown="submitOnEnter">
       <!-- A disabled fieldset disables every input and button inside it,
            so a read-only account can be viewed but not changed. -->
-      <!-- (Adding a new account works even while a read-only one is shown.) -->
+      <!-- (Adding a new account works even while a read-only one is shown, and
+           so do the tabs that are only for looking: Graphs and History, whose
+           dropdowns pick what's shown.) -->
       <!-- While switching accounts (see accountSwitch.js) the page can't be
            changed for a moment, so nothing is saved to the account before. -->
       <fieldset
         class="account-fieldset"
-        :disabled="readonly && activeTab.id !== 'newAccount'"
+        :disabled="readonly && !usableReadOnly.includes(activeTab.id)"
         :inert="accountSwitch.pending"
       >
         <!-- These tabs, once opened, stay on the page (just hidden) when you
@@ -77,6 +79,7 @@ import Budget from './UpcomingBudget/UpcomingBudgets.vue'
 import Current from './Current/CurrentTab.vue'
 import SpreadsheetTab from './Current/SpreadsheetTab.vue'
 import History from './History.vue'
+import Graphs from './Graphs.vue'
 import ChangeLog from './ChangeLog.vue'
 import DebitCreditAccounts from './DebitCreditAccounts/DebitCreditAccounts.vue'
 import Debts from './Debts/Debts.vue'
@@ -133,6 +136,11 @@ const tabs = [
     component: markRaw(SpreadsheetTab)
   },
   {
+    id: 'graphs',
+    label: 'Graphs',
+    component: markRaw(Graphs)
+  },
+  {
     id: 'changeLog',
     label: 'Change Log',
     component: markRaw(ChangeLog)
@@ -146,6 +154,9 @@ const tabs = [
 
 // Tabs kept on the page once opened (see Home's template): Income, Accounts,
 // Bills, Budget, Debts and Plan. openedTabs is filled in below.
+// Usable while a read-only account is shown (nothing on them changes it).
+const usableReadOnly = ['newAccount', 'graphs', 'history']
+
 const keptTabs = ['upcomingIncome', 'assets', 'debts', 'upcomingFixedExpenses', 'upcomingBudget', 'current', 'spreadsheets']
 const openedTabs = reactive(new Set())
 

@@ -1024,5 +1024,11 @@ class DatabaseSeeder extends Seeder
         ]);
 
 
+        // A made-up family with about three years of history (bills paid,
+        // pays received, receipts, bank and credit card balances): the
+        // "Sample family" account. See SampleFamilySeeder.
+        $this->call(SampleFamilySeeder::class);
+
+
     }
 }

@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\GraphController;
 use App\Http\Controllers\PlanController;
 use App\Http\Controllers\Authentication\LoginController;
 use App\Http\Controllers\Authentication\CreateAccountController;
@@ -59,6 +60,13 @@ Route::get('/accountdata/{account}', [HomeController::class, 'accountData'])->wh
 // credit account), for looking at: read-only accounts too.
 Route::get('/budgetbalance/{budgetbalance}/history', [BudgetBalanceController::class, 'history'])->whereNumber('budgetbalance');
 Route::get('/account/{account}/history', [AccountController::class, 'history'])->whereNumber('account');
+
+// The Graphs tab: each month's income, spending and net change, what was
+// spent on each bill and budget, and what's owed each month (read-only
+// accounts too).
+Route::get('/graphs/net', [GraphController::class, 'net']);
+Route::get('/graphs/debts', [GraphController::class, 'debts']);
+Route::get('/graphs/spending', [GraphController::class, 'spending']);
 
 // The Plan tab's Spreadsheet: its sheets, for looking at (read-only accounts
 // too); and, on an account that can be changed, sheets added, renamed,

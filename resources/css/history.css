@@ -10,7 +10,7 @@
 .historyPicker {
     display: flex;
     flex-direction: column;
-    width: 16vw;
+    width: 13vw;
 }
 
 .historyRow {
@@ -65,4 +65,15 @@
 
 .historyPicker.historyDatePicker {
     width: 10vw;
+}
+
+/* A credit account: Date, What, Change, Balance. */
+.historyRow.historyCreditRow {
+    grid-template-columns: 7vw 18vw 7vw 7vw;
+}
+
+.historyWhat {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
