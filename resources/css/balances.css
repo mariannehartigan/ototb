@@ -57,6 +57,32 @@
   margin-top: 0;
 }
 
+/* The bar between Budget and Credit, to drag up or down. It's the gap
+   between them (the column's gaps either side of it taken back), with
+   "Drag" in the middle, darker on hover. */
+.balancesSplitter {
+  flex: 0 0 auto;
+  height: 1vw;
+  margin: -1vw 0;
+  font-size: 0.75vw;
+  line-height: 1vw;
+  text-align: center;
+  color: #8BAA6E;
+  cursor: row-resize;
+  touch-action: none;
+  user-select: none;
+}
+
+.balancesSplitter:hover,
+.balancesSplitter:focus-visible,
+.balancesSplitter.dragging {
+  color: #33691E;
+}
+
+.balancesSplitter:focus-visible {
+  outline: none;
+}
+
 .bottomLineBox {
   flex: 0 0 auto;
   box-sizing: border-box;
