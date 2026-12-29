@@ -44,7 +44,7 @@ const bottomLine = computed(() => usePage().props.bottomLine)
 import { money } from '../../money.js'
 
 // How each is worked out: a line for each amount (in a column), then the
-// answer, e.g. RBC balance $1,782.28 / − Bills still to come out $2,569.26
+// answer, e.g. RBC balance $1,782.28 / − Bills to come out $2,569.26
 // / = −$786.98.
 const dollars = value => (Number(value) < 0 ? '−$' : '$') + money(Math.abs(Number(value ?? 0)))
 // Always two decimal places, worked out in cents, so a hair under 0 is
@@ -59,7 +59,7 @@ const tipLines = (lines, result, exact = false) => [
   ...lines.map(([label, value]) => ({ label: `− ${label}`, amount: dollars(value) })),
   { label: '=', amount: exact ? exactDollars(result) : dollars(result), result: true },
 ]
-const billsLine = 'Bills still to come out (not paid, on incomes received)'
+const billsLine = 'Bills to come out (not paid, on incomes received)'
 const afterAllTip = computed(() => bottomLine.value ? tipLines([
   [billsLine, bottomLine.value.unpaidBills],
   ['Budget balances above (added up)', bottomLine.value.budgets],

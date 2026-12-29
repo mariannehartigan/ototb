@@ -36,7 +36,7 @@
         <span>Comes from income</span>
         <select v-model="form.income">
           <option value="" disabled>--select--</option>
-          <option v-if="anyReceived" value="still_to_come">Bills still to come out</option>
+          <option v-if="anyReceived" value="still_to_come">Bills to come out</option>
           <option v-for="income in openIncomes" :key="income.id" :value="String(income.id)">
             {{ incomeLabel(income) }}
           </option>

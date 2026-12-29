@@ -9,8 +9,8 @@
     <div class="currentToolbar">
       <button v-if="!readonly" type="button" class="currentAddExpense" :class="{ open: adding }" @click="adding = !adding">Add a one-time expense</button>
       <div class="currentViewToggle" role="group" aria-label="View">
-        <button type="button" :class="{ active: !condensed }" :aria-pressed="!condensed" @click="condensed = false">Expanded</button>
-        <button type="button" :class="{ active: condensed }" :aria-pressed="condensed" @click="condensed = true">Condensed</button>
+        <button type="button" :class="{ active: !condensed }" :aria-pressed="!condensed" @click="chooseView(false)">Expanded</button>
+        <button type="button" :class="{ active: condensed }" :aria-pressed="condensed" @click="chooseView(true)">Condensed</button>
       </div>
     </div>
     <AddExpense v-if="adding && !readonly" @close="adding = false" />
@@ -77,13 +77,13 @@
     </div>
     </template>
 
-    <!-- Condensed: first "Bills still to come out", what's not paid yet
+    <!-- Condensed: first "Bills to come out", what's not paid yet
          under the incomes already received (not shown), in date order. Then
          the headings, and each month's incomes not received yet, each with
          all its expenses under it as in Expanded, with no gaps. (These are
          not dragged: drag in Expanded.) -->
     <template v-else>
-    <div class="currentStillToComeTitle">Bills still to come out</div>
+    <div class="currentStillToComeTitle">Bills to come out</div>
     <!-- (Dragged into an order of its own; see stillToCome.) -->
     <Draggable
       v-model="orderedStillToCome"
@@ -99,7 +99,7 @@
         </div>
       </template>
     </Draggable>
-    <p v-if="!stillToCome.length" class="currentStillToComeEmpty">Nothing still to come out.</p>
+    <p v-if="!stillToCome.length" class="currentStillToComeEmpty">Nothing to come out.</p>
 
     <div class="currentHeading currentGrid">
       <div>Rec'd/Paid</div>
@@ -150,13 +150,12 @@ import Draggable from 'vuedraggable'
 import CurrentIncomeReadUpdateDelete from './CurrentIncomeReadUpdateDelete.vue'
 import ExpenseReadUpdateDelete from './ExpenseReadUpdateDelete.vue'
 import AddExpense from './AddExpense.vue'
+// Expanded or Condensed (see the template and planView.js).
+import { condensed, chooseView } from './planView.js'
 
 // The "Add an expense" form is open.
 const adding = ref(false)
 
-// Expanded or Condensed (see the template), kept in this browser.
-const condensed = ref(localStorage.getItem('planCondensed') === '1')
-watch(condensed, value => localStorage.setItem('planCondensed', value ? '1' : '0'))
 
 // Rows in date order (an income before its expenses on the same day;
 // otherwise in the Expanded order).
@@ -165,7 +164,7 @@ const byDate = rows => rows
   .map((row, index) => ({ ...row, index }))
   .sort((a, b) => a.day.localeCompare(b.day) || a.order - b.order || a.index - b.index)
 
-// Condensed, "Bills still to come out": what's not paid yet under the
+// Condensed, "Bills to come out": what's not paid yet under the
 // incomes already received.
 const stillToCome = computed(() => byDate(incomesWithExpenses.value
   .filter(income => income.received)

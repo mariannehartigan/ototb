@@ -21,6 +21,7 @@
 <script setup>
 import { useForm } from '@inertiajs/vue3'
 import { computed } from 'vue'
+import { expandForReceived } from './planView.js'
 
 const { income } = defineProps({
   income: Object
@@ -56,7 +57,9 @@ const form = useForm({
   received: income.received,
 })
 
+// Ticking it received switches Condensed to Expanded for now (planView.js).
 const update = () => {
+  if (form.received && !income.received) expandForReceived()
   form.put(`/income/${income.id}`)
 }
 </script>
