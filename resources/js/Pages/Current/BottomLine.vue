@@ -1,5 +1,8 @@
 <template>
-  <div v-if="bottomLine" class="bottomLine">
+  <!-- One bank account's bottom line (see HomeController::bottomLines): its
+       balance (typed in here), what's left after its bills and budgets, and
+       after just its bills. -->
+  <div class="bottomLine">
     <form class="budgetBalanceRow" :class="{ justChanged: justChanged.accounts.includes(bottomLine.accountId) }" @change="updateBalance" @submit.prevent="updateBalance">
       <div>{{ bottomLine.description }} Balance</div>
       <MoneyInput type="text" v-model="form.amount" class="balanceAmount" />
@@ -36,10 +39,11 @@
 
 <script setup>
 import { computed, watch } from 'vue'
-import { useForm, usePage } from '@inertiajs/vue3'
+import { useForm } from '@inertiajs/vue3'
 import { justChanged } from './justChanged.js'
 
-const bottomLine = computed(() => usePage().props.bottomLine)
+const props = defineProps({ line: { type: Object, required: true } })
+const bottomLine = computed(() => props.line)
 
 import { money } from '../../money.js'
 
@@ -59,15 +63,19 @@ const tipLines = (lines, result, exact = false) => [
   ...lines.map(([label, value]) => ({ label: `− ${label}`, amount: dollars(value) })),
   { label: '=', amount: exact ? exactDollars(result) : dollars(result), result: true },
 ]
-const billsLine = 'Bills to come out (not paid, on incomes received)'
-const afterAllTip = computed(() => bottomLine.value ? tipLines([
-  [billsLine, bottomLine.value.unpaidBills],
-  ['Budget balances above (added up)', bottomLine.value.budgets],
-  ['Credit accounts above (added up)', bottomLine.value.credit],
-], bottomLine.value.balanceAfterBillsAndBudget, true) : [])
-const justBillsTip = computed(() => bottomLine.value ? tipLines([
-  [billsLine, bottomLine.value.unpaidBills],
-], bottomLine.value.justBills) : [])
+// With more than one bank account, each takes off what's from it; the first
+// also takes off what isn't from a bank account (credit cards, ...).
+const fromHere = computed(() => !bottomLine.value.several ? ''
+  : bottomLine.value.first ? " (this account's, and any not from a bank account)" : " (this account's)")
+const billsLine = computed(() => `Bills to come out${fromHere.value || ' (not paid, on incomes received)'}`)
+const afterAllTip = computed(() => tipLines([
+  [billsLine.value, bottomLine.value.unpaidBills],
+  [fromHere.value ? `Budget balances above, added up${fromHere.value}` : 'Budget balances above (added up)', bottomLine.value.budgets],
+  ...(bottomLine.value.first ? [['Credit accounts above (added up)', bottomLine.value.credit]] : []),
+], bottomLine.value.balanceAfterBillsAndBudget, true))
+const justBillsTip = computed(() => tipLines([
+  [billsLine.value, bottomLine.value.unpaidBills],
+], bottomLine.value.justBills))
 
 // Changing the balance adds a new entry for the debit account (like credit accounts).
 const form = useForm({

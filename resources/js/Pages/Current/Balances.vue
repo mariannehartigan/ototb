@@ -57,8 +57,11 @@
       </div>
     </section>
 
-    <div class="bottomLineBox">
-      <BottomLine />
+    <!-- A bottom line for each bank account, a box each. -->
+    <div v-if="bottomLines.length" class="bottomLines">
+      <div v-for="line in bottomLines" :key="line.accountId" class="bottomLineBox">
+        <BottomLine :line="line" />
+      </div>
     </div>
   </div>
 </template>
@@ -100,7 +103,7 @@ const creditStyle = computed(() => creditPart.value
 const MIN_BOX = 70
 function setCreditHeight(pixels) {
   const columnHeight = column.value.getBoundingClientRect().height
-  const bottomLine = column.value.querySelector('.bottomLineBox').getBoundingClientRect().height
+  const bottomLine = column.value.querySelector('.bottomLines')?.getBoundingClientRect().height ?? 0
   const gaps = 2 * parseFloat(getComputedStyle(column.value).rowGap || 0)
   const most = columnHeight - bottomLine - gaps - MIN_BOX
   const height = Math.max(MIN_BOX, Math.min(most, pixels))
@@ -132,6 +135,7 @@ function nudge(part) {
   setCreditHeight(credit.value.getBoundingClientRect().height + part * columnHeight)
 }
 
+const bottomLines = computed(() => usePage().props.bottomLines ?? [])
 const creditAccounts = computed(() => usePage().props.creditAccounts ?? [])
 const readonly = computed(() => !!usePage().props.activeAccount?.readonly)
 </script>

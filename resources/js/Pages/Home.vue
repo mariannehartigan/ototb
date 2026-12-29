@@ -92,17 +92,17 @@ const readonly = computed(() => !!usePage().props.activeAccount?.readonly)
 // so the open tab and setup marks saved in browsers still apply.)
 const tabs = [
   {
+    id: 'current',
+    label: 'Plan',
+    component: markRaw(Current)
+  },
+  {
     // Bank Accounts, Credit Cards etc., Income, Bills and Budget, together
     // (they were tabs of their own; their old ids are the Data tab's
     // sections now, see dataSections).
     id: 'data',
     label: 'Data',
     component: markRaw(DataTab)
-  },
-  {
-    id: 'current',
-    label: 'Plan',
-    component: markRaw(Current)
   },
   {
     // The account's own sheets (Spreadsheet.vue).

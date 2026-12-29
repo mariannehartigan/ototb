@@ -1,14 +1,15 @@
-/* The tabs across, under the header (Bank Accounts ... History). The open
-   one joins the white page below it. */
+/* The tabs across, under the header (Plan ... History), in the middle of
+   the page. The open one joins the white page below it. */
 .tabs {
   position: fixed;
   top: var(--header-height);
   left: 0;
   width: 100vw;
   height: var(--section-tabs-height);
-  padding-left: 1.5vw;
+  padding: 0 1.5vw;
   box-sizing: border-box;
   display: flex;
+  justify-content: center;
   align-items: flex-end;
   gap: 0.3vw;
   background-color: #DCEDC8;

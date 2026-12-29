@@ -16,6 +16,7 @@ use App\Models\PlannedBudgetDetail;
 use App\Models\PlannedExpense;
 use App\Models\PlannedExpenseDetail;
 use App\Models\PlannedIncome;
+use App\Models\Setting;
 use App\Models\PlannedIncomeDetail;
 use App\Models\User;
 use App\Support\BalanceSources;
@@ -119,8 +120,9 @@ class SampleFamilySeeder extends Seeder
 
         // Bank and credit card accounts, with their balances on the first day.
         foreach ([
-            ['Chequing',   'debit',  2486.37],
-            ['Savings',    'debit',  6150.00],
+            ['Chequing',       'debit',  2486.37],
+            ['Joint Chequing', 'debit',  1850.00],
+            ['Savings',        'debit',  6150.00],
             ['Visa',       'credit',  642.18],
             ['Mastercard', 'credit',  118.45],
         ] as [$description, $type, $amount]) {
@@ -138,20 +140,21 @@ class SampleFamilySeeder extends Seeder
             $this->accounts[$description] = $debitCredit->id;
         }
 
-        // Incomes, all into Chequing. Alex is paid every second Friday.
+        // Incomes: Alex's and the child benefit into Chequing, Jordan's into
+        // Joint Chequing. Alex is paid every second Friday.
         $firstFriday = $start->copy()->next(Carbon::FRIDAY);
         foreach ([
-            // description, amount, frequency, day of month (monthly) or first pay date (biweekly), tithe
-            ['Pay - Alex',    2184.62, 'biweekly', $firstFriday->toDateString(), true],
-            ['Pay - Jordan',  1641.75, 'monthly',  15,                          true],
-            ['Pay - Jordan',  1641.75, 'monthly',  30,                          true],
-            ['Child benefit',  512.33, 'monthly',  20,                          false],
-        ] as [$description, $amount, $frequency, $when, $tithe]) {
+            // description, amount, frequency, day of month (monthly) or first pay date (biweekly), tithe, deposited to
+            ['Pay - Alex',    2184.62, 'biweekly', $firstFriday->toDateString(), true,  'Chequing'],
+            ['Pay - Jordan',  1641.75, 'monthly',  15,                          true,  'Joint Chequing'],
+            ['Pay - Jordan',  1641.75, 'monthly',  30,                          true,  'Joint Chequing'],
+            ['Child benefit',  512.33, 'monthly',  20,                          false, 'Chequing'],
+        ] as [$description, $amount, $frequency, $when, $tithe, $depositedTo]) {
             $plannedIncome = PlannedIncome::create([
                 'description' => $description,
                 'start_date' => $start->toDateString(),
                 'end_date' => $start->copy()->addYears(5)->toDateString(),
-                'debit_credit_account_id' => $this->accounts['Chequing'],
+                'debit_credit_account_id' => $this->accounts[$depositedTo],
                 'account_id' => $accountId,
             ]);
             PlannedIncomeDetail::create([
@@ -165,19 +168,20 @@ class SampleFamilySeeder extends Seeder
             ]);
         }
 
-        // Bills, all monthly.
+        // Bills, all monthly: about half from Chequing and half from Joint
+        // Chequing (the ones on Visa stay on Visa).
         foreach ([
             // description, amount, day due, account taken from, manual or automatic
-            ['Mortgage',        1785.62,  1, 'Chequing', 'automatic'],
-            ['Car insurance',    212.35,  5, 'Chequing', 'automatic'],
-            ['House insurance',  104.18,  8, 'Chequing', 'automatic'],
-            ['Gas heating',       96.40, 10, 'Chequing', 'automatic'],
-            ['Internet',          89.27, 12, 'Visa',     'automatic'],
-            ['Netflix',           20.33, 14, 'Visa',     'automatic'],
-            ['Hydro',            142.80, 18, 'Chequing', 'manual'],
-            ['Phones',           118.64, 22, 'Visa',     'automatic'],
-            ['Water',             68.00, 25, 'Chequing', 'automatic'],
-            ['Property tax',     312.50, 28, 'Chequing', 'automatic'],
+            ['Mortgage',        1785.62,  1, 'Chequing',       'automatic'],
+            ['Car insurance',    212.35,  5, 'Joint Chequing', 'automatic'],
+            ['House insurance',  104.18,  8, 'Chequing',       'automatic'],
+            ['Gas heating',       96.40, 10, 'Joint Chequing', 'automatic'],
+            ['Internet',          89.27, 12, 'Visa',           'automatic'],
+            ['Netflix',           20.33, 14, 'Visa',           'automatic'],
+            ['Hydro',            142.80, 18, 'Joint Chequing', 'manual'],
+            ['Phones',           118.64, 22, 'Visa',           'automatic'],
+            ['Water',             68.00, 25, 'Joint Chequing', 'automatic'],
+            ['Property tax',     312.50, 28, 'Chequing',       'automatic'],
         ] as [$description, $amount, $day, $from, $manualOrAutomatic]) {
             $plannedExpense = PlannedExpense::create([
                 'description' => $description,
@@ -204,20 +208,23 @@ class SampleFamilySeeder extends Seeder
         }
 
         // Budgets: weekly ones on Friday, monthly ones on the last day.
-        // (Each starts with what was in it.)
+        // (Each starts with what was in it.) About half from each chequing
+        // account: the weekly budget (its items) and Vacation from Chequing,
+        // the other monthly ones from Joint Chequing.
+        Setting::where('account_id', $accountId)->update(['weekly_budget_account' => 'Chequing']);
         foreach ([
-            // description, frequency, amount, balance on the first day
-            ['Groceries',       'weekly',  225, 41.12],
-            ['Gas',             'weekly',   70, 18.40],
-            ['Eating out',      'weekly',   45, 12.75],
-            ['Kids',            'weekly',   35, 22.10],
-            ['Clothes',         'monthly', 110, 135.60],
-            ['Household',       'monthly',  80, 47.25],
-            ['Gifts',           'monthly',  60, 95.00],
-            ['Haircuts',        'monthly',  45, 20.00],
-            ['Car maintenance', 'monthly',  75, 310.00],
-            ['Vacation',        'monthly',  50, 850.00],
-        ] as [$description, $frequency, $amount, $balance]) {
+            // description, frequency, amount, balance on the first day, account taken from (monthly ones)
+            ['Groceries',       'weekly',  225, 41.12,  null],
+            ['Gas',             'weekly',   70, 18.40,  null],
+            ['Eating out',      'weekly',   45, 12.75,  null],
+            ['Kids',            'weekly',   35, 22.10,  null],
+            ['Clothes',         'monthly', 110, 135.60, 'Joint Chequing'],
+            ['Household',       'monthly',  80, 47.25,  'Joint Chequing'],
+            ['Gifts',           'monthly',  60, 95.00,  'Joint Chequing'],
+            ['Haircuts',        'monthly',  45, 20.00,  'Joint Chequing'],
+            ['Car maintenance', 'monthly',  75, 310.00, 'Joint Chequing'],
+            ['Vacation',        'monthly',  50, 850.00, 'Chequing'],
+        ] as [$description, $frequency, $amount, $balance, $from]) {
             $plannedBudget = PlannedBudget::create([
                 'description' => $description,
                 'tithe' => false,
@@ -229,6 +236,7 @@ class SampleFamilySeeder extends Seeder
                 'frequency' => $frequency,
                 'day_of_week_for_weekly' => $frequency === 'weekly' ? 'Friday' : null,
                 'day_for_monthly' => $frequency === 'monthly' ? 31 : null,
+                'account_taken_from' => $from,
                 // (From the first day: the table's own default is the day it
                 // was made.)
                 'first_date_of_change' => $start->toDateString(),
@@ -301,7 +309,9 @@ class SampleFamilySeeder extends Seeder
 
         foreach ($incomes as $income) {
             $this->act(fn () => app(IncomeController::class)->update($this->request(['received' => true]), $income));
-            $this->typeBalance('Chequing', (float) $income->amount, $income->description);
+            // (The bank account it was deposited to.)
+            $depositedTo = array_search($income->plannedIncome?->debit_credit_account_id, $this->accounts, true) ?: 'Chequing';
+            $this->typeBalance($depositedTo, (float) $income->amount, $income->description);
         }
     }
 
@@ -353,13 +363,16 @@ class SampleFamilySeeder extends Seeder
         if ($day->day !== 16) {
             return;
         }
-        // Whatever is over about $3,000 (in hundreds).
-        $over = floor(((float) $this->accountOf('Chequing')->latestBalance()?->amount - 3000) / 100) * 100;
-        if ($over <= 0) {
-            return;
+        // Whatever is over about $3,000 in Chequing and $2,000 in Joint
+        // Chequing (in hundreds).
+        foreach (['Chequing' => 3000, 'Joint Chequing' => 2000] as $from => $keep) {
+            $over = floor(((float) $this->accountOf($from)->latestBalance()?->amount - $keep) / 100) * 100;
+            if ($over <= 0) {
+                continue;
+            }
+            $this->typeBalance($from, -$over, 'To Savings');
+            $this->typeBalance('Savings', $over, 'From ' . $from);
         }
-        $this->typeBalance('Chequing', -$over, 'To Savings');
-        $this->typeBalance('Savings', $over, 'From Chequing');
     }
 
     // The receipts of the day, reconciled.
@@ -397,7 +410,7 @@ class SampleFamilySeeder extends Seeder
 
         // Eating out on some Fridays and Sundays.
         if (in_array($weekday, [Carbon::FRIDAY, Carbon::SUNDAY], true) && mt_rand(1, 2) === 1) {
-            $this->receipt($this->pick(['Tim Hortons', 'Boston Pizza', 'Swiss Chalet', 'Pizza Pizza', 'A&W']), $this->pick(['Visa', 'Chequing']), [
+            $this->receipt($this->pick(['Tim Hortons', 'Boston Pizza', 'Swiss Chalet', 'Pizza Pizza', 'A&W']), $this->pick(['Visa', 'Chequing', 'Joint Chequing']), [
                 ['Eating out', null, [[$this->money(18, 60), 13]]],
             ]);
         }
@@ -418,7 +431,7 @@ class SampleFamilySeeder extends Seeder
 
         // Once or twice a month.
         if ($day->day === 9 || $day->day === 23) {
-            $this->receipt($this->pick(['Canadian Tire', 'Home Depot', 'Dollarama']), $this->pick(['Visa', 'Mastercard']), [
+            $this->receipt($this->pick(['Canadian Tire', 'Home Depot', 'Dollarama']), $this->pick(['Visa', 'Mastercard', 'Joint Chequing']), [
                 ['Household', null, [[$this->money(12, 36), 13]]],
             ]);
         }
@@ -428,7 +441,7 @@ class SampleFamilySeeder extends Seeder
             ]);
         }
         if ($day->day === 6) {
-            $this->receipt('Great Clips', 'Chequing', [
+            $this->receipt('Great Clips', 'Joint Chequing', [
                 ['Haircuts', null, [[$this->money(33, 39), 13]]],
             ]);
         }

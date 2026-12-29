@@ -73,6 +73,14 @@
   outline: 0.1vw dashed #7CB342;
 }
 
+/* The bank accounts' bottom lines, a box each, one under the other. */
+.bottomLines {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1vw;
+}
+
 .bottomLineBox {
   flex: 0 0 auto;
   box-sizing: border-box;

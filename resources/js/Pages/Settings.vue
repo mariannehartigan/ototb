@@ -1,6 +1,8 @@
 <template>
   <!-- The account's settings, in the dropdown under the cog on its tab
-       (see AccountTabs.vue). Each change saves straight away. -->
+       (see AccountTabs.vue). Each change saves straight away, but for
+       ticking "Split expenses across incomes" and its minimum: those wait
+       for Apply (or Enter in the minimum), as saving them plans again. -->
   <div class="settingsMenu">
     <div class="settingsMenuTitle">Settings for {{ accountName }}</div>
 
@@ -17,7 +19,7 @@
       <div v-if="nameForm.errors.description" class="error">{{ nameForm.errors.description }}</div>
     </form>
 
-    <form v-if="setting" class="splitExpenses" @change="update" @submit.prevent="update">
+    <form v-if="setting" class="splitExpenses" @change="changed" @submit.prevent="apply">
       <label>
         <input v-model="form.tithe" type="checkbox" />
         Tithe
@@ -37,7 +39,7 @@
       </p>
 
       <label>
-        <input v-model="form.split_expenses" type="checkbox" />
+        <input v-model="form.split_expenses" type="checkbox" data-split />
         Split expenses across incomes
       </label>
       <p class="hint">
@@ -48,6 +50,7 @@
         Minimum split amount (optional)
         <input
           v-model="form.split_expenses_minimum" v-money
+          data-split
           type="number"
           min="0"
           step="0.01"
@@ -56,6 +59,11 @@
       </label>
       <div v-if="form.errors.split_expenses_minimum" class="error">
         {{ form.errors.split_expenses_minimum }}
+      </div>
+
+      <!-- Until it's applied, the plan stays as it is. -->
+      <div v-if="splitPending" class="splitApply">
+        <button type="submit" class="addIncomeButton" :disabled="form.processing">Apply</button>
       </div>
     </form>
   </div>
@@ -96,27 +104,58 @@ function rename() {
   })
 }
 
-// Unticking "Split expenses across incomes" closes the dropdown (once it's
-// sent to be saved; see AccountTabs.vue).
+// "Split expenses across incomes" and its minimum as saved (0 or blank:
+// no minimum).
+const minimumOf = value => (value === '' || value == null ? 0 : Number(value))
+const savedSplit = computed(() => ({
+  on: Boolean(setting.value?.split_expenses),
+  minimum: Number(setting.value?.split_expenses_minimum ?? 0),
+}))
+
+// Changed here but not applied yet.
+const splitPending = computed(() => form.split_expenses !== savedSplit.value.on
+  || (form.split_expenses && minimumOf(form.split_expenses_minimum) !== savedSplit.value.minimum))
+
+// Unticking "Split expenses across incomes" (when it's on) saves straight
+// away and closes the dropdown (once it's sent to be saved; see
+// AccountTabs.vue).
 const emit = defineEmits(['close'])
-let splitWas = form.split_expenses
 
-const update = () => {
-  const splitTurnedOff = splitWas && !form.split_expenses
-  splitWas = form.split_expenses
-
+// Saves the settings: with what's ticked and typed for splitting if it's
+// being applied, or else as they were saved (so Tithe saves on its own).
+function save(withSplit) {
   form
     .transform((data) => ({
       ...data,
-      split_expenses_minimum: data.split_expenses_minimum === '' ? null : data.split_expenses_minimum,
+      split_expenses: withSplit ? data.split_expenses : savedSplit.value.on,
+      split_expenses_minimum: withSplit
+        ? (data.split_expenses_minimum === '' ? null : data.split_expenses_minimum)
+        : (savedSplit.value.minimum > 0 ? savedSplit.value.minimum : null),
     }))
     .put(`/setting/${setting.value.id}`, {
       preserveScroll: true,
       // Keep the dropdown open (and what's typed) while it saves.
       preserveState: true,
     })
+}
 
-  if (splitTurnedOff) emit('close')
+function changed(event) {
+  if (!event.target.hasAttribute('data-split')) {
+    save(false)
+    return
+  }
+  // Unticked when it's on: saved now. (Ticked, or the minimum: Apply.)
+  if (!form.split_expenses && savedSplit.value.on) {
+    save(true)
+    emit('close')
+  }
+}
+
+function apply() {
+  if (!splitPending.value) return
+  // (No minimum stays blank, not 0.)
+  if (minimumOf(form.split_expenses_minimum) === 0) form.split_expenses_minimum = ''
+  save(true)
 }
 </script>
 
@@ -158,6 +197,13 @@ const update = () => {
 
 .titheFrom {
   margin: 0.25rem 0 0 1.4rem;
+}
+
+.splitApply {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.5rem;
 }
 
 .minimum input {

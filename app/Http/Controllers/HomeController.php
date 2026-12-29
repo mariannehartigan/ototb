@@ -218,7 +218,7 @@ $plannedFixedExpenses = PlannedExpense::with('plannedExpenseDetails')
         ->select(['id', 'description', 'type'])
         ->withCount(['receipts as uses'])
         ->get(),
-      'bottomLine' => $this->bottomLine(),
+      'bottomLines' => $this->bottomLines(),
       'budgetsApplied' => $budgetsApplied,
       // Accounts the logged-in user can see, for the Account menu
       // (editable first, read-only last).
@@ -352,46 +352,110 @@ $plannedFixedExpenses = PlannedExpense::with('plannedExpenseDetails')
     }
   }
 
-  // The debit account's balance, and what's left of it after:
-  // - unpaid expenses (other than budgets) on incomes marked received,
-  // - every budget's current amount,
-  // - every credit account's current amount.
+  // A bottom line for each debit (bank) account: its balance, and what's
+  // left of it after
+  // - its unpaid expenses (other than budgets) on incomes marked received,
+  // - its budgets' current amounts,
+  // and, on the first account only, everything that isn't from a bank
+  // account: bills on a credit card (or with no account), budgets with no
+  // bank account (and the Tithe, Month surplus/shortage and lines typed in
+  // on the Plan tab), and every credit account's current amount.
   // "Just bills" takes off only the unpaid expenses.
-  // For now there's only one debit account: the first one.
-  private function bottomLine(): ?array {
+  // Whose a bill or budget is: its From Account (a weekly item's: its weekly
+  // budget's), by the bank account's name.
+  private function bottomLines(): array {
 
-    $debitAccount = $this->latestAccounts('debit')->first();
-
-    if (!$debitAccount) {
-      return null;
+    $debits = $this->latestAccounts('debit')->values();
+    if ($debits->isEmpty()) {
+      return [];
     }
-
-    $debitAccount = (object) $debitAccount;
+    // (Looked up afresh: this can run for another account in the same request.)
+    $this->budgetAccounts = null;
+    $first = $debits->first()['description'];
+    $names = $debits->pluck('description');
+    $bankOf = fn (?string $name) => ($name !== null && $names->contains($name)) ? $name : $first;
 
     $unpaidBills = Expense::where('account_id', activeAccountId())
       ->where('paid', false)
       ->whereNull('planned_budget_id')
       ->where('is_weekly_budget', false)
       ->whereHas('income', fn ($query) => $query->where('received', true))
-      ->sum('amount');
+      ->get(['account_taken_from', 'amount'])
+      ->groupBy(fn ($expense) => $bankOf($expense->account_taken_from))
+      ->map(fn ($expenses) => $expenses->sum('amount'));
 
-    $budgets = $this->budgetBalances()->sum('amount');
+    $budgets = $this->budgetBalances()
+      ->groupBy(fn ($balance) => $bankOf($this->bankAccountOfBudget($balance)))
+      ->map(fn ($balances) => $balances->sum('amount'));
+
     $credit = $this->latestAccounts('credit')->sum('amount');
 
-    return [
-      'accountId' => $debitAccount->id,
-      'description' => $debitAccount->description,
-      'balance' => round((float) $debitAccount->amount, 2),
-      'balanceAfterBillsAndBudget' => round(
-        (float) $debitAccount->amount - (float) $unpaidBills - (float) $budgets - (float) $credit,
-        2
-      ),
-      'justBills' => round((float) $debitAccount->amount - (float) $unpaidBills, 2),
-      // What's taken off (for the tooltips that show how).
-      'unpaidBills' => round((float) $unpaidBills, 2),
-      'budgets' => round((float) $budgets, 2),
-      'credit' => round((float) $credit, 2),
-    ];
+    return $debits->map(function ($debit) use ($first, $unpaidBills, $budgets, $credit, $debits) {
+      $isFirst = $debit['description'] === $first;
+      $bills = (float) ($unpaidBills[$debit['description']] ?? 0);
+      $itsBudgets = (float) ($budgets[$debit['description']] ?? 0);
+      $itsCredit = $isFirst ? (float) $credit : 0.0;
+      $balance = (float) $debit['amount'];
+
+      return [
+        'accountId' => $debit['id'],
+        'description' => $debit['description'],
+        // The one that also takes off what isn't from a bank account (when
+        // there are others).
+        'first' => $isFirst,
+        'several' => $debits->count() > 1,
+        'balance' => round($balance, 2),
+        'balanceAfterBillsAndBudget' => round($balance - $bills - $itsBudgets - $itsCredit, 2),
+        'justBills' => round($balance - $bills, 2),
+        // What's taken off (for the tooltips that show how).
+        'unpaidBills' => round($bills, 2),
+        'budgets' => round($itsBudgets, 2),
+        'credit' => round($itsCredit, 2),
+      ];
+    })->all();
+  }
+
+  // The bank account a budget balance comes out of, by name (null: none,
+  // e.g. the Tithe, Month surplus/shortage, a line typed in on the Plan tab):
+  // a budget item's From Account now; a weekly one's (and a weekly budget's
+  // tally and 5-week savings): its weekly budget's account.
+  private function bankAccountOfBudget($balance): ?string {
+    if ($balance->is_tithe || $balance->is_month_surplus || $balance->is_plan_only) {
+      return null;
+    }
+    if ($balance->is_five_week_savings || $balance->is_weekly_budget_tally) {
+      return $this->weeklyBudgetAccount($balance->weekly_budget_id);
+    }
+    if (! $balance->planned_budget_id) {
+      return null;
+    }
+
+    $this->budgetAccounts ??= PlannedBudget::with('plannedBudgetDetails')
+      ->where('account_id', activeAccountId())
+      ->get()
+      ->mapWithKeys(function ($plannedBudget) {
+        $today = now()->toDateString();
+        $details = $plannedBudget->plannedBudgetDetails;
+        // The detail in effect today (else the first one).
+        $now = $details
+          ->filter(fn ($detail) => ! $detail->first_date_of_change || substr((string) $detail->first_date_of_change, 0, 10) <= $today)
+          ->sortBy(fn ($detail) => sprintf('%s|%012d', substr((string) $detail->first_date_of_change, 0, 10), $detail->id))
+          ->last() ?? $details->sortBy('id')->first();
+
+        return [$plannedBudget->id => $now?->frequency === 'weekly'
+          ? $this->weeklyBudgetAccount($plannedBudget->weekly_budget_id)
+          : $now?->account_taken_from];
+      });
+
+    return $this->budgetAccounts[$balance->planned_budget_id] ?? null;
+  }
+  private ?\Illuminate\Support\Collection $budgetAccounts = null;
+
+  // A weekly budget's account (null: the first one, set in its settings).
+  private function weeklyBudgetAccount(?int $weeklyBudgetId): ?string {
+    return $weeklyBudgetId
+      ? WeeklyBudget::where('account_id', activeAccountId())->whereKey($weeklyBudgetId)->value('account_taken_from')
+      : Setting::where('account_id', activeAccountId())->value('weekly_budget_account');
   }
 
   // Each account of this type with its most recent amount and date,
