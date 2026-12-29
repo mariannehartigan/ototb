@@ -92,7 +92,7 @@
                 v-model="budgetForm.startingAmount"
                 class="budgetStartingAmount"
                 placeholder="Starting amount"
-                title="Starting amount (optional): where its balance on the Plan tab starts" />
+                title="Starting amount (optional): where its balance on the Current tab starts" />
         </div>
 
         <!-- Notes, then Add. -->

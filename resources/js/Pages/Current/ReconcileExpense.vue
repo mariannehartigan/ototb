@@ -1,6 +1,10 @@
 <template>
   <!-- Same box (size and border) as Current.vue. -->
   <div class="current-container">
+    <!-- Its button, lit up while it's open: clicked, back to the plan. -->
+    <div class="currentToolbar reconcileToolbar">
+      <button type="button" class="currentAddExpense open" title="Back to the plan" @click="emit('close')">Reconcile Expense</button>
+    </div>
     <form ref="form" class="reconcile" @submit.prevent="save">
       <!-- Reconciling one from the "To reconcile" list (under the form). -->
       <div v-if="bankTransaction" class="reconcileFromBank">
@@ -104,6 +108,9 @@
 import { computed, nextTick, onActivated, onMounted, ref, watch } from 'vue'
 import { router, usePage } from '@inertiajs/vue3'
 import { showJustChanged } from './justChanged.js'
+import { showInPanel } from '../../sidePanel.js'
+
+const emit = defineEmits(['close'])
 import StorePicker from './StorePicker.vue'
 import ToReconcile from './ToReconcile.vue'
 
@@ -329,8 +336,11 @@ function save() {
     preserveScroll: true,
     preserveState: true,
     onSuccess: () => {
-      // Light up, on the right, the budgets and the account it changed.
+      // Light up, on the right, the budgets and the account it changed, and
+      // show what it changed in the Change Log's column.
       showJustChanged({ budgets: usedLines.map(line => line.budget), accounts: [fromAccount.value] })
+      const saved = usePage().props.lastUndo
+      if (saved?.id) showInPanel({ kind: 'changes', title: saved.label, undoActionId: saved.id })
       // Start a fresh receipt (keep the tax rates); one from the list
       // comes off it.
       const fromList = bankTransaction.value !== null

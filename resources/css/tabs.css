@@ -1,4 +1,4 @@
-/* The tabs across, under the header (Plan ... History), in the middle of
+/* The tabs across, under the header (Current ... History), in the middle of
    the page. The open one joins the white page below it. */
 .tabs {
   position: fixed;
@@ -14,6 +14,39 @@
   gap: 0.3vw;
   background-color: #DCEDC8;
   z-index: 5;
+}
+
+/* The Change Log's tab: at the right, always, over its column (see
+   .column3). Like a tab that isn't open, but never white (green, its name
+   not bold), with expand arrows like a graph's to show the whole Change
+   Log. */
+.tabChangeLog {
+  position: absolute;
+  right: 1.5vw;
+  bottom: 0;
+  width: calc(var(--column3-width) - 1.5vw);
+  height: calc(var(--section-tabs-height) - 0.8vh);
+  padding: 0 0.3vw 0 1.1vw;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.3vw;
+  white-space: nowrap;
+  color: #558B2F;
+  font-weight: 400;
+  background-color: #DCEDC8;
+  border-radius: 0.4vw 0.4vw 0 0;
+}
+
+/* (Not a tab: just its arrows, not the tab look.) */
+.tabs .tabChangeLog button {
+  height: auto;
+  padding: 0;
+}
+
+.tabs .tabChangeLog button:hover {
+  background-color: #C5E1A5;
 }
 
 .tabs button {

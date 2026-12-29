@@ -43,17 +43,11 @@
       :class="{ open: showHistory }"
       :aria-expanded="showHistory"
       title="Every change: when, the amount, the explanation and who"
-      @click="showHistory = !showHistory"
+      @click="toggleHistory"
     >▸</button>
     <div v-if="form.errors.amount" class="error">{{ form.errors.amount }}</div>
     <div v-if="form.errors.description" class="error">{{ form.errors.description }}</div>
     <div v-if="form.errors.note" class="error">{{ form.errors.note }}</div>
-    <BalanceHistory
-      v-if="showHistory"
-      :url="`/budgetbalance/${budgetBalance.id}/history`"
-      kind="budget"
-      :refresh="saves"
-    />
     <button
       v-if="showHistory && deletable"
       type="button"
@@ -64,8 +58,8 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import BalanceHistory from './BalanceHistory.vue'
+import { computed, ref, watch } from 'vue'
+import { sidePanel, togglePanel } from '../../sidePanel.js'
 import { justChanged } from './justChanged.js'
 import { router, useForm, usePage } from '@inertiajs/vue3'
 
@@ -89,16 +83,28 @@ const editing = ref(false)
 // list is scrolled past it).
 const highlighted = computed(() => justChanged.budgets.includes(props.budgetBalance.order_key))
 watch(highlighted, lit => { if (lit && row.value?.offsetParent) row.value.scrollIntoView({ block: "nearest" }) })
-const showHistory = ref(false)
-// A click anywhere outside the line closes its history again.
-const closeIfOutside = event => { if (!row.value?.contains(event.target)) showHistory.value = false }
-watch(showHistory, open => {
-  if (open) document.addEventListener('pointerdown', closeIfOutside)
-  else document.removeEventListener('pointerdown', closeIfOutside)
-})
-onBeforeUnmount(() => document.removeEventListener('pointerdown', closeIfOutside))
-// Counts saves, so an open history is fetched again.
+// The arrow shows its changes in the column at the right (sidePanel.js);
+// clicked again, or another's, they go.
+// (By its key: a save makes a new entry, with a new id.)
+const historyKey = computed(() => `budget:${props.budgetBalance.order_key}`)
+const showHistory = computed(() => sidePanel.view?.key === historyKey.value)
+function toggleHistory() {
+  togglePanel({
+    kind: 'history',
+    key: historyKey.value,
+    title: props.budgetBalance.description,
+    url: `/budgetbalance/${props.budgetBalance.id}/history`,
+    historyKind: 'budget',
+    refresh: saves.value,
+  })
+}
+// Counts saves, so its open history is fetched again.
 const saves = ref(0)
+watch(saves, count => {
+  if (!showHistory.value) return
+  sidePanel.view.refresh = count
+  sidePanel.view.url = `/budgetbalance/${props.budgetBalance.id}/history`
+})
 
 // Left the line (not just gone to another box in it): save it, if anything
 // was changed or an explanation typed.

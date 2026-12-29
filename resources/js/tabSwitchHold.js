@@ -9,7 +9,7 @@
 // come before the tab's click). The box is remembered; back on its tab it gets
 // the focus again, and when it's next left, the held change is sent then.
 
-const TAB_BUTTONS = '.tabs button, .current-subtabs button'
+const TAB_BUTTONS = '.tabs button'
 
 let switching = false
 let held = null // { element, changed }

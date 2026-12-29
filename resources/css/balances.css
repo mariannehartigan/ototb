@@ -75,10 +75,14 @@
 
 /* The bank accounts' bottom lines, a box each, one under the other. */
 .bottomLines {
-  flex: 0 0 auto;
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: 50%;
   display: flex;
   flex-direction: column;
   gap: 1vw;
+  /* (Scrolls when there isn't room for them all.) */
+  overflow-y: auto;
 }
 
 .bottomLineBox {
@@ -266,7 +270,7 @@
   min-width: 0;
 }
 
-.budgetBalanceRow .balanceHistoryNote input {
+.balanceHistoryNote input {
   width: auto;
   field-sizing: content;
   min-width: 1.8em;
@@ -385,7 +389,7 @@ input.balanceAmount.negative,
   text-decoration: underline dotted;
 }
 
-.budgetBalanceRow .balanceHistoryDate input {
+.balanceHistoryDate input {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -393,4 +397,94 @@ input.balanceAmount.negative,
   padding: 0;
   opacity: 0;
   cursor: pointer;
+}
+
+/* The history in the column at the right (its arrow on the Current tab):
+   too narrow for columns, so each change is a small card: the date and who,
+   then the change and what it came to, then the explanation. */
+.column3 .balanceHistory {
+  margin: 0;
+  padding: 0;
+  font-size: 0.8vw;
+  background: none;
+  border: none;
+}
+
+.column3 .balanceHistoryHeading {
+  display: none;
+}
+
+.column3 .balanceHistoryRow {
+  grid-template-columns: 1fr auto;
+  grid-template-areas: "date by" "change amount" "note note";
+  row-gap: 0.2vh;
+  margin-bottom: 0.6vh;
+  padding: 0.5vh 0.4vw;
+  background-color: #F7FAF4;
+  border: 1px solid #DCE8D2;
+  border-radius: 0.3vw;
+}
+
+.column3 .balanceHistoryRow + .balanceHistoryRow {
+  border-top: 1px solid #DCE8D2;
+}
+
+.column3 .balanceHistoryRow > :nth-child(1) { grid-area: date; }
+.column3 .balanceHistoryRow > :nth-child(2) { grid-area: change; }
+.column3 .balanceHistoryRow > :nth-child(3) { grid-area: amount; }
+.column3 .balanceHistoryRow > :nth-child(4) { grid-area: note; }
+.column3 .balanceHistoryRow > :nth-child(5) { grid-area: by; color: #8A8A8A; }
+
+.column3 .balanceHistoryNote input {
+  border-bottom: none !important; /* reset.css underlines text inputs */
+}
+
+.column3 .balanceHistoryDate {
+  white-space: nowrap;
+}
+
+.column3 .balanceHistoryRow > :nth-child(3) {
+  justify-self: end;
+}
+
+/* The explanation box across the card, and what the app did under it, in
+   full. */
+.column3 .balanceHistoryNote {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.column3 .balanceHistoryNote input {
+  width: 100%;
+  max-width: none;
+  field-sizing: fixed;
+}
+
+.column3 .balanceHistorySource {
+  white-space: normal;
+  overflow: visible;
+}
+
+/* The change and what it came to: "$-200.00" at the left, "= $81.54" at
+   the right (no gap between the $ and the number in so little room). */
+.column3 .balanceHistoryRow {
+  column-gap: 0.6vw;
+}
+
+.column3 .balanceHistoryRow .moneyBox {
+  display: inline-flex;
+  gap: 0.1vw;
+  white-space: nowrap;
+}
+
+.column3 .balanceHistoryRow > :nth-child(3)::before {
+  content: "=";
+  margin-right: 0.25vw;
+  color: #8A8A8A;
+}
+
+.column3 .balanceHistoryRow .moneyNumber,
+.column3 .balanceHistoryRow .moneySign {
+  flex: none;
+  padding-right: 0;
 }

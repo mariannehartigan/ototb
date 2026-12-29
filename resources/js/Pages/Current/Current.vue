@@ -9,6 +9,7 @@
     <!-- Stays at the top while the rest scrolls. -->
     <div class="currentTop">
     <div class="currentToolbar">
+      <button type="button" class="currentAddExpense" @click="emit('reconcile')">Reconcile Expense</button>
       <button v-if="!readonly" type="button" class="currentAddExpense" :class="{ open: adding }" @click="adding = !adding">Add a one-time expense</button>
       <div class="currentViewToggle" role="group" aria-label="View">
         <button type="button" :class="{ active: !condensed }" :aria-pressed="!condensed" @click="pickView(false)">Expanded</button>
@@ -145,6 +146,8 @@ import Draggable from 'vuedraggable'
 import CurrentIncomeReadUpdateDelete from './CurrentIncomeReadUpdateDelete.vue'
 import ExpenseReadUpdateDelete from './ExpenseReadUpdateDelete.vue'
 import AddExpense from './AddExpense.vue'
+// (Reconcile Expense: opens it in place of the plan; see CurrentTab.vue.)
+const emit = defineEmits(['reconcile'])
 // Expanded or Condensed (see the template and planView.js).
 import { condensed, chooseView, autoState, useSaved, onSwitchBack } from './planView.js'
 

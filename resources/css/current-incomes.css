@@ -1,46 +1,25 @@
 /* Current tab: Current (60%) on the left, Balances (40%) on the right, same height. */
 .current-tab {
   position: fixed;
-  /* The whole width, but for a little at each side. (Room above for the
-     Current / Reconcile Expense tabs.) */
-  margin-top: 5.5vh;
+  /* The whole width, but for a little at each side. */
+  margin-top: 2vh;
   margin-bottom: 2vh;
   top: var(--top-height);
   left: 1.5vw;
-  right: 1.5vw;
+  /* (Up to the Change Log's column.) */
+  right: calc(var(--column3-width) + 1.5vw);
   bottom: 0;
   display: flex;
   gap: 1vw;
 }
 
-/* Left side: the Current / Reconcile Expense tabs, with the selected page below. */
+/* Left side: the plan, or Reconcile Expense. */
 .current-left {
   flex: 0 0 calc(60% - 0.5vw);
   display: flex;
   flex-direction: column;
   min-width: 0;
   position: relative;
-}
-
-/* Sits just above the box, so the box lines up with Balances. */
-.current-subtabs {
-  position: absolute;
-  bottom: 100%;
-  left: 0;
-  display: flex;
-  gap: 0.4vw;
-}
-
-.current-subtabs button {
-  padding: 0.8vh 1.2vw;
-  color: #558B2F;
-  background-color: #DCEDC8;
-  border: 0.1vw solid #c2c2c2;
-  border-bottom: none;
-}
-
-.current-subtabs button.active {
-  background-color: #ffffff;
 }
 
 /* "Rerun this month's plan", next to the month's name. */

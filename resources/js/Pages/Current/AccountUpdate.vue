@@ -26,23 +26,17 @@
       :class="{ open: showHistory }"
       :aria-expanded="showHistory"
       title="Every change: when, the amount, the explanation and who"
-      @click="showHistory = !showHistory"
+      @click="toggleHistory"
     >▸</button>
     <div v-if="form.errors.amount" class="error">{{ form.errors.amount }}</div>
     <div v-if="form.errors.note" class="error">{{ form.errors.note }}</div>
-    <BalanceHistory
-      v-if="showHistory"
-      :url="`/account/${account.id}/history`"
-      kind="account"
-      :refresh="saves"
-    />
   </form>
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useForm } from '@inertiajs/vue3'
-import BalanceHistory from './BalanceHistory.vue'
+import { sidePanel, togglePanel } from '../../sidePanel.js'
 import { justChanged } from './justChanged.js'
 
 const props = defineProps({
@@ -63,16 +57,23 @@ const editing = ref(false)
 // list is scrolled past it).
 const highlighted = computed(() => justChanged.accounts.includes(props.account.id))
 watch(highlighted, lit => { if (lit && row.value?.offsetParent) row.value.scrollIntoView({ block: "nearest" }) })
-const showHistory = ref(false)
-// A click anywhere outside the line closes its history again.
-const closeIfOutside = event => { if (!row.value?.contains(event.target)) showHistory.value = false }
-watch(showHistory, open => {
-  if (open) document.addEventListener('pointerdown', closeIfOutside)
-  else document.removeEventListener('pointerdown', closeIfOutside)
-})
-onBeforeUnmount(() => document.removeEventListener('pointerdown', closeIfOutside))
-// Counts saves, so an open history is fetched again.
+// The arrow shows its changes in the column at the right (sidePanel.js);
+// clicked again, or another's, they go.
+const historyKey = computed(() => `account:${props.account.id}`)
+const showHistory = computed(() => sidePanel.view?.key === historyKey.value)
+function toggleHistory() {
+  togglePanel({
+    kind: 'history',
+    key: historyKey.value,
+    title: props.account.description,
+    url: `/account/${props.account.id}/history`,
+    historyKind: 'account',
+    refresh: saves.value,
+  })
+}
+// Counts saves, so its open history is fetched again.
 const saves = ref(0)
+watch(saves, count => { if (showHistory.value) sidePanel.view.refresh = count })
 
 // Show the new amount when it changes elsewhere (e.g. Done on Reconcile Expense).
 watch(() => props.account.amount, (amount) => {
