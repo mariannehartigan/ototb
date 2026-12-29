@@ -316,3 +316,130 @@
   font-size: 0.9em;
   color: #A0362B;
 }
+
+/* Reconciling one from the bank's list: what it was, above the form. */
+.reconcileFromBank {
+  display: flex;
+  align-items: center;
+  gap: 1vw;
+  padding: 0.5vh 0.6vw;
+  color: #33691E;
+  background-color: #F1F8E9;
+  border-radius: 0.3vw;
+}
+
+/* "To reconcile": the bank's transactions, under the form. */
+.toReconcile {
+  margin-top: 3vh;
+  padding-top: 2vh;
+  border-top: 0.1vw solid #DCEDC8;
+  font-size: 0.75vw;
+}
+
+.toReconcile button,
+.toReconcile select {
+  font-size: 0.75vw;
+}
+
+.toReconcileTop {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1vw;
+  margin-bottom: 1vh;
+}
+
+.toReconcileTitle {
+  color: #558B2F;
+  font-size: 0.9vw;
+}
+
+.toReconcileImport,
+.toReconcileUse {
+  padding: 0.4vh 0.8vw;
+  color: #558B2F;
+  background-color: #DCEDC8;
+  border-radius: 0.3vw;
+}
+
+.toReconcileImport:hover,
+.toReconcileUse:hover {
+  background-color: #C5E1A5;
+}
+
+.toReconcileFile {
+  display: none;
+}
+
+/* Skip, Put back, Show skipped, Cancel: plain words. */
+.toReconcileLink {
+  color: #558B2F;
+  text-decoration: underline;
+  background: none;
+}
+
+.toReconcileStatus {
+  color: #616161;
+}
+
+.toReconcileStatus.problem {
+  color: #C62828;
+}
+
+.toReconcileWhich {
+  display: flex;
+  align-items: center;
+  gap: 0.6vw;
+  margin-bottom: 1vh;
+}
+
+.toReconcileWhich select {
+  padding: 0.3vh 0.2vw;
+  background-color: #ffffff;
+  border: 0.1vw solid #C5E1A5;
+  border-radius: 0.3vw;
+}
+
+.toReconcileEmpty {
+  color: #757575;
+}
+
+.toReconcileList {
+  max-height: 45vh;
+  overflow-y: auto;
+}
+
+.toReconcileRow {
+  display: grid;
+  grid-template-columns: 4vw minmax(0, 1fr) 7vw 9vw;
+  gap: 0.8vw;
+  align-items: center;
+  padding: 0.4vh 0.4vw;
+  border-bottom: 0.1vw solid #F1F8E9;
+}
+
+.toReconcileRow:hover {
+  background-color: #FAFDF6;
+}
+
+/* The one in the form now. */
+.toReconcileRow.active {
+  background-color: #F1F8E9;
+}
+
+/* Money in (a pay, a refund): in green. */
+.toReconcileRow.moneyIn .toReconcileAmount {
+  color: #33691E;
+}
+
+.toReconcileDescription {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.toReconcileButtons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.8vw;
+}

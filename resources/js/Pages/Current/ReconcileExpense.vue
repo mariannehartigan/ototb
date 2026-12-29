@@ -2,6 +2,11 @@
   <!-- Same box (size and border) as Current.vue. -->
   <div class="current-container">
     <form ref="form" class="reconcile" @submit.prevent="save">
+      <!-- Reconciling one from the "To reconcile" list (under the form). -->
+      <div v-if="bankTransaction" class="reconcileFromBank">
+        <div>From the bank: {{ bankTransaction.description }}</div>
+        <button type="button" class="toReconcileLink" @click="clearForm">Cancel</button>
+      </div>
 
       <!-- One grid: the receipt (its Total and From account) on the first
            line, with where it goes beside it; each line after that is
@@ -90,6 +95,8 @@
 
       <button type="submit" class="reconcileSave" :disabled="saving">Done</button>
     </form>
+
+    <ToReconcile ref="toReconcile" :active-id="bankTransaction?.id ?? null" @reconcile="fillFrom" />
   </div>
 </template>
 
@@ -98,6 +105,7 @@ import { computed, nextTick, onActivated, onMounted, ref, watch } from 'vue'
 import { router, usePage } from '@inertiajs/vue3'
 import { showJustChanged } from './justChanged.js'
 import StorePicker from './StorePicker.vue'
+import ToReconcile from './ToReconcile.vue'
 
 // Debit and credit accounts for the From dropdown.
 // The most used first; until then (and among ones used as often), in the
@@ -207,6 +215,39 @@ const remaining = computed(() => round2(
   toNumber(receiptTotal.value) - lines.value.reduce((sum, line, l) => sum + totalOf(line, l), 0)
 ))
 
+// The transaction from the "To reconcile" list being reconciled (null: a
+// receipt typed in).
+const bankTransaction = ref(null)
+const toReconcile = ref(null)
+
+// Reconcile on the list: its Date, Total, From account (the one its bank
+// account is) and Store go in the form, ready to choose the budget.
+function fillFrom(transaction) {
+  clearForm()
+  bankTransaction.value = transaction
+  receiptDate.value = transaction.date
+  receiptTotal.value = Math.abs(transaction.amount).toFixed(2)
+  fromAccount.value = transaction.from_account
+  store.value = transaction.store ?? ''
+  nextTick(() => {
+    form.value?.scrollIntoView({ block: 'nearest' })
+    form.value?.querySelector(transaction.from_account ? '.reconcileLine:not(.reconcileHeading) select:nth-of-type(2)' : '.reconcileLine:not(.reconcileHeading) select')?.focus()
+  })
+}
+
+// A fresh receipt (the tax rates kept).
+function clearForm() {
+  bankTransaction.value = null
+  receiptDate.value = today()
+  receiptTotal.value = ''
+  fromAccount.value = null
+  lines.value = [newLine()]
+  remainingAllocatedTo.value = ''
+  remainingDescription.value = ''
+  store.value = ''
+  errors.value = {}
+}
+
 const saving = ref(false)
 const errors = ref({})
 const errorMessages = computed(() => [...new Set(Object.values(errors.value))])
@@ -282,6 +323,7 @@ function save() {
     receipt_total: toNumber(receiptTotal.value),
     from_account: fromAccount.value,
     store: store.value.trim(),
+    bank_transaction_id: bankTransaction.value?.id ?? null,
     lines: usedLines,
   }, {
     preserveScroll: true,
@@ -289,15 +331,11 @@ function save() {
     onSuccess: () => {
       // Light up, on the right, the budgets and the account it changed.
       showJustChanged({ budgets: usedLines.map(line => line.budget), accounts: [fromAccount.value] })
-      // Start a fresh receipt (keep the tax rates).
-      receiptDate.value = today()
-      receiptTotal.value = ''
-      fromAccount.value = null
-      lines.value = [newLine()]
-      remainingAllocatedTo.value = ''
-      remainingDescription.value = ''
-      store.value = ''
-      errors.value = {}
+      // Start a fresh receipt (keep the tax rates); one from the list
+      // comes off it.
+      const fromList = bankTransaction.value !== null
+      clearForm()
+      if (fromList) toReconcile.value?.refresh()
     },
     onError: (e) => { errors.value = e },
     onFinish: () => { saving.value = false },

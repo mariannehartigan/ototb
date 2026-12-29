@@ -40,6 +40,9 @@
         <button v-if="!readonly" type="button" class="spreadsheetAddTab" title="Add a sheet" @click="addSheet">+</button>
       </div>
       <span class="spreadsheetStatus" :class="{ problem: status.problem }">{{ status.text }}</span>
+      <!-- The sheet being shown, as an Excel file (what each cell shows: a
+           sum's answer, not the sum). -->
+      <button v-if="activeSheet" type="button" class="spreadsheetDownload" title="Download this sheet as an Excel file" @click="download">Download</button>
       <!-- Zoom: the grid bigger or smaller (also Ctrl and the mouse wheel
            over it); the % puts it back to 100%. Kept for next time. -->
       <div class="spreadsheetZoom">
@@ -62,6 +65,7 @@
           @input="event => { editText = event.target.value; pointed = null }"
           @keydown="onEditKey"
           @blur="onEditorBlur"
+          @paste="onEditorPaste"
         />
         <!-- More than one cell selected: their total, average and count. -->
         <span v-if="rangeStats" class="spreadsheetStats">
@@ -106,6 +110,7 @@
                   @input="pointed = null"
                   @keydown="onEditKey"
                   @blur="onEditorBlur"
+                  @paste="onEditorPaste"
                 />
                 <template v-else>{{ shown(columnName(column - 1) + row) }}</template>
               </td>
@@ -127,6 +132,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } 
 import { usePage } from '@inertiajs/vue3'
 import axios from 'axios'
 import { columnName, cellParts, workOut, shownNumber } from './spreadsheetCalc.js'
+import { downloadWorkbook } from '../../xlsx.js'
 
 const page = usePage()
 const readonly = computed(() => !!page.props.activeAccount?.readonly)
@@ -577,14 +583,88 @@ function onPaste(event) {
   const text = event.clipboardData.getData('text/plain')
   if (!text) return
   event.preventDefault()
-  const lines = text.replace(/\r/g, '').replace(/\n$/, '').split('\n')
+  pasteCells(text)
+}
+// Typing in a cell: several cells pasted (from another spreadsheet) fill the
+// cells from this one, the same as on the grid (what was being typed is left
+// out); just some text goes in where the typing is.
+function onEditorPaste(event) {
+  const text = event.clipboardData.getData('text/plain')
+  if (!/[\t\n]/.test(text.replace(/\r?\n$/, ''))) return
+  event.preventDefault()
+  cancel()
+  pasteCells(text)
+}
+function pasteCells(text) {
   const { left, top } = range.value
   const changes = []
-  lines.forEach((line, r) => line.split('\t').forEach((value, c) => {
+  rowsOf(text).forEach((line, r) => line.forEach((value, c) => {
     const column = left + c
     if (column < columnCount) changes.push([columnName(column) + (top + r), value])
   }))
   setCells(changes)
+  scrollToSelected()
+}
+// Copied cells as rows of values: tabs between cells, a new line between
+// rows. (A cell copied with a line break or tab in it comes in quotes, with
+// any quotes in it doubled.)
+function rowsOf(text) {
+  text = text.replace(/\r\n?/g, '\n').replace(/\n$/, '')
+  const rows = [[]]
+  let at = 0
+  while (at <= text.length) {
+    let value = null
+    if (text[at] === '"') {
+      // Quoted: up to the quote that ends it (followed by a tab, a new line
+      // or the end). Otherwise (e.g. "5" inches) it's not quoted after all.
+      let end = at + 1
+      let inside = ''
+      while (end < text.length) {
+        if (text[end] === '"' && text[end + 1] === '"') { inside += '"'; end += 2 }
+        else if (text[end] === '"') break
+        else inside += text[end++]
+      }
+      if (end < text.length && (end + 1 === text.length || text[end + 1] === '\t' || text[end + 1] === '\n')) {
+        value = inside
+        at = end + 1
+      }
+    }
+    if (value === null) {
+      const stop = text.slice(at).search(/[\t\n]/)
+      const end = stop < 0 ? text.length : at + stop
+      value = text.slice(at, end)
+      at = end
+    }
+    rows[rows.length - 1].push(value)
+    if (text[at] === '\n') rows.push([])
+    at++
+  }
+  return rows
+}
+
+// ── Download ────────────────────────────────────────────────────────
+
+function download() {
+  const sheet = activeSheet.value
+  if (!sheet) return
+  let right = -1
+  let bottom = 0
+  for (const name of Object.keys(sheet.cells)) {
+    const parts = cellParts(name)
+    if (!parts) continue
+    right = Math.max(right, parts.column)
+    bottom = Math.max(bottom, parts.row)
+  }
+  const grid = []
+  for (let row = 1; row <= bottom; row++) {
+    const line = []
+    for (let column = 0; column <= right; column++) {
+      const result = results.value[columnName(column) + row]
+      line.push(!result || result.kind === 'empty' ? '' : result.kind === 'number' ? result.value : result.text)
+    }
+    grid.push(line)
+  }
+  downloadWorkbook(`${sheet.name}.xlsx`, [{ name: sheet.name, grid }])
 }
 
 // ── Zoom ────────────────────────────────────────────────────────────────

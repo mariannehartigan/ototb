@@ -22,6 +22,7 @@ use App\Http\Controllers\PlannedBudgetDetailController;
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\ActiveAccountController;
 use App\Http\Controllers\ReceiptController;
+use App\Http\Controllers\BankTransactionController;
 use App\Http\Controllers\MortgageController;
 use App\Http\Controllers\AccountInvitationController;
 use App\Http\Controllers\UndoController;
@@ -76,6 +77,18 @@ Route::middleware(EnsureAccountIsEditable::class)->group(function () {
     Route::post('/spreadsheets', [SpreadsheetController::class, 'store']);
     Route::put('/spreadsheets/{spreadsheet}', [SpreadsheetController::class, 'update'])->whereNumber('spreadsheet');
     Route::delete('/spreadsheets/{spreadsheet}', [SpreadsheetController::class, 'destroy'])->whereNumber('spreadsheet');
+});
+
+// Reconcile Expense's "To reconcile" list: transactions imported from a
+// bank's download file (read-only accounts can look); on an account that can
+// be changed, files imported, transactions skipped or put back, and which
+// account each account in the files is. (Not part of Undo or the Change Log.)
+Route::get('/banktransactions', [BankTransactionController::class, 'index']);
+Route::middleware(EnsureAccountIsEditable::class)->group(function () {
+    Route::post('/banktransactions/import', [BankTransactionController::class, 'import']);
+    Route::put('/banktransactions/link', [BankTransactionController::class, 'link']);
+    Route::put('/banktransactions/skipall', [BankTransactionController::class, 'skipAll']);
+    Route::put('/banktransactions/{transaction}', [BankTransactionController::class, 'update'])->whereNumber('transaction');
 });
 
 // Undo: puts back the person's latest change (not itself noted for undo).

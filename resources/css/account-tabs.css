@@ -1,28 +1,29 @@
-/* ---- Account tabs: the row under the header (see AccountTabs.vue) ---- */
+/* ---- Account tabs: in the header, after the logo (see AccountTabs.vue) ---- */
 .account-tabs {
   position: fixed;
-  top: var(--header-height);
-  left: 0;
-  width: 100vw;
-  height: var(--account-tabs-height);
-  padding-left: calc(var(--column1-width) + 0.4vw);
+  top: 0;
+  left: var(--logo-width);
+  /* (Leaves room for Saving... and the Account menu at the right.) */
+  right: 18vw;
+  height: var(--header-height);
+  padding-left: 1vw;
   box-sizing: border-box;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   gap: 0.4vw;
-  background-color: #DCEDC8;
-  z-index: 5;
+  z-index: 12; /* its settings dropdown shows over the tabs and the page */
 }
 
 .account-tab {
   position: relative; /* the settings dropdown hangs from it */
-  height: calc(var(--account-tabs-height) - 0.6vh);
+  height: 4.4vh;
   padding: 0 1.2vw;
   display: flex;
   align-items: center;
   white-space: nowrap;
   color: #558B2F;
-  border-radius: 0.4vw 0.4vw 0 0;
+  border: 0.1vw solid transparent;
+  border-radius: 0.4vw;
   cursor: pointer; /* the whole tab is clickable */
 }
 
@@ -69,9 +70,10 @@
   pointer-events: none; /* a click there goes to the tab */
 }
 
-/* The account being shown joins the white page below it. */
+/* The account being shown: white, with a green edge. */
 .account-tab.active {
   background-color: #ffffff;
+  border-color: #C5E1A5;
 }
 
 .account-tab-readonly {
@@ -148,7 +150,8 @@
   color: #33691E;
   background-color: #ffffff;
   border: 1px solid #C5E1A5;
-  border-radius: 0 0.4vw 0.4vw 0.4vw;
+  margin-top: 0.4vh;
+  border-radius: 0.4vw;
   box-shadow: 0 0.6vh 1.6vh rgba(51, 105, 30, 0.18);
   z-index: 20;
 }

@@ -9,6 +9,10 @@
 // Column types: 'text' (default), 'date' (a 'YYYY-MM-DD...' string),
 // 'money' (a number), 'yesno' (true/false, shown as yes or blank).
 // total: the header of a money column to add a Total row under.
+//
+// Or a sheet as it is, cell by cell, with no heading row (the Spreadsheets
+// tab): { name: 'Sheet 1', grid: [['Rent', 1200], ['', 'Total']] } (numbers
+// stay numbers).
 
 const STYLE = { plain: 0, date: 1, money: 2, header: 3, totalLabel: 3, totalMoney: 4 }
 
@@ -42,7 +46,8 @@ export function workbookBytes(sheets) {
 
 // ---- The worksheet ----
 
-function worksheet({ columns, rows, total }) {
+function worksheet({ columns, rows, total, grid }) {
+  if (grid) return gridSheet(grid)
   const lines = [columns.map(column => textCell(column.header, STYLE.header))]
 
   for (const row of rows) {
@@ -80,6 +85,18 @@ function worksheet({ columns, rows, total }) {
     `<cols>${cols}</cols>` +
     `<sheetData>${sheetData}</sheetData>` +
     '</worksheet>'
+}
+
+function gridSheet(grid) {
+  const sheetData = grid.map((cells, r) => {
+    const xml = cells.map((value, c) => cellXml(
+      typeof value === 'number' ? { number: value } : value === '' || value == null ? null : textCell(String(value)),
+      `${columnLetter(c)}${r + 1}`,
+    )).join('')
+    return `<row r="${r + 1}">${xml}</row>`
+  }).join('')
+
+  return XML_HEAD + `<worksheet xmlns="${MAIN_NS}"><sheetData>${sheetData}</sheetData></worksheet>`
 }
 
 function valueCell(value, type) {

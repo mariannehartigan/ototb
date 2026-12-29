@@ -1,12 +1,14 @@
 /* Current tab: Current (60%) on the left, Balances (40%) on the right, same height. */
 .current-tab {
   position: fixed;
-  width: 75vw;
-  margin-top: 7vh;
-  margin-bottom: 7vh;
+  /* The whole width, but for a little at each side. (Room above for the
+     Current / Reconcile Expense tabs.) */
+  margin-top: 5.5vh;
+  margin-bottom: 2vh;
   top: var(--top-height);
-  left: calc(var(--column1-width) + ((var(--column2-width) - 75vw) / 2)); /* (col2 width - container width)/2, makes it centered */
-  bottom: var(--footer-height);
+  left: 1.5vw;
+  right: 1.5vw;
+  bottom: 0;
   display: flex;
   gap: 1vw;
 }

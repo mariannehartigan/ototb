@@ -13,9 +13,14 @@
         </template>
       </g>
 
-      <!-- The months along the bottom (as many as fit). -->
+      <!-- Along the bottom: a tick for every month, each month's name
+           (just its first letter when they're close together), and under
+           them each year, with a line between the years. -->
       <g class="graphXLabels">
-        <text v-for="label in xLabels" :key="label.i" :x="x(label.i)" :y="height - PAD.bottom + 20" text-anchor="middle">{{ label.text }}</text>
+        <line v-for="(month, i) in months" :key="month" class="graphXTick" :x1="x(i)" :x2="x(i)" :y1="height - PAD.bottom" :y2="height - PAD.bottom + 4" />
+        <text v-for="label in xLabels" :key="label.i" :x="x(label.i)" :y="height - PAD.bottom + 17" text-anchor="middle">{{ label.text }}</text>
+        <line v-for="split in yearSplits" :key="split" class="graphYearSplit" :x1="split" :x2="split" :y1="height - PAD.bottom" :y2="height - 4" />
+        <text v-for="year in years" :key="year.year" class="graphYearLabel" :x="year.x" :y="height - PAD.bottom + 36" text-anchor="middle">{{ year.year }}</text>
       </g>
 
       <!-- (Red below $0: the same line again, each part cut off at $0.) -->
@@ -59,7 +64,7 @@ const props = defineProps({
 })
 
 // ---- Size ----
-const PAD = { top: 16, right: 24, bottom: 36, left: 84 }
+const PAD = { top: 16, right: 24, bottom: 52, left: 84 }
 const plotBox = ref(null)
 const width = ref(800)
 let observer = null
@@ -91,19 +96,34 @@ const x = i => {
   return n <= 1 ? PAD.left + inner / 2 : PAD.left + (i / (n - 1)) * inner
 }
 
-// Month labels far enough apart not to run into each other (about 70px),
-// with the year on the first one and the first one of each new year.
+// Each month's name: "Jan" when there's room, "J" when they're close
+// together; when even letters would run into each other, the letters of as
+// many as fit (every month still has its tick).
 const xLabels = computed(() => {
   const n = props.months.length
-  const every = Math.max(1, Math.ceil(n / Math.max(1, Math.floor((width.value - PAD.left - PAD.right) / 70))))
+  const gap = n <= 1 ? Infinity : (width.value - PAD.left - PAD.right) / (n - 1)
+  const short = gap >= 30
+  const every = gap >= 11 ? 1 : Math.ceil(11 / gap)
   return props.months
     .map((month, i) => ({ i, month }))
     .filter(label => label.i % every === 0)
-    .map((label, k, labels) => ({
-      i: label.i,
-      text: shortMonth(label.month, k === 0 || labels[k - 1].month.slice(0, 4) !== label.month.slice(0, 4)),
-    }))
+    .map(label => ({ i: label.i, text: monthName(label.month, short) }))
 })
+
+// Each year under its months (in the middle of them), and a line halfway
+// between each December and January.
+const years = computed(() => {
+  const spans = []
+  props.months.forEach((month, i) => {
+    const year = month.slice(0, 4)
+    if (spans.length && spans[spans.length - 1].year === year) spans[spans.length - 1].last = i
+    else spans.push({ year, first: i, last: i })
+  })
+  return spans.map(span => ({ year: span.year, x: (x(span.first) + x(span.last)) / 2 }))
+})
+const yearSplits = computed(() =>
+  props.months.slice(1).flatMap((month, k) => (month.slice(5) === '01' ? [(x(k) + x(k + 1)) / 2] : []))
+)
 
 // ---- The line ----
 const complete = computed(() => {
@@ -147,6 +167,8 @@ const tooltipStyle = computed(() => {
 
 // ---- Words ----
 const axisMoney = value => (value < 0 ? '−$' : '$') + Math.abs(value).toLocaleString('en-CA')
-const shortMonth = (month, withYear) =>
-  new Date(`${month}-01T00:00:00`).toLocaleDateString('en-CA', withYear ? { month: 'short', year: 'numeric' } : { month: 'short' })
+const monthName = (month, short) => {
+  const name = new Date(`${month}-01T00:00:00`).toLocaleDateString('en-CA', { month: 'short' }).replace('.', '')
+  return short ? name : name[0]
+}
 </script>

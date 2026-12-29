@@ -1,28 +1,36 @@
+/* The tabs across, under the header (Bank Accounts ... History). The open
+   one joins the white page below it. */
+.tabs {
+  position: fixed;
+  top: var(--header-height);
+  left: 0;
+  width: 100vw;
+  height: var(--section-tabs-height);
+  padding-left: 1.5vw;
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.3vw;
+  background-color: #DCEDC8;
+  z-index: 5;
+}
+
 .tabs button {
-  height: 5vh;
-  width: var(--column1-width);
-  margin: 0.4vw 0 0.4vw 0.4vw;
-  padding-left: 1.2vw;
+  height: calc(var(--section-tabs-height) - 0.8vh);
+  padding: 0 1.1vw;
   display: flex;
   align-items: center;
+  white-space: nowrap;
   color: #558B2F;
+  border-radius: 0.4vw 0.4vw 0 0;
+}
+
+.tabs button:hover {
+  background-color: #E8F3DC;
 }
 
 .tabs button.active {
   background-color: #ffffff;
-}
-
-/* this whole section .tabs button was used because upcoming fixed expenses tab was weird */
-.tabs button {
-    height: 5vh;
-    width: var(--column1-width);
-    margin: 0.4vw 0 0.4vw 0.4vw;
-    padding-left: 1.2vw;
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    text-align: left;
-    color: #558B2F;
 }
 
 /* Tabs still to set up on a new account (see Home.vue): a pale sun right
@@ -67,19 +75,18 @@
 }
 
 /* The Plan tab, the one used most: it stands out from the others. Filled
-   green with bold white text, a little bigger, with space above and below.
-   Open: white with a thick green edge, so it still looks like the open tab. */
+   green with bold white text, a little taller, with space at its sides.
+   Open: white with a thick green edge on top, so it still looks like the
+   open tab. */
 .tabs button.primaryTab {
-  height: 6.2vh;
-  margin-top: 1.2vw;
-  margin-bottom: 1.2vw;
-  font-size: 1.15em;
+  height: calc(var(--section-tabs-height) - 0.3vh);
+  margin: 0 0.6vw;
+  padding: 0 1.6vw;
   font-weight: 700;
   letter-spacing: 0.03em;
   color: #ffffff;
   background-color: #558B2F;
-  border-radius: 0.4vw 0 0 0.4vw;
-  box-shadow: 0 0.2vh 0.6vh rgba(51, 105, 30, 0.35);
+  box-shadow: 0 -0.2vh 0.6vh rgba(51, 105, 30, 0.3);
 }
 
 .tabs button.primaryTab:hover {
@@ -89,7 +96,6 @@
 .tabs button.primaryTab.active {
   color: #33691E;
   background-color: #ffffff;
-  border-left: 0.5vw solid #558B2F;
-  padding-left: 0.7vw;
+  border-top: 0.4vh solid #558B2F;
   box-shadow: none;
 }

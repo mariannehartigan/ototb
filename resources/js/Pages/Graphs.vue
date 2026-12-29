@@ -3,8 +3,6 @@
        arrows at the top right of one show it on its own, the whole width; the
        arrows pointing in (or Esc) go back. Each has its own Time. -->
   <div class="incomePage graphsPage">
-    <h2 class="addIncomeTitle">Graphs</h2>
-
     <div class="graphCards" :class="{ graphCardsOne: expanded }">
       <section
         v-show="!expanded || expanded === 'monthly'"

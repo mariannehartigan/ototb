@@ -33,6 +33,9 @@ class ReceiptController extends Controller
             // a new one.
             'store' => ['nullable', 'string', 'max:100'],
             'from_account' => ['required', 'integer', Rule::exists('debit_credit_accounts', 'id')->where('account_id', activeAccountId())],
+            // Reconciled from the "To reconcile" list: that transaction (it
+            // comes off the list).
+            'bank_transaction_id' => ['nullable', 'integer', Rule::exists('bank_transactions', 'id')->where('account_id', activeAccountId())],
             'lines' => ['required', 'array', 'min:1'],
             // Which balance (its key, e.g. "item:12", "tithe": two can have the
             // same name).
@@ -86,6 +89,10 @@ class ReceiptController extends Controller
                 'from_account' => $validated['from_account'],
                 'store_id' => $this->storeNamed($validated['store'] ?? null)?->id,
             ]);
+
+            if (! empty($validated['bank_transaction_id'])) {
+                \App\Models\BankTransaction::where('id', $validated['bank_transaction_id'])->update(['receipt_id' => $receipt->id, 'skipped' => false]);
+            }
 
             foreach ($validated['lines'] as $line) {
                 $allocatedTo = $receipt->allocatedTo()->create([

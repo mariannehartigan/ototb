@@ -1,6 +1,6 @@
 .logo-container {
   height: var(--header-height);
-  width: var(--column1-width);
+  width: var(--logo-width);
   padding-left: 1.7vw;
   display: flex;
   align-items: center;

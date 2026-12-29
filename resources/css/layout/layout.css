@@ -1,15 +1,17 @@
 :root {
+  /* The header: the logo, the account tabs and the Account menu. */
   --header-height: 7.5vh;
-  /* The row of account tabs under the header. */
-  --account-tabs-height: 4.5vh;
-  /* Where the columns start: below the header and the account tabs. */
-  --top-height: calc(var(--header-height) + var(--account-tabs-height));
-  --footer-height: 8vh;
-  --columns-height: calc(100vh - var(--top-height) - var(--footer-height));
-
-  --column1-width: 10vw;
-  --column2-width: calc(100vw - var(--column1-width) - var(--column3-width));
-  --column3-width: 10vw;
+  --logo-width: 6vw;
+  /* The row of tabs under it (Bank Accounts ... History). */
+  --section-tabs-height: 5vh;
+  /* Where the page starts: below the header and the tabs. */
+  --top-height: calc(var(--header-height) + var(--section-tabs-height));
+  /* (No footer and no columns at the sides: the page is the whole width.) */
+  --footer-height: 0px;
+  --columns-height: calc(100vh - var(--top-height));
+  --column1-width: 0px;
+  --column2-width: 100vw;
+  --column3-width: 0px;
 }
 
 .header {
@@ -20,14 +22,6 @@
   z-index: 10; /* so the Account dropdown shows over the columns */
 }
 
-.column1 {
-  background-color: #DCEDC8;
-  height: var(--columns-height);
-  width: var(--column1-width);
-  top: var(--top-height);
-  position: fixed;
-}
-
 .column2 {
   background-color: #ffffff;
   height: var(--columns-height);
@@ -36,24 +30,11 @@
   left: var(--column1-width);
   position: fixed;
   overflow-y: auto;
+  /* A little space at each side. */
+  padding: 0 1.5vw;
+  box-sizing: border-box;
 }
 
-.column3 {
-  background-color: #DCEDC8;
-  height: var(--columns-height);
-  top: var(--top-height);
-  width: var(--column3-width);
-  right: 0;
-  position: fixed;
-}
-
-.footer {
-  background-color: #F1F8E9;
-  height: var(--footer-height);
-  width: 100vw;
-  bottom: 0;
-  position: fixed;
-}
 /* Wraps the tab content so a read-only account can be disabled all at once.
    No look of its own. */
 .account-fieldset {

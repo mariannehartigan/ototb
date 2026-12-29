@@ -20,7 +20,9 @@
       @back="closePage"
     />
 
-    <div class="column1 tabs">
+    <!-- The tabs across, under the header (Plan, the one used most, stands
+         out). -->
+    <div class="tabs">
       <button v-if="user"
         v-for="tab in visibleTabs"
         :key="tab.id"
@@ -61,9 +63,6 @@
     <BudgetAppliedNotice />
     <UndoNotice v-if="user" />
 
-    <div class="column3"></div>
-    
-    <div class="footer"></div>
   </div>
 </template>
 

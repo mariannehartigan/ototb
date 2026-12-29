@@ -139,6 +139,21 @@
     font-size: 12px;
 }
 
+.graphXTick {
+    stroke: #BDBDBD;
+    stroke-width: 1;
+}
+
+.graphYearSplit {
+    stroke: #D6D6D6;
+    stroke-width: 1;
+}
+
+.graphXLabels text.graphYearLabel {
+    fill: #424242;
+    font-weight: 600;
+}
+
 .graphLine {
     fill: none;
     stroke: #558B2F;

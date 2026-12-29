@@ -2,12 +2,12 @@
    boxes (see .current-tab). */
 .spreadsheetTabPage {
   position: fixed;
-  width: 75vw;
-  margin-top: 7vh;
-  margin-bottom: 7vh;
+  margin-top: 2vh;
+  margin-bottom: 2vh;
   top: var(--top-height);
-  left: calc(var(--column1-width) + ((var(--column2-width) - 75vw) / 2));
-  bottom: var(--footer-height);
+  left: 1.5vw;
+  right: 1.5vw;
+  bottom: 0;
 }
 
 .spreadsheetPage {
@@ -267,4 +267,19 @@ input.spreadsheetEditor {
   font-weight: 400;
   border-left: 0.1vw solid #C5E1A5;
   border-right: 0.1vw solid #C5E1A5;
+}
+
+/* Download: beside the zoom, the same green edge. */
+.spreadsheetDownload {
+  margin-bottom: 0.6vh;
+  margin-right: 0.8vw;
+  padding: 0.4vh 0.8vw;
+  color: #558B2F;
+  background-color: #ffffff;
+  border: 0.1vw solid #558B2F;
+  border-radius: 0.3vw;
+}
+
+.spreadsheetDownload:hover {
+  background-color: #F1F8E9;
 }
