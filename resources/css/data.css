@@ -1,0 +1,78 @@
+/* The Data tab (DataTab.vue): six boxes, three across and two down (as the
+   Graphs tab's two by two), filling the page under the tabs: Bank Accounts,
+   Credit Cards etc. and Mortgage on top, Income, Bills and Budget under
+   them. One shown on its own takes the whole page. */
+.dataPage {
+  height: var(--columns-height);
+  box-sizing: border-box;
+  padding: 2vh 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 1vw;
+}
+
+.dataPage.dataPageOne {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+
+/* Each box as Budget and Credit on the Plan tab: its title on a pale green
+   band at the top, and under it the rest, scrolling on its own (sideways
+   too, for a table wider than the box). */
+.dataBox {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background-color: white;
+  border: 0.1vw solid #c2c2c2;
+}
+
+.dataBoxTitle {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1vw;
+  padding: 0.3vh 0.5vw 0.3vh 1vw;
+  background-color: #EEF5E6;
+  border-bottom: 1px solid #C5E1A5;
+}
+
+.dataBoxTitle h3 {
+  margin: 0;
+  font-weight: 700;
+  color: #33691E;
+}
+
+.dataBoxBody {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 1vw;
+  overflow: auto;
+}
+
+/* Each section's own page, in its box: no page spacing. */
+.dataPart > .incomePage {
+  padding: 0;
+}
+
+/* No title of their own (the box's title says it). */
+.dataPart > .incomePage > .addIncomeTitle:first-child,
+.dataPart > .incomePage > div:first-child > .addIncomeTitle:first-child {
+  display: none;
+}
+
+/* Budget in its box: its two columns (Weekly, Monthly...) one under the
+   other. On its own, the two columns again. */
+.dataPage:not(.dataPageOne) .dataBox-budget .budgetColumns {
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 3vh;
+}
+
+/* Bank Accounts and Credit Cards etc.: the name takes the room the box has
+   left, so the table fits its third of the page. */
+.dataBox .assetRow {
+  grid-template-columns: minmax(0, 1fr) 8vw 7vw;
+}

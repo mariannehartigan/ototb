@@ -33,7 +33,7 @@
         </label>
       </div>
       <p class="hint">
-        Adds a Tithe expense of 10% to {{ form.tithe_all_incomes ? 'each income' : 'each income marked tithe on the Income tab' }}.
+        Adds a Tithe expense of 10% to {{ form.tithe_all_incomes ? 'each income' : 'each income marked tithe in Income on the Data tab' }}.
       </p>
 
       <label>

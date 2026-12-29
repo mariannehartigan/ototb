@@ -40,12 +40,11 @@
       role="separator"
       aria-orientation="horizontal"
       aria-label="Drag to make Budget or Credit taller"
-      title="Drag to make Budget or Credit taller"
       tabindex="0"
       @pointerdown="startDrag"
       @keydown.up.prevent="nudge(0.03)"
       @keydown.down.prevent="nudge(-0.03)"
-    >Drag</div>
+    ></div>
 
     <section v-if="creditAccounts.length" ref="credit" class="balancesBox balancesCredit" :style="creditStyle">
       <h3 class="balancesSectionTitle">Credit</h3>

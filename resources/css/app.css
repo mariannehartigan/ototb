@@ -21,6 +21,7 @@
 @import 'current-incomes.css';
 @import 'current-expenses.css';
 @import 'balances.css';
+@import 'data.css';
 @import 'spreadsheet.css';
 @import 'reconcile.css';
 @import 'focus.css';

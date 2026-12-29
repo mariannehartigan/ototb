@@ -1,6 +1,6 @@
 <template>
-  <!-- What's owed: credit accounts (credit cards, lines of credit...), then
-       mortgages. The Debts tab. -->
+  <!-- Credit accounts (credit cards, lines of credit...): the Data tab's
+       Credit Cards, etc. box. (Mortgages have a box of their own there.) -->
   <div class="incomePage">
     <AccountSection
       type="credit"
@@ -9,8 +9,6 @@
       name-label="Description"
       :accounts="creditAccounts"
     />
-
-    <Mortgage class="debtsMortgage" />
   </div>
 </template>
 
@@ -18,7 +16,6 @@
 import { computed } from 'vue'
 import { usePage } from '@inertiajs/vue3'
 import AccountSection from '../DebitCreditAccounts/AccountSection.vue'
-import Mortgage from '../Mortgage.vue'
 
 const creditAccounts = computed(() => usePage().props.creditAccounts ?? [])
 </script>

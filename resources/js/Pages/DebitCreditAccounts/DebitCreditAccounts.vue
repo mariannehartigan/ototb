@@ -1,6 +1,6 @@
 <template>
-  <!-- Bank Accounts tab, laid out like the Income and Bills pages: a table,
-       then a box for adding one. (Credit accounts are on the Debts tab.) -->
+  <!-- The Data tab's Bank Accounts box, laid out like Income and Bills: a
+       table, then a box for adding one. (Credit accounts have their own box.) -->
   <div class="incomePage">
     <AccountSection
       type="debit"
