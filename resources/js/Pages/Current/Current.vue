@@ -1,23 +1,20 @@
 <template>
-  <div class="current-container">
+  <div ref="box" class="current-container">
 
     <!-- Expanded: everything. Condensed: an income already received isn't
          shown, only what under it isn't paid yet (an income not received
          shows everything, as a bill is sometimes paid early). Remembered
          for next time. -->
     <!-- "Add an expense" (to the plan only) opens its form below. -->
+    <!-- Stays at the top while the rest scrolls. -->
+    <div class="currentTop">
     <div class="currentToolbar">
       <button v-if="!readonly" type="button" class="currentAddExpense" :class="{ open: adding }" @click="adding = !adding">Add a one-time expense</button>
       <div class="currentViewToggle" role="group" aria-label="View">
-        <button type="button" :class="{ active: !condensed }" :aria-pressed="!condensed" @click="chooseView(false)">Expanded</button>
-        <button type="button" :class="{ active: condensed }" :aria-pressed="condensed" @click="chooseView(true)">Condensed</button>
+        <button type="button" :class="{ active: !condensed }" :aria-pressed="!condensed" @click="pickView(false)">Expanded</button>
+        <button type="button" :class="{ active: condensed }" :aria-pressed="condensed" @click="pickView(true)">Condensed</button>
       </div>
     </div>
-    <AddExpense v-if="adding && !readonly" @close="adding = false" />
-
-    <!-- Expanded: each income with its expenses under it (they can be
-         dragged to another income). -->
-    <template v-if="!condensed">
     <!-- One heading row for incomes and the expenses under them (they share
          the columns; an expense has no Remaining, and its notes open on a
          line below it; an income has no account or preauthorized or
@@ -31,6 +28,12 @@
       <div title="Preauthorized or Manual">Preauth/Manual</div>
       <div>Remaining</div>
     </div>
+    </div>
+    <AddExpense v-if="adding && !readonly" @close="adding = false" />
+
+    <!-- Expanded: each income with its expenses under it (they can be
+         dragged to another income). -->
+    <template v-if="!condensed">
 
     <div v-for="income in incomesWithExpenses" :key="income.id">
       <!-- Each month starts with its name and e.g. "Rerun December's plan"
@@ -79,7 +82,7 @@
 
     <!-- Condensed: first "Bills to come out", what's not paid yet
          under the incomes already received (not shown), in date order. Then
-         the headings, and each month's incomes not received yet, each with
+         each month's incomes not received yet, each with
          all its expenses under it as in Expanded, with no gaps. (These are
          not dragged: drag in Expanded.) -->
     <template v-else>
@@ -101,15 +104,6 @@
     </Draggable>
     <p v-if="!stillToCome.length" class="currentStillToComeEmpty">Nothing to come out.</p>
 
-    <div class="currentHeading currentGrid">
-      <div>Rec'd/Paid</div>
-      <div>Date</div>
-      <div>Description</div>
-      <div>Amount</div>
-      <div>From Account</div>
-      <div title="Preauthorized or Manual">Preauth/Manual</div>
-      <div>Remaining</div>
-    </div>
 
     <div v-for="month in condensedMonths" :key="month.key" class="currentCondensedMonth">
       <div class="currentMonth">
@@ -144,7 +138,7 @@
 </template>
 
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { router, usePage } from '@inertiajs/vue3'
 import Draggable from 'vuedraggable'
 import CurrentIncomeReadUpdateDelete from './CurrentIncomeReadUpdateDelete.vue'
@@ -156,6 +150,28 @@ import { condensed, chooseView } from './planView.js'
 // The "Add an expense" form is open.
 const adding = ref(false)
 
+// Where it starts (when the Plan opens, and when a view is chosen with the
+// buttons): Expanded with the first income with an expense not paid yet
+// just under the headings (none: at the top); Condensed at the top, with
+// "Bills to come out" first.
+const box = ref(null)
+function scrollToStart() {
+  nextTick(() => {
+    if (!box.value) return
+    const income = !condensed.value
+      && incomesWithExpenses.value.find(income => income.expenses.some(expense => !expense.paid))
+    const row = income && box.value.querySelector(`[data-income-id="${income.id}"]`)
+    if (!row) { box.value.scrollTop = 0; return }
+    const below = box.value.querySelector('.currentTop').getBoundingClientRect().bottom
+    const top = (row.closest('.currentIncomeCard') ?? row).getBoundingClientRect().top
+    box.value.scrollTop += top - below - 8
+  })
+}
+onMounted(scrollToStart)
+function pickView(value) {
+  chooseView(value)
+  scrollToStart()
+}
 
 // Rows in date order (an income before its expenses on the same day;
 // otherwise in the Expanded order).

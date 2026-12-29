@@ -1,5 +1,5 @@
 <template>
-  <form @change="update">
+  <form ref="row" :data-income-id="income.id" @change="update">
       <div class="currentReceivedCol">
         <input v-model="form.received" type="checkbox" />
       </div>
@@ -20,7 +20,7 @@
 
 <script setup>
 import { useForm } from '@inertiajs/vue3'
-import { computed } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import { expandForReceived } from './planView.js'
 
 const { income } = defineProps({
@@ -57,9 +57,30 @@ const form = useForm({
   received: income.received,
 })
 
-// Ticking it received switches Condensed to Expanded for now (planView.js).
+const row = ref(null)
+
+// Puts this income's row back at the height it's at now (on the screen),
+// after the Plan changes around it (found again by its id, as switching
+// view makes a new row).
+const keepInPlace = () => {
+  const top = row.value.getBoundingClientRect().top
+  const id = income.id
+  return () => nextTick(() => {
+    const now = document.querySelector(`.current-container [data-income-id="${id}"]`)
+    if (now) now.closest('.current-container').scrollTop += now.getBoundingClientRect().top - top
+  })
+}
+
+// Ticking it received switches Condensed to Expanded for now (planView.js);
+// either way it stays at the same height.
 const update = () => {
-  if (form.received && !income.received) expandForReceived()
+  if (form.received && !income.received) {
+    const putBack = keepInPlace()
+    expandForReceived()
+    putBack()
+    form.put(`/income/${income.id}`, { preserveScroll: true, onSuccess: putBack })
+    return
+  }
   form.put(`/income/${income.id}`)
 }
 </script>
