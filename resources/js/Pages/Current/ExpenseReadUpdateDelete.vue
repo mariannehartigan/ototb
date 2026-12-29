@@ -1,6 +1,7 @@
 <template>
   <form
     ref="row"
+    :data-anchor="`e${expense.id}`"
     :class="{ planBudget: isBudget, planBill: isBill, planManualDue: manualStillToCome }"
     :title="expense.tithe_note || null"
     @change="update"

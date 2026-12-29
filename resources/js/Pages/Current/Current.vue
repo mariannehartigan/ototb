@@ -1,5 +1,5 @@
 <template>
-  <div ref="box" class="current-container">
+  <div ref="box" class="current-container" @scroll.passive="save">
 
     <!-- Expanded: everything. Condensed: an income already received isn't
          shown, only what under it isn't paid yet (an income not received
@@ -86,7 +86,7 @@
          all its expenses under it as in Expanded, with no gaps. (These are
          not dragged: drag in Expanded.) -->
     <template v-else>
-    <div class="currentStillToComeTitle">Bills to come out</div>
+    <div class="currentStillToComeTitle" data-anchor="bills">Bills to come out</div>
     <!-- (Dragged into an order of its own; see stillToCome.) -->
     <Draggable
       v-model="orderedStillToCome"
@@ -138,14 +138,15 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import axios from 'axios'
 import { router, usePage } from '@inertiajs/vue3'
 import Draggable from 'vuedraggable'
 import CurrentIncomeReadUpdateDelete from './CurrentIncomeReadUpdateDelete.vue'
 import ExpenseReadUpdateDelete from './ExpenseReadUpdateDelete.vue'
 import AddExpense from './AddExpense.vue'
 // Expanded or Condensed (see the template and planView.js).
-import { condensed, chooseView } from './planView.js'
+import { condensed, chooseView, autoState, useSaved, onSwitchBack } from './planView.js'
 
 // The "Add an expense" form is open.
 const adding = ref(false)
@@ -167,11 +168,100 @@ function scrollToStart() {
     box.value.scrollTop += top - below - 8
   })
 }
-onMounted(scrollToStart)
 function pickView(value) {
   chooseView(value)
   scrollToStart()
 }
+
+// Where it was left is kept on the server (for this person and account): the
+// view, and the row at the top (each income and expense row, and "Bills to
+// come out", has a data-anchor), with how far down that row the top was, so
+// it's the same on another screen size. Opening the Plan goes back there;
+// with nothing kept (or that row gone), it starts as above.
+const accountId = () => usePage().props.activeAccount?.id
+let shownAccount = null
+let restoring = true
+
+const headerBottom = () => box.value.querySelector('.currentTop').getBoundingClientRect().bottom
+
+function topRow() {
+  if (box.value.scrollTop < 1) return { anchor: 'top', fraction: 0 }
+  const below = headerBottom()
+  for (const row of box.value.querySelectorAll('[data-anchor]')) {
+    const rect = row.getBoundingClientRect()
+    if (rect.bottom > below) {
+      return { anchor: row.dataset.anchor, fraction: rect.height ? (below - rect.top) / rect.height : 0 }
+    }
+  }
+  return null
+}
+
+function scrollToRow(top) {
+  if (top.anchor === 'top') {
+    box.value.scrollTop = 0
+    return true
+  }
+  const row = box.value.querySelector(`[data-anchor="${CSS.escape(top.anchor)}"]`)
+  if (!row) return false
+  const rect = row.getBoundingClientRect()
+  box.value.scrollTop += rect.top - headerBottom() + top.fraction * rect.height
+  return true
+}
+
+// Saved a moment after scrolling stops (and when the view changes).
+let saveTimer = null
+const payload = () => ({ condensed: condensed.value, auto: autoState(), top: topRow() })
+function send() {
+  clearTimeout(saveTimer)
+  saveTimer = null
+  if (!box.value || accountId() !== shownAccount) return
+  axios.put(`/planview/${shownAccount}`, payload()).catch(() => {})
+}
+function save() {
+  if (restoring) return
+  clearTimeout(saveTimer)
+  saveTimer = setTimeout(send, 800)
+}
+watch(condensed, save)
+
+// Leaving the page (a refresh, or closing it) with a save still waiting.
+function sendNow() {
+  if (!saveTimer || !box.value || accountId() !== shownAccount) return
+  clearTimeout(saveTimer)
+  saveTimer = null
+  const token = decodeURIComponent(document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/)?.[1] ?? '')
+  fetch(`/planview/${shownAccount}`, {
+    method: 'PUT',
+    keepalive: true,
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-XSRF-TOKEN': token, 'X-Requested-With': 'XMLHttpRequest' },
+    body: JSON.stringify(payload()),
+  }).catch(() => {})
+}
+
+onMounted(async () => {
+  shownAccount = accountId()
+  window.addEventListener('pagehide', sendNow)
+  onSwitchBack(scrollToStart)
+  let saved = null
+  try {
+    saved = shownAccount && (await axios.get(`/planview/${shownAccount}`)).data.planView
+  } catch {
+    // Not kept: it starts as usual.
+  }
+  if (!box.value) return
+  const stillThere = saved ? useSaved(saved) : false
+  await nextTick()
+  if (!(stillThere && saved.top && scrollToRow(saved.top))) scrollToStart()
+  // (After the scroll it makes.)
+  setTimeout(() => { restoring = false }, 100)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('pagehide', sendNow)
+  onSwitchBack(null)
+  if (saveTimer) send()
+})
 
 // Rows in date order (an income before its expenses on the same day;
 // otherwise in the Expanded order).

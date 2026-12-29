@@ -1,5 +1,5 @@
-/* The right side of the Plan tab: the balances box (it scrolls) over the
-   bottom line's box (always showing). */
+/* The right side of the Plan tab: the Budget and Credit boxes (each
+   scrolls) over the bottom line's box (always showing). */
 .balances-column {
   flex: 0 0 calc(40% - 0.5vw);
   min-height: 0;
@@ -8,14 +8,53 @@
   gap: 1vw;
 }
 
-.balances-container {
-  flex: 1 1 auto;
+/* Budget, and Credit below it: a box each, its title on a pale green band
+   at the top (as the incomes on the Plan's left side), and under it the
+   lines, scrolling on their own. Budget takes the room left; Credit is as
+   tall as its lines, up to a third of the column, so it's always in sight. */
+.balancesBox {
   min-height: 0;
+  display: flex;
+  flex-direction: column;
   box-sizing: border-box;
-  padding: 2vw 1vw;
   background-color: white;
   border: 0.1vw solid #c2c2c2;
+}
+
+.balancesBudget {
+  flex: 1 1 0;
+}
+
+.balancesCredit {
+  flex: 0 1 auto;
+  max-height: 33%;
+}
+
+.balancesScroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 1vw;
   overflow: auto;
+  /* (The same room for a scrollbar in each box, so the amounts line up.) */
+  scrollbar-gutter: stable;
+}
+
+/* Budget's box for adding a line, under the lines that scroll. (The same
+   room at the right as they keep for a scrollbar, so it lines up.) */
+.balancesAdd {
+  flex: 0 0 auto;
+  padding: 0.6vh 1vw 0.8vh;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+
+/* (Close under the lines above.) */
+.balancesBudget .balancesScroll {
+  padding-bottom: 0.3vw;
+}
+
+.balancesAdd .addPlanBalance {
+  margin-top: 0;
 }
 
 .bottomLineBox {
@@ -37,8 +76,14 @@
   align-items: start;
 }
 
-.balancesSectionGap {
-  height: 1.5vw;
+.balancesSectionTitle {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0.6vh 1vw;
+  font-weight: 700;
+  color: #33691E;
+  background-color: #EEF5E6;
+  border-bottom: 1px solid #C5E1A5;
 }
 
 .bottomLine {

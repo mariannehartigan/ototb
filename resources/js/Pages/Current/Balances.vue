@@ -1,37 +1,46 @@
 <template>
-  <!-- The right side of the Plan tab: the balances (scrolling), and under
-       them, in a box of its own that's always showing, the bottom line. -->
+  <!-- The right side of the Plan tab, in boxes one above the other: Budget
+       (its balances), Credit below it (when the account has credit
+       accounts), each with its title at the top and scrolling on its own,
+       so both are always in sight; and last, always showing, the bottom
+       line. -->
   <div class="balances-column">
-    <div class="balances-container">
+    <section class="balancesBox balancesBudget">
+      <h3 class="balancesSectionTitle">Budget</h3>
+      <div class="balancesScroll">
+        <!-- Dragged into any order (kept for the account; not on a read-only
+             one). Usually Month surplus/shortage, then the lines typed in
+             here, last. -->
+        <Draggable
+          v-model="orderedBalances"
+          item-key="order_key"
+          animation="200"
+          :force-fallback="true"
+          :disabled="readonly"
+          @end="saveOrder"
+        >
+          <template #item="{ element }">
+            <BudgetBalanceUpdate :budgetBalance="element" />
+          </template>
+        </Draggable>
+      </div>
+      <!-- Adding a line: always at the bottom of the box, under the lines
+           that scroll. (Readonly accounts can't add lines.) -->
+      <div v-if="!readonly" class="balancesAdd">
+        <AddPlanBalance />
+      </div>
+    </section>
 
-      <!-- Dragged into any order (kept for the account; not on a read-only
-           one). Usually Month surplus/shortage, then the lines typed in
-           here, last. -->
-      <Draggable
-        v-model="orderedBalances"
-        item-key="order_key"
-        animation="200"
-        :force-fallback="true"
-        :disabled="readonly"
-        @end="saveOrder"
-      >
-        <template #item="{ element }">
-          <BudgetBalanceUpdate :budgetBalance="element" />
-        </template>
-      </Draggable>
-
-      <!-- Readonly accounts can't add lines. -->
-      <AddPlanBalance v-if="!readonly" />
-
-      <div class="balancesSectionGap"></div>
-
-      <AccountUpdate
-        v-for="account in creditAccounts"
-        :key="account.id"
-        :account="account"
-      />
-
-    </div>
+    <section v-if="creditAccounts.length" class="balancesBox balancesCredit">
+      <h3 class="balancesSectionTitle">Credit</h3>
+      <div class="balancesScroll">
+        <AccountUpdate
+          v-for="account in creditAccounts"
+          :key="account.id"
+          :account="account"
+        />
+      </div>
+    </section>
 
     <div class="bottomLineBox">
       <BottomLine />

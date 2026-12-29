@@ -1,5 +1,5 @@
 <template>
-  <form ref="row" :data-income-id="income.id" @change="update">
+  <form ref="row" :data-income-id="income.id" :data-anchor="`i${income.id}`" @change="update">
       <div class="currentReceivedCol">
         <input v-model="form.received" type="checkbox" />
       </div>

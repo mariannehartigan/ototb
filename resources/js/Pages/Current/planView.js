@@ -5,6 +5,10 @@
 // next day, or, when ticked in the last hour before midnight, after an hour
 // with no activity on the site. Choosing a view with the buttons cancels
 // switching back.
+//
+// All this is also kept on the server for each person and account, with the
+// row at the top, so a refresh or another computer opens the Plan where it
+// was left (see Current.vue and PlanViewController).
 import { ref, watch } from 'vue'
 
 const VIEW = 'planCondensed'
@@ -18,6 +22,24 @@ const readAuto = () => {
   try { return JSON.parse(localStorage.getItem(AUTO)) } catch { return null }
 }
 const writeAuto = auto => localStorage.setItem(AUTO, JSON.stringify(auto))
+
+// (For saving on the server.)
+export const autoState = () => readAuto()
+
+// What the server kept (the latest, from whichever computer). Returns false
+// if it's already time to switch back to Condensed (done now).
+export function useSaved(saved) {
+  if (saved.auto) writeAuto(saved.auto)
+  else localStorage.removeItem(AUTO)
+  condensed.value = !!saved.condensed
+  return checkBack() !== 'back'
+}
+
+// Called when it switches back to Condensed by itself.
+let whenBack = null
+export function onSwitchBack(callback) {
+  whenBack = callback
+}
 
 // The view buttons.
 export function chooseView(value) {
@@ -47,7 +69,8 @@ function checkBack() {
   if (dueBack(auto, Date.now())) {
     localStorage.removeItem(AUTO)
     condensed.value = true
-    return null
+    whenBack?.()
+    return 'back'
   }
   return auto
 }
@@ -60,7 +83,7 @@ function noteActivity() {
   if (now - lastNoted < 60 * 1000) return
   lastNoted = now
   const auto = checkBack()
-  if (auto) writeAuto({ ...auto, lastActive: now })
+  if (auto && auto !== 'back') writeAuto({ ...auto, lastActive: now })
 }
 
 checkBack()

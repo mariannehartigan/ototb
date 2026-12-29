@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\PlanViewController;
 use App\Http\Controllers\GraphController;
 use App\Http\Controllers\PlanController;
 use App\Http\Controllers\Authentication\LoginController;
@@ -56,6 +57,10 @@ Route::post('/accountinvitations', [AccountInvitationController::class, 'store']
 Route::get('/invitation/{token}', [AccountInvitationController::class, 'accept']);
 // Another account's page data (JSON), loaded ahead so switching to it is instant.
 Route::get('/accountdata/{account}', [HomeController::class, 'accountData'])->whereNumber('account');
+
+// Where the person left the Plan tab on an account (read-only accounts too).
+Route::get('/planview/{account}', [PlanViewController::class, 'show'])->whereNumber('account');
+Route::put('/planview/{account}', [PlanViewController::class, 'update'])->whereNumber('account');
 
 // A balance's changes (the Plan tab's arrow beside a budget balance or a
 // credit account), for looking at: read-only accounts too.
