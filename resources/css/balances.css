@@ -14,6 +14,8 @@
    tall as its lines, up to a third of the column, so it's always in sight. */
 .balancesBox {
   min-height: 0;
+  /* (Nothing sticks out of it, however small.) */
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
@@ -408,7 +410,7 @@ input.balanceAmount.negative,
 /* The history in the column at the right (its arrow on the Current tab):
    too narrow for columns, so each change is a small card: the date and who,
    then the change and what it came to, then the explanation. */
-.column3 .balanceHistory {
+.column3:not(.column3Expanded) .balanceHistory {
   margin: 0;
   padding: 0;
   font-size: 0.8vw;
@@ -416,11 +418,11 @@ input.balanceAmount.negative,
   border: none;
 }
 
-.column3 .balanceHistoryHeading {
+.column3:not(.column3Expanded) .balanceHistoryHeading {
   display: none;
 }
 
-.column3 .balanceHistoryRow {
+.column3:not(.column3Expanded) .balanceHistoryRow {
   grid-template-columns: 1fr auto;
   grid-template-areas: "date by" "change amount" "note note";
   row-gap: 0.2vh;
@@ -431,66 +433,66 @@ input.balanceAmount.negative,
   border-radius: 0.3vw;
 }
 
-.column3 .balanceHistoryRow + .balanceHistoryRow {
+.column3:not(.column3Expanded) .balanceHistoryRow + .balanceHistoryRow {
   border-top: 1px solid #DCE8D2;
 }
 
-.column3 .balanceHistoryRow > :nth-child(1) { grid-area: date; }
-.column3 .balanceHistoryRow > :nth-child(2) { grid-area: change; }
-.column3 .balanceHistoryRow > :nth-child(3) { grid-area: amount; }
-.column3 .balanceHistoryRow > :nth-child(4) { grid-area: note; }
-.column3 .balanceHistoryRow > :nth-child(5) { grid-area: by; color: #8A8A8A; }
+.column3:not(.column3Expanded) .balanceHistoryRow > :nth-child(1) { grid-area: date; }
+.column3:not(.column3Expanded) .balanceHistoryRow > :nth-child(2) { grid-area: change; }
+.column3:not(.column3Expanded) .balanceHistoryRow > :nth-child(3) { grid-area: amount; }
+.column3:not(.column3Expanded) .balanceHistoryRow > :nth-child(4) { grid-area: note; }
+.column3:not(.column3Expanded) .balanceHistoryRow > :nth-child(5) { grid-area: by; color: #8A8A8A; }
 
-.column3 .balanceHistoryNote input {
+.column3:not(.column3Expanded) .balanceHistoryNote input {
   border-bottom: none !important; /* reset.css underlines text inputs */
 }
 
-.column3 .balanceHistoryDate {
+.column3:not(.column3Expanded) .balanceHistoryDate {
   white-space: nowrap;
 }
 
-.column3 .balanceHistoryRow > :nth-child(3) {
+.column3:not(.column3Expanded) .balanceHistoryRow > :nth-child(3) {
   justify-self: end;
 }
 
 /* The explanation box across the card, and what the app did under it, in
    full. */
-.column3 .balanceHistoryNote {
+.column3:not(.column3Expanded) .balanceHistoryNote {
   flex-direction: column;
   align-items: stretch;
 }
 
-.column3 .balanceHistoryNote input {
+.column3:not(.column3Expanded) .balanceHistoryNote input {
   width: 100%;
   max-width: none;
   field-sizing: fixed;
 }
 
-.column3 .balanceHistorySource {
+.column3:not(.column3Expanded) .balanceHistorySource {
   white-space: normal;
   overflow: visible;
 }
 
 /* The change and what it came to: "$-200.00" at the left, "= $81.54" at
    the right (no gap between the $ and the number in so little room). */
-.column3 .balanceHistoryRow {
+.column3:not(.column3Expanded) .balanceHistoryRow {
   column-gap: 0.6vw;
 }
 
-.column3 .balanceHistoryRow .moneyBox {
+.column3:not(.column3Expanded) .balanceHistoryRow .moneyBox {
   display: inline-flex;
   gap: 0.1vw;
   white-space: nowrap;
 }
 
-.column3 .balanceHistoryRow > :nth-child(3)::before {
+.column3:not(.column3Expanded) .balanceHistoryRow > :nth-child(3)::before {
   content: "=";
   margin: 0 0.25vw 0 0.3vw;
   color: #8A8A8A;
 }
 
-.column3 .balanceHistoryRow .moneyNumber,
-.column3 .balanceHistoryRow .moneySign {
+.column3:not(.column3Expanded) .balanceHistoryRow .moneyNumber,
+.column3:not(.column3Expanded) .balanceHistoryRow .moneySign {
   flex: none;
   padding-right: 0;
 }
@@ -509,4 +511,30 @@ input.balanceAmount.negative,
 .balanceInvestigate:hover {
   color: #ffffff;
   background-color: #558B2F;
+}
+
+/* Across the page (the column's arrows): the changes as a table, with room
+   for the explanations. */
+.column3Expanded .balanceHistory {
+  margin: 0;
+  font-size: 0.85vw;
+}
+
+.column3Expanded .balanceHistoryRow {
+  grid-template-columns: 9vw 7vw 7vw 1fr 10vw;
+  column-gap: 1vw;
+  align-items: center;
+}
+
+.column3Expanded .balanceHistoryNote {
+  flex-wrap: wrap;
+}
+
+.column3Expanded .balanceInvestigate {
+  align-self: center;
+  margin-top: 0;
+}
+
+.column3Expanded .balanceHistoryNote input {
+  border-bottom: none !important; /* reset.css underlines text inputs */
 }

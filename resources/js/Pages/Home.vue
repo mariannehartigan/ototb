@@ -30,14 +30,9 @@
         :class="{ active: activeTab.id === tab.id, primaryTab: tab.id === 'current', setupStep: tab.id in tabSetupDone, setupTab: tab.id in tabSetupDone && !tabSetupDone[tab.id] }"
       ><span class="tabLabel">{{ tab.label }}</span>
       </button>
-      <!-- At the right, always: the Change Log's tab, over its column. Its
-           arrows show the whole Change Log there (wider); pointing in (or
-           Esc), back. -->
-      <div class="tabChangeLog">
-        <span>Change Log</span>
-        <button v-if="sidePanel.expanded" type="button" class="graphExpand" title="Back" aria-label="Back" @click="sidePanel.expanded = false"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M13.5 2.5 9 7M9 3.5V7h3.5M2.5 13.5 7 9M7 12.5V9H3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
-        <button v-else type="button" class="graphExpand" title="Show the whole Change Log" aria-label="Show the whole Change Log" @click="sidePanel.expanded = true"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M9.5 2.5h4v4M13.5 2.5 9 7M6.5 13.5h-4v-4M2.5 13.5 7 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
-      </div>
+      <!-- At the right, always: the Change Log's tab, over its column (its
+           arrows, to show it across the page, are in the column). -->
+      <div class="tabChangeLog">Change Log</div>
     </div>
 
     <!-- Enter in a box adds or saves it (enterKey.js). -->

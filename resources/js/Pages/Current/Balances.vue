@@ -124,9 +124,18 @@ const creditStyle = styleFor('credit')
 // (The bottom lines: at most that, never taller than their boxes.)
 const bottomStyle = computed(() => parts.bottom.value ? { maxHeight: `${parts.bottom.value * 100}%` } : null)
 
-// (Room kept for each: at least its title and a line or two.)
-const MIN_BOX = 70
 const heightOf = element => element?.getBoundingClientRect().height ?? 0
+
+// The least room a box can have: its title (and Budget's add line), its
+// padding and one whole line, so nothing sticks out of it.
+function smallest(box) {
+  const scroll = box?.querySelector('.balancesScroll')
+  if (!scroll) return 0
+  const style = getComputedStyle(scroll)
+  return Math.ceil(heightOf(box) - heightOf(scroll)
+    + parseFloat(style.paddingTop) + parseFloat(style.paddingBottom)
+    + heightOf(scroll.querySelector('.budgetBalanceRow'))) + 2
+}
 
 function keep(part, pixels) {
   parts[part].value = pixels / heightOf(column.value)
@@ -138,28 +147,31 @@ function keep(part, pixels) {
 // shrinks, then (once Credit is as small as it goes) Budget too, until the
 // bottom lines are all in sight (never taller than that); dragged down,
 // Credit grows (with no credit accounts: Budget, both ways). None smaller
-// than MIN_BOX.
+// than it can be (see smallest; the bottom lines: one bank account's box).
 function resize(part, start, change) {
   const budget = start.budget
   if (part === 'credit') {
-    const height = Math.max(MIN_BOX, Math.min(start.credit + budget - MIN_BOX, start.credit + change))
+    const height = Math.max(start.minCredit, Math.min(start.credit + budget - start.minBudget, start.credit + change))
     keep('credit', height)
     return
   }
   // (What the boxes above can give up.)
-  const spare = (credit.value ? start.credit - MIN_BOX : 0) + budget - MIN_BOX
+  const spare = Math.max(0, credit.value ? start.credit - start.minCredit : 0) + Math.max(0, budget - start.minBudget)
   // (No taller than its boxes.)
   const content = bottom.value.scrollHeight
-  const height = Math.max(Math.min(MIN_BOX, content), Math.min(start.bottom + spare, content, start.bottom + change))
+  const height = Math.max(Math.min(start.minBottom, content), Math.min(start.bottom + spare, content, start.bottom + change))
   keep('bottom', height)
   // Credit gives up its room first (Budget takes what's left over).
-  if (credit.value) keep('credit', Math.max(MIN_BOX, start.credit + start.bottom - height))
+  if (credit.value) keep('credit', Math.max(start.minCredit, start.credit + start.bottom - height))
 }
 
 const sizes = () => ({
   budget: heightOf(column.value.querySelector('.balancesBudget')),
   credit: heightOf(credit.value),
   bottom: heightOf(bottom.value),
+  minBudget: smallest(column.value.querySelector('.balancesBudget')),
+  minCredit: smallest(credit.value),
+  minBottom: heightOf(bottom.value?.firstElementChild),
 })
 
 const dragging = ref(null)

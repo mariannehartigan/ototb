@@ -168,7 +168,9 @@ function scrollToStart() {
     if (!row) { box.value.scrollTop = 0; return }
     const below = box.value.querySelector('.currentTop').getBoundingClientRect().bottom
     const top = (row.closest('.currentIncomeCard') ?? row).getBoundingClientRect().top
-    box.value.scrollTop += top - below - 8
+    // (Right under the headings: the month's row above it is all under them,
+    // not peeking out.)
+    box.value.scrollTop += top - below
   })
 }
 function pickView(value) {
@@ -207,7 +209,10 @@ function scrollToRow(top) {
   const row = box.value.querySelector(`[data-anchor="${CSS.escape(top.anchor)}"]`)
   if (!row) return false
   const rect = row.getBoundingClientRect()
-  box.value.scrollTop += rect.top - headerBottom() + top.fraction * rect.height
+  // (A sliver of what's above it, less than its top gap, is left out: it'd
+  // just be the edge of the month's row peeking out.)
+  const shift = top.fraction * rect.height
+  box.value.scrollTop += rect.top - headerBottom() + (shift < 0 && shift > -14 ? 0 : shift)
   return true
 }
 

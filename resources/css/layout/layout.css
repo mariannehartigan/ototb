@@ -13,8 +13,6 @@
   --column1-width: 0px;
   --column2-width: calc(100vw - var(--column3-width));
   --column3-width: 12vw;
-  /* The whole Change Log (its tab's arrows): wider, over the page. */
-  --column3-expanded-width: 36vw;
 }
 
 .header {
@@ -54,8 +52,11 @@
   border-right: 0.1vw solid #DCEDC8;
 }
 
+/* Across the whole page, under the tabs (its arrows). */
 .column3.column3Expanded {
-  width: calc(var(--column3-expanded-width) - 1.5vw);
+  left: 1.5vw;
+  width: auto;
+  padding: 1.5vh 1.5vw;
   z-index: 4;
   box-shadow: -0.4vw 0 1vw rgba(0, 0, 0, 0.12);
 }

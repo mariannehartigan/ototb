@@ -4,8 +4,8 @@
 //    ({ kind: 'history', key, title, url, historyKind, refresh });
 //  - what a save changed, e.g. a reconciled expense
 //    ({ kind: 'changes', title, undoActionId });
-// and, opened with the expand arrows on the Change Log tab, the whole Change
-// Log, wider (expanded).
+// and, with the arrows at the column's top right, across the whole page
+// (expanded): what it shows, or with nothing picked the whole Change Log.
 import { reactive } from 'vue'
 
 export const sidePanel = reactive({ view: null, expanded: false })
@@ -29,6 +29,8 @@ export function closePanel() {
 export const reconcileRequest = reactive({ receiptId: null, n: 0 })
 
 export function investigate(receiptId) {
+  // (Across the page, it would be over Reconcile Expense.)
+  sidePanel.expanded = false
   reconcileRequest.receiptId = receiptId
   reconcileRequest.n++
 }

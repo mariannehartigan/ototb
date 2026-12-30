@@ -13,7 +13,8 @@
          the change (not needed); the line saves when the cursor leaves it
          (or on Enter), and the box goes away. The arrow at the right opens
          every change of it (when, how much, the explanation and who), and,
-         for a budget item's balance or a line typed in here, Remove. (Tithe
+         for a budget item's balance or a line typed in here, Remove, once its
+         balance has been saved at 0. (Tithe
          and 5-Friday have no Remove: they come from the settings and the
          weekly budgets.) -->
     <!-- (These notes are inside the form: the Plan tab's balances can be
@@ -127,8 +128,10 @@ watch(() => props.budgetBalance.amount, (amount) => {
 })
 
 const readonly = computed(() => !!usePage().props.activeAccount?.readonly)
+// (Only once its balance is saved at 0: nothing left in it.)
 const deletable = computed(() => !readonly.value
-  && (props.budgetBalance.is_plan_only || !!props.budgetBalance.planned_budget_id))
+  && (props.budgetBalance.is_plan_only || !!props.budgetBalance.planned_budget_id)
+  && Number(props.budgetBalance.amount) === 0)
 
 // A line typed in here: just it. A budget item's balance: the budget item
 // itself, on the Budget tab too (no question first), taken out of the plan
