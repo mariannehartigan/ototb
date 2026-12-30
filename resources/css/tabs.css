@@ -12,7 +12,7 @@
   justify-content: center;
   align-items: flex-end;
   gap: 0.3vw;
-  background-color: #DCEDC8;
+  background-color: var(--theme-100);
   z-index: 5;
 }
 
@@ -31,13 +31,14 @@
   align-items: center;
   justify-content: center;
   white-space: nowrap;
-  color: #558B2F;
+  color: var(--theme-800);
   font-weight: 400;
-  background-color: #DCEDC8;
+  background-color: var(--theme-100);
   border-radius: 0.4vw 0.4vw 0 0;
 }
 
-.tabChangeLog.active {
+.tabs .tabChangeLog.active,
+.tabs .tabChangeLog.active:hover {
   background-color: #ffffff;
 }
 
@@ -47,12 +48,12 @@
   display: flex;
   align-items: center;
   white-space: nowrap;
-  color: #558B2F;
+  color: var(--theme-800);
   border-radius: 0.4vw 0.4vw 0 0;
 }
 
 .tabs button:hover {
-  background-color: #E8F3DC;
+  background-color: var(--theme-e8f3dc);
 }
 
 .tabs button.active {
@@ -111,17 +112,17 @@
   font-weight: 700;
   letter-spacing: 0.03em;
   color: #ffffff;
-  background-color: #558B2F;
-  box-shadow: 0 -0.2vh 0.6vh rgba(51, 105, 30, 0.3);
+  background-color: var(--theme-800);
+  box-shadow: 0 -0.2vh 0.6vh rgba(var(--theme-900-rgb), 0.3);
 }
 
 .tabs button.primaryTab:hover {
-  background-color: #4A7A28;
+  background-color: var(--theme-4a7a28);
 }
 
 .tabs button.primaryTab.active {
-  color: #33691E;
+  color: var(--theme-900);
   background-color: #ffffff;
-  border-top: 0.4vh solid #558B2F;
+  border-top: 0.4vh solid var(--theme-800);
   box-shadow: none;
 }

@@ -9,26 +9,26 @@
   padding-left: 1vw;
   box-sizing: border-box;
   display: flex;
-  align-items: center;
-  gap: 0.4vw;
+  align-items: flex-end; /* the tabs stand on the row of tabs below */
+  gap: 0.3vw;
   z-index: 12; /* its settings dropdown shows over the tabs and the page */
 }
 
 .account-tab {
   position: relative; /* the settings dropdown hangs from it */
-  height: 4.4vh;
+  height: var(--header-height); /* up to the top of the window */
   padding: 0 1.2vw;
   display: flex;
   align-items: center;
   white-space: nowrap;
-  color: #558B2F;
-  border: 0.1vw solid transparent;
-  border-radius: 0.4vw;
+  color: var(--theme-800);
+  background-color: var(--theme-e8f3dc);
+  border-radius: 0.4vw 0.4vw 0 0; /* a tab: rounded at the top only */
   cursor: pointer; /* the whole tab is clickable */
 }
 
 .account-tab:hover {
-  background-color: #E8F3DC;
+  background-color: var(--theme-e1efd2);
 }
 
 /* The name fills the tab's height. (Clicks anywhere on the tab count.) */
@@ -49,7 +49,7 @@
   margin-left: 0.5vw;
   margin-right: -0.6vw;
   border-radius: 50%;
-  color: #558B2F;
+  color: var(--theme-800);
 }
 
 .account-tab-cog svg {
@@ -60,7 +60,7 @@
 
 .account-tab-cog:hover,
 .account-tab-cog.active {
-  background-color: #DCEDC8;
+  background-color: var(--theme-100);
 }
 
 /* The other tabs' cogs: still taking up their space, so tabs don't change
@@ -70,15 +70,15 @@
   pointer-events: none; /* a click there goes to the tab */
 }
 
-/* The account being shown: white, with a green edge. */
+/* The account being shown: the open tab, the same green as the row of
+   tabs under it, so it runs into it. */
 .account-tab.active {
-  background-color: #ffffff;
-  border-color: #C5E1A5;
+  background-color: var(--theme-100);
 }
 
 .account-tab-readonly {
   font-size: 0.85em;
-  color: #8BAA6E;
+  color: var(--theme-8baa6e);
 }
 
 .account-tab-add {
@@ -95,7 +95,7 @@
   width: fit-content;
   margin-top: 1vh;
   padding: 3vh 1.5vw !important;
-  background-color: #F1F8E9;
+  background-color: var(--theme-50);
   border-radius: 0.6vw;
   flex-wrap: wrap;
 }
@@ -112,7 +112,7 @@
 
 .newAccountHint {
   margin-top: 2vh;
-  color: #558B2F;
+  color: var(--theme-800);
 }
 
 .requestAccessTitle {
@@ -147,12 +147,12 @@
   min-width: 22vw;
   padding: 1.5vh 1.2vw;
   white-space: normal;
-  color: #33691E;
+  color: var(--theme-900);
   background-color: #ffffff;
-  border: 1px solid #C5E1A5;
+  border: 1px solid var(--theme-200);
   margin-top: 0.4vh;
   border-radius: 0.4vw;
-  box-shadow: 0 0.6vh 1.6vh rgba(51, 105, 30, 0.18);
+  box-shadow: 0 0.6vh 1.6vh rgba(var(--theme-900-rgb), 0.18);
   z-index: 20;
 }
 

@@ -3,6 +3,7 @@
     ref="row"
     class="budgetBalanceRow"
     :class="{ noting: editing, justChanged: highlighted, historyShown: showHistory }"
+    :data-history-key="historyKey"
     @focusout="saveOnLeaving"
     @submit.prevent="update"
   >

@@ -6,9 +6,36 @@
 //    ({ kind: 'changes', title, undoActionId });
 // and, with the arrows at the column's top right, the whole Change Log across
 // the page (expanded), with what the column shows lit up.
-import { reactive } from 'vue'
+// Kept through a refresh (in this browser tab, for the account it was on), so
+// the page looks the same.
+import { reactive, watch } from 'vue'
 
-export const sidePanel = reactive({ view: null, expanded: false })
+const KEPT = 'sidePanel'
+const kept = (() => {
+  try { return JSON.parse(sessionStorage.getItem(KEPT) ?? 'null') } catch { return null }
+})()
+
+// (account: the account it's for; restored: a balance's changes put back
+// after a refresh, to be lined up with its line again, see SidePanel.vue.)
+export const sidePanel = reactive({
+  view: kept?.view ?? null,
+  expanded: !!kept?.expanded,
+  account: kept?.account ?? null,
+  restored: kept?.view?.kind === 'history',
+})
+
+watch(() => [sidePanel.view, sidePanel.expanded, sidePanel.account], () => {
+  sessionStorage.setItem(KEPT, JSON.stringify({ view: sidePanel.view, expanded: sidePanel.expanded, account: sidePanel.account }))
+}, { deep: true })
+
+// The account shown: another one's column starts blank.
+export function panelForAccount(account) {
+  if (sidePanel.account !== null && sidePanel.account !== account) {
+    sidePanel.view = null
+    sidePanel.expanded = false
+  }
+  sidePanel.account = account
+}
 
 export function showInPanel(view) {
   sidePanel.view = view
@@ -22,6 +49,10 @@ export function togglePanel(view) {
 export function closePanel() {
   sidePanel.view = null
 }
+
+// The Current tab clicked while it's open: from Reconcile Expense, back to
+// the plan.
+export const planRequest = reactive({ n: 0 })
 
 // Investigate (on a reconciled expense in a balance's changes): Reconcile
 // Expense opens on the Current tab with that expense in it. (n: counts the

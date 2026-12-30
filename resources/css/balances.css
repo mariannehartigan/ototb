@@ -72,7 +72,7 @@
 }
 
 .balancesSplitter:focus-visible {
-  outline: 0.1vw dashed #7CB342;
+  outline: 0.1vw dashed var(--theme-600);
 }
 
 /* The bank accounts' bottom lines, a box each, one under the other. */
@@ -111,9 +111,9 @@
   margin: 0;
   padding: 0.6vh 1vw;
   font-weight: 700;
-  color: #33691E;
-  background-color: #EEF5E6;
-  border-bottom: 1px solid #C5E1A5;
+  color: var(--theme-900);
+  background-color: var(--theme-eef5e6);
+  border-bottom: 1px solid var(--theme-200);
 }
 
 .bottomLine {
@@ -152,20 +152,20 @@
   font-weight: 700;
   line-height: 1;
   color: #ffffff;
-  background-color: #558B2F;
+  background-color: var(--theme-800);
   border: none;
   border-radius: 50%;
   cursor: pointer;
 }
 
 .addPlanBalanceSave:hover {
-  background-color: #33691E;
+  background-color: var(--theme-900);
 }
 
 /* Boxed, so they read as places to type. */
 .addPlanBalance input {
   padding: 0.2vw 0.4vw;
-  border: 0.1vw solid #9CB98A !important;
+  border: 0.1vw solid var(--theme-9cb98a) !important;
   border-radius: 0.2vw;
 }
 
@@ -205,7 +205,7 @@
   padding: 0 0.15vw;
   font-size: 0.8em;
   line-height: 1;
-  color: #558B2F;
+  color: var(--theme-800);
   background: none;
   border: none;
   cursor: pointer;
@@ -233,8 +233,8 @@
   margin: 0.4vh 0 1vh;
   padding: 0.6vh 0.5vw;
   font-size: 0.85em;
-  background-color: #F7FAF4;
-  border: 1px solid #DCE8D2;
+  background-color: var(--theme-f7faf4);
+  border: 1px solid var(--theme-dce8d2);
   border-radius: 0.3vw;
 }
 
@@ -247,16 +247,16 @@
 }
 
 .balanceHistoryRow + .balanceHistoryRow {
-  border-top: 1px solid #E8F0E0;
+  border-top: 1px solid var(--theme-e8f0e0);
 }
 
 .balanceHistoryHeading {
-  color: #558B2F;
+  color: var(--theme-800);
   font-weight: 700;
 }
 
 .balanceHistoryRow .up {
-  color: #33691E;
+  color: var(--theme-900);
 }
 
 .balanceHistoryRow .down {
@@ -320,7 +320,7 @@
   font-weight: normal;
   line-height: 1.3;
   color: #ffffff;
-  background-color: #558B2F;
+  background-color: var(--theme-800);
   border-radius: 0.3vw;
   box-shadow: 0 0.3vh 1vh rgba(0, 0, 0, 0.2);
   pointer-events: none;
@@ -372,7 +372,7 @@ input.balanceAmount.negative,
 
 /* The line whose changes are showing in the column at the right. */
 .budgetBalanceRow.historyShown {
-  background-color: #DCEDC8;
+  background-color: var(--theme-100);
   border-radius: 0.2vw;
 }
 
@@ -393,7 +393,7 @@ input.balanceAmount.negative,
 }
 
 .balanceHistoryDate.changeable:hover {
-  color: #33691E;
+  color: var(--theme-900);
   text-decoration: underline dotted;
 }
 
@@ -428,13 +428,13 @@ input.balanceAmount.negative,
   row-gap: 0.2vh;
   margin-bottom: 0.6vh;
   padding: 0.5vh 0.4vw;
-  background-color: #F7FAF4;
-  border: 1px solid #DCE8D2;
+  background-color: var(--theme-f7faf4);
+  border: 1px solid var(--theme-dce8d2);
   border-radius: 0.3vw;
 }
 
 .column3 .balanceHistoryRow + .balanceHistoryRow {
-  border-top: 1px solid #DCE8D2;
+  border-top: 1px solid var(--theme-dce8d2);
 }
 
 .column3 .balanceHistoryRow > :nth-child(1) { grid-area: date; }
@@ -502,27 +502,27 @@ input.balanceAmount.negative,
   align-self: flex-start;
   margin-top: 0.3vh;
   padding: 0.2vh 0.5vw;
-  color: #558B2F;
+  color: var(--theme-800);
   background-color: #ffffff;
-  border: 0.1vw solid #558B2F;
+  border: 0.1vw solid var(--theme-800);
   border-radius: 0.3vw;
 }
 
 .balanceInvestigate:hover {
   color: #ffffff;
-  background-color: #558B2F;
+  background-color: var(--theme-800);
 }
 
-/* Credit: Name | Balance | Due date | Statement balance | (Minimum payment),
+/* Credit: Name | Due date | Statement balance | (Minimum payment) | Balance,
    under a heading row; an explanation being typed goes under the line. */
 .budgetBalanceRow.creditRow,
 .budgetBalanceRow.creditRow.noting {
-  grid-template-columns: minmax(0, 1fr) 5.8vw 7.4vw 5.8vw;
+  grid-template-columns: minmax(0, 1fr) 7.4vw 5.8vw 5.8vw;
   align-items: center;
 }
 
 .balancesCredit.showMinimum .budgetBalanceRow.creditRow {
-  grid-template-columns: minmax(0, 1fr) 5.8vw 7.4vw 5.8vw 5.8vw;
+  grid-template-columns: minmax(0, 1fr) 7.4vw 5.8vw 5.8vw 5.8vw;
 }
 
 .creditRow .balanceNote,
@@ -547,7 +547,7 @@ input.balanceAmount.negative,
   min-width: 0;
   padding: 0;
   font-size: 0.85em;
-  color: #33691E;
+  color: var(--theme-900);
   background: none;
   border-bottom: none !important; /* reset.css underlines text inputs */
 }
@@ -565,13 +565,12 @@ input.balanceAmount.negative,
   padding-top: 1vw;
   font-size: 0.72em;
   line-height: 1.2;
-  color: #558B2F;
+  color: var(--theme-800);
   background-color: #ffffff;
 }
 
 /* (The amounts' headings at the right, over their numbers.) */
-.creditHeading > :nth-child(2),
-.creditHeading > :nth-child(n + 4) {
+.creditHeading > :nth-child(n + 3) {
   text-align: right;
 }
 
@@ -589,7 +588,7 @@ input.balanceAmount.negative,
   width: 1.5vw;
   height: 1.5vw;
   border-radius: 50%;
-  color: #558B2F;
+  color: var(--theme-800);
 }
 
 .balancesCog svg {
@@ -600,7 +599,7 @@ input.balanceAmount.negative,
 
 .balancesCog:hover,
 .balancesCog.active {
-  background-color: #DCEDC8;
+  background-color: var(--theme-100);
 }
 
 .balancesCogMenu {
@@ -608,9 +607,9 @@ input.balanceAmount.negative,
   z-index: 20;
   padding: 0.8vh 0.8vw;
   white-space: nowrap;
-  color: #33691E;
+  color: var(--theme-900);
   background-color: #ffffff;
-  border: 0.1vw solid #C5E1A5;
+  border: 0.1vw solid var(--theme-200);
   border-radius: 0.3vw;
   box-shadow: 0 0.3vh 1vh rgba(0, 0, 0, 0.12);
 }

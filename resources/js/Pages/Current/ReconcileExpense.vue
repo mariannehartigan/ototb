@@ -1,9 +1,11 @@
 <template>
   <!-- Same box (size and border) as Current.vue. -->
   <div class="current-container">
-    <!-- Its button, lit up while it's open: clicked, back to the plan. -->
-    <div class="currentToolbar reconcileToolbar">
-      <button type="button" class="currentAddExpense open" title="Back to the plan" @click="emit('close')">Reconcile Expense</button>
+    <!-- Its title at the left; × at the right, back to the plan (or the
+         Current tab, clicked again). -->
+    <div class="reconcileHeader">
+      <h2 class="reconcileTitle">Reconcile Expense</h2>
+      <button type="button" class="reconcileClose" title="Back to the plan" aria-label="Back to the plan" @click="emit('close')">×</button>
     </div>
     <form ref="form" class="reconcile" @submit.prevent="save">
       <!-- Investigating an expense already reconciled (from its balance's

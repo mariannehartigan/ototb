@@ -45,10 +45,15 @@
       <div class="account-menu" ref="menu">
         <!-- My accounts: the account being viewed (checked), then the others
              this user can open, most recently viewed first; clicking one
-             switches to it, like its tab under the header. Then Manage
-             Accounts and Sign Out. -->
-        <button class="account-menu-toggle" :aria-expanded="open" @click="open = !open">
-          Account &#9662;
+             switches to it, like its tab under the header. Then Colour theme,
+             then Manage Accounts and Sign Out. -->
+        <!-- A plain avatar (a person in a circle) opens the menu. -->
+        <button class="account-menu-toggle" title="Account" aria-label="Account" :aria-expanded="open" @click="open = !open">
+          <svg class="account-avatar" viewBox="0 0 32 32" aria-hidden="true">
+            <circle cx="16" cy="16" r="16" class="account-avatar-back" />
+            <circle cx="16" cy="12.5" r="5.5" class="account-avatar-person" />
+            <path d="M6.5 26.5c1.8-4.6 5.4-7 9.5-7s7.7 2.4 9.5 7a14.5 14.5 0 0 1-19 0z" class="account-avatar-person" />
+          </svg>
         </button>
         <div v-if="open" class="account-menu-dropdown">
           <button
@@ -63,10 +68,16 @@
             {{ account.description }}<span v-if="account.readonly" class="account-menu-readonly"> (read only)</span>
           </button>
           <div class="account-menu-divider" />
+          <!-- Colour theme ("Color theme" where they spell it that way, by
+               their IP address's country: see ColorSpelling.php): a window
+               to make the page's colours from one colour (ColorTheme.vue). -->
+          <button type="button" class="account-menu-item" @click="open = false; themeOpen = true">{{ $page.props.colorSpelling ?? 'Colour' }} theme</button>
+          <div class="account-menu-divider" />
           <button type="button" class="account-menu-item" @click="openAccounts">Manage Accounts</button>
           <button type="button" class="account-menu-item" @click="logOut">Sign Out</button>
         </div>
       </div>
+      <ColorTheme v-if="themeOpen" :spelling="$page.props.colorSpelling ?? 'Colour'" @close="themeOpen = false" />
     </div>
     <div v-else>
       <Link href="/login">Sign in</Link>
@@ -80,6 +91,7 @@
 import { computed, h, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Link, router, usePage } from '@inertiajs/vue3'
 import { switchAccount } from '../accountSwitch.js'
+import ColorTheme from './Components/ColorTheme.vue'
 
 const page = usePage()
 
@@ -155,6 +167,8 @@ function pickAccount(account) {
 }
 
 const open = ref(false)
+// The Colour theme window.
+const themeOpen = ref(false)
 const menu = ref(null)
 
 // Asks Home.vue to show the New Account page (Manage Accounts), or a tab by id.

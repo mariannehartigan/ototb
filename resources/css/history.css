@@ -34,7 +34,7 @@
 .historyTotal,
 .historyEmpty {
     margin-top: 2vh;
-    color: #558B2F;
+    color: var(--theme-800);
 }
 
 /* Plain text (not inputs), so indent it like the headings. */
@@ -55,7 +55,7 @@
 }
 
 .historyDownloads .addIncomeButton:disabled:hover {
-    background-color: #DCEDC8;
+    background-color: var(--theme-100);
 }
 
 /* From and To for the downloads. */

@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\ColorSpelling;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -68,7 +69,9 @@ class HandleInertiaRequests extends Middleware
         'user' => $request->user() ? [
         'id' => $request->user()->id,
         'name' => $request->user()->name,
-        'email' => $request->user()->email
+        'email' => $request->user()->email,
+        // The colour their theme is made from (null: the green one).
+        'theme_color' => $request->user()->theme_color,
       ] : null,
         // A one-time message for the header (e.g. an invitation accepted).
         'notice' => fn () => $request->session()->get('notice'),
@@ -78,6 +81,9 @@ class HandleInertiaRequests extends Middleware
         'undoMessage' => fn () => $request->hasSession() ? $request->session()->get('undoMessage') : null,
         // Who invited them, while an invitation waits for them to sign in.
         'pendingInvitation' => fn () => $this->pendingInvitation($request),
+        // "Color" or "Colour", by the country of their IP address (for the
+        // avatar menu's Colour theme; see ColorSpelling).
+        'colorSpelling' => fn () => $request->user() ? ColorSpelling::for($request) : 'Colour',
       ]);
     }
 }

@@ -36,14 +36,14 @@
 .mortgageRow.mortgageAddRow {
     margin-top: 2vh;
     padding: 2vh 0;
-    background-color: #F1F8E9;
+    background-color: var(--theme-50);
     border-radius: 0.6vw;
 }
 
 /* "or" between the amortization period and date. */
 .mortgageOr {
     text-align: center;
-    color: #558B2F;
+    color: var(--theme-800);
     font-weight: bold;
 }
 

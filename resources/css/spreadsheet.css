@@ -26,7 +26,7 @@
   display: flex;
   align-items: flex-end;
   gap: 1vw;
-  border-bottom: 0.1vw solid #C5E1A5;
+  border-bottom: 0.1vw solid var(--theme-200);
 }
 
 /* The sheets' tabs, named by the person. */
@@ -44,8 +44,8 @@
   align-items: center;
   gap: 0.4vw;
   padding: 0.7vh 1vw;
-  color: #558B2F;
-  background-color: #DCEDC8;
+  color: var(--theme-800);
+  background-color: var(--theme-100);
   border: 0.1vw solid #c2c2c2;
   border-bottom: none;
   border-radius: 0.3vw 0.3vw 0 0;
@@ -55,7 +55,7 @@
 }
 
 .spreadsheetTab.active {
-  color: #33691E;
+  color: var(--theme-900);
   font-weight: 700;
   background-color: #ffffff;
 }
@@ -63,7 +63,7 @@
 input.spreadsheetTabName {
   width: 9vw;
   font-weight: 400;
-  border-bottom: 1px solid #558B2F !important;
+  border-bottom: 1px solid var(--theme-800) !important;
 }
 
 .spreadsheetTabRemove {
@@ -74,7 +74,7 @@ input.spreadsheetTabName {
 
 .spreadsheetAddTab {
   padding: 0.5vh 0.8vw;
-  color: #558B2F;
+  color: var(--theme-800);
   font-size: 1.2em;
   font-weight: 700;
 }
@@ -101,14 +101,14 @@ input.spreadsheetTabName {
 .spreadsheetCellName {
   display: block;
   min-width: 3vw;
-  color: #558B2F;
+  color: var(--theme-800);
   font-weight: 700;
 }
 
 input.spreadsheetBarInput {
   flex: 1 1 auto;
   padding: 0.3vh 0.4vw;
-  border: 0.1vw solid #C5E1A5 !important;
+  border: 0.1vw solid var(--theme-200) !important;
 }
 
 /* The grid: its own scrolling, with the letters and numbers kept showing. */
@@ -141,10 +141,10 @@ input.spreadsheetBarInput {
   z-index: 2;
   width: 7.5vw;
   min-width: 7.5vw;
-  color: #558B2F;
+  color: var(--theme-800);
   font-weight: 400;
   text-align: center;
-  background-color: #F1F8E9;
+  background-color: var(--theme-50);
 }
 
 .spreadsheetGrid tbody th {
@@ -154,10 +154,10 @@ input.spreadsheetBarInput {
   width: 3vw;
   min-width: 3vw;
   padding: 0 0.4vw;
-  color: #558B2F;
+  color: var(--theme-800);
   font-weight: 400;
   text-align: right;
-  background-color: #F1F8E9;
+  background-color: var(--theme-50);
 }
 
 .spreadsheetGrid thead th.spreadsheetCorner {
@@ -191,9 +191,9 @@ input.spreadsheetBarInput {
 }
 
 .spreadsheetGrid td.selected {
-  outline: 2px solid #558B2F;
+  outline: 2px solid var(--theme-800);
   outline-offset: -2px;
-  background-color: #F9FCF5;
+  background-color: var(--theme-f9fcf5);
 }
 
 input.spreadsheetEditor {
@@ -207,20 +207,20 @@ input.spreadsheetEditor {
 
 .spreadsheetEmpty {
   padding: 4vh 1vw;
-  color: #558B2F;
+  color: var(--theme-800);
 }
 
 .spreadsheetFirst {
   margin-top: 1vh;
   padding: 0.5vh 1.2vw;
   color: #ffffff;
-  background-color: #558B2F;
+  background-color: var(--theme-800);
   border-radius: 0.3vw;
 }
 
 /* A block of cells selected (dragged across, or with Shift). */
 .spreadsheetGrid td.inRange {
-  background-color: #E6F2D8;
+  background-color: var(--theme-e6f2d8);
 }
 
 /* The cells being put into a sum (clicked or dragged across while typing). */
@@ -232,7 +232,7 @@ input.spreadsheetEditor {
 
 /* The selected cells' total, average and count. */
 .spreadsheetStats {
-  color: #33691E;
+  color: var(--theme-900);
   font-size: 0.9em;
   white-space: nowrap;
 }
@@ -242,20 +242,20 @@ input.spreadsheetEditor {
   display: flex;
   align-items: center;
   margin-bottom: 0.6vh;
-  border: 0.1vw solid #558B2F;
+  border: 0.1vw solid var(--theme-800);
   border-radius: 0.3vw;
   overflow: hidden;
 }
 
 .spreadsheetZoom button {
   padding: 0.4vh 0.7vw;
-  color: #558B2F;
+  color: var(--theme-800);
   background-color: #ffffff;
   font-weight: 700;
 }
 
 .spreadsheetZoom button:hover:not(:disabled) {
-  background-color: #DCEDC8;
+  background-color: var(--theme-100);
 }
 
 .spreadsheetZoom button:disabled {
@@ -266,8 +266,8 @@ input.spreadsheetEditor {
 .spreadsheetZoom .spreadsheetZoomLevel {
   min-width: 3.5vw;
   font-weight: 400;
-  border-left: 0.1vw solid #C5E1A5;
-  border-right: 0.1vw solid #C5E1A5;
+  border-left: 0.1vw solid var(--theme-200);
+  border-right: 0.1vw solid var(--theme-200);
 }
 
 /* Download: beside the zoom, the same green edge. */
@@ -275,12 +275,12 @@ input.spreadsheetEditor {
   margin-bottom: 0.6vh;
   margin-right: 0.8vw;
   padding: 0.4vh 0.8vw;
-  color: #558B2F;
+  color: var(--theme-800);
   background-color: #ffffff;
-  border: 0.1vw solid #558B2F;
+  border: 0.1vw solid var(--theme-800);
   border-radius: 0.3vw;
 }
 
 .spreadsheetDownload:hover {
-  background-color: #F1F8E9;
+  background-color: var(--theme-50);
 }

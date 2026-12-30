@@ -16,7 +16,7 @@
 
 .graphTitle {
     font-size: 1.1em;
-    color: #33691E;
+    color: var(--theme-900);
 }
 
 /* The four graphs, two by two; one shown on its own takes the whole width. */
@@ -35,7 +35,7 @@
     margin-top: 0;
     min-width: 0;
     padding: 1.4vh 1vw;
-    border: 1px solid #DCEDC8;
+    border: 1px solid var(--theme-100);
     border-radius: 8px;
 }
 
@@ -57,14 +57,14 @@
     width: 2em;
     height: 2em;
     border-radius: 4px;
-    color: #558B2F;
+    color: var(--theme-800);
     display: flex;
     align-items: center;
     justify-content: center;
 }
 
 .graphExpand:hover {
-    background-color: #DCEDC8;
+    background-color: var(--theme-100);
 }
 
 /* Small: the breakdown's list (just Bills and Budgets) under each other. */
@@ -156,7 +156,7 @@
 
 .graphLine {
     fill: none;
-    stroke: #558B2F;
+    stroke: var(--theme-800);
     stroke-width: 2;
     stroke-linejoin: round;
     stroke-linecap: round;
@@ -182,7 +182,7 @@
 }
 
 .graphPoint {
-    fill: #558B2F;
+    fill: var(--theme-800);
     stroke: #FFFFFF;
     stroke-width: 2;
 }
@@ -192,7 +192,7 @@
     width: 240px;
     padding: 8px 10px;
     background: #FFFFFF;
-    border: 1px solid #DCEDC8;
+    border: 1px solid var(--theme-100);
     border-radius: 6px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
     pointer-events: none;
@@ -221,7 +221,7 @@
 /* The yearly bars: green above $0, red below (and below the $0 line, with
    "−$" on it); this year (not over) lighter. */
 .graphBar {
-    fill: #558B2F;
+    fill: var(--theme-800);
     stroke: #FFFFFF;
     stroke-width: 2;
 }
@@ -235,7 +235,7 @@
 }
 
 .graphBar.graphBarHovered {
-    fill: #33691E;
+    fill: var(--theme-900);
 }
 
 .graphBar.graphBarBelow.graphBarHovered {
@@ -338,7 +338,7 @@
 
 .graphSpendCategory {
     font-weight: 600;
-    border-bottom: 1px solid #DCEDC8;
+    border-bottom: 1px solid var(--theme-100);
     margin-bottom: 4px;
     padding-bottom: 4px;
 }
@@ -390,7 +390,7 @@
 
 .graphMonthInput {
     width: 10.5em;
-    border: 1px solid #C5E1A5;
+    border: 1px solid var(--theme-200);
     border-radius: 4px;
     padding: 0.2vh 0.3vw;
 }

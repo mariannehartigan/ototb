@@ -25,15 +25,15 @@
 /* "Rerun this month's plan", next to the month's name. */
 .current-redo {
   padding: 0.5vh 1vw;
-  color: #558B2F;
+  color: var(--theme-800);
   background-color: #ffffff;
-  border: 0.1vw solid #558B2F;
+  border: 0.1vw solid var(--theme-800);
   border-radius: 0.3vw;
   cursor: pointer;
 }
 
 .current-redo:hover:not(:disabled) {
-  background-color: #DCEDC8;
+  background-color: var(--theme-100);
 }
 
 .current-redo:disabled {
@@ -77,12 +77,12 @@
   margin: -2vw -1vw 0;
   padding: 2vw 1vw 0.5vw;
   background-color: white;
-  border-bottom: 0.1vw solid #DCEDC8;
+  border-bottom: 0.1vw solid var(--theme-100);
 }
 
 .currentHeading {
   padding-bottom: 0.5vw;
-  color: #558B2F;
+  color: var(--theme-800);
   white-space: nowrap;
 }
 
@@ -115,7 +115,7 @@
 
 .currentMonthName {
   font-weight: bold;
-  color: #558B2F;
+  color: var(--theme-800);
 }
 
 .currentIncomeReceivedCol {
@@ -163,7 +163,7 @@
 .budgetAppliedNotice {
   padding: 1vh 1.5vw;
   color: #ffffff;
-  background-color: #558B2F;
+  background-color: var(--theme-800);
   border-radius: 0.3vw;
   box-shadow: 0 0.2vh 0.8vh rgba(0, 0, 0, 0.2);
   cursor: pointer;
@@ -185,9 +185,9 @@
 
 .currentAddExpense {
   padding: 0.4vh 0.9vw;
-  color: #558B2F;
+  color: var(--theme-800);
   background-color: #ffffff;
-  border: 0.1vw solid #558B2F;
+  border: 0.1vw solid var(--theme-800);
   border-radius: 0.3vw;
   cursor: pointer;
 }
@@ -195,22 +195,22 @@
 .currentAddExpense:hover,
 .currentAddExpense.open {
   color: #ffffff;
-  background-color: #558B2F;
+  background-color: var(--theme-800);
 }
 
 /* The "Add an expense" form. */
 .addExpense {
   margin: 0 0 2vh;
   padding: 1.2vh 1vw;
-  border: 0.1vw solid #558B2F;
+  border: 0.1vw solid var(--theme-800);
   border-radius: 0.4vw;
-  background-color: #F7FAF4;
+  background-color: var(--theme-f7faf4);
 }
 
 .addExpenseTitle {
   margin-bottom: 0.8vh;
   font-weight: 700;
-  color: #33691E;
+  color: var(--theme-900);
 }
 
 .addExpenseFields {
@@ -225,7 +225,7 @@
   flex-direction: column;
   gap: 0.3vh;
   font-size: 0.85em;
-  color: #558B2F;
+  color: var(--theme-800);
 }
 
 .addExpenseFields input,
@@ -263,26 +263,26 @@
 
 .addExpenseButtons button {
   padding: 0.4vh 1.2vw;
-  border: 0.1vw solid #558B2F;
+  border: 0.1vw solid var(--theme-800);
   border-radius: 0.3vw;
   cursor: pointer;
 }
 
 .addExpenseSave {
   color: #ffffff;
-  background-color: #558B2F;
+  background-color: var(--theme-800);
 }
 
 .addExpenseCancel {
-  color: #558B2F;
+  color: var(--theme-800);
   background-color: #ffffff;
 }
 
 .currentViewToggle button {
   padding: 0.4vh 0.9vw;
-  color: #558B2F;
+  color: var(--theme-800);
   background-color: #ffffff;
-  border: 0.1vw solid #558B2F;
+  border: 0.1vw solid var(--theme-800);
   cursor: pointer;
 }
 
@@ -297,7 +297,7 @@
 
 .currentViewToggle button.active {
   color: #ffffff;
-  background-color: #558B2F;
+  background-color: var(--theme-800);
 }
 
 /* Condensed: a little space between months (none between the rows). */
@@ -332,7 +332,7 @@
 .undoNoticeButton {
   padding: 0.3vh 0.8vw;
   color: #333333;
-  background-color: #DCEDC8;
+  background-color: var(--theme-100);
   border: none;
   border-radius: 0.3vw;
   font-weight: bold;
@@ -357,12 +357,12 @@
 .currentStillToComeTitle {
   padding-bottom: 0.5vw;
   font-weight: bold;
-  color: #558B2F;
+  color: var(--theme-800);
 }
 
 .currentStillToComeEmpty {
   margin: 0 0 1vh;
-  color: #8BAA6E;
+  color: var(--theme-8baa6e);
   font-style: italic;
 }
 
@@ -389,7 +389,7 @@
   left: 0;
   padding: 0.8vh 0.6vw;
   background-color: #ffffff;
-  border: 0.1vw solid #558B2F;
+  border: 0.1vw solid var(--theme-800);
   border-radius: 0.4vw;
   box-shadow: 0 0.4vh 1.2vh rgba(0, 0, 0, 0.18);
 }
@@ -400,13 +400,13 @@
   justify-content: space-between;
   margin-bottom: 0.6vh;
   font-weight: 700;
-  color: #33691E;
+  color: var(--theme-900);
 }
 
 .datePickHeader button {
   padding: 0 0.6vw;
   font-size: 1.3em;
-  color: #558B2F;
+  color: var(--theme-800);
   background: none;
   border: none;
   cursor: pointer;
@@ -433,17 +433,17 @@
 }
 
 .datePickGrid button:hover {
-  background-color: #E8F0E0;
+  background-color: var(--theme-e8f0e0);
 }
 
 .datePickGrid button.today {
   font-weight: 700;
-  color: #33691E;
+  color: var(--theme-900);
 }
 
 .datePickGrid button.picked {
   color: #ffffff;
-  background-color: #558B2F;
+  background-color: var(--theme-800);
 }
 
 /* Expanded: each income is a card, the income on a pale green band and its
@@ -455,10 +455,10 @@
   margin-left: -0.5vw;
   padding-left: 0.5vw;
   margin-bottom: 1.6vh;
-  border: 1px solid #DCE8D2;
+  border: 1px solid var(--theme-dce8d2);
   border-radius: 0.4vw;
   background-color: #ffffff;
-  box-shadow: 0 0.1vh 0.4vh rgba(51, 105, 30, 0.08);
+  box-shadow: 0 0.1vh 0.4vh rgba(var(--theme-900-rgb), 0.08);
 }
 
 .currentIncomeCard > .currentIncomeRow {
@@ -466,20 +466,20 @@
   /* The band out to the card's edge. */
   margin-left: -0.5vw;
   padding: 0.6vh 0 0.6vh 0.5vw;
-  background-color: #EEF5E6;
-  border-bottom: 1px solid #C5E1A5;
+  background-color: var(--theme-eef5e6);
+  border-bottom: 1px solid var(--theme-200);
   border-radius: 0.4vw 0.4vw 0 0;
 }
 
 .currentIncomeCard > .currentIncomeRow input:not([type=checkbox]) {
   font-weight: 700;
-  color: #33691E;
+  color: var(--theme-900);
   background-color: transparent !important;
 }
 
 .currentIncomeCard > .currentIncomeRow .remainingCol {
   font-weight: 700;
-  color: #33691E;
+  color: var(--theme-900);
 }
 
 /* Spending more than it brings in: its Remaining in brick red. */
@@ -489,7 +489,7 @@
 
 /* Already received: a quieter band. */
 .currentIncomeCard.received > .currentIncomeRow {
-  background-color: #F5F8F1;
+  background-color: var(--theme-f5f8f1);
 }
 
 /* The expenses: a little space above and below, a faint line down their
@@ -502,7 +502,7 @@
   /* (0.6 + 0.15 + 0.25 = the 1vw the expenses are indented by elsewhere.) */
   margin-left: 0.6vw;
   padding-left: 0.25vw;
-  border-left: 0.15vw solid #DCEDC8;
+  border-left: 0.15vw solid var(--theme-100);
 }
 
 .currentIncomeCard > .currentExpenseRow > form {
@@ -510,7 +510,7 @@
 }
 
 .currentIncomeCard > .currentExpenseRow > form:hover {
-  background-color: #F7FAF4;
+  background-color: var(--theme-f7faf4);
 }
 
 /* The month's total sits just under its last card. */

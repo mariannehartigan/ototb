@@ -47,12 +47,12 @@
   padding: 0.8vh 1vw;
   text-align: left;
   white-space: nowrap;
-  color: #558B2F;
+  color: var(--theme-800);
 }
 
 .account-menu-item:hover,
 .account-menu-item.active {
-  background-color: #F1F8E9;
+  background-color: var(--theme-50);
 }
 
 .account-menu-divider {
@@ -69,10 +69,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #558B2F;
+  color: var(--theme-800);
   font-size: 1.1vw;
-  line-height: 1.2;
-  padding-bottom: 1.4vh; /* room for the checkmarks under the steps */
+  line-height: 1.1;
+  padding-bottom: 1.9vh; /* room for the checkmarks under the steps */
   box-sizing: border-box;
   pointer-events: none; /* clicks pass through to the logo and account menu */
 }
@@ -89,7 +89,7 @@
 .header-guide {
   display: block; /* a line of text, not flex items (spaces would be dropped) */
   font-size: 1vw;
-  color: #33691E;
+  color: var(--theme-900);
   white-space: nowrap;
   pointer-events: auto; /* the words are clickable (the rest of the bar isn't) */
 }
@@ -100,7 +100,7 @@
   position: relative;
   font-size: inherit;
   font-weight: bold;
-  color: #558B2F;
+  color: var(--theme-800);
   text-decoration: underline;
   text-underline-offset: 0.2em;
   cursor: pointer;
@@ -108,13 +108,13 @@
 }
 
 .header-guide-step:hover {
-  color: #33691E;
+  color: var(--theme-900);
 }
 
 /* Done: plain, lighter, with a check underneath. */
 .header-guide-step.done {
   font-weight: normal;
-  color: #8BAA6E;
+  color: var(--theme-8baa6e);
   text-decoration: none;
 }
 
@@ -131,7 +131,7 @@
 }
 
 .header-guide-check circle {
-  fill: #7CB342;
+  fill: var(--theme-600);
 }
 
 .header-guide-check path {
@@ -184,12 +184,12 @@
   pointer-events: auto;
   font-size: 1.4vw;
   line-height: 1;
-  color: #558B2F;
+  color: var(--theme-800);
   padding: 0 0.3vw;
 }
 
 .header-notice-close:hover {
-  color: #33691E;
+  color: var(--theme-900);
 }
 
 /* "Saving...", "Saved" or "Not saved", left of the Account menu. */
@@ -204,7 +204,7 @@
 }
 
 .save-status-saved {
-  color: #558B2F;
+  color: var(--theme-800);
 }
 
 .save-status-saved::before {
@@ -221,4 +221,31 @@
 
 .save-status-fade-leave-to {
   opacity: 0;
+}
+
+/* The avatar at the top right that opens the Account menu. */
+.account-menu-toggle {
+  display: flex;
+  align-items: center;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.account-avatar {
+  width: calc(var(--header-height) * 0.55);
+  height: calc(var(--header-height) * 0.55);
+  display: block;
+}
+
+.account-avatar-back {
+  fill: var(--theme-100);
+}
+
+.account-avatar-person {
+  fill: var(--theme-700);
+}
+
+.account-menu-toggle:hover .account-avatar-back,
+.account-menu-toggle[aria-expanded="true"] .account-avatar-back {
+  fill: var(--theme-200);
 }

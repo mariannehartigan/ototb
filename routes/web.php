@@ -33,6 +33,7 @@ use App\Http\Controllers\StoreController;
 use App\Http\Controllers\SpreadsheetController;
 use App\Http\Controllers\BalanceOrderController;
 use App\Http\Controllers\CreditColumnsController;
+use App\Http\Controllers\ThemeController;
 use App\Http\Middleware\EnsureAccountIsEditable;
 use App\Http\Middleware\RecordUndo;
 
@@ -96,6 +97,10 @@ Route::middleware(EnsureAccountIsEditable::class)->group(function () {
     Route::put('/banktransactions/skipall', [BankTransactionController::class, 'skipAll']);
     Route::put('/banktransactions/{transaction}', [BankTransactionController::class, 'update'])->whereNumber('transaction');
 });
+
+// Colour theme, in the avatar menu: the person's own, on every account
+// (read-only ones too; not part of Undo or the Change Log).
+Route::put('/theme', [ThemeController::class, 'update']);
 
 // Undo: puts back the person's latest change (not itself noted for undo).
 Route::post('/undo', [UndoController::class, 'store'])->middleware(EnsureAccountIsEditable::class);

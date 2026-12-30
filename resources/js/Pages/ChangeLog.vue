@@ -122,7 +122,7 @@ function when(iso) {
 .changeLogEntry {
   padding: 0.8vh 0.5vw;
   margin-bottom: 0.8vh;
-  border: 1px solid #DCE8D2;
+  border: 1px solid var(--theme-dce8d2);
   border-radius: 0.4vw;
   overflow-wrap: anywhere;
 }
@@ -134,7 +134,7 @@ function when(iso) {
 }
 
 .changeLogMeta {
-  color: #8BAA6E;
+  color: var(--theme-8baa6e);
   font-size: 0.9em;
 }
 
@@ -144,7 +144,7 @@ function when(iso) {
 
 .changeLogSection {
   font-weight: bold;
-  color: #33691E;
+  color: var(--theme-900);
 }
 
 .changeLogUndo {
@@ -153,29 +153,29 @@ function when(iso) {
 
 .changeLogUndoButton {
   padding: 0.2vh 0.7vw;
-  color: #558B2F;
+  color: var(--theme-800);
   background-color: #ffffff;
-  border: 0.1vw solid #558B2F;
+  border: 0.1vw solid var(--theme-800);
   border-radius: 0.3vw;
   cursor: pointer;
 }
 
 .changeLogUndoButton:hover {
-  background-color: #DCEDC8;
+  background-color: var(--theme-100);
 }
 
 .changeLogUndone {
-  color: #8BAA6E;
+  color: var(--theme-8baa6e);
   font-style: italic;
 }
 
 .changeLogAction {
   font-weight: bold;
-  color: #558B2F;
+  color: var(--theme-800);
 }
 
 .changeLogFrom {
-  color: #8BAA6E;
+  color: var(--theme-8baa6e);
   text-decoration: line-through;
 }
 </style>

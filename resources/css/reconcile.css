@@ -27,7 +27,7 @@
 }
 
 .reconcileHeading {
-  color: #558B2F;
+  color: var(--theme-800);
   padding-bottom: 0.4vh;
   align-items: end;
 }
@@ -42,7 +42,7 @@
 /* Just the number, no underline; it can still be clicked and changed. */
 .reconcileRate input {
   width: 1.4vw;
-  color: #558B2F;
+  color: var(--theme-800);
   text-align: right;
   border-bottom: none !important;
 }
@@ -62,8 +62,8 @@
   align-self: flex-end;
   margin-top: 2vh;
   padding: 0.6vh 1.5vw;
-  color: #558B2F;
-  background-color: #DCEDC8;
+  color: var(--theme-800);
+  background-color: var(--theme-100);
 }
 
 /* The messages shown instead of saving. Grows to fit them (the shared .error
@@ -114,13 +114,13 @@
   font-weight: 400;
   padding: 0.3vh 0.2vw;
   background-color: #ffffff;
-  border: 0.1vw solid #C5E1A5;
+  border: 0.1vw solid var(--theme-200);
   border-radius: 0.3vw;
   cursor: pointer;
 }
 
 .reconcileLine select:focus {
-  border-color: #558B2F;
+  border-color: var(--theme-800);
 }
 
 /* Nothing chosen yet: "Choose budget" / "Choose account" in grey. */
@@ -138,12 +138,12 @@
 .reconcile .moneyBox > input {
   padding: 0.3vh 0.4vw;
   background-color: #ffffff !important;
-  border: 0.1vw solid #C5E1A5 !important;
+  border: 0.1vw solid var(--theme-200) !important;
   border-radius: 0.3vw;
 }
 
 .reconcile .moneyBox > input:focus {
-  border-color: #558B2F !important;
+  border-color: var(--theme-800) !important;
 }
 
 /* Remaining's budget box while nothing is left: greyed out. */
@@ -162,12 +162,12 @@
   box-sizing: border-box;
   padding: 0.3vh 0.4vw;
   background-color: #ffffff !important;
-  border: 0.1vw solid #C5E1A5 !important;
+  border: 0.1vw solid var(--theme-200) !important;
   border-radius: 0.3vw;
 }
 
 .reconcile input.reconcileDescription:focus {
-  border-color: #558B2F !important;
+  border-color: var(--theme-800) !important;
 }
 
 
@@ -184,7 +184,7 @@
   font-weight: 400;
   padding: 0.3vh 0.15vw;
   background-color: #ffffff;
-  border: 0.1vw solid #C5E1A5 !important;
+  border: 0.1vw solid var(--theme-200) !important;
   border-radius: 0.3vw;
 }
 
@@ -198,12 +198,12 @@
   display: flex;
   align-items: stretch;
   background-color: #ffffff;
-  border: 0.1vw solid #C5E1A5;
+  border: 0.1vw solid var(--theme-200);
   border-radius: 0.3vw;
 }
 
 .storePickerField:focus-within {
-  border-color: #558B2F;
+  border-color: var(--theme-800);
 }
 
 .reconcile input.storePickerInput {
@@ -219,7 +219,7 @@
 .storePickerArrow {
   flex: 0 0 auto;
   padding: 0 0.3vw;
-  color: #558B2F;
+  color: var(--theme-800);
   background: none;
   border: none;
   cursor: pointer;
@@ -238,14 +238,14 @@
   padding: 0.3vh 0;
   font-weight: 400;
   background-color: #ffffff;
-  border: 0.1vw solid #C5E1A5;
+  border: 0.1vw solid var(--theme-200);
   border-radius: 0.3vw;
   box-shadow: 0 0.3vh 0.8vh rgba(0, 0, 0, 0.12);
 }
 
 .storePickerNew {
   padding: 0.3vh 0.6vw;
-  color: #558B2F;
+  color: var(--theme-800);
   font-style: italic;
 }
 
@@ -259,7 +259,7 @@
 
 .storePickerItem:hover,
 .storePickerItem.highlighted {
-  background-color: #F1F8E9;
+  background-color: var(--theme-50);
 }
 
 .storePickerChoose {
@@ -287,7 +287,7 @@
 }
 
 .storePickerRename:hover {
-  color: #33691E;
+  color: var(--theme-900);
 }
 
 .reconcile input.storePickerEdit {
@@ -296,15 +296,15 @@
   margin: 0.2vh 0 0.2vh 0.4vw;
   padding: 0.2vh 0.3vw;
   font-weight: 400;
-  border: 0.1vw solid #558B2F !important;
+  border: 0.1vw solid var(--theme-800) !important;
   border-radius: 0.2vw;
 }
 
 .storePickerSave {
   flex: 0 0 auto;
   padding: 0.1vh 0.4vw;
-  color: #33691E;
-  background-color: #DCEDC8;
+  color: var(--theme-900);
+  background-color: var(--theme-100);
   border: none;
   border-radius: 0.2vw;
   cursor: pointer;
@@ -323,8 +323,8 @@
   align-items: center;
   gap: 1vw;
   padding: 0.5vh 0.6vw;
-  color: #33691E;
-  background-color: #F1F8E9;
+  color: var(--theme-900);
+  background-color: var(--theme-50);
   border-radius: 0.3vw;
 }
 
@@ -332,7 +332,7 @@
 .toReconcile {
   margin-top: 3vh;
   padding-top: 2vh;
-  border-top: 0.1vw solid #DCEDC8;
+  border-top: 0.1vw solid var(--theme-100);
   font-size: 0.75vw;
 }
 
@@ -350,21 +350,21 @@
 }
 
 .toReconcileTitle {
-  color: #558B2F;
+  color: var(--theme-800);
   font-size: 0.9vw;
 }
 
 .toReconcileImport,
 .toReconcileUse {
   padding: 0.4vh 0.8vw;
-  color: #558B2F;
-  background-color: #DCEDC8;
+  color: var(--theme-800);
+  background-color: var(--theme-100);
   border-radius: 0.3vw;
 }
 
 .toReconcileImport:hover,
 .toReconcileUse:hover {
-  background-color: #C5E1A5;
+  background-color: var(--theme-200);
 }
 
 .toReconcileFile {
@@ -373,7 +373,7 @@
 
 /* Skip, Put back, Show skipped, Cancel: plain words. */
 .toReconcileLink {
-  color: #558B2F;
+  color: var(--theme-800);
   text-decoration: underline;
   background: none;
 }
@@ -396,7 +396,7 @@
 .toReconcileWhich select {
   padding: 0.3vh 0.2vw;
   background-color: #ffffff;
-  border: 0.1vw solid #C5E1A5;
+  border: 0.1vw solid var(--theme-200);
   border-radius: 0.3vw;
 }
 
@@ -415,21 +415,21 @@
   gap: 0.8vw;
   align-items: center;
   padding: 0.4vh 0.4vw;
-  border-bottom: 0.1vw solid #F1F8E9;
+  border-bottom: 0.1vw solid var(--theme-50);
 }
 
 .toReconcileRow:hover {
-  background-color: #FAFDF6;
+  background-color: var(--theme-fafdf6);
 }
 
 /* The one in the form now. */
 .toReconcileRow.active {
-  background-color: #F1F8E9;
+  background-color: var(--theme-50);
 }
 
 /* Money in (a pay, a refund): in green. */
 .toReconcileRow.moneyIn .toReconcileAmount {
-  color: #33691E;
+  color: var(--theme-900);
 }
 
 .toReconcileDescription {
@@ -442,4 +442,32 @@
   display: flex;
   justify-content: flex-end;
   gap: 0.8vw;
+}
+
+/* Reconcile Expense's title at the left, × (back to the plan) at the right. */
+.reconcileHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1vw;
+  margin: -1vw 0 1vh;
+}
+
+.reconcileTitle {
+  margin: 0;
+  font-size: 1.15em;
+  font-weight: 700;
+  color: var(--theme-900);
+}
+
+.reconcileClose {
+  padding: 0 0.4vw;
+  font-size: 1.4em;
+  line-height: 1;
+  color: var(--theme-800);
+  border-radius: 0.2vw;
+}
+
+.reconcileClose:hover {
+  background-color: var(--theme-100);
 }

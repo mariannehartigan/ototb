@@ -36,14 +36,14 @@
   justify-content: space-between;
   gap: 1vw;
   padding: 0.3vh 0.5vw 0.3vh 1vw;
-  background-color: #EEF5E6;
-  border-bottom: 1px solid #C5E1A5;
+  background-color: var(--theme-eef5e6);
+  border-bottom: 1px solid var(--theme-200);
 }
 
 .dataBoxTitle h3 {
   margin: 0;
   font-weight: 700;
-  color: #33691E;
+  color: var(--theme-900);
 }
 
 .dataBoxBody {

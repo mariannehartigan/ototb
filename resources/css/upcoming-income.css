@@ -29,7 +29,7 @@
 
 .upcomingIncomeHeading {
     padding-bottom: 0.5vw;
-    color: #558B2F;
+    color: var(--theme-800);
 }
 
 .upcomingIncomeDescriptionCol {
@@ -137,13 +137,13 @@
 /* The + button at the end of the add row. */
 .addIncomeButton {
     padding: 0.2vh 0.6vw;
-    color: #558B2F;
-    background-color: #DCEDC8;
+    color: var(--theme-800);
+    background-color: var(--theme-100);
     border-radius: 0.3vw;
 }
 
 .addIncomeButton:hover {
-    background-color: #C5E1A5;
+    background-color: var(--theme-200);
 }
 
 /* ---- Income page and its add form (a label over each field) ---- */
@@ -154,7 +154,7 @@
 
 .addIncomeTitle {
     font-size: 1.6vw;
-    color: #558B2F;
+    color: var(--theme-800);
     margin-bottom: 1vh;
 }
 
@@ -164,7 +164,7 @@
     row-gap: 2vh;
     padding: 3vh 0;
     margin-top: 3vh;
-    background-color: #F1F8E9;
+    background-color: var(--theme-50);
     border-radius: 0.6vw;
 }
 
@@ -190,7 +190,7 @@
     align-items: flex-end;
     min-height: 2.6em;
     margin-bottom: 0.6vh;
-    color: #558B2F;
+    color: var(--theme-800);
 }
 
 .addIncomeLabelHidden {
@@ -210,7 +210,7 @@
     box-sizing: border-box;
     padding: 0.5vh 0.4vw;
     background-color: #ffffff !important;
-    border: 1px solid #C5E1A5 !important;
+    border: 1px solid var(--theme-200) !important;
     border-radius: 0.3vw;
 }
 
@@ -260,13 +260,13 @@
 .upcomingIncomeHeading {
     margin-top: 2vh;
     padding-bottom: 0.8vh;
-    border-bottom: 2px solid #C5E1A5;
+    border-bottom: 2px solid var(--theme-200);
 }
 
 /* One income with its future changes. */
 .incomeBlock {
     padding: 1vh 0;
-    border-bottom: 1px solid #DCEDC8;
+    border-bottom: 1px solid var(--theme-100);
 }
 
 .incomeTableRow {
@@ -288,7 +288,7 @@
 }
 
 .futureChangeToggle {
-    color: #558B2F;
+    color: var(--theme-800);
     font-size: 0.9em;
     white-space: nowrap;
 }
@@ -325,7 +325,7 @@
 .incomeTableRow input:not([type]):hover,
 .incomeTableRow select:hover,
 .incomeTableRow input.dp--input:hover {
-    border-color: #C5E1A5 !important;
+    border-color: var(--theme-200) !important;
 }
 
 .incomeTableRow input[type="text"]:focus,
@@ -333,7 +333,7 @@
 .incomeTableRow select:focus,
 .incomeTableRow input.dp--input:focus {
     background-color: #ffffff !important;
-    border-color: #8BC34A !important;
+    border-color: var(--theme-500) !important;
 }
 
 .incomeTableRow select {
@@ -354,7 +354,7 @@
 .futureChangeForm select,
 .futureChangeForm input.dp--input {
     background-color: #ffffff !important;
-    border-color: #C5E1A5 !important;
+    border-color: var(--theme-200) !important;
 }
 
 .futureChangeForm {
@@ -462,7 +462,7 @@
     align-items: center;
     gap: 0.3vw;
     font-size: 0.85em;
-    color: #558B2F;
+    color: var(--theme-800);
     white-space: nowrap;
     cursor: pointer;
 }

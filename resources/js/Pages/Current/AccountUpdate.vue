@@ -3,17 +3,17 @@
     ref="row"
     class="budgetBalanceRow creditRow"
     :class="{ noting: editing, justChanged: highlighted, historyShown: showHistory }"
+    :data-history-key="historyKey"
     @focusout="saveOnLeaving"
     @submit.prevent="update"
   >
-    <!-- A credit account: its balance, then its statement's Due date,
-         Statement balance and Minimum payment (if shown; see the Credit
-         box's cog), each saved as soon as it's changed. Clicking into the balance
+    <!-- A credit account: its statement's Due date, Statement balance and
+         Minimum payment (if shown; see the Credit box's cog), each saved as
+         soon as it's changed, then its balance. Clicking into the balance
          shows a box under it for an explanation of the change (not needed);
          it saves when the cursor leaves the line (or on Enter), and the box
          goes away. The arrow at the right opens every change of it. -->
     <div class="creditName">{{ account.description }}</div>
-    <MoneyInput type="text" v-model="form.amount" class="balanceAmount" @focus="editing = true" />
     <input
       type="date"
       class="creditDueDate"
@@ -24,6 +24,7 @@
     />
     <MoneyInput type="text" v-model="statement.statement_balance" class="creditStatement" title="Statement balance" @change="saveStatement('statement_balance')" />
     <MoneyInput v-if="showMinimum" type="text" v-model="statement.minimum_payment" class="creditStatement" title="Minimum payment" @change="saveStatement('minimum_payment')" />
+    <MoneyInput type="text" v-model="form.amount" class="balanceAmount" @focus="editing = true" />
     <input
       v-if="editing"
       v-model="form.note"

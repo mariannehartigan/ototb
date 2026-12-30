@@ -1,6 +1,34 @@
 :root {
+  /* The colour theme: the app's greens (Material Light Green, 50 to 900,
+     and a few tints in between, named for their green). A theme picked in
+     the avatar menu replaces them all, made from one colour (theme.js). */
+  --theme-50: #F1F8E9;
+  --theme-100: #DCEDC8;
+  --theme-200: #C5E1A5;
+  --theme-400: #9CCC65;
+  --theme-500: #8BC34A;
+  --theme-600: #7CB342;
+  --theme-700: #689F38;
+  --theme-800: #558B2F;
+  --theme-900: #33691E;
+  --theme-fafdf6: #FAFDF6;
+  --theme-f9fcf5: #F9FCF5;
+  --theme-f7faf4: #F7FAF4;
+  --theme-f5f8f1: #F5F8F1;
+  --theme-eef5e6: #EEF5E6;
+  --theme-e8f3dc: #E8F3DC;
+  --theme-e8f0e0: #E8F0E0;
+  --theme-e6f2d8: #E6F2D8;
+  --theme-e1efd2: #E1EFD2;
+  --theme-dce8d2: #DCE8D2;
+  --theme-9cb98a: #9CB98A;
+  --theme-8baa6e: #8BAA6E;
+  --theme-4a7a28: #4A7A28;
+  --theme-2a5a1e: #2A5A1E;
+  --theme-400-rgb: 156, 204, 101;
+  --theme-900-rgb: 51, 105, 30;
   /* The header: the logo, the account tabs and the Account menu. */
-  --header-height: 7.5vh;
+  --header-height: 5.5vh;
   --logo-width: 6vw;
   /* The row of tabs under it (Bank Accounts ... History). */
   --section-tabs-height: 5vh;
@@ -16,7 +44,7 @@
 }
 
 .header {
-  background-color: #F1F8E9;
+  background-color: var(--theme-50);
   height: var(--header-height);
   width: 100vw;
   position:fixed;
@@ -48,8 +76,8 @@
   padding: 1.5vh 0.6vw;
   overflow-y: auto;
   background-color: #ffffff;
-  border-left: 0.1vw solid #DCEDC8;
-  border-right: 0.1vw solid #DCEDC8;
+  border-left: 0.1vw solid var(--theme-100);
+  border-right: 0.1vw solid var(--theme-100);
 }
 
 /* Across the whole page, under the tabs (its arrows). */
@@ -95,20 +123,20 @@
 
 .sidePanelTitle {
   font-weight: 700;
-  color: #33691E;
+  color: var(--theme-900);
   overflow-wrap: anywhere;
 }
 
 .sidePanelClose {
   padding: 0 0.3vw;
-  color: #558B2F;
+  color: var(--theme-800);
   font-size: 1.2em;
   line-height: 1;
   border-radius: 0.2vw;
 }
 
 .sidePanelClose:hover {
-  background-color: #DCEDC8;
+  background-color: var(--theme-100);
 }
 
 /* Wraps the tab content so a read-only account can be disabled all at once.

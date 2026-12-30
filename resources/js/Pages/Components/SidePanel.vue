@@ -36,7 +36,7 @@
 </template>
 
 <script setup>
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { sidePanel, closePanel } from '../../sidePanel.js'
 import ChangeLog from '../ChangeLog.vue'
 import BalanceHistory from '../Current/BalanceHistory.vue'
@@ -54,7 +54,24 @@ const highlight = computed(() => {
 
 const spacer = ref(null)
 const offset = ref(0)
-watch(() => sidePanel.view?.key ?? sidePanel.view, async () => {
+// After a refresh: where its line is now (once the Current tab has drawn
+// it; not showing: at the top).
+async function findLine() {
+  sidePanel.restored = false
+  const key = sidePanel.view?.key
+  for (let tries = 0; tries < 20 && sidePanel.view?.key === key; tries++) {
+    const line = document.querySelector(`[data-history-key="${CSS.escape(key)}"]`)
+    if (line?.offsetParent) {
+      sidePanel.view.top = line.getBoundingClientRect().top
+      return
+    }
+    await new Promise(resolve => setTimeout(resolve, 100))
+  }
+  if (sidePanel.view?.key === key) sidePanel.view.top = null
+}
+onMounted(() => { if (sidePanel.restored) findLine() })
+
+watch(() => [sidePanel.view?.key ?? sidePanel.view, sidePanel.view?.top], async () => {
   offset.value = 0
   await nextTick()
   const column = spacer.value?.closest('.column3')

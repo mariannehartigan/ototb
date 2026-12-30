@@ -1,7 +1,7 @@
 <template>
   <!-- Current tab: the plan (or Reconcile Expense, opened with its button
-       beside "Add a one-time expense") on the left (60%), Balances on the
-       right (40%). -->
+       beside "Add a one-time expense"; back with its ×, or the Current
+       tab clicked again) on the left (60%), Balances on the right (40%). -->
   <div class="current-tab">
     <div class="current-left">
       <!-- (Kept while the other one shows, so anything typed in stays.) -->
@@ -17,7 +17,7 @@
 
 <script setup>
 import { ref, watch } from 'vue'
-import { reconcileRequest } from '../../sidePanel.js'
+import { reconcileRequest, planRequest } from '../../sidePanel.js'
 import Current from './Current.vue'
 import ReconcileExpense from './ReconcileExpense.vue'
 import Balances from './Balances.vue'
@@ -29,4 +29,6 @@ watch(reconciling, on => sessionStorage.setItem(SUBTAB_KEY, on ? 'reconcileExpen
 // Investigate (a reconciled expense, in the column at the right): opened
 // with it in it.
 watch(() => reconcileRequest.n, () => { reconciling.value = true })
+// The Current tab clicked again: back to the plan.
+watch(() => planRequest.n, () => { reconciling.value = false })
 </script>

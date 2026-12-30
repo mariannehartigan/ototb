@@ -1,6 +1,6 @@
 import './bootstrap';
 import { createApp, h } from 'vue'
-import { createInertiaApp } from '@inertiajs/vue3'
+import { createInertiaApp, router } from '@inertiajs/vue3'
 import { createPinia } from 'pinia'
 import InertiaPersistentLayout from './Pages/InertiaPersistentLayout.vue';
 // Saves go one at a time, and can show on the page before they're saved.
@@ -12,6 +12,8 @@ import { moneyDirective } from './money.js'
 import MoneyInput from './Pages/Components/MoneyInput.vue'
 import DollarAmount from './Pages/Components/DollarAmount.vue'
 import '../css/app.css'
+// The person's colour theme (Colour theme, in the avatar menu).
+import { followTheme } from './theme.js'
 import { VueDatePicker } from '@vuepic/vue-datepicker'
 import '@vuepic/vue-datepicker/dist/main.css'
 
@@ -23,6 +25,7 @@ createInertiaApp({
     return page
   },
   setup({ el, App, props, plugin }) {
+    followTheme(router, props.initialPage)
     createApp({ render: () => h(App, props) })
       .use(plugin)
       .use(createPinia())

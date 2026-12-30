@@ -29,7 +29,7 @@
     padding: 0 0.3vw;
     border: none;
     background: none;
-    color: #558B2F;
+    color: var(--theme-800);
     cursor: pointer;
     line-height: 1.6;
     transition: transform 0.15s;
@@ -99,7 +99,7 @@
 /* Budgets (items and weekly budgets) in green text. */
 .currentExpenseRow form.planBudget input:not([type=checkbox]),
 .currentExpenseRow form.planBudget select {
-    color: #2A5A1E;
+    color: var(--theme-2a5a1e);
 }
 
 /* Bills in slightly heavier text (a thin outline on the letters: the font

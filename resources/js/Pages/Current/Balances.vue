@@ -47,8 +47,8 @@
       @keydown.down.prevent="nudge('credit', -0.03)"
     ></div>
 
-    <!-- Credit: each card's Balance, Due date, Statement balance and Minimum
-         payment (shown or not: the cog at the right of the title). -->
+    <!-- Credit: each card's Due date, Statement balance, Minimum payment
+         (shown or not: the cog at the right of the title) and Balance. -->
     <section v-if="creditAccounts.length" ref="credit" class="balancesBox balancesCredit" :class="{ showMinimum }" :style="creditStyle">
       <h3 class="balancesSectionTitle balancesTitleWithCog">
         <span>Credit</span>
@@ -70,10 +70,10 @@
       <div class="balancesScroll">
         <div class="budgetBalanceRow creditRow creditHeading">
           <div></div>
-          <div>Balance</div>
           <div>Due date</div>
           <div>Statement balance</div>
           <div v-if="showMinimum">Minimum payment</div>
+          <div>Balance</div>
         </div>
         <AccountUpdate
           v-for="account in creditAccounts"
@@ -242,6 +242,8 @@ const showMinimum = ref(savedShowMinimum.value)
 watch(savedShowMinimum, value => { showMinimum.value = value })
 function setShowMinimum(value) {
   showMinimum.value = value
+  // (Changed: the menu goes.)
+  creditMenu.value = false
   router.put('/creditcolumns', { show_minimum_payment: value }, { preserveScroll: true, preserveState: true })
 }
 const creditMenu = ref(false)

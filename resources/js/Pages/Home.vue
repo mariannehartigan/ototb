@@ -30,10 +30,10 @@
         :class="{ active: activeTab.id === tab.id && !sidePanel.expanded, primaryTab: tab.id === 'current', setupStep: tab.id in tabSetupDone, setupTab: tab.id in tabSetupDone && !tabSetupDone[tab.id] }"
       ><span class="tabLabel">{{ tab.label }}</span>
       </button>
-      <!-- At the right, always: the Change Log's tab, over its column (its
-           arrows, to show it across the page, are in the column). Across
-           the page, it's the open tab. -->
-      <div class="tabChangeLog" :class="{ active: sidePanel.expanded }">Change Log</div>
+      <!-- At the right, always: the Change Log's tab, over its column.
+           Clicked, it does what the arrows at the column's top right do:
+           the whole Change Log across the page, as the open tab. -->
+      <button type="button" class="tabChangeLog" :class="{ active: sidePanel.expanded }" @click="sidePanel.expanded = true">Change Log</button>
     </div>
 
     <!-- Enter in a box adds or saves it (enterKey.js). -->
@@ -90,7 +90,7 @@ import SpreadsheetTab from './Current/SpreadsheetTab.vue'
 import History from './History.vue'
 import Graphs from './Graphs.vue'
 import SidePanel from './Components/SidePanel.vue'
-import { sidePanel, closePanel, reconcileRequest } from '../sidePanel.js'
+import { sidePanel, panelForAccount, reconcileRequest, planRequest } from '../sidePanel.js'
 import AccountTabs from './AccountTabs/AccountTabs.vue'
 import BudgetAppliedNotice from './Components/BudgetAppliedNotice.vue'
 import UndoNotice from './Components/UndoNotice.vue'
@@ -101,7 +101,7 @@ import { accountSwitch } from '../accountSwitch.js'
 const user = computed(() => usePage().props.user)
 
 // Another account shown: the column at the right starts blank again.
-watch(() => usePage().props.activeAccount?.id, () => closePanel())
+watch(() => usePage().props.activeAccount?.id, account => panelForAccount(account ?? null), { immediate: true })
 // Esc: the whole Change Log back to its column.
 window.addEventListener('keydown', event => { if (event.key === 'Escape') sidePanel.expanded = false })
 const readonly = computed(() => !!usePage().props.activeAccount?.readonly)
@@ -195,6 +195,7 @@ watch(() => reconcileRequest.n, () => { activeTab.value = tabById('current') })
 function chooseTab(tab) {
   // (The Change Log across the page goes back to its column.)
   sidePanel.expanded = false
+  if (tab.id === 'current' && activeTab.value.id === 'current') planRequest.n++
   activeTab.value = tab
 }
 

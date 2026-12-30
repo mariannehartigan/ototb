@@ -162,7 +162,7 @@ function apply() {
 <style scoped>
 .settingsMenuTitle {
   font-weight: bold;
-  color: #33691E;
+  color: var(--theme-900);
 }
 
 .renameAccount {
@@ -174,7 +174,7 @@ function apply() {
 
 .renameAccount input {
   padding: 0.3rem 0.4rem;
-  border: 1px solid #C5E1A5;
+  border: 1px solid var(--theme-200);
   border-radius: 0.3rem;
 }
 

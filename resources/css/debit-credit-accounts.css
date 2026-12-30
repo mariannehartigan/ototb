@@ -14,7 +14,7 @@
     row-gap: 2vh;
     padding: 3vh 0;
     margin-top: 3vh;
-    background-color: #F1F8E9;
+    background-color: var(--theme-50);
     border-radius: 0.6vw;
 }
 

@@ -55,7 +55,7 @@ input.balanceNote {
   box-sizing: border-box;
   padding: 0.1vw 0.3vw;
   background-color: #ffffff !important;
-  border: 1px solid #C5E1A5 !important;
+  border: 1px solid var(--theme-200) !important;
   border-radius: 0.2vw;
 }
 
