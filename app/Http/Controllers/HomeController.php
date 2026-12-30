@@ -475,6 +475,8 @@ $plannedFixedExpenses = PlannedExpense::with('plannedExpenseDetails')
           'type' => $account->type,
           'amount' => $latest ? (float) $latest->amount : 0.0,
           'date' => $latest?->date?->toDateString(),
+          // (Nothing to show in the column at the right: no arrow.)
+          'has_changes' => \App\Support\BalanceHistory::hasChanges($account->balances),
         ];
       });
   }
@@ -524,6 +526,13 @@ $plannedFixedExpenses = PlannedExpense::with('plannedExpenseDetails')
   // where the usual order puts them, after the one before them.
   private function inDraggedOrder($balances) {
     $balances->each(fn ($balance) => $balance->order_key = BudgetBalance::orderKey($balance));
+
+    // Whether each has anything to show in the column at the right (none:
+    // no arrow).
+    $withChanges = BudgetBalance::where('account_id', activeAccountId())->get()
+      ->groupBy(fn ($entry) => BudgetBalance::orderKey($entry))
+      ->filter(fn ($entries) => \App\Support\BalanceHistory::hasChanges($entries));
+    $balances->each(fn ($balance) => $balance->has_changes = $withChanges->has($balance->order_key));
 
     $order = Setting::where('account_id', activeAccountId())->value('balance_order');
     $order = is_string($order) ? json_decode($order, true) : $order;

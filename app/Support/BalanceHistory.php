@@ -40,6 +40,20 @@ class BalanceHistory
         return array_reverse($rows);
     }
 
+    // Whether the column at the right has anything to show for it: a change
+    // that wasn't 0, or a start that wasn't at 0 (as BalanceHistory.vue
+    // leaves out the rest there). None: its arrow isn't shown.
+    public static function hasChanges(Collection $entries): bool
+    {
+        foreach (self::of($entries) as $row) {
+            if ($row['change'] !== null ? $row['change'] != 0 : $row['amount'] != 0) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private static function day($entry): string
     {
         $date = $entry->date ?? $entry->created_at;

@@ -38,7 +38,10 @@
       placeholder="explanation"
       title="Why it changed (not needed)"
     />
+    <!-- (Nothing to show in the column at the right: no arrow, unless it's
+         there for Remove.) -->
     <button
+      v-if="budgetBalance.has_changes || deletable"
       type="button"
       class="balanceHistoryToggle"
       :class="{ open: showHistory }"

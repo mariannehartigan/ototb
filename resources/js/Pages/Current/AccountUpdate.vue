@@ -20,7 +20,9 @@
       placeholder="explanation"
       title="Why it changed (not needed)"
     />
+    <!-- (Nothing to show in the column at the right: no arrow.) -->
     <button
+      v-if="account.has_changes"
       type="button"
       class="balanceHistoryToggle"
       :class="{ open: showHistory }"

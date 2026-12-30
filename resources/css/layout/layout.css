@@ -62,7 +62,7 @@
 }
 
 /* At the top right of the column (SidePanel.vue), staying there as it
-   scrolls: × to clear it, and the arrows for the whole Change Log. */
+   scrolls: the arrows to show it across the page. */
 .sidePanelControls {
   position: sticky;
   top: -1.5vh;
@@ -81,8 +81,19 @@
   height: 1.6em;
 }
 
+/* Above what it shows: its title (if any) at the left, × at the right. */
+.sidePanelHead {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4vw;
+  margin-bottom: 0.4vh;
+}
+
+.sidePanelHead .sidePanelClose {
+  margin-left: auto;
+}
+
 .sidePanelTitle {
-  margin-bottom: 0.8vh;
   font-weight: 700;
   color: #33691E;
   overflow-wrap: anywhere;

@@ -6,7 +6,7 @@
          "Ticked Pay received", shows greyed out under it. -->
     <p v-if="loading && !entries.length" class="balanceHistoryEmpty">Loading...</p>
     <p v-else-if="failed" class="balanceHistoryEmpty">The history couldn't be loaded.</p>
-    <p v-else-if="!entries.length" class="balanceHistoryEmpty">No changes yet.</p>
+    <p v-else-if="!shownEntries.length" class="balanceHistoryEmpty">No changes yet.</p>
     <template v-else>
       <div class="balanceHistoryRow balanceHistoryHeading">
         <div>Date</div>
@@ -15,7 +15,7 @@
         <div>Explanation</div>
         <div>By</div>
       </div>
-      <div v-for="entry in entries" :key="entry.id" class="balanceHistoryRow">
+      <div v-for="entry in shownEntries" :key="entry.id" class="balanceHistoryRow">
         <!-- Clicked: a calendar to move it to another day (one from
              reconciling an expense takes the rest of that expense with it).
              Not the first, where the balance started. -->
@@ -72,6 +72,9 @@ const props = defineProps({
   kind: String,
   // Changed when the balance was saved, so the list is fetched again.
   refresh: Number,
+  // (The narrow column: not the ones that changed nothing, e.g. where a
+  // balance started, at 0.)
+  hideUnchanged: Boolean,
 })
 
 // What the app did, e.g. "Child benefit (Dec 20, 2026) received" (without
@@ -81,6 +84,9 @@ const sourceOf = entry => String(entry.source ?? '').replace(/^Ticked /, '')
 const readonly = computed(() => !!usePage().props.activeAccount?.readonly)
 
 const entries = ref([])
+const shownEntries = computed(() => props.hideUnchanged
+  ? entries.value.filter(entry => entry.change ? true : entry.change === null && entry.amount !== 0)
+  : entries.value)
 const notes = reactive({})
 const loading = ref(false)
 const failed = ref(false)
