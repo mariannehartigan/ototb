@@ -1,4 +1,4 @@
-// The colour theme (Colour theme, in the avatar menu). The app's colours
+// The colour theme (Colours, in the avatar menu). The app's colours
 // are the CSS variables --theme-50 ... --theme-900 and a few tints in
 // between (layout.css): Material Light Green, made around --theme-500,
 // #8BC34A. A theme made from another colour keeps each one's lightness, so
@@ -17,7 +17,7 @@ export const GREEN = {
 }
 export const BASE = GREEN['500']
 
-// Colours to pick from in the Colour theme window (any other colour can be
+// Colours to pick from in the Colours window (any other colour can be
 // picked too).
 export const SUGGESTIONS = [
   { name: 'Green', color: '#8BC34A' },
@@ -105,9 +105,51 @@ export function applyTheme(color) {
   for (const [name, hex] of Object.entries(theme)) root.setProperty('--theme-' + name, hex)
   root.setProperty('--theme-400-rgb', rgbOf(theme['400']))
   root.setProperty('--theme-900-rgb', rgbOf(theme['900']))
+  setFavicon(theme['100'])
 }
 
-// While the Colour theme window shows a colour not yet kept (pages loaded
+// The browser tab's icon: "OT" in black on the theme's lightest colour, like
+// public/favicon.png (that one itself for the green theme).
+const FAVICON = '/favicon.png?v=2'
+let faviconShown = null
+function setFavicon(background) {
+  if (typeof document === 'undefined' || background === faviconShown) return
+  faviconShown = background
+  let link = document.querySelector('link[rel="icon"]')
+  if (!link) {
+    link = document.createElement('link')
+    link.rel = 'icon'
+    document.head.appendChild(link)
+  }
+  if (background.toUpperCase() === GREEN['100'].toUpperCase()) {
+    link.type = 'image/png'
+    link.href = FAVICON
+    return
+  }
+  const size = 64
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = size
+  const g = canvas.getContext('2d')
+  g.fillStyle = background
+  g.fillRect(0, 0, size, size)
+  // The letters as big as in favicon.png: about 83% of the width, their
+  // bottom at about 71% of the height.
+  let fontSize = size * 0.66
+  g.font = `${fontSize}px "Segoe UI", Arial, sans-serif`
+  const wide = g.measureText('OT').width
+  if (wide > size * 0.83) {
+    fontSize *= size * 0.83 / wide
+    g.font = `${fontSize}px "Segoe UI", Arial, sans-serif`
+  }
+  g.fillStyle = '#000000'
+  g.textAlign = 'center'
+  g.textBaseline = 'alphabetic'
+  g.fillText('OT', size / 2, size * 0.71)
+  link.type = 'image/png'
+  link.href = canvas.toDataURL('image/png')
+}
+
+// While the Colours window shows a colour not yet kept (pages loaded
 // meanwhile keep showing it).
 export const themePreview = { on: false }
 

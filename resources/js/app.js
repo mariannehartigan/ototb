@@ -12,7 +12,7 @@ import { moneyDirective } from './money.js'
 import MoneyInput from './Pages/Components/MoneyInput.vue'
 import DollarAmount from './Pages/Components/DollarAmount.vue'
 import '../css/app.css'
-// The person's colour theme (Colour theme, in the avatar menu).
+// The person's colour theme (Colours, in the avatar menu).
 import { followTheme } from './theme.js'
 import { VueDatePicker } from '@vuepic/vue-datepicker'
 import '@vuepic/vue-datepicker/dist/main.css'

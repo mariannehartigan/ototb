@@ -5,6 +5,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PlanViewController;
 use App\Http\Controllers\GraphController;
 use App\Http\Controllers\PlanController;
+use App\Http\Controllers\BudgetNoticeController;
 use App\Http\Controllers\Authentication\LoginController;
 use App\Http\Controllers\Authentication\CreateAccountController;
 use App\Http\Controllers\Authentication\ForgotPasswordController;
@@ -63,6 +64,10 @@ Route::get('/accountdata/{account}', [HomeController::class, 'accountData'])->wh
 // Where the person left the Plan tab on an account (read-only accounts too).
 Route::get('/planview/{account}', [PlanViewController::class, 'show'])->whereNumber('account');
 Route::put('/planview/{account}', [PlanViewController::class, 'update'])->whereNumber('account');
+
+// "Weekly Budget December 30th was applied" closed with its × (read-only
+// accounts too).
+Route::post('/budgetnotices/{release}/dismiss', [BudgetNoticeController::class, 'dismiss'])->whereNumber('release');
 
 // A balance's changes (the Plan tab's arrow beside a budget balance or a
 // credit account), for looking at: read-only accounts too.

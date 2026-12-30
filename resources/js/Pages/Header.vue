@@ -45,7 +45,7 @@
       <div class="account-menu" ref="menu">
         <!-- My accounts: the account being viewed (checked), then the others
              this user can open, most recently viewed first; clicking one
-             switches to it, like its tab under the header. Then Colour theme,
+             switches to it, like its tab under the header. Then Colours,
              then Manage Accounts and Sign Out. -->
         <!-- A plain avatar (a person in a circle) opens the menu. -->
         <button class="account-menu-toggle" title="Account" aria-label="Account" :aria-expanded="open" @click="open = !open">
@@ -68,10 +68,10 @@
             {{ account.description }}<span v-if="account.readonly" class="account-menu-readonly"> (read only)</span>
           </button>
           <div class="account-menu-divider" />
-          <!-- Colour theme ("Color theme" where they spell it that way, by
+          <!-- Colours ("Colors" where they spell it that way, by
                their IP address's country: see ColorSpelling.php): a window
                to make the page's colours from one colour (ColorTheme.vue). -->
-          <button type="button" class="account-menu-item" @click="open = false; themeOpen = true">{{ $page.props.colorSpelling ?? 'Colour' }} theme</button>
+          <button type="button" class="account-menu-item" @click="open = false; themeOpen = true">{{ $page.props.colorSpelling ?? 'Colour' }}s</button>
           <div class="account-menu-divider" />
           <button type="button" class="account-menu-item" @click="openAccounts">Manage Accounts</button>
           <button type="button" class="account-menu-item" @click="logOut">Sign Out</button>
@@ -167,7 +167,7 @@ function pickAccount(account) {
 }
 
 const open = ref(false)
-// The Colour theme window.
+// The Colours window.
 const themeOpen = ref(false)
 const menu = ref(null)
 

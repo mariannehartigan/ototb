@@ -1,6 +1,8 @@
 <template>
   <!-- A line graph with one point a month (the Graphs tab). $0 is marked;
-       the last month, if it isn't over yet (soFar), is dashed. Hovering
+       the last month, if it isn't over yet (soFar), is dashed. Only one
+       month (no line to draw): a dot for it, hollow if it isn't over yet.
+       Hovering
        shows a line down through the nearest month and the "tooltip" slot
        (given that month's index) beside it. -->
   <div ref="plotBox" class="graphPlot" @mouseleave="hovered = null">
@@ -32,6 +34,15 @@
         <path class="graphLine" :d="linePath(complete)" />
         <path v-if="soFarSegment" class="graphLine graphLineSoFar" :d="soFarSegment" />
       </g>
+
+      <circle
+        v-if="months.length === 1"
+        class="graphPoint graphOnlyPoint"
+        :class="{ graphBelowZero: redBelowZero && values[0] < 0, graphPointSoFar: soFar }"
+        :cx="x(0)"
+        :cy="y(values[0])"
+        r="5"
+      />
 
       <template v-if="hovered !== null">
         <line class="graphCrosshair" :x1="x(hovered)" :x2="x(hovered)" :y1="PAD.top" :y2="height - PAD.bottom" />

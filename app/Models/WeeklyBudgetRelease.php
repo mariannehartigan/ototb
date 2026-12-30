@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 // balances (see WeeklyBudgetReleaseService).
 class WeeklyBudgetRelease extends Model
 {
-    protected $fillable = ['account_id', 'weekly_budget_id', 'date'];
+    protected $fillable = ['account_id', 'weekly_budget_id', 'date', 'message', 'dismissed_at'];
 
-    protected $casts = ['date' => 'date:Y-m-d'];
+    protected $casts = ['date' => 'date:Y-m-d', 'dismissed_at' => 'datetime'];
 }

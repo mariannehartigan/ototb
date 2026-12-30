@@ -171,6 +171,20 @@
     fill: #C62828;
 }
 
+/* The only month's dot, not over yet: hollow, its edge dashed like the
+   line would be. */
+.graphPoint.graphPointSoFar {
+    fill: #FFFFFF;
+    stroke: var(--theme-800);
+    stroke-width: 2;
+    stroke-dasharray: 3 2;
+}
+
+.graphPoint.graphPointSoFar.graphBelowZero {
+    fill: #FFFFFF;
+    stroke: #C62828;
+}
+
 /* This month, not over yet. */
 .graphLineSoFar {
     stroke-dasharray: 4 4;

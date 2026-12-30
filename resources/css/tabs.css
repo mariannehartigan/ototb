@@ -18,7 +18,8 @@
 
 /* The Change Log's tab: at the right, always, over its column (see
    .column3). Like a tab that isn't open (green, its name not bold); white,
-   as the open tab, while it's across the page (its arrows, in the column). */
+   as the open tab, while it's across the page. Its name in the middle, the
+   arrows (show it across the page / back) at its right end. */
 .tabChangeLog {
   position: absolute;
   right: 1.5vw;
@@ -35,6 +36,34 @@
   font-weight: 400;
   background-color: var(--theme-100);
   border-radius: 0.4vw 0.4vw 0 0;
+}
+
+.tabs .tabChangeLog:hover {
+  background-color: var(--theme-e8f3dc);
+}
+
+.tabs .tabChangeLog .tabChangeLogName {
+  height: 100%;
+  padding: 0 1.1vw;
+  background: none;
+}
+
+.tabs .tabChangeLog .tabChangeLogArrows {
+  position: absolute;
+  right: 0.6vw;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1.6em;
+  height: 1.6em;
+  padding: 0;
+  justify-content: center;
+  background: none;
+  border-radius: 0.3vw;
+}
+
+.tabs .tabChangeLog .tabChangeLogArrows:hover {
+  color: var(--theme-600, var(--theme-800));
+  background-color: #ffffff;
 }
 
 .tabs .tabChangeLog.active,

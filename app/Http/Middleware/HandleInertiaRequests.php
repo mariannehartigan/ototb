@@ -82,7 +82,7 @@ class HandleInertiaRequests extends Middleware
         // Who invited them, while an invitation waits for them to sign in.
         'pendingInvitation' => fn () => $this->pendingInvitation($request),
         // "Color" or "Colour", by the country of their IP address (for the
-        // avatar menu's Colour theme; see ColorSpelling).
+        // avatar menu's Colours; see ColorSpelling).
         'colorSpelling' => fn () => $request->user() ? ColorSpelling::for($request) : 'Colour',
       ]);
     }

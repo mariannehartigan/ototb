@@ -148,25 +148,44 @@
   max-width: none;
 }
 
-/* "Weekly Budget January 1st was applied", at the top of the page. */
+/* "Weekly Budget December 30th was applied", at the top of the Change Log
+   column (and the whole Change Log), with × at its right. */
 .budgetAppliedNotices {
-  position: fixed;
-  top: 2vh;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 1000;
   display: flex;
   flex-direction: column;
   gap: 0.5vh;
+  margin-bottom: 1vh;
 }
 
 .budgetAppliedNotice {
-  padding: 1vh 1.5vw;
-  color: #ffffff;
-  background-color: var(--theme-800);
+  display: flex;
+  align-items: center;
+  gap: 0.6vw;
+  padding: 0.8vh 0.5vw 0.8vh 0.8vw;
+  color: var(--theme-900);
+  background-color: var(--theme-50);
+  border: 1px solid var(--theme-200);
+  border-left: 0.25vw solid var(--theme-800);
   border-radius: 0.3vw;
-  box-shadow: 0 0.2vh 0.8vh rgba(0, 0, 0, 0.2);
-  cursor: pointer;
+}
+
+.budgetAppliedText {
+  display: block;
+  flex: 1;
+}
+
+.budgetAppliedClose {
+  flex: none;
+  width: 1.6em;
+  height: 1.6em;
+  font-size: 1.1em;
+  line-height: 1;
+  color: var(--theme-800);
+  border-radius: 0.3vw;
+}
+
+.budgetAppliedClose:hover {
+  background-color: #ffffff;
 }
 
 /* Expanded / Condensed, at the top right above the column headings. */

@@ -2,13 +2,12 @@
   <!-- The column at the right, under the Change Log tab (see sidePanel.js):
        blank at first; a balance's changes (its arrow on the Current tab,
        the line itself lit up there); or what a reconciled expense changed.
-       At its top right, always: arrows to show the whole Change Log across
-       the page, with what it was showing lit up (pointing in: back); and at
-       the top right of what it shows, × to clear it. -->
-  <div class="sidePanelControls">
-    <button v-if="sidePanel.expanded" type="button" class="graphExpand" title="Back" aria-label="Back" @click="sidePanel.expanded = false"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M13.5 2.5 9 7M9 3.5V7h3.5M2.5 13.5 7 9M7 12.5V9H3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
-    <button v-else type="button" class="graphExpand" title="Show the whole Change Log" aria-label="Show the whole Change Log" @click="sidePanel.expanded = true"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M9.5 2.5h4v4M13.5 2.5 9 7M6.5 13.5h-4v-4M2.5 13.5 7 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
-  </div>
+       At the top right of what it shows, × to clear it. (The arrows to show
+       the whole Change Log across the page, with what it was showing lit up,
+       are on the Change Log tab: see Home.vue.) -->
+  <!-- At the top, in the column and across the page: e.g. "Weekly Budget
+       December 30th was applied", with × to close it. -->
+  <BudgetAppliedNotice />
 
   <!-- Across the page: the whole Change Log, with what the column was
        showing lit up. -->
@@ -39,6 +38,7 @@
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { sidePanel, closePanel } from '../../sidePanel.js'
 import ChangeLog from '../ChangeLog.vue'
+import BudgetAppliedNotice from './BudgetAppliedNotice.vue'
 import BalanceHistory from '../Current/BalanceHistory.vue'
 
 const view = computed(() => sidePanel.view)

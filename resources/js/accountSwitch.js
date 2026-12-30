@@ -21,9 +21,9 @@ const key = (userId, accountId) => `${userId}:${accountId}`
 // Keeps the data of the account being shown (called whenever it changes).
 export function rememberAccount(userId, accountId, props) {
   if (!userId || !accountId) return
-  // (Not errors, a header message or "budget applied" messages: those were
-  // for that one page, and are shown already.)
-  const { errors, notice, budgetsApplied, ...data } = props
+  // (Not errors or a header message: those were for that one page, and are
+  // shown already.)
+  const { errors, notice, ...data } = props
   saved.set(key(userId, accountId), data)
 }
 
@@ -47,7 +47,7 @@ export function switchAccount(userId, accountId) {
   if (data) {
     // Show it now, as a fresh page...
     router.replace({
-      props: current => ({ ...current, budgetsApplied: [], ...data, errors: {}, notice: null }),
+      props: current => ({ ...current, ...data, errors: {}, notice: null }),
       preserveState: false,
       preserveScroll: true,
     })

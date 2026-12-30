@@ -1,14 +1,14 @@
 <template>
-  <!-- Colour theme ("Color theme" where they spell it that way), from the
+  <!-- Colours ("Colors" where they spell it that way), from the
        avatar menu: colours to pick from (or any colour), each making a whole
        theme from that one colour (theme.js). The page shows the picked one
        straight away; Apply keeps it, Cancel (or Esc, or a click outside)
-       puts back the one there was. -->
+       puts back the one there was. "Your own" opens a big colour picker to
+       the right of the window. -->
   <Teleport to="body">
     <div class="themeOverlay" @mousedown.self="cancel">
-      <div class="themeWindow" role="dialog" aria-modal="true" :aria-label="spelling + ' theme'">
-        <h2 class="themeTitle">{{ spelling }} theme</h2>
-        <p class="themeHint">Pick a {{ spelling.toLowerCase() }} and the whole page takes on a theme made from it.</p>
+      <div class="themeWindow" role="dialog" aria-modal="true" :aria-label="spelling + 's'">
+        <h2 class="themeTitle">{{ spelling }}s</h2>
 
         <div class="themeSwatches">
           <button
@@ -29,22 +29,37 @@
             <span class="themeSwatchName">{{ suggestion.name }}</span>
           </button>
 
-          <!-- Any other colour. -->
-          <label class="themeSwatch themeOwn" :class="{ picked: ownPicked }">
+          <!-- Any other colour: clicked, a big picker opens to the right of
+               the window (OwnColorPicker.vue). -->
+          <button
+            type="button"
+            class="themeSwatch themeOwn"
+            :class="{ picked: ownPicked }"
+            :aria-expanded="ownOpen"
+            @click="openOwn"
+          >
             <span class="themeSwatchColors themeOwnColors" aria-hidden="true">
               <span :style="{ backgroundColor: ownTheme['100'] }" />
               <span :style="{ backgroundColor: ownTheme['500'] }" />
               <span :style="{ backgroundColor: ownTheme['800'] }" />
             </span>
             <span class="themeSwatchName">Your own</span>
-            <input type="color" class="themeOwnInput" :value="own" @input="pick($event.target.value, true)" />
-          </label>
+          </button>
         </div>
 
         <div class="themeButtons">
           <button type="button" class="themeApply" @click="apply">Apply</button>
           <button type="button" class="themeCancel" @click="cancel">Cancel</button>
         </div>
+      </div>
+
+      <!-- "Your own", big, to the right of the window. -->
+      <div v-if="ownOpen" class="themeOwnPanel" role="group" aria-label="Your own">
+        <div class="themeOwnPanelHead">
+          <h3 class="themeOwnPanelTitle">Your own</h3>
+          <button type="button" class="themeOwnPanelClose" title="Close" aria-label="Close" @click="ownOpen = false">&times;</button>
+        </div>
+        <OwnColorPicker :model-value="own" @update:model-value="pick($event, true)" />
       </div>
     </div>
   </Teleport>
@@ -54,6 +69,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { router, usePage } from '@inertiajs/vue3'
 import { BASE, SUGGESTIONS, applyTheme, makeTheme, themePreview } from '../../theme.js'
+import OwnColorPicker from './OwnColorPicker.vue'
 
 const props = defineProps({ spelling: { type: String, default: 'Colour' } })
 const emit = defineEmits(['close'])
@@ -69,9 +85,18 @@ const own = ref(saved && !SUGGESTIONS.some(s => same(s.color, saved)) ? saved : 
 const ownTheme = computed(() => makeTheme(own.value))
 const ownPicked = computed(() => same(picked.value, own.value) && !SUGGESTIONS.some(s => same(s.color, picked.value)))
 
+// "Your own" clicked: its colour picked, and the big picker open beside the
+// window (a suggestion clicked closes it).
+const ownOpen = ref(false)
+function openOwn() {
+  ownOpen.value = true
+  pick(own.value, true)
+}
+
 // Shown on the page straight away (not yet kept).
 function pick(color, isOwn = false) {
   if (isOwn) own.value = color
+  else ownOpen.value = false
   picked.value = color
   themePreview.on = true
   applyTheme(color)
@@ -117,6 +142,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey, true))
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 1rem;
   background-color: rgba(0, 0, 0, 0.25);
 }
 
@@ -130,13 +156,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey, true))
 }
 
 .themeTitle {
+  margin-bottom: 1.1rem;
   font-size: 1.25em;
   font-weight: bold;
-}
-
-.themeHint {
-  margin: 0.3rem 0 1.1rem;
-  color: var(--theme-800);
 }
 
 .themeSwatches {
@@ -186,14 +208,64 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey, true))
   font-size: 0.85em;
 }
 
-/* "Your own": the browser's colour picker, over the whole swatch. */
-.themeOwnInput {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  cursor: pointer;
+/* "Your own" stands out from the suggestions: a dashed outline, its
+   colours ringed with a rainbow, and its name bold in the theme's colour. */
+.themeOwn {
+  border: 2px dashed var(--theme-400);
+}
+.themeOwn.picked {
+  border-style: solid;
+}
+.themeOwnColors {
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px transparent;
+  outline: 2px solid transparent;
+  background: conic-gradient(#e53935, #fb8c00, #fdd835, #43a047, #1e88e5, #8e24aa, #e53935);
+  padding: 2px;
+  box-sizing: content-box;
+}
+.themeOwnColors > span:first-child {
+  border-radius: 0.3rem 0 0 0.3rem;
+}
+.themeOwnColors > span:last-child {
+  border-radius: 0 0.3rem 0.3rem 0;
+}
+.themeOwn .themeSwatchName {
+  font-weight: bold;
+  color: var(--theme-800);
+}
+
+/* The big "Your own" picker: a box of its own to the right of the window. */
+.themeOwnPanel {
+  padding: 1.2rem 1.4rem 1.4rem;
+  background-color: #ffffff;
+  border-radius: 0.6rem;
+  box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, 0.25);
+  color: var(--theme-900);
+}
+
+.themeOwnPanelHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.9rem;
+}
+
+.themeOwnPanelTitle {
+  font-size: 1.1em;
+  font-weight: bold;
+}
+
+.themeOwnPanelClose {
+  width: 1.8rem;
+  height: 1.8rem;
+  font-size: 1.4em;
+  line-height: 1;
+  color: var(--theme-800);
+  border-radius: 0.3rem;
+}
+
+.themeOwnPanelClose:hover {
+  background-color: var(--theme-50);
 }
 
 .themeButtons {

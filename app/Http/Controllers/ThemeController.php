@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 
-// Colour theme, in the avatar menu: the colour the person's theme is made
+// Colours, in the avatar menu: the colour the person's theme is made
 // from (theme.js), kept for them on every account and computer. Not part
 // of Undo or the Change Log.
 class ThemeController extends Controller

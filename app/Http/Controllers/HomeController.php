@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Setting;
+use App\Models\WeeklyBudgetRelease;
 use App\Models\PlannedIncome;
 use App\Models\PlannedExpense;
 use App\Models\PlannedBudget;
@@ -79,8 +80,9 @@ class HomeController extends Controller
 
     // Budget days that have come: each weekly budget goes from its tally
     // into its items' balances.
-    // (Shown for a few seconds, e.g. "Weekly Budget January 1st was applied".)
-    $budgetsApplied = app(WeeklyBudgetReleaseService::class)->releaseDueBudgets();
+    // (e.g. "Weekly Budget January 1st was applied": shown at the top of the
+    // Change Log column, see budgetNotices.)
+    app(WeeklyBudgetReleaseService::class)->releaseDueBudgets();
 
     // A received income's Remaining changed since it went into Month
     // surplus/shortage (e.g. a rerun): the balance follows.
@@ -219,7 +221,19 @@ $plannedFixedExpenses = PlannedExpense::with('plannedExpenseDetails')
         ->withCount(['receipts as uses'])
         ->get(),
       'bottomLines' => $this->bottomLines(),
-      'budgetsApplied' => $budgetsApplied,
+      // "Weekly Budget December 30th was applied" for the top of the Change
+      // Log column: the ones applied in the last day and not closed (the
+      // page keeps each until the end of the day it was applied, or an hour
+      // if that's sooner than an hour away).
+      'budgetNotices' => WeeklyBudgetRelease::where('account_id', activeAccountId())
+        ->whereNotNull('message')
+        ->whereNull('dismissed_at')
+        ->where('created_at', '>=', now()->subHours(25))
+        ->orderBy('created_at')
+        ->orderBy('id')
+        ->get()
+        ->map(fn ($release) => ['id' => $release->id, 'text' => $release->message, 'at' => $release->created_at->toIso8601String()])
+        ->values(),
       // Accounts the logged-in user can see, for the Account menu
       // (editable first, read-only last).
       'accounts' => userAccounts()->map(fn ($account) => [

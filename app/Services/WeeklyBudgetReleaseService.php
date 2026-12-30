@@ -62,13 +62,16 @@ class WeeklyBudgetReleaseService
             $weeklyBudgetId = $ofDay->first()->weekly_budget_id;
             $date = Carbon::parse(substr((string) $ofDay->first()->date, 0, 10));
 
+            $message = null;
             if (! $firstTime || $date->toDateString() === $today) {
                 if ($this->releaseDay($weeklyBudgetId, $date, fifth: $ofDay->whereNotNull('from_five_week_savings')->isNotEmpty())) {
-                    $applied[] = $this->budgetName($weeklyBudgetId) . ' ' . $date->format('F jS') . ' was applied';
+                    $message = $this->budgetName($weeklyBudgetId) . ' ' . $date->format('F jS') . ' was applied';
+                    $applied[] = $message;
                 }
             }
 
-            WeeklyBudgetRelease::create(['account_id' => $accountId, 'weekly_budget_id' => $weeklyBudgetId, 'date' => $date->toDateString()]);
+            // (The message is kept for the top of the Change Log column.)
+            WeeklyBudgetRelease::create(['account_id' => $accountId, 'weekly_budget_id' => $weeklyBudgetId, 'date' => $date->toDateString(), 'message' => $message]);
             $done->put($dayKey, true);
         }
 
