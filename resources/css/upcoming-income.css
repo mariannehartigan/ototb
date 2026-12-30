@@ -274,10 +274,24 @@
     padding: 0.3vh 0;
 }
 
-/* A future change's takes-effect date, indented under the description. */
+/* A future change's takes-effect month, indented under the description. */
 .futureChangeDate {
     padding-left: 1.5vw;
     box-sizing: border-box;
+}
+
+/* The month and year boxes side by side. */
+.takesEffect {
+    display: flex;
+    gap: 0.3vw;
+}
+.takesEffect .takesEffectMonth {
+    flex: 3 1 0;
+    min-width: 0;
+}
+.takesEffect .takesEffectYear {
+    flex: 2 1 0;
+    min-width: 0;
 }
 
 .incomeHint {

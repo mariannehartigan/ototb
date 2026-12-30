@@ -16,18 +16,13 @@
                     v-model="plannedIncomeForm.description"
                     @change="updateIncome"
                 />
-                <!-- A future change shows its takes-effect date here, indented. -->
-                <VueDatePicker
-                    v-else
-                    class="futureChangeDate"
-                    auto-apply
-                    v-model="row.detail.effective_date"
-                    model-type="yyyy-MM-dd"
-                    :time-config="{ enableTimePicker: false }"
-                    :formats="{ input: 'MMMM d, yyyy' }"
-                    :input-attrs="{ clearable: false }"
-                    @update:model-value="updateDetail(row.detail)"
-                />
+                <!-- A future change shows its takes-effect month here, indented. -->
+                <div v-else class="futureChangeDate">
+                    <TakesEffectMonth
+                        v-model="row.detail.effective_date"
+                        @update:model-value="updateDetail(row.detail)"
+                    />
+                </div>
                 <span v-if="row.future && row.detail.one_time" class="oneTimeTag">one time</span>
             </div>
 
@@ -192,6 +187,7 @@ function deleteIncome() {
 import AddIncome from './AddIncome.vue'
 import FrequencyDropdown from '../Components/FrequencyDropdown.vue'
 import DepositAccountDropdown from '../Components/DepositAccountDropdown.vue'
+import TakesEffectMonth from './TakesEffectMonth.vue'
 import MonthDayDropdown from '../Components/MonthDayDropdown.vue'
 import QuarterlyDatesDropdown from '../Components/QuarterlyDatesDropdown.vue'
 import DayOfWeekDropdown from '../Components/DayOfWeekDropdown.vue'

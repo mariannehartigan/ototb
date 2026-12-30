@@ -13,17 +13,10 @@
                 v-model="plannedIncomeForm.description"
                 @blur="descriptionBlurred"
             >
-            <!-- A future change's takes-effect date goes here, indented. -->
-            <VueDatePicker
-                v-else
-                class="futureChangeDate"
-                auto-apply
-                placeholder="takes effect"
-                v-model="plannedIncomeForm.effectiveDate"
-                model-type="yyyy-MM-dd"
-                :time-config="{ enableTimePicker: false }"
-                :formats="{ input: 'MMMM d, yyyy' }"
-            />
+            <!-- A future change's takes-effect month goes here, indented. -->
+            <div v-else class="futureChangeDate">
+                <TakesEffectMonth v-model="plannedIncomeForm.effectiveDate" />
+            </div>
         </div>
 
         <!-- Amount -->
@@ -214,6 +207,7 @@ import MonthDayDropdown from '../Components/MonthDayDropdown.vue'
 import QuarterlyDatesDropdown from '../Components/QuarterlyDatesDropdown.vue'
 import FrequencyDropdown from '../Components/FrequencyDropdown.vue'
 import DepositAccountDropdown from '../Components/DepositAccountDropdown.vue'
+import TakesEffectMonth from './TakesEffectMonth.vue'
 
 const props = defineProps({
   type: String,
@@ -269,7 +263,8 @@ const plannedIncomeForm = useForm({
   endDate: '',
   frequency: '',
   depositDateForBiweeklyQuarterlyYearlyOnetime: '',
-  effectiveDate: '',
+  // A future change takes effect this month unless another month is chosen.
+  effectiveDate: isFutureChange ? `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}-01` : '',
   // A future change for the next pay only (then it goes back to how it was).
   oneTime: false,
   // effectiveDate: new Date().toISOString().split('T')[0],
