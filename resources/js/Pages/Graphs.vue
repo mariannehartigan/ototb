@@ -151,7 +151,7 @@
                 <option value="categories">Bills and Budgets</option>
               </select>
             </div>
-            <TimePicker v-model="spendTime" :options="MONTH_OPTIONS" />
+            <TimePicker v-model="spendTime" :options="SPEND_OPTIONS" />
             <button v-if="expanded === 'breakdown'" type="button" class="graphExpand" title="Back to all the graphs" aria-label="Back to all the graphs" @click="expanded = null"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M13.5 2.5 9 7M9 3.5V7h3.5M2.5 13.5 7 9M7 12.5V9H3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
             <button v-else type="button" class="graphExpand" title="Show it bigger" aria-label="Show it bigger" @click="expanded = 'breakdown'"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M9.5 2.5h4v4M13.5 2.5 9 7M6.5 13.5h-4v-4M2.5 13.5 7 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
           </div>
@@ -218,15 +218,15 @@ import LineChart from './Components/LineChart.vue'
 import BarChart from './Components/BarChart.vue'
 import PieChart from './Components/PieChart.vue'
 import TimePicker from './Components/TimePicker.vue'
-import { MONTH_OPTIONS, YEAR_OPTIONS, inRange, rangeOf, thisMonth, timeStartingAt } from './graphTime.js'
+import { MONTH_OPTIONS, SPEND_OPTIONS, YEAR_OPTIONS, inRange, rangeOf, thisMonth, timeStartingAt } from './graphTime.js'
 import { dollarsWithCommas } from '../money.js'
 
 // Each graph's Time (see graphTime.js): a year to start with (the yearly
-// one: every year).
+// one: every year; the spending breakdown: this month).
 const netTime = ref(timeStartingAt('last12'))
 const debtTime = ref(timeStartingAt('last12'))
 const yearTime = ref(timeStartingAt('all'))
-const spendTime = ref(timeStartingAt('last12'))
+const spendTime = ref(timeStartingAt('thisMonth'))
 
 // The graph shown on its own, the whole width ('monthly', 'debts', 'yearly',
 // 'breakdown'), or null: all four (its arrows at the top right).

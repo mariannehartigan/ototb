@@ -11,10 +11,22 @@ const monthsBack = n => {
 export const thisMonth = monthKey(new Date())
 const thisYear = new Date().getFullYear()
 
-// For the graphs by month (and the breakdown).
+// For the graphs by month.
 export const MONTH_OPTIONS = [
   { value: 'last12', label: 'Last 12 months' },
   { value: 'last24', label: 'Last 2 years' },
+  { value: 'thisYear', label: 'This year' },
+  { value: 'lastYear', label: 'Last year' },
+  { value: 'all', label: 'All' },
+  { value: 'custom', label: 'Custom…' },
+]
+
+// For the Detailed spending breakdown (This month to start with).
+export const SPEND_OPTIONS = [
+  { value: 'thisMonth', label: 'This month' },
+  { value: 'lastMonth', label: 'Last month' },
+  { value: 'last6', label: 'Last 6 months' },
+  { value: 'last12', label: 'Last 12 months' },
   { value: 'thisYear', label: 'This year' },
   { value: 'lastYear', label: 'Last year' },
   { value: 'all', label: 'All' },
@@ -35,6 +47,9 @@ export const timeStartingAt = preset => ({ preset, from: monthsBack(11), to: thi
 // The months a Time shows: [from, to] as 'YYYY-MM' ('' is no limit).
 export function rangeOf(time) {
   switch (time.preset) {
+    case 'thisMonth': return [thisMonth, thisMonth]
+    case 'lastMonth': return [monthsBack(1), monthsBack(1)]
+    case 'last6': return [monthsBack(5), '']
     case 'last12': return [monthsBack(11), '']
     case 'last24': return [monthsBack(23), '']
     case 'thisYear': return [`${thisYear}-01`, '']
