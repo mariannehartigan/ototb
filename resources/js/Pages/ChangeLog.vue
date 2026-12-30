@@ -7,9 +7,9 @@
        highlight (across the page, with something showing in the column):
        those entries lit up. -->
   <div ref="root" class="changeLog">
-    <select v-if="!undoActionId && !hideFilter" v-model="section" class="changeLogShow" aria-label="Show">
-      <option value="">Everything</option>
-      <option v-for="name in sections" :key="name" :value="name">{{ sectionLabel(name) }}</option>
+    <select v-if="!undoActionId && !hideFilter && !item" v-model="section" class="changeLogShow" aria-label="Show">
+      <option value="">{{ only ? 'Everything on this page' : 'Everything' }}</option>
+      <option v-for="name in shownSections" :key="name" :value="name">{{ sectionLabel(name) }}</option>
     </select>
 
     <p v-if="!rows.length" class="historyEmpty">No changes yet.</p>
@@ -45,6 +45,11 @@
   </div>
 </template>
 
+<script>
+// The Data tab's sections (the Plan's are on the Current tab).
+export const DATA_SECTIONS = ['Income', 'Bills', 'Budget', 'Accounts', 'Mortgage']
+</script>
+
 <script setup>
 import { shortDate } from '../shortDate.js'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
@@ -66,10 +71,18 @@ const props = defineProps({
   // Entries to light up: one line's ({ section, item }) or one save's
   // ({ undoActionId }).
   highlight: { type: Object, default: null },
+  // Only these sections (the Data tab's: DATA_SECTIONS).
+  only: { type: Array, default: null },
+  // Only one item's ({ section, item }: its arrow on the Data tab).
+  item: { type: Object, default: null },
 })
 
+const shownSections = computed(() => props.only ? sections.filter(name => props.only.includes(name)) : sections)
+
 const logs = computed(() => (usePage().props.changeLogs ?? [])
-  .filter(log => !props.undoActionId || log.undoActionId === props.undoActionId))
+  .filter(log => !props.undoActionId || log.undoActionId === props.undoActionId)
+  .filter(log => !props.only || props.only.includes(log.section))
+  .filter(log => !props.item || (log.section === props.item.section && log.item === props.item.item)))
 const rows = computed(() => logs.value.filter(log => props.hideFilter || !section.value || log.section === section.value))
 
 const isLit = log => !!props.highlight && (props.highlight.undoActionId

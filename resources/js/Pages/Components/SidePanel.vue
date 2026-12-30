@@ -2,6 +2,7 @@
   <!-- The column at the right, under the Change Log tab (see sidePanel.js):
        blank at first; a balance's changes (its arrow on the Current tab,
        the line itself lit up there); or what a reconciled expense changed.
+       On the Data tab: blank until an item's arrow there shows its changes.
        At the top right of what it shows, × to clear it. (The arrows to show
        the whole Change Log across the page, with what it was showing lit up,
        are on the Change Log tab: see Home.vue.) -->
@@ -10,12 +11,12 @@
   <BudgetAppliedNotice />
 
   <!-- Across the page: the whole Change Log, with what the column was
-       showing lit up. -->
-  <ChangeLog v-if="sidePanel.expanded" hide-filter :highlight="highlight" />
+       showing lit up (on the Data tab: its changes, all but the Plan's). -->
+  <ChangeLog v-if="sidePanel.expanded" hide-filter :highlight="highlight" :only="sidePanel.page === 'data' ? DATA_SECTIONS : null" />
 
   <template v-else-if="view">
-    <!-- A balance's changes start level with its line, the × above them
-         (scroll down for the rest). -->
+    <!-- A balance's (or a Data item's) changes start level with its line,
+         the × above them (scroll down for the rest). -->
     <div ref="spacer" :style="{ height: offset + 'px' }"></div>
     <!-- At its top right: × to clear it (what it changed: beside its title). -->
     <div ref="head" class="sidePanelHead">
@@ -31,13 +32,15 @@
       hide-unchanged
     />
     <ChangeLog v-else-if="view.kind === 'changes'" :undo-action-id="view.undoActionId" />
+    <ChangeLog v-else-if="view.kind === 'log'" :key="view.key" :item="{ section: view.section, item: view.item }" />
   </template>
+
 </template>
 
 <script setup>
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { sidePanel, closePanel } from '../../sidePanel.js'
-import ChangeLog from '../ChangeLog.vue'
+import ChangeLog, { DATA_SECTIONS } from '../ChangeLog.vue'
 import BudgetAppliedNotice from './BudgetAppliedNotice.vue'
 import BalanceHistory from '../Current/BalanceHistory.vue'
 
@@ -49,6 +52,7 @@ const highlight = computed(() => {
   const showing = sidePanel.view
   if (!showing) return null
   if (showing.kind === 'changes') return { undoActionId: showing.undoActionId }
+  if (showing.kind === 'log') return { section: showing.section, item: showing.item }
   return { section: showing.historyKind === 'account' ? 'Accounts' : 'Budget', item: showing.title }
 })
 
@@ -71,6 +75,8 @@ async function findLine() {
   if (sidePanel.view?.key === key) sidePanel.view.top = null
 }
 onMounted(() => { if (sidePanel.restored) findLine() })
+// (Back on a tab whose column showed a line's changes: see sidePanel.js.)
+watch(() => sidePanel.restored, restored => { if (restored) findLine() })
 
 watch(() => [sidePanel.view?.key ?? sidePanel.view, sidePanel.view?.top], async () => {
   offset.value = 0
@@ -81,7 +87,7 @@ watch(() => [sidePanel.view?.key ?? sidePanel.view, sidePanel.view?.top], async 
   const top = sidePanel.view?.top
   if (top == null) return
   // (The × goes above the line, so the changes start level with it.)
-  const above = view.value?.kind === 'history' && head.value
+  const above = ['history', 'log'].includes(view.value?.kind) && head.value
     ? head.value.getBoundingClientRect().bottom + parseFloat(getComputedStyle(head.value).marginBottom) - spacer.value.getBoundingClientRect().top
     : 0
   offset.value = Math.max(0, top - spacer.value.getBoundingClientRect().top - above)

@@ -93,7 +93,7 @@ import SpreadsheetTab from './Current/SpreadsheetTab.vue'
 import History from './History.vue'
 import Graphs from './Graphs.vue'
 import SidePanel from './Components/SidePanel.vue'
-import { sidePanel, panelForAccount, reconcileRequest, planRequest, dataRequest } from '../sidePanel.js'
+import { sidePanel, panelForAccount, panelForTab, reconcileRequest, planRequest, dataRequest } from '../sidePanel.js'
 import AccountTabs from './AccountTabs/AccountTabs.vue'
 import UndoNotice from './Components/UndoNotice.vue'
 import { undoState } from '../undo.js'
@@ -204,6 +204,8 @@ function chooseTab(tab) {
 
 watch(activeTab, tab => sessionStorage.setItem(savedTabKey, tab.id))
 watch(activeTab, tab => openedTabs.add(tab.id), { immediate: true })
+// (The Data tab's column and the others' kept apart: see sidePanel.js.)
+watch(activeTab, tab => panelForTab(tab.id), { immediate: true })
 
 // ---- Setting up a new account ----
 // Bank Accounts, Credit Cards etc, Income, Bills, Budget (the Data tab's

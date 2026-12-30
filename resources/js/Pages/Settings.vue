@@ -2,10 +2,8 @@
   <!-- The account's settings, in the dropdown under the cog on its tab
        (see AccountTabs.vue). Each change saves straight away, but for
        ticking "Split expenses across incomes" and its minimum: those wait
-       for Apply (or Enter in the minimum), as saving them plans again. -->
+       for Apply split (or Enter in the minimum), as saving them plans again. -->
   <div class="settingsMenu">
-    <div class="settingsMenuTitle">Settings for {{ accountName }}</div>
-
     <!-- Saved on Enter, or on leaving the box. -->
     <form class="renameAccount" @submit.prevent="rename">
       <label for="renameAccount">Rename this account</label>
@@ -19,11 +17,23 @@
       <div v-if="nameForm.errors.description" class="error">{{ nameForm.errors.description }}</div>
     </form>
 
-    <form v-if="setting" class="splitExpenses" @change="changed" @submit.prevent="apply">
-      <label>
-        <input v-model="form.tithe" type="checkbox" />
-        Tithe
-      </label>
+    <!-- (novalidate: the minimum's arrows go by whole dollars, step 1, but
+         it can be any amount, e.g. 5.50.) -->
+    <form v-if="setting" class="splitExpenses" novalidate @change="changed" @submit.prevent="apply">
+      <!-- Ticked: Malachi 3:10, then Matthew 23:23, in a box to the right of
+           the menu. -->
+      <div class="titheLine">
+        <label>
+          <input v-model="form.tithe" type="checkbox" />
+          Tithe
+        </label>
+        <blockquote v-if="form.tithe" class="titheQuote">
+          <p>“Bring the whole tithe into the storehouse, that there may be food in my house. Test me in this,” says the Lord Almighty, “and see if I will not throw open the floodgates of heaven and pour out so much blessing that there will not be room enough to store it.”</p>
+          <cite>Malachi 3:10</cite>
+          <p class="titheQuoteNext">“Woe to you, teachers of the law and Pharisees, you hypocrites! You give a tenth of your spices—mint, dill and cumin. But you have neglected the more important matters of the law—justice, mercy and faithfulness. You should have practiced the latter, without neglecting the former.”</p>
+          <cite>Matthew 23:23</cite>
+        </blockquote>
+      </div>
       <div v-if="form.tithe" class="titheFrom">
         <label>
           <input v-model="form.tithe_all_incomes" type="radio" :value="true" />
@@ -35,7 +45,7 @@
         </label>
       </div>
       <p class="hint">
-        Adds a Tithe expense of 10% to {{ form.tithe_all_incomes ? 'each income' : 'each income marked tithe in Income on the Data tab' }}.
+        Adds a tithe of 10% to {{ form.tithe_all_incomes ? 'each income' : 'each income marked tithe in Income on the Data tab' }}.
       </p>
 
       <label>
@@ -53,7 +63,7 @@
           data-split
           type="number"
           min="0"
-          step="0.01"
+          step="1"
           placeholder="e.g. 5.00"
         />
       </label>
@@ -63,7 +73,7 @@
 
       <!-- Until it's applied, the plan stays as it is. -->
       <div v-if="splitPending" class="splitApply">
-        <button type="submit" class="addIncomeButton" :disabled="form.processing">Apply</button>
+        <button type="submit" class="addIncomeButton" :disabled="form.processing">Apply split</button>
       </div>
     </form>
   </div>
@@ -76,14 +86,14 @@ import { useForm, usePage } from '@inertiajs/vue3'
 const setting = computed(() => usePage().props.settings?.[0])
 const accountName = computed(() => usePage().props.activeAccount?.description ?? 'this account')
 
-// 0 is stored when there is no minimum; show it as blank.
+// 0 is stored when there is no minimum; shown as 0.00.
 const minimum = Number(setting.value?.split_expenses_minimum ?? 0)
 
 const form = useForm({
   tithe: Boolean(setting.value?.tithe),
   tithe_all_incomes: Boolean(setting.value?.tithe_all_incomes),
   split_expenses: Boolean(setting.value?.split_expenses),
-  split_expenses_minimum: minimum > 0 ? minimum : '',
+  split_expenses_minimum: minimum.toFixed(2),
 })
 
 // Turning Tithe on starts at "Tithe from all incomes". (The checkbox's change
@@ -153,20 +163,14 @@ function changed(event) {
 
 function apply() {
   if (!splitPending.value) return
-  // (No minimum stays blank, not 0.)
-  if (minimumOf(form.split_expenses_minimum) === 0) form.split_expenses_minimum = ''
+  // (No minimum, or left blank: 0.00.)
+  if (minimumOf(form.split_expenses_minimum) === 0) form.split_expenses_minimum = '0.00'
   save(true)
 }
 </script>
 
 <style scoped>
-.settingsMenuTitle {
-  font-weight: bold;
-  color: var(--theme-900);
-}
-
 .renameAccount {
-  margin-top: 0.75rem;
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
@@ -199,9 +203,44 @@ function apply() {
   margin: 0.25rem 0 0 1.4rem;
 }
 
+/* The verse, to the right of the menu, level with Tithe. */
+.titheLine {
+  position: relative;
+}
+
+.titheQuote {
+  position: absolute;
+  top: -0.6rem;
+  left: calc(100% + 1.75rem);
+  width: 20rem;
+  padding: 0.8rem 1rem;
+  font-style: italic;
+  line-height: 1.45;
+  color: var(--theme-900);
+  background-color: #ffffff;
+  border: 1px solid var(--theme-200);
+  border-left: 0.25rem solid var(--theme-600);
+  border-radius: 0.4rem;
+  box-shadow: 0 0.3rem 1rem rgba(0, 0, 0, 0.12);
+}
+
+.titheQuote .titheQuoteNext {
+  margin-top: 0.9rem;
+}
+
+.titheQuote cite {
+  display: block;
+  margin-top: 0.4rem;
+  font-style: normal;
+  font-weight: bold;
+  text-align: right;
+  color: var(--theme-800);
+}
+
 .splitApply {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 0.6rem;
   margin-top: 0.5rem;
 }

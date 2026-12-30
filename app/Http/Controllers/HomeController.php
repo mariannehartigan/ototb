@@ -246,13 +246,19 @@ $plannedFixedExpenses = PlannedExpense::with('plannedExpenseDetails')
         // When this user last viewed it (seconds), or null if never.
         'lastViewed' => $account->pivot->last_viewed_at ? strtotime($account->pivot->last_viewed_at) : null,
       ]),
-      // The Change Log tab: the latest changes to this account, newest first.
+      // The Change Log tab: the latest changes to this account, newest first:
+      // the latest 500, and the latest 500 of the Data tab's (all but the
+      // Plan's: its column lists those), which the Plan's can crowd out.
       // (undo: 'can' for the person's own change Undo can still put back,
       // 'done' once it has been; null otherwise.)
       'changeLogs' => ChangeLog::with(['user:id,name', 'undoAction:id,user_id,undoable,undone_at'])
         ->where('account_id', activeAccountId())
+        ->where(fn ($query) => $query
+          ->whereIn('id', ChangeLog::select('id')->fromSub(
+            ChangeLog::select('id')->where('account_id', activeAccountId())->orderByDesc('id')->limit(500), 'latest'))
+          ->orWhereIn('id', ChangeLog::select('id')->fromSub(
+            ChangeLog::select('id')->where('account_id', activeAccountId())->where('section', '!=', 'Plan')->orderByDesc('id')->limit(500), 'latestData')))
         ->orderByDesc('id')
-        ->limit(500)
         ->get()
         ->map(fn ($log) => [
           'id' => $log->id,

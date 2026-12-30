@@ -4,8 +4,13 @@
 //    ({ kind: 'history', key, title, url, historyKind, refresh });
 //  - what a save changed, e.g. a reconciled expense
 //    ({ kind: 'changes', title, undoActionId });
+//  - on the Data tab: nothing, or one item's changes, when its arrow (▸)
+//    there is clicked ({ kind: 'log', key, section, item });
 // and, with the arrows at the column's top right, the whole Change Log across
-// the page (expanded), with what the column shows lit up.
+// the page (expanded), with what the column shows lit up (on the Data tab:
+// just its changes, all but the Plan's).
+// The Data tab has its own: what each showed is put back on going back to it
+// (page: 'data', or 'other' for the rest of the tabs).
 // Kept through a refresh (in this browser tab, for the account it was on), so
 // the page looks the same.
 import { reactive, watch } from 'vue'
@@ -17,22 +22,39 @@ const kept = (() => {
 
 // (account: the account it's for; restored: a balance's changes put back
 // after a refresh, to be lined up with its line again, see SidePanel.vue.)
+// (saved: what the other page's column showed.)
 export const sidePanel = reactive({
   view: kept?.view ?? null,
   expanded: !!kept?.expanded,
   account: kept?.account ?? null,
-  restored: kept?.view?.kind === 'history',
+  page: kept?.page ?? 'other',
+  saved: kept?.saved ?? {},
+  restored: ['history', 'log'].includes(kept?.view?.kind),
 })
 
-watch(() => [sidePanel.view, sidePanel.expanded, sidePanel.account], () => {
-  sessionStorage.setItem(KEPT, JSON.stringify({ view: sidePanel.view, expanded: sidePanel.expanded, account: sidePanel.account }))
+watch(() => [sidePanel.view, sidePanel.expanded, sidePanel.account, sidePanel.page, sidePanel.saved], () => {
+  sessionStorage.setItem(KEPT, JSON.stringify({
+    view: sidePanel.view, expanded: sidePanel.expanded, account: sidePanel.account, page: sidePanel.page, saved: sidePanel.saved,
+  }))
 }, { deep: true })
+
+// The tab shown: the Data tab and the rest each keep what their column shows.
+export function panelForTab(tabId) {
+  const page = tabId === 'data' ? 'data' : 'other'
+  if (page === sidePanel.page) return
+  sidePanel.saved = { ...sidePanel.saved, [sidePanel.page]: sidePanel.view }
+  sidePanel.page = page
+  sidePanel.view = sidePanel.saved[page] ?? null
+  // (Lined up with its line again, once it's drawn: see SidePanel.vue.)
+  sidePanel.restored = ['history', 'log'].includes(sidePanel.view?.kind)
+}
 
 // The account shown: another one's column starts blank.
 export function panelForAccount(account) {
   if (sidePanel.account !== null && sidePanel.account !== account) {
     sidePanel.view = null
     sidePanel.expanded = false
+    sidePanel.saved = {}
   }
   sidePanel.account = account
 }

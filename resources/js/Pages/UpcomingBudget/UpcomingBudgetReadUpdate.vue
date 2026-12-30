@@ -2,6 +2,8 @@
     <!-- One budget item: its current details, any future changes, and a way
          to add a change. -->
     <div class="incomeBlock" :class="{ pendingRow: isPending(plannedBudget) }">
+        <!-- Its changes, in the Change Log column. -->
+        <LogArrow section="Budget" :item="plannedBudget.description" />
 
         <div
             v-for="row in rows"
@@ -149,6 +151,7 @@
 </template>
 
 <script setup>
+import LogArrow from '../Components/LogArrow.vue'
 import { computed, ref } from 'vue'
 import { router, useForm } from '@inertiajs/vue3'
 import { isPending, showNow } from '../../showNow.js'

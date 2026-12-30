@@ -1,6 +1,9 @@
 <template>
     <!-- One bill: its current details, any future changes, and a way to add a change. -->
     <div class="incomeBlock" :class="{ pendingRow: isPending(plannedFixedExpense) }">
+        <!-- Its changes, in the Change Log column (a mortgage's are under
+             Mortgage). -->
+        <LogArrow :section="plannedFixedExpense.is_mortgage ? 'Mortgage' : 'Bills'" :item="plannedFixedExpense.description" />
 
         <div
             v-for="row in rows"
@@ -188,6 +191,7 @@
 </template>
 
 <script setup>
+import LogArrow from '../Components/LogArrow.vue'
 import { computed, ref, watch } from 'vue'
 import { router, useForm, usePage } from '@inertiajs/vue3'
 import { isPending, showNow } from '../../showNow.js'

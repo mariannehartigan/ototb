@@ -39,7 +39,7 @@
       :aria-expanded="expanded"
       title="Notes / Delete"
       @click="expanded = !expanded"
-    >&#9662;</button>
+    ><span class="currentExpandGlyph">&#9662;</span></button>
     <div v-if="expanded" class="currentExpenseDetails">
       <input v-model="form.notes" placeholder="Notes" class="notesBox" :class="{ notesEmpty: !form.notes }" />
       <!-- Only the expense goes, not the bill or budget it came from. -->

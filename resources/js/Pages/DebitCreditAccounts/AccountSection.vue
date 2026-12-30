@@ -14,6 +14,8 @@
       </div>
 
       <div v-for="account in accounts" :key="account.id" class="incomeBlock">
+        <!-- Its changes (and its balance's), in the Change Log column. -->
+        <LogArrow section="Accounts" :item="account.description" />
         <div class="assetRow incomeTableRow">
           <div>
             <input
@@ -56,6 +58,7 @@
 </template>
 
 <script setup>
+import LogArrow from '../Components/LogArrow.vue'
 import { ref } from 'vue'
 import { router, useForm } from '@inertiajs/vue3'
 import { money as formatMoney } from '../../money.js'

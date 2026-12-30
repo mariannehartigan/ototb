@@ -66,9 +66,19 @@ class ReceiptController extends Controller
             $keys[$entry->description] ??= BudgetBalance::orderKey($entry);
         }
 
+        // Who entered it: the person on its first balance entry (budget or
+        // account; a receipt doesn't keep it itself).
+        $first = collect([
+            BudgetBalance::where('receipt_id', $receipt->id)->whereNotNull('user_id')->with('user:id,name')->orderBy('created_at')->orderBy('id')->first(),
+            \App\Models\AccountBalance::where('receipt_id', $receipt->id)->whereNotNull('user_id')->with('user:id,name')->orderBy('created_at')->orderBy('id')->first(),
+        ])->filter()->sortBy('created_at')->first();
+
         return response()->json([
             'id' => $receipt->id,
             'date' => $receipt->date?->toDateString(),
+            // "Originally entered (when) by (who)".
+            'entered_at' => $receipt->created_at?->toIso8601String(),
+            'entered_by' => $first?->user?->name ?? 'Unknown',
             'receipt_total' => round((float) $receipt->receipt_total, 2),
             'from_account' => $receipt->from_account,
             'store' => $receipt->store?->name ?? '',

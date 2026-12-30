@@ -49,7 +49,7 @@
           <span v-if="entry.source" class="balanceHistorySource" :title="sourceOf(entry)">{{ sourceOf(entry) }}</span>
           <!-- A reconciled expense: opens it in Reconcile Expense, to see it
                (and change it). -->
-          <button v-if="entry.receipt_id" type="button" class="balanceInvestigate" title="Open this expense in Reconcile Expense" @click="investigate(entry.receipt_id)">Investigate</button>
+          <button v-if="entry.receipt_id" type="button" class="balanceInvestigate" title="Open this expense in Reconcile Expense" @click="investigate(entry.receipt_id)">Show reconciliation</button>
         </div>
         <div>{{ entry.user || '' }}</div>
       </div>

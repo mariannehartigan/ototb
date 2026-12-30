@@ -17,13 +17,18 @@
       <div></div>
     </div>
 
-    <MortgageRow v-for="mortgage in mortgages" :key="mortgage.id" :mortgage="mortgage" />
+    <!-- Each with its arrow: its changes, in the Change Log column. -->
+    <div v-for="mortgage in mortgages" :key="mortgage.id">
+      <MortgageRow :mortgage="mortgage" />
+      <LogArrow section="Mortgage" :item="mortgage.description" />
+    </div>
 
     <MortgageRow />
   </div>
 </template>
 
 <script setup>
+import LogArrow from './Components/LogArrow.vue'
 import { computed } from 'vue'
 import { usePage } from '@inertiajs/vue3'
 import MortgageRow from './MortgageRow.vue'

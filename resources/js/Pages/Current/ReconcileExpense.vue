@@ -12,7 +12,7 @@
            changes in the column at the right): Update expense once anything
            is changed; Cancel, a fresh form. -->
       <div v-if="investigating" class="reconcileFromBank">
-        <div>Reconciled expense of {{ niceDate(investigating.date) }}</div>
+        <div>Originally entered {{ enteredOn(investigating) }}<template v-if="investigating.enteredBy"> by {{ investigating.enteredBy }}</template></div>
         <button type="button" class="toReconcileLink" @click="clearForm">Cancel</button>
       </div>
       <!-- Reconciling one from the "To reconcile" list (under the form). -->
@@ -256,6 +256,13 @@ function fillFrom(transaction) {
 // { id, date, budgets and account it changed }, and the form as it was
 // loaded, so Update expense shows once something is changed.
 const investigating = ref(null)
+// The day it was first saved, here (or its date, if that isn't known).
+const enteredOn = receipt => {
+  if (!receipt.enteredAt) return niceDate(receipt.date)
+  const at = new Date(receipt.enteredAt)
+  const pad = n => String(n).padStart(2, '0')
+  return niceDate(`${at.getFullYear()}-${pad(at.getMonth() + 1)}-${pad(at.getDate())}`)
+}
 const loaded = ref('')
 const snapshot = () => JSON.stringify([
   receiptDate.value, String(receiptTotal.value), fromAccount.value, store.value.trim(),
@@ -309,6 +316,8 @@ async function investigateReceipt(id) {
   investigating.value = {
     id: receipt.id,
     date: receipt.date,
+    enteredAt: receipt.entered_at,
+    enteredBy: receipt.entered_by,
     budgets: receipt.lines.map(line => line.budget),
     account: receipt.from_account,
   }
@@ -322,6 +331,23 @@ watch(() => reconcileRequest.receiptId, id => {
   reconcileRequest.receiptId = null
   investigateReceipt(id)
 }, { immediate: true })
+
+// The reconciled expense showing (Show reconciliation) is kept through a
+// refresh, in this browser tab, for the account it's on. (What was changed
+// in it and not saved isn't.)
+const SHOWING_KEY = 'reconcileShowing'
+const accountId = () => usePage().props.activeAccount?.id ?? null
+watch(() => investigating.value?.id ?? null, id => {
+  if (id) sessionStorage.setItem(SHOWING_KEY, JSON.stringify({ account: accountId(), receipt: id }))
+  else sessionStorage.removeItem(SHOWING_KEY)
+})
+const kept = (() => {
+  try { return JSON.parse(sessionStorage.getItem(SHOWING_KEY) ?? 'null') } catch { return null }
+})()
+if (kept?.receipt && !investigating.value) {
+  if (kept.account === accountId()) investigateReceipt(kept.receipt)
+  else sessionStorage.removeItem(SHOWING_KEY)
+}
 
 // A fresh receipt (the tax rates kept).
 function clearForm() {

@@ -35,6 +35,17 @@
     transition: transform 0.15s;
 }
 
+/* The arrow, the size of the Change Log's (balances.css), without making
+   its line taller. */
+.currentExpandGlyph {
+    display: inline-block;
+    font-size: 1.7em;
+    line-height: 0.6;
+    vertical-align: middle;
+    position: relative;
+    top: -0.12em;
+}
+
 /* A down arrow; its line open, it points up. */
 .currentExpandToggle.open {
     transform: rotate(180deg);
