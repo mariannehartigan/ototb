@@ -72,6 +72,8 @@ class HandleInertiaRequests extends Middleware
         'email' => $request->user()->email,
         // The colour their theme is made from (null: the green one).
         'theme_color' => $request->user()->theme_color,
+        // The pattern behind the boxes (null: leaves).
+        'background_pattern' => $request->user()->background_pattern,
       ] : null,
         // A one-time message for the header (e.g. an invitation accepted).
         'notice' => fn () => $request->session()->get('notice'),

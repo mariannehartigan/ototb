@@ -6,13 +6,13 @@
         6.5vw   /* Frequency */
         5.5vw   /* Amount */
         9vw     /* Due */
-        7.5vw   /* Notes */
         7vw     /* Current amount owing */
         4.5vw   /* Interest rate */
-        5vw     /* Amortization period */
+        7.5vw   /* Amortization period: years, months */
         2vw     /* OR */
         9.5vw   /* Amortization date */
         7vw     /* Value of home */
+        7.5vw   /* Notes */
         3.5vw;  /* Add */
     column-gap: 0.5vw;
     align-items: center;
@@ -42,6 +42,44 @@
 }
 
 /* "or" between the amortization period and date. */
+/* Amortization period: a box for the years and one for the months, each
+   with its unit after it. */
+.mortgagePeriod {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr auto;
+    column-gap: 0.25vw;
+    align-items: center;
+}
+
+.mortgagePeriod input {
+    min-width: 0;
+}
+
+.mortgagePeriodUnit {
+    display: block;
+    color: var(--theme-800);
+    font-size: 0.85em;
+}
+
+/* "+ Add a mortgage" (Cancel while its boxes show), under the mortgages. */
+.mortgageAddToggle {
+    margin-top: 1.5vh;
+    padding: 0.4vh 0.8vw;
+    color: var(--theme-800);
+    border: 1px solid var(--theme-800);
+    border-radius: 0.3vw;
+    background-color: #ffffff;
+}
+
+.mortgageAddToggle:hover {
+    color: #ffffff;
+    background-color: var(--theme-800);
+}
+
+.mortgageAddToggle.cancel {
+    border-color: var(--theme-200);
+}
+
 .mortgageOr {
     text-align: center;
     color: var(--theme-800);

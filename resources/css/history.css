@@ -1,4 +1,16 @@
 /* ---- History tab (prototype) ---- */
+/* The whole tab in a white box, on the pattern behind the boxes
+   (patterns.css), like the other tabs'. */
+.incomePage.historyPage {
+    margin: 1.5vh 0;
+    padding: 2vh 1.5vw 4vh;
+    min-height: calc(100% - 3vh);
+    box-sizing: border-box;
+    background-color: #ffffff;
+    border: 1px solid var(--theme-100);
+    border-radius: 8px;
+}
+
 /* The Income and Expense dropdowns side by side. */
 .historyPickers {
     display: flex;

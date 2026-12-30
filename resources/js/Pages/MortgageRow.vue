@@ -32,10 +32,6 @@
     </div>
 
     <div>
-      <input type="text" v-model="form.notes" class="notesBox" :class="{ notesEmpty: !form.notes }" @change="changed">
-    </div>
-
-    <div>
       <MoneyInput type="text" v-model="form.amountOwing" placeholder="0.00" @change="changed" />
     </div>
 
@@ -43,15 +39,27 @@
       <input type="text" v-model="form.interestRate" placeholder="e.g. 4.25" @change="changed">
     </div>
 
-    <!-- The amortization is a period OR a date: filling in one clears the other. -->
-    <div>
+    <!-- The amortization is a period (years and months, e.g. 29 years 11
+         months) OR a date: filling in one clears the other. -->
+    <div class="mortgagePeriod">
       <input
         type="text"
         v-model="form.amortizationYears"
-        placeholder="e.g. 20"
+        placeholder="25"
+        aria-label="Years"
         @input="form.amortizationYears && (form.amortizationDate = '')"
         @change="changed"
       >
+      <span class="mortgagePeriodUnit">yrs</span>
+      <input
+        type="text"
+        v-model="form.amortizationMonths"
+        placeholder="0"
+        aria-label="Months"
+        @input="form.amortizationMonths && (form.amortizationDate = '')"
+        @change="changed"
+      >
+      <span class="mortgagePeriodUnit">mos</span>
     </div>
 
     <div class="mortgageOr">or</div>
@@ -65,12 +73,16 @@
         model-type="yyyy-MM-dd"
         :time-config="{ enableTimePicker: false }"
         :formats="{ input: 'MMM d, yyyy' }"
-        @update:model-value="value => { if (value) form.amortizationYears = ''; changed() }"
+        @update:model-value="value => { if (value) { form.amortizationYears = ''; form.amortizationMonths = '' } changed() }"
       />
     </div>
 
     <div>
       <MoneyInput type="text" v-model="form.homeValue" placeholder="0.00" @change="changed" />
+    </div>
+
+    <div>
+      <input type="text" v-model="form.notes" class="notesBox" :class="{ notesEmpty: !form.notes }" @change="changed">
     </div>
 
     <div>
@@ -92,6 +104,8 @@ const props = defineProps({
   // A planned_expenses row marked is_mortgage, or none for the add row.
   mortgage: { type: Object, default: null },
 })
+// added: the add row's mortgage saved (Mortgage.vue hides the add row again).
+const emit = defineEmits(['added'])
 
 const isNew = !props.mortgage
 
@@ -102,6 +116,9 @@ const payment = props.mortgage?.current_details?.[0] ?? props.mortgage?.planned_
 const plain = value => (value == null || value === '' ? '' : String(Number(value)))
 import { money } from '../money.js'
 const day = value => String(value ?? '').slice(0, 10)
+
+// Whether the saved mortgage's amortization is a period (years and/or months).
+const hasPeriod = computed(() => Boolean(Number(props.mortgage?.amortization_years) || Number(props.mortgage?.amortization_months)))
 
 const form = useForm({
   description: props.mortgage?.description ?? '',
@@ -114,15 +131,16 @@ const form = useForm({
   amountOwing: money(props.mortgage?.amount_owing),
   interestRate: plain(props.mortgage?.interest_rate),
   amortizationYears: plain(props.mortgage?.amortization_years),
+  amortizationMonths: plain(props.mortgage?.amortization_months),
   // A period's end date is worked out, so only a date given directly shows here.
-  amortizationDate: props.mortgage?.amortization_years ? '' : day(props.mortgage?.end_date),
+  amortizationDate: hasPeriod.value ? '' : day(props.mortgage?.end_date),
   homeValue: money(props.mortgage?.home_value),
 })
 
 // The end date worked out from the period (e.g. "Mar 30, 2046"), greyed in the date box.
 const calculatedEnd = computed(() => {
   const end = props.mortgage?.end_date
-  if (!form.amortizationYears || !end || !props.mortgage?.amortization_years) return ''
+  if (!(form.amortizationYears || form.amortizationMonths) || !end || !hasPeriod.value) return ''
   return new Date(day(end) + 'T00:00:00').toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' })
 })
 
@@ -153,6 +171,7 @@ function save() {
     amountOwing: number(form.amountOwing) || null,
     interestRate: number(form.interestRate) || null,
     amortizationYears: number(form.amortizationYears) || null,
+    amortizationMonths: number(form.amortizationMonths) || null,
     amortizationDate: form.amortizationDate || null,
     homeValue: number(form.homeValue) || null,
   }
@@ -164,7 +183,10 @@ function save() {
     preserveScroll: true, preserveState: true,
     onSuccess: () => {
       formError.value = ''
-      if (isNew) form.reset()
+      if (isNew) {
+        form.reset()
+        emit('added')
+      }
     },
     onError: errors => { formError.value = Object.values(errors)[0] ?? '' },
   }

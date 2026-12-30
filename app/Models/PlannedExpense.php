@@ -15,12 +15,12 @@ class PlannedExpense extends Model
     // A mortgage is a bill too, but it's changed on the Mortgage tab.
     public function changeLogSection(): string { return $this->is_mortgage ? 'Mortgage' : 'Bills'; }
 
-    // amount_owing, interest_rate, amortization_years and home_value are only
+    // amount_owing, interest_rate, amortization_years (and _months) and home_value are only
     // filled in for bills marked is_mortgage (from the Mortgage tab). A mortgage's
     // amortization date is its end_date.
     protected $fillable = [
         'description', 'start_date', 'end_date', 'tithe', 'preauthorized', 'is_mortgage', 'notes', 'account_id',
-        'amount_owing', 'interest_rate', 'amortization_years', 'home_value',
+        'amount_owing', 'interest_rate', 'amortization_years', 'amortization_months', 'home_value',
     ];
 
     protected $casts = ['tithe' => 'boolean', 'preauthorized' => 'boolean', 'is_mortgage' => 'boolean'];

@@ -2,7 +2,7 @@
   <!-- Prototype: pick an income, bill or credit account and see every entry
        for it. Bills come from the expenses table; incomes from the incomes
        table; a credit account's from its balance history. -->
-  <div class="incomePage">
+  <div class="incomePage historyPage">
     <h2 class="addIncomeTitle">History</h2>
 
     <!-- Pick from one of them: choosing in one clears the others. -->

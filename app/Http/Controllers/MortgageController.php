@@ -12,8 +12,8 @@ use Carbon\Carbon;
 // The Mortgage tab. A mortgage is a bill (planned_expenses, is_mortgage) with
 // its payment in a planned_expense_details row, plus the amount owing,
 // interest rate and amortization on the bill. The amortization date is the
-// bill's end_date: given directly, or worked out as amortization_years from
-// the first due date.
+// bill's end_date: given directly, or worked out as amortization_years and
+// amortization_months from the first due date.
 class MortgageController extends Controller
 {
     public function __construct(
@@ -85,6 +85,7 @@ class MortgageController extends Controller
             'amountOwing' => ['nullable', 'numeric', 'min:0'],
             'interestRate' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'amortizationYears' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'amortizationMonths' => ['nullable', 'integer', 'min:0', 'max:11'],
             'amortizationDate' => ['nullable', 'date'],
             'homeValue' => ['nullable', 'numeric', 'min:0'],
         ], [
@@ -105,6 +106,7 @@ class MortgageController extends Controller
             'amount_owing' => $data['amountOwing'] ?? null,
             'interest_rate' => $data['interestRate'] ?? null,
             'amortization_years' => ($data['amortizationYears'] ?? null) ?: null,
+            'amortization_months' => ($data['amortizationMonths'] ?? null) ?: null,
             'home_value' => $data['homeValue'] ?? null,
         ];
     }
@@ -124,14 +126,14 @@ class MortgageController extends Controller
         ];
     }
 
-    // The amortization date (end_date): the period in years from the first
-    // due date, or else the date given.
+    // The amortization date (end_date): the period in years and months from
+    // the first due date, or else the date given.
     private function setEndDate(PlannedExpense $mortgage, array $data): void
     {
-        $years = (float) ($data['amortizationYears'] ?? 0);
+        $months = (int) round((float) ($data['amortizationYears'] ?? 0) * 12) + (int) ($data['amortizationMonths'] ?? 0);
 
-        $endDate = $years > 0
-            ? $this->firstDueDate($mortgage, $data)->addMonthsNoOverflow((int) round($years * 12))->toDateString()
+        $endDate = $months > 0
+            ? $this->firstDueDate($mortgage, $data)->addMonthsNoOverflow($months)->toDateString()
             : ($data['amortizationDate'] ?? null);
 
         $mortgage->update(['end_date' => $endDate]);

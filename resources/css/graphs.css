@@ -34,6 +34,8 @@
 .graphCard {
     margin-top: 0;
     min-width: 0;
+    /* (White on the pattern behind the boxes, patterns.css.) */
+    background-color: #ffffff;
     padding: 1.4vh 1vw;
     border: 1px solid var(--theme-100);
     border-radius: 8px;

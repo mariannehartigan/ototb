@@ -25,6 +25,7 @@
 @import 'spreadsheet.css';
 @import 'reconcile.css';
 @import 'focus.css';
+@import 'patterns.css';
 
 @tailwind base;
 @tailwind components;

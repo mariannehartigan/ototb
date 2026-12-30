@@ -1,0 +1,156 @@
+/* The pattern behind the boxes (Colours, in the avatar menu): in the space
+   around them on every tab (.column2), and in the header above the tabs
+   (.header; not the row of tabs), drawn in the theme's colours, so it
+   changes with the theme. The <html> element's data-pattern says which
+   (theme.js applyPattern, which always sets one). Each one is also a tile in the
+   Colours window (.patternTile.<name>). The boxes themselves stay white. */
+
+/* The little pictures (leaves, hearts, stars...): theme.js draws each one
+   in the theme's colours (--pattern-<name>) and, for the one picked, sets
+   --pattern-shown and --pattern-size. (The Colours window's tiles show each
+   one the same way, from ColorTheme.vue.) */
+html.drawnPattern .column2,
+html.drawnPattern .header {
+  background-color: var(--theme-fafdf6);
+  background-image: var(--pattern-shown);
+  background-size: var(--pattern-size);
+}
+
+html[data-pattern="grid"] .column2,
+html[data-pattern="grid"] .header,
+.patternTile.grid {
+  background-color: var(--theme-fafdf6);
+  background-image:
+    linear-gradient(var(--theme-100) 0.07vw, transparent 0.07vw),
+    linear-gradient(90deg, var(--theme-100) 0.07vw, transparent 0.07vw);
+  background-size: 1.6vw 1.6vw;
+}
+
+html[data-pattern="stripes"] .column2,
+html[data-pattern="stripes"] .header,
+.patternTile.stripes {
+  background-color: var(--theme-fafdf6);
+  background-image: repeating-linear-gradient(
+    45deg,
+    var(--theme-eef5e6) 0 0.5vw,
+    transparent 0.5vw 1.4vw
+  );
+}
+
+html[data-pattern="backstripes"] .column2,
+html[data-pattern="backstripes"] .header,
+.patternTile.backstripes {
+  background-color: var(--theme-fafdf6);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--theme-eef5e6) 0 0.5vw,
+    transparent 0.5vw 1.4vw
+  );
+}
+
+/* Thin lines, close together, straight down. */
+html[data-pattern="pinstripes"] .column2,
+html[data-pattern="pinstripes"] .header,
+.patternTile.pinstripes {
+  background-color: var(--theme-fafdf6);
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--theme-100) 0 0.07vw,
+    transparent 0.07vw 0.7vw
+  );
+}
+
+/* Big dots, every other row moved along by half. */
+html[data-pattern="polka"] .column2,
+html[data-pattern="polka"] .header,
+.patternTile.polka {
+  background-color: var(--theme-fafdf6);
+  background-image:
+    radial-gradient(circle, var(--theme-100) 0.32vw, transparent 0.36vw),
+    radial-gradient(circle, var(--theme-100) 0.32vw, transparent 0.36vw);
+  background-position: 0 0, 1.1vw 1.1vw;
+  background-size: 2.2vw 2.2vw;
+}
+
+/* Wide see-through bands across and down, with thin lines between. */
+html[data-pattern="plaid"] .column2,
+html[data-pattern="plaid"] .header,
+.patternTile.plaid {
+  background-color: var(--theme-fafdf6);
+  background-image:
+    repeating-linear-gradient(90deg, rgba(var(--theme-400-rgb), 0.09) 0 0.8vw, transparent 0.8vw 1.2vw, rgba(var(--theme-400-rgb), 0.16) 1.2vw 1.3vw, transparent 1.3vw 2.8vw),
+    repeating-linear-gradient(0deg, rgba(var(--theme-400-rgb), 0.09) 0 0.8vw, transparent 0.8vw 1.2vw, rgba(var(--theme-400-rgb), 0.16) 1.2vw 1.3vw, transparent 1.3vw 2.8vw);
+}
+
+/* Thin lines both ways on the slant. */
+html[data-pattern="crosshatch"] .column2,
+html[data-pattern="crosshatch"] .header,
+.patternTile.crosshatch {
+  background-color: var(--theme-fafdf6);
+  background-image:
+    repeating-linear-gradient(45deg, var(--theme-100) 0 0.07vw, transparent 0.07vw 0.9vw),
+    repeating-linear-gradient(-45deg, var(--theme-100) 0 0.07vw, transparent 0.07vw 0.9vw);
+}
+
+/* Gingham: see-through bands of the theme's colour, across and down, a
+   little darker where they cross. */
+html[data-pattern="checks"] .column2,
+html[data-pattern="checks"] .header,
+.patternTile.checks {
+  background-color: var(--theme-fafdf6);
+  background-image:
+    linear-gradient(90deg, rgba(var(--theme-400-rgb), 0.1) 50%, transparent 50%),
+    linear-gradient(rgba(var(--theme-400-rgb), 0.1) 50%, transparent 50%);
+  background-size: 2vw 2vw;
+}
+
+html[data-pattern="zigzag"] .column2,
+html[data-pattern="zigzag"] .header,
+.patternTile.zigzag {
+  background-color: var(--theme-fafdf6);
+  background-image:
+    linear-gradient(135deg, var(--theme-eef5e6) 25%, transparent 25%),
+    linear-gradient(225deg, var(--theme-eef5e6) 25%, transparent 25%),
+    linear-gradient(315deg, var(--theme-eef5e6) 25%, transparent 25%),
+    linear-gradient(45deg, var(--theme-eef5e6) 25%, transparent 25%);
+  background-position: -0.8vw 0, -0.8vw 0, 0 0, 0 0;
+  background-size: 1.6vw 1.6vw;
+}
+
+/* Overlapping arcs, like fish scales. */
+html[data-pattern="scales"] .column2,
+html[data-pattern="scales"] .header,
+.patternTile.scales {
+  background-color: var(--theme-fafdf6);
+  background-image:
+    radial-gradient(circle at 50% 0, transparent 0.62vw, var(--theme-200) 0.65vw 0.72vw, transparent 0.75vw),
+    radial-gradient(circle at 50% 0, transparent 0.62vw, var(--theme-200) 0.65vw 0.72vw, transparent 0.75vw);
+  background-position: 0 0, 0.7vw 0.7vw;
+  background-size: 1.4vw 1.4vw;
+}
+
+/* Little dots of the theme's light, middle and dark, scattered. */
+html[data-pattern="confetti"] .column2,
+html[data-pattern="confetti"] .header,
+.patternTile.confetti {
+  background-color: var(--theme-fafdf6);
+  background-image:
+    radial-gradient(circle, var(--theme-200) 0.14vw, transparent 0.18vw),
+    radial-gradient(circle, var(--theme-400) 0.1vw, transparent 0.14vw),
+    radial-gradient(circle, var(--theme-100) 0.22vw, transparent 0.26vw),
+    radial-gradient(circle, var(--theme-600) 0.07vw, transparent 0.11vw);
+  background-position: 0.3vw 0.5vw, 1.9vw 1.2vw, 1.1vw 2.6vw, 2.8vw 0.2vw;
+  background-size: 3.4vw 3.4vw, 3.4vw 3.4vw, 3.4vw 3.4vw, 3.4vw 3.4vw;
+}
+
+html[data-pattern="plain"] .column2,
+.patternTile.plain {
+  background-color: #ffffff;
+  background-image: none;
+}
+
+/* (Plain: the header as it always was.) */
+html[data-pattern="plain"] .header {
+  background-color: var(--theme-50);
+  background-image: none;
+}

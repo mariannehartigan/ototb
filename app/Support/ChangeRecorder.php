@@ -74,6 +74,7 @@ class ChangeRecorder
         'home_value' => 'Value of home',
         'interest_rate' => 'Interest rate',
         'amortization_years' => 'Amortization (years)',
+        'amortization_months' => 'Amortization (months)',
         'receipt_total' => 'Receipt total',
         'balance' => 'Balance',
     ];
@@ -190,6 +191,9 @@ class ChangeRecorder
             case 'statement_balance':
             case 'minimum_payment':
                 return '$' . number_format((float) $value, 2);
+            // (25.00 and 25 are the same period.)
+            case 'amortization_years':
+                return rtrim(rtrim(number_format((float) $value, 2, '.', ''), '0'), '.');
             case 'interest_rate':
                 return rtrim(rtrim(number_format((float) $value, 3), '0'), '.') . '%';
             case 'frequency':

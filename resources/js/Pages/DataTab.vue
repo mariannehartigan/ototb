@@ -36,7 +36,7 @@
       </div>
       <div class="dataBoxBody">
         <div v-for="part in box.parts" :id="`data-${part.id}`" :key="part.id" class="dataPart" :class="`dataPart-${part.id}`">
-          <component :is="part.component" />
+          <component :is="part.component" :expanded="expanded === box.id" />
         </div>
       </div>
     </section>
