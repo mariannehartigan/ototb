@@ -50,7 +50,7 @@ class UndoController extends Controller
         $rows = $undoAction->rows()->orderByDesc('id')->get();
 
         $undone = DB::transaction(function () use ($rows, $undoAction) {
-            foreach ($rows as $row) {
+            foreach ($this->asSaved($rows) as $row) {
                 if (! $this->asLeft($row)) {
                     return false;
                 }
@@ -109,6 +109,29 @@ class UndoController extends Controller
                     : ($entry['changes'] ?? []),
             ]);
         }
+    }
+
+    // Each row as the save left it in the end: a row it changed more than
+    // once (e.g. a reconciled expense's balance made, then moved to the
+    // expense's day) is checked against its last values, not its first.
+    private function asSaved($rows): array
+    {
+        $last = [];
+        foreach ($rows->sortBy('id') as $row) {
+            $key = $row->table . '#' . $row->row_id;
+            $before = $last[$key] ?? null;
+            $last[$key] = (object) [
+                'table' => $row->table,
+                'row_id' => $row->row_id,
+                'op' => $row->op,
+                'after' => $row->op === 'deleted' ? null : array_merge(
+                    $before && $before->op !== 'deleted' ? ($before->after ?? []) : [],
+                    $row->after ?? [],
+                ),
+            ];
+        }
+
+        return array_values($last);
     }
 
     // Whether the row is still as the change left it.

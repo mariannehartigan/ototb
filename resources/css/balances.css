@@ -368,6 +368,12 @@ input.balanceAmount.negative,
   transition: background-color 1s;
 }
 
+/* The line whose changes are showing in the column at the right. */
+.budgetBalanceRow.historyShown {
+  background-color: #DCEDC8;
+  border-radius: 0.2vw;
+}
+
 .budgetBalanceRow.justChanged {
   background-color: #FFF59D;
   border-radius: 0.2vw;
@@ -479,7 +485,7 @@ input.balanceAmount.negative,
 
 .column3 .balanceHistoryRow > :nth-child(3)::before {
   content: "=";
-  margin-right: 0.25vw;
+  margin: 0 0.25vw 0 0.3vw;
   color: #8A8A8A;
 }
 
@@ -487,4 +493,20 @@ input.balanceAmount.negative,
 .column3 .balanceHistoryRow .moneySign {
   flex: none;
   padding-right: 0;
+}
+
+/* Investigate, under a reconciled expense in a balance's changes. */
+.balanceInvestigate {
+  align-self: flex-start;
+  margin-top: 0.3vh;
+  padding: 0.2vh 0.5vw;
+  color: #558B2F;
+  background-color: #ffffff;
+  border: 0.1vw solid #558B2F;
+  border-radius: 0.3vw;
+}
+
+.balanceInvestigate:hover {
+  color: #ffffff;
+  background-color: #558B2F;
 }

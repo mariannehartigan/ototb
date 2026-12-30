@@ -94,7 +94,7 @@ import SpreadsheetTab from './Current/SpreadsheetTab.vue'
 import History from './History.vue'
 import Graphs from './Graphs.vue'
 import SidePanel from './Components/SidePanel.vue'
-import { sidePanel, closePanel } from '../sidePanel.js'
+import { sidePanel, closePanel, reconcileRequest } from '../sidePanel.js'
 import AccountTabs from './AccountTabs/AccountTabs.vue'
 import BudgetAppliedNotice from './Components/BudgetAppliedNotice.vue'
 import UndoNotice from './Components/UndoNotice.vue'
@@ -193,6 +193,9 @@ const savedTab = visibleTabs.value
 
 const tabById = id => tabs.find(tab => tab.id === id)
 const activeTab = ref(savedTab ?? tabById(hasNoIncome ? 'data' : 'current'))
+// Investigate (a reconciled expense, in the column at the right): its
+// Reconcile Expense is on the Current tab.
+watch(() => reconcileRequest.n, () => { activeTab.value = tabById('current') })
 function chooseTab(tab) {
   activeTab.value = tab
 }

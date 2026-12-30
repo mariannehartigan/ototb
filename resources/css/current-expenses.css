@@ -35,8 +35,9 @@
     transition: transform 0.15s;
 }
 
+/* A down arrow; its line open, it points up. */
 .currentExpandToggle.open {
-    transform: rotate(90deg);
+    transform: rotate(180deg);
 }
 
 /* The opened line: under Date to the end. */

@@ -60,16 +60,28 @@
   box-shadow: -0.4vw 0 1vw rgba(0, 0, 0, 0.12);
 }
 
-/* What the column shows (SidePanel.vue): its title, with × to close it. */
-.sidePanelHead {
+/* At the top right of the column (SidePanel.vue), staying there as it
+   scrolls: × to clear it, and the arrows for the whole Change Log. */
+.sidePanelControls {
+  position: sticky;
+  top: -1.5vh;
+  z-index: 1;
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 0.4vw;
-  margin-bottom: 0.8vh;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.2vw;
+  margin: -1.5vh -0.6vw 0;
+  padding: 0.3vh 0.3vw;
+  background-color: #ffffff;
+}
+
+.sidePanelControls .graphExpand {
+  width: 1.6em;
+  height: 1.6em;
 }
 
 .sidePanelTitle {
+  margin-bottom: 0.8vh;
   font-weight: 700;
   color: #33691E;
   overflow-wrap: anywhere;

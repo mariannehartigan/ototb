@@ -1,14 +1,21 @@
 <template>
   <!-- The column at the right, under the Change Log tab (see sidePanel.js):
-       blank at first; a balance's changes (its arrow on the Plan tab); what
-       a reconciled expense changed; or, expanded, the whole Change Log. -->
+       blank at first; a balance's changes (its arrow on the Current tab,
+       the line itself lit up there); what a reconciled expense changed; or,
+       expanded, the whole Change Log. At its top right, always: arrows to
+       show the whole Change Log (pointing in: back), and × to clear it. -->
+  <div class="sidePanelControls">
+    <button v-if="view && !sidePanel.expanded" type="button" class="sidePanelClose" title="Close" aria-label="Close" @click="closePanel">×</button>
+    <button v-if="sidePanel.expanded" type="button" class="graphExpand" title="Back" aria-label="Back" @click="sidePanel.expanded = false"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M13.5 2.5 9 7M9 3.5V7h3.5M2.5 13.5 7 9M7 12.5V9H3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
+    <button v-else type="button" class="graphExpand" title="Show the whole Change Log" aria-label="Show the whole Change Log" @click="sidePanel.expanded = true"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M9.5 2.5h4v4M13.5 2.5 9 7M6.5 13.5h-4v-4M2.5 13.5 7 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
+  </div>
+
   <ChangeLog v-if="sidePanel.expanded" />
 
   <template v-else-if="view">
-    <div class="sidePanelHead">
-      <div class="sidePanelTitle">{{ view.title }}</div>
-      <button type="button" class="sidePanelClose" title="Close" aria-label="Close" @click="closePanel">×</button>
-    </div>
+    <!-- A balance's changes start level with its line (scroll down for the
+         rest). -->
+    <div ref="spacer" :style="{ height: offset + 'px' }"></div>
     <BalanceHistory
       v-if="view.kind === 'history'"
       :key="view.key"
@@ -16,15 +23,31 @@
       :kind="view.historyKind"
       :refresh="view.refresh"
     />
-    <ChangeLog v-else-if="view.kind === 'changes'" :undo-action-id="view.undoActionId" />
+    <template v-else-if="view.kind === 'changes'">
+      <div class="sidePanelTitle">{{ view.title }}</div>
+      <ChangeLog :undo-action-id="view.undoActionId" />
+    </template>
   </template>
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { sidePanel, closePanel } from '../../sidePanel.js'
 import ChangeLog from '../ChangeLog.vue'
 import BalanceHistory from '../Current/BalanceHistory.vue'
 
 const view = computed(() => sidePanel.view)
+
+const spacer = ref(null)
+const offset = ref(0)
+watch(() => sidePanel.view?.key ?? sidePanel.view, async () => {
+  offset.value = 0
+  await nextTick()
+  const column = spacer.value?.closest('.column3')
+  if (!column) return
+  column.scrollTop = 0
+  const top = sidePanel.view?.top
+  if (top == null) return
+  offset.value = Math.max(0, top - spacer.value.getBoundingClientRect().top)
+}, { immediate: true })
 </script>

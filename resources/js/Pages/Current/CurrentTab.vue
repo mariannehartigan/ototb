@@ -17,6 +17,7 @@
 
 <script setup>
 import { ref, watch } from 'vue'
+import { reconcileRequest } from '../../sidePanel.js'
 import Current from './Current.vue'
 import ReconcileExpense from './ReconcileExpense.vue'
 import Balances from './Balances.vue'
@@ -25,4 +26,7 @@ import Balances from './Balances.vue'
 const SUBTAB_KEY = 'planSubTab'
 const reconciling = ref(sessionStorage.getItem(SUBTAB_KEY) === 'reconcileExpense')
 watch(reconciling, on => sessionStorage.setItem(SUBTAB_KEY, on ? 'reconcileExpense' : 'current'))
+// Investigate (a reconciled expense, in the column at the right): opened
+// with it in it.
+watch(() => reconcileRequest.n, () => { reconciling.value = true })
 </script>

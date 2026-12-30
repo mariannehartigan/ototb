@@ -25,6 +25,110 @@ class ReceiptController extends Controller
         // (What Undo, and the balances it changes, call it.)
         \App\Support\UndoRecorder::describe('Reconciled expense');
 
+        [$validated, $description, $balances] = $this->checked($request, true);
+
+        DB::transaction(function () use ($validated, $description, $balances) {
+            $receipt = Receipt::create([
+                'account_id' => activeAccountId(),
+                'date' => $validated['date'],
+                'receipt_total' => $validated['receipt_total'],
+                'description' => $description,
+                'from_account' => $validated['from_account'],
+                'store_id' => $this->storeNamed($validated['store'] ?? null)?->id,
+            ]);
+
+            if (! empty($validated['bank_transaction_id'])) {
+                \App\Models\BankTransaction::where('id', $validated['bank_transaction_id'])->update(['receipt_id' => $receipt->id, 'skipped' => false]);
+            }
+
+            $this->apply($receipt, $validated, $description, $balances);
+        });
+
+        return back();
+    }
+
+    // A reconciled expense as the Reconcile Expense form shows it
+    // (Investigate, in a balance's history): its Date, Total, From account,
+    // Store, and each line with the balance it went to (by its key) and its
+    // amounts at their tax rates.
+    public function show(Receipt $receipt)
+    {
+        abort_unless($receipt->account_id === activeAccountId(), 403);
+
+        // Each line's balance, by the name it went to: the receipt's own
+        // entries first (two balances can share a name, e.g. Tithe), then
+        // any balance of that name.
+        $keys = [];
+        foreach (BudgetBalance::where('receipt_id', $receipt->id)->get() as $entry) {
+            $keys[$entry->description] ??= BudgetBalance::orderKey($entry);
+        }
+        foreach (BudgetBalance::where('account_id', activeAccountId())->orderBy('id')->get() as $entry) {
+            $keys[$entry->description] ??= BudgetBalance::orderKey($entry);
+        }
+
+        return response()->json([
+            'id' => $receipt->id,
+            'date' => $receipt->date?->toDateString(),
+            'receipt_total' => round((float) $receipt->receipt_total, 2),
+            'from_account' => $receipt->from_account,
+            'store' => $receipt->store?->name ?? '',
+            'lines' => $receipt->allocatedTo()->with('amounts')->orderBy('id')->get()->map(fn ($line) => [
+                'budget' => $keys[$line->allocated_to] ?? '',
+                'description' => $line->description ?? '',
+                'amounts' => $line->amounts->sortBy('id')->values()->map(fn ($amount) => [
+                    'amount' => round((float) $amount->amount, 2),
+                    'sales_tax_rate' => round((float) $amount->sales_tax_rate, 3),
+                ]),
+            ]),
+        ]);
+    }
+
+    // Update expense (Reconcile Expense, opened with Investigate): what the
+    // expense did to its account and budgets is taken back off (the
+    // balances after it follow), and it's saved and put on again as it is
+    // now, on its Date. Undo puts it all back.
+    public function update(Request $request, Receipt $receipt)
+    {
+        abort_unless($receipt->account_id === activeAccountId(), 403);
+
+        \App\Support\UndoRecorder::describe('Changed a reconciled expense');
+
+        // (Checked first: nothing is changed if something's missing.)
+        $this->checked($request, false);
+
+        DB::transaction(function () use ($request, $receipt) {
+            // (Off first, so each balance's latest entry is as it would be
+            // without it.)
+            $entries = BudgetBalance::where('receipt_id', $receipt->id)->get()
+                ->concat(AccountBalance::where('receipt_id', $receipt->id)->get());
+            foreach ($entries as $entry) {
+                BalanceDates::remove($entry);
+            }
+
+            [$validated, $description, $balances] = $this->checked($request, false);
+
+            foreach ($receipt->allocatedTo()->with('amounts')->get() as $line) {
+                $line->amounts->each->delete();
+                $line->delete();
+            }
+            $receipt->update([
+                'date' => $validated['date'],
+                'receipt_total' => $validated['receipt_total'],
+                'description' => $description,
+                'from_account' => $validated['from_account'],
+                'store_id' => $this->storeNamed($validated['store'] ?? null)?->id,
+            ]);
+
+            $this->apply($receipt->fresh(), $validated, $description, $balances);
+        });
+
+        return back();
+    }
+
+    // The form, checked: [what was sent, the receipt's description, each
+    // balance's latest entry by its key] (or back with what's wrong).
+    private function checked(Request $request, bool $new): array
+    {
         $validated = $request->validate([
             'date' => ['required', 'date', 'before_or_equal:today'],
             'receipt_total' => ['required', 'numeric'],
@@ -34,8 +138,10 @@ class ReceiptController extends Controller
             'store' => ['nullable', 'string', 'max:100'],
             'from_account' => ['required', 'integer', Rule::exists('debit_credit_accounts', 'id')->where('account_id', activeAccountId())],
             // Reconciled from the "To reconcile" list: that transaction (it
-            // comes off the list).
-            'bank_transaction_id' => ['nullable', 'integer', Rule::exists('bank_transactions', 'id')->where('account_id', activeAccountId())],
+            // comes off the list). (Updating: it stays with the expense.)
+            'bank_transaction_id' => $new
+                ? ['nullable', 'integer', Rule::exists('bank_transactions', 'id')->where('account_id', activeAccountId())]
+                : ['nullable'],
             'lines' => ['required', 'array', 'min:1'],
             // Which balance (its key, e.g. "item:12", "tithe": two can have the
             // same name).
@@ -80,41 +186,31 @@ class ReceiptController extends Controller
             $validated['lines'][$l]['allocated_to'] = $balances[$line['budget']]->description;
         }
 
-        DB::transaction(function () use ($validated, $description, $balances) {
-            $receipt = Receipt::create([
-                'account_id' => activeAccountId(),
-                'date' => $validated['date'],
-                'receipt_total' => $validated['receipt_total'],
-                'description' => $description,
-                'from_account' => $validated['from_account'],
-                'store_id' => $this->storeNamed($validated['store'] ?? null)?->id,
+        return [$validated, $description, $balances];
+    }
+
+    // The receipt's lines saved, and what it does to its account and
+    // budgets put on, on its Date.
+    private function apply(Receipt $receipt, array $validated, ?string $description, $balances): void
+    {
+        foreach ($validated['lines'] as $line) {
+            $allocatedTo = $receipt->allocatedTo()->create([
+                'allocated_to' => $line['allocated_to'],
+                'description' => trim($line['description'] ?? '') ?: null,
             ]);
+            $allocatedTo->amounts()->createMany($line['amounts']);
+        }
 
-            if (! empty($validated['bank_transaction_id'])) {
-                \App\Models\BankTransaction::where('id', $validated['bank_transaction_id'])->update(['receipt_id' => $receipt->id, 'skipped' => false]);
-            }
+        $entries = [
+            $this->updateFromAccount($receipt, (float) $validated['receipt_total'], $description),
+            ...$this->updateBudgetBalances($receipt, $validated['lines'], $balances),
+        ];
 
-            foreach ($validated['lines'] as $line) {
-                $allocatedTo = $receipt->allocatedTo()->create([
-                    'allocated_to' => $line['allocated_to'],
-                    'description' => trim($line['description'] ?? '') ?: null,
-                ]);
-                $allocatedTo->amounts()->createMany($line['amounts']);
-            }
-
-            $entries = [
-                $this->updateFromAccount($receipt, (float) $validated['receipt_total'], $description),
-                ...$this->updateBudgetBalances($receipt, $validated['lines'], $balances),
-            ];
-
-            // Each change on the expense's Date (made today, then moved
-            // there: the balances in between follow).
-            foreach ($entries as $entry) {
-                BalanceDates::move($entry, $validated['date']);
-            }
-        });
-
-        return back();
+        // Each change on the expense's Date (made today, then moved
+        // there: the balances in between follow).
+        foreach ($entries as $entry) {
+            BalanceDates::move($entry, $validated['date']);
+        }
     }
 
     // The store of that name (spaces and capitals aside), made if it's new;

@@ -142,7 +142,11 @@ class ChangeRecorder
         if (isset(self::$entries[$key])) {
             $entry = self::$entries[$key];
             $entry->changes = array_merge($entry->changes ?? [], $changes);
-            if ($action === 'added') {
+            // (Taken off and put on again in one save, e.g. an expense
+            // changed: it was changed.)
+            if ($entry->action === 'removed' && $action !== 'removed') {
+                $entry->action = 'changed';
+            } elseif ($action === 'added') {
                 $entry->action = 'added';
             }
             $entry->save();

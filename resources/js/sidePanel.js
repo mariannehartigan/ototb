@@ -22,3 +22,13 @@ export function togglePanel(view) {
 export function closePanel() {
   sidePanel.view = null
 }
+
+// Investigate (on a reconciled expense in a balance's changes): Reconcile
+// Expense opens on the Current tab with that expense in it. (n: counts the
+// requests, for the tabs to open; receiptId: until the form has loaded it.)
+export const reconcileRequest = reactive({ receiptId: null, n: 0 })
+
+export function investigate(receiptId) {
+  reconcileRequest.receiptId = receiptId
+  reconcileRequest.n++
+}

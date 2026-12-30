@@ -143,7 +143,7 @@ Route::middleware([EnsureAccountIsEditable::class, RecordUndo::class])->group(fu
     Route::put('/balancedate/{kind}/{entry}', [BalanceDateController::class, 'update'])
         ->whereIn('kind', ['budget', 'account'])->whereNumber('entry');
     Route::resource('/account', AccountController::class)->only(['store', 'update']);
-    Route::resource('/receipt', ReceiptController::class)->only(['store']);
+    Route::resource('/receipt', ReceiptController::class)->only(['store', 'show', 'update']);
     // Reconcile Expense's stores: renamed (or merged into another of the same name).
     Route::put('/stores/{store}', [StoreController::class, 'update'])->whereNumber('store');
     Route::resource('/mortgage', MortgageController::class)->only(['store', 'update']);

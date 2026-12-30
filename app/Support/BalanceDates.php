@@ -50,6 +50,37 @@ class BalanceDates
         $entry->refresh();
     }
 
+    // Takes one change off its balance (an expense being changed): the
+    // balances after it follow, so the balance as it is now goes back by
+    // what it changed. (The first, where it started: the rest stay.)
+    public static function remove(Model $entry): void
+    {
+        $entries = self::sameBalance($entry)->get()->sortBy(fn ($each) => self::sortKey($each))->values();
+
+        $changes = [];
+        $previous = 0.0;
+        foreach ($entries as $each) {
+            $changes[$each->id] = round((float) $each->amount - $previous, 2);
+            $previous = (float) $each->amount;
+        }
+
+        $entries->firstWhere('id', $entry->id)?->delete();
+
+        ChangeRecorder::paused(function () use ($entries, $changes, $entry) {
+            $running = 0.0;
+            foreach ($entries as $each) {
+                if ($each->id === $entry->id) {
+                    continue;
+                }
+                $running = round($running + $changes[$each->id], 2);
+                if (round((float) $each->amount, 2) !== $running) {
+                    $each->amount = $running;
+                    $each->save();
+                }
+            }
+        });
+    }
+
     // The entries of the same balance (all of one budget's, or one account's).
     private static function sameBalance(Model $entry)
     {

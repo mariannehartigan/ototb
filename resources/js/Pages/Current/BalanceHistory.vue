@@ -47,7 +47,10 @@
             @change="saveNote(entry)"
             @keydown.enter.prevent="$event.target.blur()"
           />
-          <span v-if="entry.source" class="balanceHistorySource" :title="entry.source">{{ entry.source }}</span>
+          <span v-if="entry.source" class="balanceHistorySource" :title="sourceOf(entry)">{{ sourceOf(entry) }}</span>
+          <!-- A reconciled expense: opens it in Reconcile Expense, to see it
+               (and change it). -->
+          <button v-if="entry.receipt_id" type="button" class="balanceInvestigate" title="Open this expense in Reconcile Expense" @click="investigate(entry.receipt_id)">Investigate</button>
         </div>
         <div>{{ entry.user || '' }}</div>
       </div>
@@ -58,6 +61,8 @@
 <script setup>
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { router, usePage } from '@inertiajs/vue3'
+import { investigate } from '../../sidePanel.js'
+import { shortDate } from '../../shortDate.js'
 
 const props = defineProps({
   // Where the history comes from, e.g. /budgetbalance/12/history.
@@ -68,6 +73,10 @@ const props = defineProps({
   // Changed when the balance was saved, so the list is fetched again.
   refresh: Number,
 })
+
+// What the app did, e.g. "Child benefit (Dec 20, 2026) received" (without
+// "Ticked" in front).
+const sourceOf = entry => String(entry.source ?? '').replace(/^Ticked /, '')
 
 const readonly = computed(() => !!usePage().props.activeAccount?.readonly)
 
@@ -121,7 +130,6 @@ function saveDate(entry, date) {
 // e.g. "+4.00", "-20.00" (the first entry: nothing).
 
 // e.g. "Dec 27, 2026"
-const niceDate = date => date
-  ? new Date(`${date}T00:00:00`).toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' })
-  : ''
+// e.g. "Sat Dec 12" (the year only if it isn't this year).
+const niceDate = date => date ? shortDate(new Date(`${date}T00:00:00`)) : ''
 </script>

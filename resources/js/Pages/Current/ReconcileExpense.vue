@@ -6,6 +6,13 @@
       <button type="button" class="currentAddExpense open" title="Back to the plan" @click="emit('close')">Reconcile Expense</button>
     </div>
     <form ref="form" class="reconcile" @submit.prevent="save">
+      <!-- Investigating an expense already reconciled (from its balance's
+           changes in the column at the right): Update expense once anything
+           is changed; Cancel, a fresh form. -->
+      <div v-if="investigating" class="reconcileFromBank">
+        <div>Reconciled expense of {{ niceDate(investigating.date) }}</div>
+        <button type="button" class="toReconcileLink" @click="clearForm">Cancel</button>
+      </div>
       <!-- Reconciling one from the "To reconcile" list (under the form). -->
       <div v-if="bankTransaction" class="reconcileFromBank">
         <div>From the bank: {{ bankTransaction.description }}</div>
@@ -97,7 +104,8 @@
         <div v-for="message in errorMessages" :key="message">{{ message }}</div>
       </div>
 
-      <button type="submit" class="reconcileSave" :disabled="saving">Done</button>
+      <button v-if="!investigating" type="submit" class="reconcileSave" :disabled="saving">Done</button>
+      <button v-else-if="changed" type="submit" class="reconcileSave" :disabled="saving">Update expense</button>
     </form>
 
     <ToReconcile ref="toReconcile" :active-id="bankTransaction?.id ?? null" @reconcile="fillFrom" />
@@ -108,7 +116,7 @@
 import { computed, nextTick, onActivated, onMounted, ref, watch } from 'vue'
 import { router, usePage } from '@inertiajs/vue3'
 import { showJustChanged } from './justChanged.js'
-import { showInPanel } from '../../sidePanel.js'
+import { showInPanel, reconcileRequest } from '../../sidePanel.js'
 
 const emit = defineEmits(['close'])
 import StorePicker from './StorePicker.vue'
@@ -242,9 +250,81 @@ function fillFrom(transaction) {
   })
 }
 
+// The expense being investigated (Investigate, in a balance's changes):
+// { id, date, budgets and account it changed }, and the form as it was
+// loaded, so Update expense shows once something is changed.
+const investigating = ref(null)
+const loaded = ref('')
+const snapshot = () => JSON.stringify([
+  receiptDate.value, String(receiptTotal.value), fromAccount.value, store.value.trim(),
+  remainingAllocatedTo.value, remainingDescription.value.trim(), rates.value.map(String),
+  lines.value.filter(isUsed).map(line => [line.allocatedTo, line.description.trim(), line.amounts.map(String), String(line.noTax)]),
+])
+const changed = computed(() => investigating.value !== null && snapshot() !== loaded.value)
+
+const niceDate = date => date
+  ? new Date(date + 'T00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
+  : ''
+
+// Puts a reconciled expense in the form, as it was typed in as near as can
+// be: one budget for the whole Total stays just that; otherwise each line
+// with its amounts under their tax rates (a rate not there yet is added).
+async function investigateReceipt(id) {
+  let receipt
+  try {
+    receipt = (await window.axios.get(`/receipt/${id}`)).data
+  } catch {
+    errors.value = { load: "That expense couldn't be opened." }
+    return
+  }
+  clearForm()
+  const amounts = receipt.lines.flatMap(line => line.amounts)
+  for (const { sales_tax_rate: rate } of amounts) {
+    if (rate > 0 && !rates.value.some(each => toNumber(each) === rate)) rates.value.push(rate)
+  }
+  receiptDate.value = receipt.date
+  receiptTotal.value = receipt.receipt_total.toFixed(2)
+  fromAccount.value = receipt.from_account
+  store.value = receipt.store ?? ''
+  const whole = receipt.lines.length === 1 && amounts.length === 1
+    && amounts[0].sales_tax_rate === 0 && amounts[0].amount === receipt.receipt_total
+  lines.value = receipt.lines.map(each => {
+    const line = newLine()
+    line.allocatedTo = each.budget
+    line.description = each.description
+    if (!whole) {
+      line.splitting = true
+      let noTax = 0
+      for (const { amount, sales_tax_rate: rate } of each.amounts) {
+        const r = rates.value.findIndex(rateHere => toNumber(rateHere) === rate)
+        if (rate > 0 && r >= 0) line.amounts[r] = round2(toNumber(line.amounts[r]) + amount).toFixed(2)
+        else noTax += amount
+      }
+      if (noTax !== 0 || each.amounts.every(({ sales_tax_rate }) => sales_tax_rate === 0)) line.noTax = round2(noTax).toFixed(2)
+    }
+    return line
+  })
+  investigating.value = {
+    id: receipt.id,
+    date: receipt.date,
+    budgets: receipt.lines.map(line => line.budget),
+    account: receipt.from_account,
+  }
+  await nextTick()
+  loaded.value = snapshot()
+  form.value?.scrollIntoView({ block: 'nearest' })
+}
+// (Asked for before the form was showing, too.)
+watch(() => reconcileRequest.receiptId, id => {
+  if (!id) return
+  reconcileRequest.receiptId = null
+  investigateReceipt(id)
+}, { immediate: true })
+
 // A fresh receipt (the tax rates kept).
 function clearForm() {
   bankTransaction.value = null
+  investigating.value = null
   receiptDate.value = today()
   receiptTotal.value = ''
   fromAccount.value = null
@@ -325,7 +405,8 @@ function save() {
   }
 
   saving.value = true
-  router.post('/receipt', {
+  const updating = investigating.value
+  router[updating ? 'put' : 'post'](updating ? `/receipt/${updating.id}` : '/receipt', {
     date: receiptDate.value,
     receipt_total: toNumber(receiptTotal.value),
     from_account: fromAccount.value,
@@ -338,7 +419,11 @@ function save() {
     onSuccess: () => {
       // Light up, on the right, the budgets and the account it changed, and
       // show what it changed in the Change Log's column.
-      showJustChanged({ budgets: usedLines.map(line => line.budget), accounts: [fromAccount.value] })
+      // (Changed: what it was on before, too.)
+      showJustChanged({
+        budgets: [...usedLines.map(line => line.budget), ...(updating?.budgets ?? [])],
+        accounts: [fromAccount.value, ...(updating ? [updating.account] : [])],
+      })
       const saved = usePage().props.lastUndo
       if (saved?.id) showInPanel({ kind: 'changes', title: saved.label, undoActionId: saved.id })
       // Start a fresh receipt (keep the tax rates); one from the list

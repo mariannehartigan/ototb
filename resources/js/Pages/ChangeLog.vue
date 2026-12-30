@@ -44,6 +44,7 @@
 </template>
 
 <script setup>
+import { shortDate } from '../shortDate.js'
 import { computed, ref } from 'vue'
 import { usePage } from '@inertiajs/vue3'
 import { undoChange } from '../undo.js'
@@ -78,11 +79,9 @@ const actionLabel = {
 // it isn't this year's).
 function when(iso) {
   if (!iso) return ''
+  // e.g. "Sat Dec 12, 6:42 PM" (the year only if it isn't this year).
   const date = new Date(iso)
-  return date.toLocaleString(undefined, {
-    month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit',
-    ...(date.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}),
-  })
+  return `${shortDate(date)}, ${date.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}`
 }
 </script>
 

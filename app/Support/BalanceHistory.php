@@ -31,6 +31,7 @@ class BalanceHistory
                 'source' => $entry->source ?: null,
                 // From reconciling an expense (its date moves the rest of it too).
                 'receipt' => (bool) $entry->receipt_id,
+                'receipt_id' => $entry->receipt_id,
                 'user' => $entry->user?->name,
             ];
             $previous = $amount;

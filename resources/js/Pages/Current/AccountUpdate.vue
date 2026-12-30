@@ -2,7 +2,7 @@
   <form
     ref="row"
     class="budgetBalanceRow"
-    :class="{ noting: editing, justChanged: highlighted }"
+    :class="{ noting: editing, justChanged: highlighted, historyShown: showHistory }"
     @focusout="saveOnLeaving"
     @submit.prevent="update"
   >
@@ -65,6 +65,8 @@ function toggleHistory() {
   togglePanel({
     kind: 'history',
     key: historyKey.value,
+    // (Its changes start level with the line, in the column.)
+    top: row.value?.getBoundingClientRect().top,
     title: props.account.description,
     url: `/account/${props.account.id}/history`,
     historyKind: 'account',
