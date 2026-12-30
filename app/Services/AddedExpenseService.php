@@ -14,7 +14,7 @@ class AddedExpenseService
     // "Whatever works best": of the incomes not received yet that come in on
     // or before the due date, the one with the most left over for its size
     // after this expense (e.g. $600 left of $2,000 beats $400 left of
-    // $1,000). None: "Bills to come out".
+    // $1,000). None: "Current pending bills".
     public function bestIncome(string $date, float $amount): ?Income
     {
         $best = $this->openIncomes($date)
@@ -27,7 +27,7 @@ class AddedExpenseService
         return $best ?? $this->stillToComeIncome($date);
     }
 
-    // "Bills to come out": the latest income already received on or
+    // "Current pending bills": the latest income already received on or
     // before the due date (none: the latest received one).
     public function stillToComeIncome(string $date): ?Income
     {

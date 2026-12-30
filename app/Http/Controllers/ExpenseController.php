@@ -16,7 +16,7 @@ class ExpenseController extends Controller
 {
     // The Plan tab's "Add an expense": one expense on the plan only (not
     // on the Bills tab), from the income chosen: "best" (whatever works best,
-    // see AddedExpenseService), "still_to_come" (Bills to come out: an
+    // see AddedExpenseService), "still_to_come" (Current pending bills: an
     // income already received) or an income not received yet that comes in
     // on or before the due date.
     public function store(Request $request, AddedExpenseService $added)
@@ -43,7 +43,7 @@ class ExpenseController extends Controller
         if (! $income) {
             throw ValidationException::withMessages([
                 'income' => $validated['income'] === 'still_to_come'
-                    ? 'No income has been received yet, so it can\'t go in Bills to come out.'
+                    ? 'No income has been received yet, so it can\'t go in Current pending bills.'
                     : 'That income can\'t pay it: pick one not received yet that comes in on or before the due date.',
             ]);
         }
@@ -125,7 +125,7 @@ class ExpenseController extends Controller
         return back();
     }
 
-    // The Plan tab's "Bills to come out" (Condensed), dragged into a
+    // The Plan tab's "Current pending bills" (Condensed), dragged into a
     // new order: each bill's place in it, top first. (Its own order: the
     // bills stay where they are under their incomes.)
     public function stillToComeOrder(Request $request)
@@ -135,7 +135,7 @@ class ExpenseController extends Controller
             'ids.*' => ['integer'],
         ]);
 
-        \App\Support\UndoRecorder::describe('Moved a bill in Bills to come out');
+        \App\Support\UndoRecorder::describe('Moved a bill in Current pending bills');
 
         $expenses = Expense::where('account_id', activeAccountId())
             ->whereIn('id', $validated['ids'])

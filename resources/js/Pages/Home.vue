@@ -93,7 +93,7 @@ import SpreadsheetTab from './Current/SpreadsheetTab.vue'
 import History from './History.vue'
 import Graphs from './Graphs.vue'
 import SidePanel from './Components/SidePanel.vue'
-import { sidePanel, panelForAccount, reconcileRequest, planRequest } from '../sidePanel.js'
+import { sidePanel, panelForAccount, reconcileRequest, planRequest, dataRequest } from '../sidePanel.js'
 import AccountTabs from './AccountTabs/AccountTabs.vue'
 import UndoNotice from './Components/UndoNotice.vue'
 import { undoState } from '../undo.js'
@@ -198,6 +198,7 @@ function chooseTab(tab) {
   // (The Change Log across the page goes back to its column.)
   sidePanel.expanded = false
   if (tab.id === 'current' && activeTab.value.id === 'current') planRequest.n++
+  if (tab.id === 'data' && activeTab.value.id === 'data') dataRequest.n++
   activeTab.value = tab
 }
 

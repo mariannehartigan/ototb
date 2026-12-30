@@ -232,6 +232,32 @@
   color: var(--theme-900);
 }
 
+/* "Make this a regular expense" (under the title). */
+.addExpenseRegular {
+  display: flex;
+  align-items: center;
+  gap: 0.4vw;
+  margin-bottom: 1vh;
+  font-size: 0.9em;
+  color: var(--theme-800);
+  cursor: pointer;
+}
+
+/* Ticked: the Data tab's boxes for a new bill, four to a line to fit the
+   box (instead of the Data tab's one wide line). */
+.addExpenseRegularForm .upcomingFixedExpenseRow.addIncomeCard {
+  grid-template-columns: 11vw 9vw 9vw 11vw;
+  column-gap: 1vw;
+  row-gap: 1.6vh;
+  align-items: start;
+  margin-top: 0;
+  padding: 1.6vh 1vw;
+}
+
+.addExpenseRegularForm .upcomingFixedExpenseAddCol {
+  align-self: end;
+}
+
 .addExpenseFields {
   display: flex;
   flex-wrap: wrap;

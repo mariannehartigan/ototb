@@ -54,6 +54,10 @@ export function closePanel() {
 // the plan.
 export const planRequest = reactive({ n: 0 })
 
+// The Data tab clicked while it's open: a box shown on its own goes back to
+// all of them.
+export const dataRequest = reactive({ n: 0 })
+
 // Investigate (on a reconciled expense in a balance's changes): Reconcile
 // Expense opens on the Current tab with that expense in it. (n: counts the
 // requests, for the tabs to open; receiptId: until the form has loaded it.)

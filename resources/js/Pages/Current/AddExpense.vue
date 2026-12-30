@@ -1,8 +1,21 @@
 <template>
   <form class="addExpense" @submit.prevent="save">
     <!-- An expense on the plan only (not on the Bills tab), from the income
-         chosen in "Comes from". A rerun keeps it. -->
-    <div class="addExpenseTitle">Add a one-time expense</div>
+         chosen in "Comes from". A rerun keeps it. Ticked "Make this a regular
+         expense": the Data tab's boxes for a new bill instead, saved as one
+         (and the plan rerun). -->
+    <div class="addExpenseTitle">Add expense</div>
+    <label class="addExpenseRegular">
+      <input v-model="regular" type="checkbox" />
+      Make this a regular expense
+    </label>
+    <div v-if="regular" class="addExpenseRegularForm">
+      <AddFixedExpense type="addNewFixedExpense" labelled close-on-save @added="emit('close')" />
+      <div class="addExpenseButtons">
+        <button type="button" class="addExpenseCancel" @click="emit('close')">Cancel</button>
+      </div>
+    </div>
+    <template v-else>
     <div class="addExpenseFields">
       <!-- (Not a label: a click in the calendar would press its button.) -->
       <div class="addExpenseField">
@@ -36,7 +49,7 @@
         <span>Comes from income</span>
         <select v-model="form.income">
           <option value="" disabled>--select--</option>
-          <option v-if="anyReceived" value="still_to_come">Bills to come out</option>
+          <option v-if="anyReceived" value="still_to_come">Current pending bills</option>
           <option v-for="income in openIncomes" :key="income.id" :value="String(income.id)">
             {{ incomeLabel(income) }}
           </option>
@@ -49,6 +62,7 @@
       <button type="submit" class="addExpenseSave" :disabled="saving">{{ saving ? 'Adding...' : 'Add' }}</button>
       <button type="button" class="addExpenseCancel" @click="emit('close')">Cancel</button>
     </div>
+    </template>
   </form>
 </template>
 
@@ -57,6 +71,7 @@ import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { router, usePage } from '@inertiajs/vue3'
 import FromAccountDropdown from '../Components/FromAccountDropdown.vue'
 import DatePick from '../Components/DatePick.vue'
+import AddFixedExpense from '../UpcomingFixedExpenses/AddFixedExpense.vue'
 import { calculate } from '../../money.js'
 
 const emit = defineEmits(['close'])
@@ -69,6 +84,9 @@ const form = reactive({
   manual_or_automatic: '',
   income: '',
 })
+
+// Ticked: a regular expense (a bill on the Data tab).
+const regular = ref(false)
 
 const first = ref(null)
 onMounted(() => first.value?.focus())
@@ -97,6 +115,8 @@ const incomeLabel = income => {
 const saving = ref(false)
 const error = ref('')
 function save() {
+  // (Enter in a regular expense's boxes: its own Add does it, enterKey.js.)
+  if (regular.value) return
   if (!form.date) {
     error.value = 'Pick a due date.'
     return

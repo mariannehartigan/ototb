@@ -197,23 +197,32 @@
   position: relative;
 }
 
+/* Clickable across its line's height and out to the box's edge; the arrow
+   itself stays just after the amount. */
 .balanceHistoryToggle {
   position: absolute;
-  right: -1vw;
-  top: 0.75em;
-  transform: translateY(-50%);
-  padding: 0 0.15vw;
-  font-size: 0.8em;
+  right: -1.75vw;
+  top: 0;
+  width: 1.75vw;
+  height: 1.5em;
+  display: flex;
+  align-items: center;
+  padding: 0 0 0 0.1vw;
   line-height: 1;
   color: var(--theme-800);
   background: none;
   border: none;
   cursor: pointer;
+}
+
+.balanceHistoryGlyph {
+  display: inline-block;
+  font-size: 0.8em;
   transition: transform 0.15s;
 }
 
-.balanceHistoryToggle.open {
-  transform: translateY(-50%) rotate(90deg);
+.balanceHistoryToggle.open .balanceHistoryGlyph {
+  transform: rotate(90deg);
 }
 
 /* While the cursor is in the amount: a box beside it for an explanation

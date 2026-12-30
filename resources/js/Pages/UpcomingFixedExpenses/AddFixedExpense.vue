@@ -153,8 +153,8 @@
 
         <div class="upcomingFixedExpenseAddCol">
             <div v-if="formError" class="addIncomeError">{{ formError }}</div>
-            <button type="button" class="addIncomeButton" data-enter-button @click="submitBill">
-              {{ labelled ? 'Add bill' : 'Add' }}
+            <button type="button" class="addIncomeButton" data-enter-button :disabled="saving" @click="submitBill">
+              {{ closeOnSave ? (saving ? 'Adding...' : 'Add') : labelled ? 'Add bill' : 'Add' }}
             </button>
         </div>
 
@@ -177,7 +177,13 @@ const props = defineProps({
   details: Array,
   // Show a label above each field (the add box under the table).
   labelled: Boolean,
+  // (Add expense on the Current tab: "added" once it's saved, and the form
+  // kept as typed until then, for the box to close.)
+  closeOnSave: Boolean,
 })
+
+// Waiting for the save (closeOnSave only).
+const saving = ref(false)
 
 // "added" tells the bill row to close the future-change form.
 const emit = defineEmits(['added'])
@@ -318,6 +324,8 @@ function submitBill() {
   }, {
     preserveScroll: true, preserveState: true,
     onError: errors => { serverErrors = errors },
+    onSuccess: () => { if (props.closeOnSave) emit('added') },
+    onFinish: () => { saving.value = false },
     // Not saved: put back what was typed (and say why).
     onNotSaved: () => {
       Object.assign(billForm, typed)
@@ -328,6 +336,11 @@ function submitBill() {
 
   // (Sent as it is, not through the form, which is cleared for the next bill.)
   router.post('/plannedfixedexpense', data, options)
+  if (props.closeOnSave) {
+    saving.value = true
+    formError.value = ''
+    return
+  }
 
   billForm.reset()
   assignToIncome.value = false

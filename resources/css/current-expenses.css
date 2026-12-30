@@ -102,13 +102,6 @@
     color: var(--theme-2a5a1e);
 }
 
-/* Bills in slightly heavier text (a thin outline on the letters: the font
-   has no weight between normal and bold). */
-.currentExpenseRow form.planBill input:not([type=checkbox]),
-.currentExpenseRow form.planBill select {
-    -webkit-text-stroke: 0.15px currentColor;
-}
-
 /* A manual bill still to pay, its income already received: brick red. */
 .currentExpenseRow form.planManualDue input:not([type=checkbox]),
 .currentExpenseRow form.planManualDue select {

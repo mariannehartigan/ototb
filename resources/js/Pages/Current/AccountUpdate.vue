@@ -42,7 +42,7 @@
       :aria-expanded="showHistory"
       title="Every change: when, the amount, the explanation and who"
       @click="toggleHistory"
-    >▸</button>
+    ><span class="balanceHistoryGlyph">▸</span></button>
     <div v-if="form.errors.amount" class="error">{{ form.errors.amount }}</div>
     <div v-if="form.errors.note" class="error">{{ form.errors.note }}</div>
     <div v-for="(message, field) in statementErrors" :key="field" class="error">{{ message }}</div>

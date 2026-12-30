@@ -10,7 +10,7 @@
     <div class="currentTop">
     <div class="currentToolbar">
       <button type="button" class="currentAddExpense" @click="emit('reconcile')">Reconcile Expense</button>
-      <button v-if="!readonly" type="button" class="currentAddExpense" :class="{ open: adding }" @click="adding = !adding">Add a one-time expense</button>
+      <button v-if="!readonly" type="button" class="currentAddExpense" :class="{ open: adding }" @click="adding = !adding">Add expense</button>
       <div class="currentViewToggle" role="group" aria-label="View">
         <button type="button" :class="{ active: !condensed }" :aria-pressed="!condensed" @click="pickView(false)">Expanded</button>
         <button type="button" :class="{ active: condensed }" :aria-pressed="condensed" @click="pickView(true)">Condensed</button>
@@ -81,13 +81,13 @@
     </div>
     </template>
 
-    <!-- Condensed: first "Bills to come out", what's not paid yet
+    <!-- Condensed: first "Current pending bills", what's not paid yet
          under the incomes already received (not shown), in date order. Then
          each month's incomes not received yet, each with
          all its expenses under it as in Expanded, with no gaps. (These are
          not dragged: drag in Expanded.) -->
     <template v-else>
-    <div class="currentStillToComeTitle" data-anchor="bills">Bills to come out</div>
+    <div class="currentStillToComeTitle" data-anchor="bills">Current pending bills</div>
     <!-- (Dragged into an order of its own; see stillToCome.) -->
     <Draggable
       v-model="orderedStillToCome"
@@ -157,7 +157,7 @@ const adding = ref(false)
 // Where it starts (when the Plan opens, and when a view is chosen with the
 // buttons): Expanded with the first income with an expense not paid yet
 // just under the headings (none: at the top); Condensed at the top, with
-// "Bills to come out" first.
+// "Current pending bills" first.
 const box = ref(null)
 function scrollToStart() {
   nextTick(() => {
@@ -278,7 +278,7 @@ const byDate = rows => rows
   .map((row, index) => ({ ...row, index }))
   .sort((a, b) => a.day.localeCompare(b.day) || a.order - b.order || a.index - b.index)
 
-// Condensed, "Bills to come out": what's not paid yet under the
+// Condensed, "Current pending bills": what's not paid yet under the
 // incomes already received.
 const stillToCome = computed(() => byDate(incomesWithExpenses.value
   .filter(income => income.received)

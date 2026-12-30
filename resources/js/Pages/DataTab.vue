@@ -44,7 +44,8 @@
 </template>
 
 <script setup>
-import { markRaw, onBeforeUnmount, onMounted, ref } from 'vue'
+import { markRaw, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { dataRequest } from '../sidePanel.js'
 import Mortgage from './Mortgage.vue'
 import DebitCreditAccounts from './DebitCreditAccounts/DebitCreditAccounts.vue'
 import Debts from './Debts/Debts.vue'
@@ -67,4 +68,6 @@ const expanded = ref(null)
 const closeOnEscape = event => { if (event.key === 'Escape') expanded.value = null }
 onMounted(() => window.addEventListener('keydown', closeOnEscape))
 onBeforeUnmount(() => window.removeEventListener('keydown', closeOnEscape))
+// (The Data tab clicked again: back to all six.)
+watch(() => dataRequest.n, () => { expanded.value = null })
 </script>

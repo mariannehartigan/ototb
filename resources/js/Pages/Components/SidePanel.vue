@@ -14,11 +14,11 @@
   <ChangeLog v-if="sidePanel.expanded" hide-filter :highlight="highlight" />
 
   <template v-else-if="view">
-    <!-- A balance's changes start level with its line (scroll down for the
-         rest). -->
+    <!-- A balance's changes start level with its line, the × above them
+         (scroll down for the rest). -->
     <div ref="spacer" :style="{ height: offset + 'px' }"></div>
     <!-- At its top right: × to clear it (what it changed: beside its title). -->
-    <div class="sidePanelHead">
+    <div ref="head" class="sidePanelHead">
       <div v-if="view.kind === 'changes'" class="sidePanelTitle">{{ view.title }}</div>
       <button type="button" class="sidePanelClose" title="Close" aria-label="Close" @click="closePanel">×</button>
     </div>
@@ -54,6 +54,7 @@ const highlight = computed(() => {
 
 const spacer = ref(null)
 const offset = ref(0)
+const head = ref(null)
 // After a refresh: where its line is now (once the Current tab has drawn
 // it; not showing: at the top).
 async function findLine() {
@@ -79,6 +80,10 @@ watch(() => [sidePanel.view?.key ?? sidePanel.view, sidePanel.view?.top], async 
   column.scrollTop = 0
   const top = sidePanel.view?.top
   if (top == null) return
-  offset.value = Math.max(0, top - spacer.value.getBoundingClientRect().top)
+  // (The × goes above the line, so the changes start level with it.)
+  const above = view.value?.kind === 'history' && head.value
+    ? head.value.getBoundingClientRect().bottom + parseFloat(getComputedStyle(head.value).marginBottom) - spacer.value.getBoundingClientRect().top
+    : 0
+  offset.value = Math.max(0, top - spacer.value.getBoundingClientRect().top - above)
 }, { immediate: true })
 </script>
