@@ -87,6 +87,8 @@ class ChangeRecorder
         'deposit_date_for_biweekly_quarterly_yearly_onetime',
         'due_date_for_biweekly_quarterly_yearly_onetime',
         'date_for_biweekly_quarterly_yearly_onetime',
+        // (A credit account's statement.)
+        'due_date',
     ];
 
     // Runs $callback without recording (the plan making its own rows).
@@ -183,6 +185,8 @@ class ChangeRecorder
             case 'amount_owing':
             case 'receipt_total':
             case 'balance':
+            case 'statement_balance':
+            case 'minimum_payment':
                 return '$' . number_format((float) $value, 2);
             case 'interest_rate':
                 return rtrim(rtrim(number_format((float) $value, 3), '0'), '.') . '%';

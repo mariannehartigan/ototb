@@ -6,6 +6,8 @@ import InertiaPersistentLayout from './Pages/InertiaPersistentLayout.vue';
 // Saves go one at a time, and can show on the page before they're saved.
 import './showNow.js'
 import './tabSwitchHold.js'
+// A date box's calendar icon opens and closes its calendar.
+import './calendarToggle.js'
 import { moneyDirective } from './money.js'
 import MoneyInput from './Pages/Components/MoneyInput.vue'
 import DollarAmount from './Pages/Components/DollarAmount.vue'

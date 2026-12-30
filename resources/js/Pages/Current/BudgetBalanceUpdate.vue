@@ -124,7 +124,7 @@ function saveOnLeaving(event) {
   if (changed) update()
 }
 
-// Show the new amount when it changes elsewhere (e.g. Done on Reconcile Expense).
+// Show the new amount when it changes elsewhere (e.g. Apply on Reconcile Expense).
 watch(() => props.budgetBalance.amount, (amount) => {
   form.amount = amount
   form.defaults({ amount })

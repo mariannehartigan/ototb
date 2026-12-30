@@ -27,12 +27,13 @@
         v-for="tab in visibleTabs"
         :key="tab.id"
         @click="chooseTab(tab)"
-        :class="{ active: activeTab.id === tab.id, primaryTab: tab.id === 'current', setupStep: tab.id in tabSetupDone, setupTab: tab.id in tabSetupDone && !tabSetupDone[tab.id] }"
+        :class="{ active: activeTab.id === tab.id && !sidePanel.expanded, primaryTab: tab.id === 'current', setupStep: tab.id in tabSetupDone, setupTab: tab.id in tabSetupDone && !tabSetupDone[tab.id] }"
       ><span class="tabLabel">{{ tab.label }}</span>
       </button>
       <!-- At the right, always: the Change Log's tab, over its column (its
-           arrows, to show it across the page, are in the column). -->
-      <div class="tabChangeLog">Change Log</div>
+           arrows, to show it across the page, are in the column). Across
+           the page, it's the open tab. -->
+      <div class="tabChangeLog" :class="{ active: sidePanel.expanded }">Change Log</div>
     </div>
 
     <!-- Enter in a box adds or saves it (enterKey.js). -->
@@ -192,6 +193,8 @@ const activeTab = ref(savedTab ?? tabById(hasNoIncome ? 'data' : 'current'))
 // Reconcile Expense is on the Current tab.
 watch(() => reconcileRequest.n, () => { activeTab.value = tabById('current') })
 function chooseTab(tab) {
+  // (The Change Log across the page goes back to its column.)
+  sidePanel.expanded = false
   activeTab.value = tab
 }
 

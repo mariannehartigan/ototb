@@ -17,8 +17,8 @@
 }
 
 /* The Change Log's tab: at the right, always, over its column (see
-   .column3). Like a tab that isn't open, but never white (green, its name
-   not bold). (Its arrows, to show it across the page, are in the column.) */
+   .column3). Like a tab that isn't open (green, its name not bold); white,
+   as the open tab, while it's across the page (its arrows, in the column). */
 .tabChangeLog {
   position: absolute;
   right: 1.5vw;
@@ -35,6 +35,10 @@
   font-weight: 400;
   background-color: #DCEDC8;
   border-radius: 0.4vw 0.4vw 0 0;
+}
+
+.tabChangeLog.active {
+  background-color: #ffffff;
 }
 
 .tabs button {

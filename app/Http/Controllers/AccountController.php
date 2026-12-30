@@ -46,7 +46,23 @@ class AccountController extends Controller
             'amount' => ['sometimes', 'required', 'numeric'],
             // An explanation of the change (not needed).
             'note' => ['nullable', 'string', 'max:255'],
+            // A credit account's statement (each can be left blank).
+            'due_date' => ['sometimes', 'nullable', 'date'],
+            'statement_balance' => ['sometimes', 'nullable', 'numeric'],
+            'minimum_payment' => ['sometimes', 'nullable', 'numeric', 'min:0'],
+        ], [
+            'due_date.date' => 'Enter the Due date.',
+            'statement_balance.numeric' => 'The Statement balance must be a number.',
+            'minimum_payment.numeric' => 'The Minimum payment must be a number.',
+            'minimum_payment.min' => 'The Minimum payment cannot be less than 0.',
         ]);
+
+        // (Saved by themselves: the balance isn't changed.)
+        $statement = array_intersect_key($validated, array_flip(['due_date', 'statement_balance', 'minimum_payment']));
+        if ($statement) {
+            \App\Support\UndoRecorder::describe('Changed ' . $account->description . "'s statement");
+            $account->update($statement);
+        }
         $note = trim((string) ($validated['note'] ?? '')) ?: null;
 
         if (array_key_exists('description', $validated)) {

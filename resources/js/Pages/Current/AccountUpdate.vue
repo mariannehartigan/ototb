@@ -1,17 +1,29 @@
 <template>
   <form
     ref="row"
-    class="budgetBalanceRow"
+    class="budgetBalanceRow creditRow"
     :class="{ noting: editing, justChanged: highlighted, historyShown: showHistory }"
     @focusout="saveOnLeaving"
     @submit.prevent="update"
   >
-    <!-- A credit account's balance. Clicking into the amount shows a box
-         beside it for an explanation of the change (not needed); it saves
-         when the cursor leaves the line (or on Enter), and the box goes away.
-         The arrow at the left opens every change of it. -->
-    <div>{{ account.description }}</div>
+    <!-- A credit account: its balance, then its statement's Due date,
+         Statement balance and Minimum payment (if shown; see the Credit
+         box's cog), each saved as soon as it's changed. Clicking into the balance
+         shows a box under it for an explanation of the change (not needed);
+         it saves when the cursor leaves the line (or on Enter), and the box
+         goes away. The arrow at the right opens every change of it. -->
+    <div class="creditName">{{ account.description }}</div>
     <MoneyInput type="text" v-model="form.amount" class="balanceAmount" @focus="editing = true" />
+    <input
+      type="date"
+      class="creditDueDate"
+      :class="{ creditDueEmpty: !statement.due_date }"
+      title="Due date"
+      :value="statement.due_date"
+      @change="saveStatement('due_date', $event.target.value || null)"
+    />
+    <MoneyInput type="text" v-model="statement.statement_balance" class="creditStatement" title="Statement balance" @change="saveStatement('statement_balance')" />
+    <MoneyInput v-if="showMinimum" type="text" v-model="statement.minimum_payment" class="creditStatement" title="Minimum payment" @change="saveStatement('minimum_payment')" />
     <input
       v-if="editing"
       v-model="form.note"
@@ -32,17 +44,20 @@
     >▸</button>
     <div v-if="form.errors.amount" class="error">{{ form.errors.amount }}</div>
     <div v-if="form.errors.note" class="error">{{ form.errors.note }}</div>
+    <div v-for="(message, field) in statementErrors" :key="field" class="error">{{ message }}</div>
   </form>
 </template>
 
 <script setup>
-import { computed, ref, watch } from 'vue'
-import { useForm } from '@inertiajs/vue3'
+import { computed, reactive, ref, watch } from 'vue'
+import { router, useForm } from '@inertiajs/vue3'
 import { sidePanel, togglePanel } from '../../sidePanel.js'
 import { justChanged } from './justChanged.js'
 
 const props = defineProps({
-  account: Object
+  account: Object,
+  // (The Credit box's cog.)
+  showMinimum: Boolean,
 })
 const account = computed(() => props.account)
 
@@ -79,12 +94,34 @@ function toggleHistory() {
 const saves = ref(0)
 watch(saves, count => { if (showHistory.value) sidePanel.view.refresh = count })
 
-// Show the new amount when it changes elsewhere (e.g. Done on Reconcile Expense).
+// Show the new amount when it changes elsewhere (e.g. Apply on Reconcile Expense).
 watch(() => props.account.amount, (amount) => {
   form.amount = amount
   form.defaults({ amount })
   saves.value++
 })
+
+// Its statement, as typed (blank: none). Each kept up with its own saves
+// (not the others': one just typed in stays while another's save comes back).
+const asTyped = value => value === null || value === undefined ? '' : String(value)
+const STATEMENT = ['due_date', 'statement_balance', 'minimum_payment']
+const statement = reactive(Object.fromEntries(STATEMENT.map(field => [field, asTyped(props.account[field])])))
+for (const field of STATEMENT) {
+  watch(() => props.account[field], value => { statement[field] = asTyped(value) })
+}
+const statementErrors = ref({})
+
+// One of them changed: saved by itself (the balance isn't touched).
+function saveStatement(field, value = String(statement[field] ?? '').replace(/[$,\s]/g, '') || null) {
+  const before = field === 'due_date' ? (props.account.due_date ?? null) : props.account[field]
+  if (value === before || (value !== null && before !== null && field !== 'due_date' && Number(value) === Number(before))) return
+  router.put(`/account/${props.account.id}`, { [field]: value }, {
+    preserveScroll: true,
+    preserveState: true,
+    onSuccess: () => { statementErrors.value = {} },
+    onError: errors => { statementErrors.value = errors },
+  })
+}
 
 // Left the line (not just gone to its other box): save it, if the amount was
 // changed or an explanation typed.

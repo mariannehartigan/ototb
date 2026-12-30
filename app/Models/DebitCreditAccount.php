@@ -15,7 +15,11 @@ class DebitCreditAccount extends Model
 
     // Table: debit_credit_accounts. Linked from account_balances, incomes and
     // planned_incomes by their debit_credit_account_id column.
-    protected $fillable = ['description', 'type', 'account_id'];
+    // (A credit account's statement: due_date, statement_balance,
+    // minimum_payment; typed in on the Current tab.)
+    protected $fillable = ['description', 'type', 'account_id', 'due_date', 'statement_balance', 'minimum_payment'];
+
+    protected $casts = ['due_date' => 'date'];
 
     // Every amount change adds an entry.
     public function balances(): HasMany {

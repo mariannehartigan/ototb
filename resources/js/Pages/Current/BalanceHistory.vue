@@ -30,7 +30,6 @@
             type="date"
             :value="entry.date"
             :max="today()"
-            @click="$event.target.showPicker?.()"
             @change="saveDate(entry, $event.target.value)"
           />
         </div>
@@ -72,8 +71,7 @@ const props = defineProps({
   kind: String,
   // Changed when the balance was saved, so the list is fetched again.
   refresh: Number,
-  // (The narrow column: not the ones that changed nothing, e.g. where a
-  // balance started, at 0.)
+  // (Not the ones that changed nothing, e.g. where a balance started, at 0.)
   hideUnchanged: Boolean,
 })
 

@@ -3,16 +3,18 @@
        arrows on its tab): every change a user made to this account's
        Income, Bills, Budget, Accounts, Plan or Mortgage, newest first (the
        latest 500), a small card each. Changes the plan makes by itself aren't
-       listed. With undoActionId: just what that one save changed. -->
-  <div class="changeLog">
-    <select v-if="!undoActionId" v-model="section" class="changeLogShow" aria-label="Show">
+       listed. With undoActionId: just what that one save changed. With
+       highlight (across the page, with something showing in the column):
+       those entries lit up. -->
+  <div ref="root" class="changeLog">
+    <select v-if="!undoActionId && !hideFilter" v-model="section" class="changeLogShow" aria-label="Show">
       <option value="">Everything</option>
       <option v-for="name in sections" :key="name" :value="name">{{ sectionLabel(name) }}</option>
     </select>
 
     <p v-if="!rows.length" class="historyEmpty">No changes yet.</p>
 
-    <div v-for="log in rows" :key="log.id" class="changeLogEntry">
+    <div v-for="log in rows" :key="log.id" class="changeLogEntry" :class="{ changeLogLit: isLit(log) }">
       <div class="changeLogMeta">{{ when(log.at) }} · {{ log.user }}</div>
       <div class="changeLogWhat"><span class="changeLogSection">{{ sectionLabel(log.section) }}</span> {{ log.item }}</div>
       <div class="changeLogChange">
@@ -45,7 +47,7 @@
 
 <script setup>
 import { shortDate } from '../shortDate.js'
-import { computed, ref } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { usePage } from '@inertiajs/vue3'
 import { undoChange } from '../undo.js'
 
@@ -57,11 +59,32 @@ const section = ref('')
 const sectionLabel = name => name === 'Accounts' ? 'Bank Accounts' : name
 
 // (Given: only the changes one save made, e.g. a reconciled expense.)
-const props = defineProps({ undoActionId: { type: Number, default: null } })
+const props = defineProps({
+  undoActionId: { type: Number, default: null },
+  // (Across the page: no Show box, everything listed.)
+  hideFilter: Boolean,
+  // Entries to light up: one line's ({ section, item }) or one save's
+  // ({ undoActionId }).
+  highlight: { type: Object, default: null },
+})
 
 const logs = computed(() => (usePage().props.changeLogs ?? [])
   .filter(log => !props.undoActionId || log.undoActionId === props.undoActionId))
-const rows = computed(() => logs.value.filter(log => !section.value || log.section === section.value))
+const rows = computed(() => logs.value.filter(log => props.hideFilter || !section.value || log.section === section.value))
+
+const isLit = log => !!props.highlight && (props.highlight.undoActionId
+  ? log.undoActionId === props.highlight.undoActionId
+  : log.section === props.highlight.section && log.item === props.highlight.item)
+
+// (The first one lit up brought into view.)
+const root = ref(null)
+async function showLit() {
+  if (!props.highlight) return
+  await nextTick()
+  root.value?.querySelector('.changeLogLit')?.scrollIntoView({ block: 'nearest' })
+}
+watch(() => props.highlight, showLit)
+onMounted(showLit)
 
 // (The last four: a change put back with Undo.)
 const actionLabel = {
@@ -102,6 +125,12 @@ function when(iso) {
   border: 1px solid #DCE8D2;
   border-radius: 0.4vw;
   overflow-wrap: anywhere;
+}
+
+/* What was showing in the column (see highlight). */
+.changeLogLit {
+  background-color: #FFF59D;
+  border-color: #E6D86A;
 }
 
 .changeLogMeta {

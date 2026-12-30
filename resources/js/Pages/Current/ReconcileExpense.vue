@@ -104,7 +104,7 @@
         <div v-for="message in errorMessages" :key="message">{{ message }}</div>
       </div>
 
-      <button v-if="!investigating" type="submit" class="reconcileSave" :disabled="saving">Done</button>
+      <button v-if="!investigating" type="submit" class="reconcileSave" :disabled="saving">Apply</button>
       <button v-else-if="changed" type="submit" class="reconcileSave" :disabled="saving">Update expense</button>
     </form>
 
@@ -339,7 +339,7 @@ const saving = ref(false)
 const errors = ref({})
 const errorMessages = computed(() => [...new Set(Object.values(errors.value))])
 
-// Reasons Done can't save yet. Every penny has to be allocated: Remaining is
+// Reasons Apply can't save yet. Every penny has to be allocated: Remaining is
 // 0.00, or it has a To.
 function problems() {
   const found = []
@@ -369,7 +369,7 @@ const isEmpty = () =>
   && !lines.value.some(isUsed)
 
 function save() {
-  // Done on an empty form does nothing.
+  // Apply on an empty form does nothing.
   if (isEmpty()) {
     errors.value = {}
     return

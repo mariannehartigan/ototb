@@ -6,11 +6,12 @@
        paid on the Plan). -->
   <div class="toReconcile">
     <div class="toReconcileTop">
-      <div class="toReconcileTitle">
-        {{ showSkipped ? 'Skipped' : 'To reconcile' }}<template v-if="list.length"> ({{ list.length }})</template>
+      <!-- (A title only on the skipped ones, to tell them from the list.) -->
+      <div v-if="showSkipped" class="toReconcileTitle">
+        Skipped<template v-if="list.length"> ({{ list.length }})</template>
       </div>
       <template v-if="!readonly">
-        <button type="button" class="toReconcileImport" :disabled="importing" @click="fileBox?.click()">Import from bank file</button>
+        <button type="button" class="toReconcileImport" :disabled="importing" @click="fileBox?.click()">Import bank file</button>
         <input ref="fileBox" type="file" accept=".csv,text/csv" class="toReconcileFile" @change="importFile" />
         <button v-if="list.length && !showSkipped" type="button" class="toReconcileLink" @click="skipAll">Skip all</button>
       </template>
@@ -32,7 +33,7 @@
 
     <div v-if="!list.length && loaded" class="toReconcileEmpty">
       <template v-if="showSkipped">Nothing skipped.</template>
-      <template v-else>Nothing to reconcile. Download your transactions from your bank's website as a CSV file, then import it here. (Ones already imported are left out.)</template>
+      <template v-else>Download your transactions from your bank's website as a CSV file, then import it here.</template>
     </div>
 
     <div class="toReconcileList">

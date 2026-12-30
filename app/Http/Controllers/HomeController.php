@@ -477,6 +477,10 @@ $plannedFixedExpenses = PlannedExpense::with('plannedExpenseDetails')
           'date' => $latest?->date?->toDateString(),
           // (Nothing to show in the column at the right: no arrow.)
           'has_changes' => \App\Support\BalanceHistory::hasChanges($account->balances),
+          // (Credit: its statement, typed in on the Current tab.)
+          'due_date' => $account->due_date?->toDateString(),
+          'statement_balance' => $account->statement_balance !== null ? (float) $account->statement_balance : null,
+          'minimum_payment' => $account->minimum_payment !== null ? (float) $account->minimum_payment : null,
         ];
       });
   }

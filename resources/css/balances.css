@@ -410,7 +410,7 @@ input.balanceAmount.negative,
 /* The history in the column at the right (its arrow on the Current tab):
    too narrow for columns, so each change is a small card: the date and who,
    then the change and what it came to, then the explanation. */
-.column3:not(.column3Expanded) .balanceHistory {
+.column3 .balanceHistory {
   margin: 0;
   padding: 0;
   font-size: 0.8vw;
@@ -418,11 +418,11 @@ input.balanceAmount.negative,
   border: none;
 }
 
-.column3:not(.column3Expanded) .balanceHistoryHeading {
+.column3 .balanceHistoryHeading {
   display: none;
 }
 
-.column3:not(.column3Expanded) .balanceHistoryRow {
+.column3 .balanceHistoryRow {
   grid-template-columns: 1fr auto;
   grid-template-areas: "date by" "change amount" "note note";
   row-gap: 0.2vh;
@@ -433,66 +433,66 @@ input.balanceAmount.negative,
   border-radius: 0.3vw;
 }
 
-.column3:not(.column3Expanded) .balanceHistoryRow + .balanceHistoryRow {
+.column3 .balanceHistoryRow + .balanceHistoryRow {
   border-top: 1px solid #DCE8D2;
 }
 
-.column3:not(.column3Expanded) .balanceHistoryRow > :nth-child(1) { grid-area: date; }
-.column3:not(.column3Expanded) .balanceHistoryRow > :nth-child(2) { grid-area: change; }
-.column3:not(.column3Expanded) .balanceHistoryRow > :nth-child(3) { grid-area: amount; }
-.column3:not(.column3Expanded) .balanceHistoryRow > :nth-child(4) { grid-area: note; }
-.column3:not(.column3Expanded) .balanceHistoryRow > :nth-child(5) { grid-area: by; color: #8A8A8A; }
+.column3 .balanceHistoryRow > :nth-child(1) { grid-area: date; }
+.column3 .balanceHistoryRow > :nth-child(2) { grid-area: change; }
+.column3 .balanceHistoryRow > :nth-child(3) { grid-area: amount; }
+.column3 .balanceHistoryRow > :nth-child(4) { grid-area: note; }
+.column3 .balanceHistoryRow > :nth-child(5) { grid-area: by; color: #8A8A8A; }
 
-.column3:not(.column3Expanded) .balanceHistoryNote input {
+.column3 .balanceHistoryNote input {
   border-bottom: none !important; /* reset.css underlines text inputs */
 }
 
-.column3:not(.column3Expanded) .balanceHistoryDate {
+.column3 .balanceHistoryDate {
   white-space: nowrap;
 }
 
-.column3:not(.column3Expanded) .balanceHistoryRow > :nth-child(3) {
+.column3 .balanceHistoryRow > :nth-child(3) {
   justify-self: end;
 }
 
 /* The explanation box across the card, and what the app did under it, in
    full. */
-.column3:not(.column3Expanded) .balanceHistoryNote {
+.column3 .balanceHistoryNote {
   flex-direction: column;
   align-items: stretch;
 }
 
-.column3:not(.column3Expanded) .balanceHistoryNote input {
+.column3 .balanceHistoryNote input {
   width: 100%;
   max-width: none;
   field-sizing: fixed;
 }
 
-.column3:not(.column3Expanded) .balanceHistorySource {
+.column3 .balanceHistorySource {
   white-space: normal;
   overflow: visible;
 }
 
 /* The change and what it came to: "$-200.00" at the left, "= $81.54" at
    the right (no gap between the $ and the number in so little room). */
-.column3:not(.column3Expanded) .balanceHistoryRow {
+.column3 .balanceHistoryRow {
   column-gap: 0.6vw;
 }
 
-.column3:not(.column3Expanded) .balanceHistoryRow .moneyBox {
+.column3 .balanceHistoryRow .moneyBox {
   display: inline-flex;
   gap: 0.1vw;
   white-space: nowrap;
 }
 
-.column3:not(.column3Expanded) .balanceHistoryRow > :nth-child(3)::before {
+.column3 .balanceHistoryRow > :nth-child(3)::before {
   content: "=";
   margin: 0 0.25vw 0 0.3vw;
   color: #8A8A8A;
 }
 
-.column3:not(.column3Expanded) .balanceHistoryRow .moneyNumber,
-.column3:not(.column3Expanded) .balanceHistoryRow .moneySign {
+.column3 .balanceHistoryRow .moneyNumber,
+.column3 .balanceHistoryRow .moneySign {
   flex: none;
   padding-right: 0;
 }
@@ -513,28 +513,111 @@ input.balanceAmount.negative,
   background-color: #558B2F;
 }
 
-/* Across the page (the column's arrows): the changes as a table, with room
-   for the explanations. */
-.column3Expanded .balanceHistory {
-  margin: 0;
-  font-size: 0.85vw;
-}
-
-.column3Expanded .balanceHistoryRow {
-  grid-template-columns: 9vw 7vw 7vw 1fr 10vw;
-  column-gap: 1vw;
+/* Credit: Name | Balance | Due date | Statement balance | (Minimum payment),
+   under a heading row; an explanation being typed goes under the line. */
+.budgetBalanceRow.creditRow,
+.budgetBalanceRow.creditRow.noting {
+  grid-template-columns: minmax(0, 1fr) 5.8vw 7.4vw 5.8vw;
   align-items: center;
 }
 
-.column3Expanded .balanceHistoryNote {
-  flex-wrap: wrap;
+.balancesCredit.showMinimum .budgetBalanceRow.creditRow {
+  grid-template-columns: minmax(0, 1fr) 5.8vw 7.4vw 5.8vw 5.8vw;
 }
 
-.column3Expanded .balanceInvestigate {
-  align-self: center;
-  margin-top: 0;
+.creditRow .balanceNote,
+.creditRow .error {
+  grid-row: auto;
+  grid-column: 1 / -1;
 }
 
-.column3Expanded .balanceHistoryNote input {
+.creditRow .creditName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.creditRow .moneyBox {
+  width: auto;
+  margin-left: 0;
+}
+
+.creditRow input.creditDueDate {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  font-size: 0.85em;
+  color: #33691E;
+  background: none;
   border-bottom: none !important; /* reset.css underlines text inputs */
+}
+
+/* (An empty one: no "yyyy-mm-dd" showing, just its calendar.) */
+.creditRow input.creditDueDate.creditDueEmpty:not(:focus)::-webkit-datetime-edit {
+  color: transparent;
+}
+
+.creditHeading {
+  position: sticky;
+  top: -1vw;
+  z-index: 1;
+  margin: -1vw 0 0.3vh;
+  padding-top: 1vw;
+  font-size: 0.72em;
+  line-height: 1.2;
+  color: #558B2F;
+  background-color: #ffffff;
+}
+
+/* (The amounts' headings at the right, over their numbers.) */
+.creditHeading > :nth-child(2),
+.creditHeading > :nth-child(n + 4) {
+  text-align: right;
+}
+
+/* The title, with the cog at its right. */
+.balancesTitleWithCog {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.balancesCog {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5vw;
+  height: 1.5vw;
+  border-radius: 50%;
+  color: #558B2F;
+}
+
+.balancesCog svg {
+  width: 1vw;
+  height: 1vw;
+  fill: currentColor;
+}
+
+.balancesCog:hover,
+.balancesCog.active {
+  background-color: #DCEDC8;
+}
+
+.balancesCogMenu {
+  position: fixed;
+  z-index: 20;
+  padding: 0.8vh 0.8vw;
+  white-space: nowrap;
+  color: #33691E;
+  background-color: #ffffff;
+  border: 0.1vw solid #C5E1A5;
+  border-radius: 0.3vw;
+  box-shadow: 0 0.3vh 1vh rgba(0, 0, 0, 0.12);
+}
+
+.balancesCogMenu label {
+  display: flex;
+  align-items: center;
+  gap: 0.4vw;
+  cursor: pointer;
 }

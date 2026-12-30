@@ -15,7 +15,7 @@ use App\Support\BalanceDates;
 
 class ReceiptController extends Controller
 {
-    // Saves a receipt from the Reconcile Expense form (Done): the total, the
+    // Saves a receipt from the Reconcile Expense form (Apply): the total, the
     // account it was paid from, and each line (with what it was: its
     // budget's explanation; together, the receipt's description and the
     // account's explanation) (budget + amounts at their tax

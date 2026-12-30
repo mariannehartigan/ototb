@@ -32,6 +32,7 @@ use App\Http\Controllers\BalanceDateController;
 use App\Http\Controllers\StoreController;
 use App\Http\Controllers\SpreadsheetController;
 use App\Http\Controllers\BalanceOrderController;
+use App\Http\Controllers\CreditColumnsController;
 use App\Http\Middleware\EnsureAccountIsEditable;
 use App\Http\Middleware\RecordUndo;
 
@@ -135,6 +136,8 @@ Route::middleware([EnsureAccountIsEditable::class, RecordUndo::class])->group(fu
     Route::resource('/budgetbalance', BudgetBalanceController::class)->only(['store', 'update', 'destroy']);
     // The Plan tab's budget balances dragged into a new order.
     Route::put('/balanceorder', [BalanceOrderController::class, 'update']);
+    // The Credit box's cog: Show minimum payment.
+    Route::put('/creditcolumns', [CreditColumnsController::class, 'update']);
     // An explanation on one change of a balance (its history on the Plan tab).
     Route::put('/balancenote/{kind}/{entry}', [BalanceNoteController::class, 'update'])
         ->whereIn('kind', ['budget', 'account'])->whereNumber('entry');

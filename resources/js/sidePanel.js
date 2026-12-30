@@ -4,8 +4,8 @@
 //    ({ kind: 'history', key, title, url, historyKind, refresh });
 //  - what a save changed, e.g. a reconciled expense
 //    ({ kind: 'changes', title, undoActionId });
-// and, with the arrows at the column's top right, across the whole page
-// (expanded): what it shows, or with nothing picked the whole Change Log.
+// and, with the arrows at the column's top right, the whole Change Log across
+// the page (expanded), with what the column shows lit up.
 import { reactive } from 'vue'
 
 export const sidePanel = reactive({ view: null, expanded: false })
