@@ -2,8 +2,6 @@
     <!-- One budget item: its current details, any future changes, and a way
          to add a change. -->
     <div class="incomeBlock" :class="{ pendingRow: isPending(plannedBudget) }">
-        <!-- Its changes, in the Change Log column. -->
-        <LogArrow section="Budget" :item="plannedBudget.description" />
 
         <div
             v-for="row in rows"
@@ -147,6 +145,8 @@
             :frequency="frequency"
             @added="addingChange = false"
         />
+        <!-- Its changes, under it (its arrow). -->
+        <LogArrow section="Budget" :item="plannedBudget.description" />
     </div>
 </template>
 

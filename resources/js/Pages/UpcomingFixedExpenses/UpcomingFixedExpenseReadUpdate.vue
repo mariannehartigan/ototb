@@ -1,9 +1,6 @@
 <template>
     <!-- One bill: its current details, any future changes, and a way to add a change. -->
     <div class="incomeBlock" :class="{ pendingRow: isPending(plannedFixedExpense) }">
-        <!-- Its changes, in the Change Log column (a mortgage's are under
-             Mortgage). -->
-        <LogArrow :section="plannedFixedExpense.is_mortgage ? 'Mortgage' : 'Bills'" :item="plannedFixedExpense.description" />
 
         <div
             v-for="row in rows"
@@ -187,6 +184,9 @@
             :details="details"
             @added="addingChange = false"
         />
+        <!-- Its changes, under it (its arrow; a mortgage's are under
+             Mortgage in the Change Log). -->
+        <LogArrow :section="plannedFixedExpense.is_mortgage ? 'Mortgage' : 'Bills'" :item="plannedFixedExpense.description" />
     </div>
 </template>
 

@@ -6,8 +6,7 @@
   margin-bottom: 2vh;
   top: var(--top-height);
   left: 1.5vw;
-  /* (Up to the Change Log's column.) */
-  right: calc(var(--column3-width) + 1.5vw);
+  right: 1.5vw;
   bottom: 0;
   display: flex;
   gap: 1vw;
@@ -243,8 +242,9 @@
   cursor: pointer;
 }
 
-/* Ticked: the Data tab's boxes for a new bill, four to a line to fit the
-   box (instead of the Data tab's one wide line). */
+/* The Data tab's boxes for a new income (or, ticked, a new bill), four to
+   a line to fit the box (instead of the Data tab's one wide line). */
+.addExpenseRegularForm .upcomingIncomeRow.addIncomeCard,
 .addExpenseRegularForm .upcomingFixedExpenseRow.addIncomeCard {
   grid-template-columns: 11vw 9vw 9vw 11vw;
   column-gap: 1vw;
@@ -254,8 +254,16 @@
   padding: 1.6vh 1vw;
 }
 
+.addExpenseRegularForm .upcomingIncomeAddCol,
 .addExpenseRegularForm .upcomingFixedExpenseAddCol {
   align-self: end;
+}
+
+/* Add income, then a line, then Add expense. */
+.addExpenseIncome {
+  padding-bottom: 1.6vh;
+  margin-bottom: 1.4vh;
+  border-bottom: 1px solid var(--theme-200);
 }
 
 .addExpenseFields {

@@ -10,7 +10,7 @@
     <div class="currentTop">
     <div class="currentToolbar">
       <button type="button" class="currentAddExpense" @click="emit('reconcile')">Reconcile Expense</button>
-      <button v-if="!readonly" type="button" class="currentAddExpense" :class="{ open: adding }" @click="adding = !adding">Add expense</button>
+      <button v-if="!readonly" type="button" class="currentAddExpense" :class="{ open: adding }" @click="adding = !adding">Add Income/Expense</button>
       <div class="currentViewToggle" role="group" aria-label="View">
         <button type="button" :class="{ active: !condensed }" :aria-pressed="!condensed" @click="pickView(false)">Expanded</button>
         <button type="button" :class="{ active: condensed }" :aria-pressed="condensed" @click="pickView(true)">Condensed</button>

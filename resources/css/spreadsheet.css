@@ -6,8 +6,7 @@
   margin-bottom: 2vh;
   top: var(--top-height);
   left: 1.5vw;
-  /* (Up to the Change Log's column.) */
-  right: calc(var(--column3-width) + 1.5vw);
+  right: 1.5vw;
   bottom: 0;
 }
 

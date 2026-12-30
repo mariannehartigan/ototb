@@ -128,9 +128,20 @@ class PlannedIncomeController extends Controller
             }
         }
 
-        $this->makePlanService->makePlan(
-            Carbon::parse($request->effectiveDate ?: ($effectiveDate ?? null))
-        );
+        // Re-plan the months that already have a plan (e.g. a pay next month,
+        // or one added from the Current tab), as a new bill does. With no
+        // plan yet, make one.
+        $hasPlan = \App\Models\Expense::where('account_id', activeAccountId())
+            ->whereDate('month_year', '>=', now()->startOfMonth()->toDateString())
+            ->exists();
+
+        if ($hasPlan) {
+            $this->makePlanService->rerunPlans();
+        } else {
+            $this->makePlanService->makePlan(
+                Carbon::parse($request->effectiveDate ?: ($effectiveDate ?? null))
+            );
+        }
 
         return redirect('/');
     }

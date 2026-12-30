@@ -39,8 +39,8 @@
       placeholder="explanation"
       title="Why it changed (not needed)"
     />
-    <!-- (Nothing to show in the column at the right: no arrow, unless it's
-         there for Remove.) -->
+    <!-- (Nothing to show under it: no arrow, unless it's there for
+         Remove.) -->
     <button
       v-if="budgetBalance.has_changes || deletable"
       type="button"
@@ -59,6 +59,14 @@
       class="balanceRemove"
       @click="deleteBalance"
     >Remove</button>
+    <!-- Its arrow open: every change of it, right under the line. -->
+    <BalanceHistory
+      v-if="showHistory"
+      :url="`/budgetbalance/${budgetBalance.id}/history`"
+      kind="budget"
+      :refresh="saves"
+      hide-unchanged
+    />
   </form>
 </template>
 
@@ -66,6 +74,7 @@
 import { computed, ref, watch } from 'vue'
 import { sidePanel, togglePanel } from '../../sidePanel.js'
 import { justChanged } from './justChanged.js'
+import BalanceHistory from './BalanceHistory.vue'
 import { router, useForm, usePage } from '@inertiajs/vue3'
 
 const props = defineProps({
@@ -88,8 +97,8 @@ const editing = ref(false)
 // list is scrolled past it).
 const highlighted = computed(() => justChanged.budgets.includes(props.budgetBalance.order_key))
 watch(highlighted, lit => { if (lit && row.value?.offsetParent) row.value.scrollIntoView({ block: "nearest" }) })
-// The arrow shows its changes in the column at the right (sidePanel.js);
-// clicked again, or another's, they go.
+// The arrow shows its changes under the line (sidePanel.js: one open at a
+// time); clicked again, or another's, they go.
 // (By its key: a save makes a new entry, with a new id.)
 const historyKey = computed(() => `budget:${props.budgetBalance.order_key}`)
 const showHistory = computed(() => sidePanel.view?.key === historyKey.value)
@@ -97,21 +106,12 @@ function toggleHistory() {
   togglePanel({
     kind: 'history',
     key: historyKey.value,
-    // (Its changes start level with the line, in the column.)
-    top: row.value?.getBoundingClientRect().top,
     title: props.budgetBalance.description,
-    url: `/budgetbalance/${props.budgetBalance.id}/history`,
     historyKind: 'budget',
-    refresh: saves.value,
   })
 }
 // Counts saves, so its open history is fetched again.
 const saves = ref(0)
-watch(saves, count => {
-  if (!showHistory.value) return
-  sidePanel.view.refresh = count
-  sidePanel.view.url = `/budgetbalance/${props.budgetBalance.id}/history`
-})
 
 // Left the line (not just gone to another box in it): save it, if anything
 // was changed or an explanation typed.

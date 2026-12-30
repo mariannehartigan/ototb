@@ -86,6 +86,7 @@ class MortgageController extends Controller
             'interestRate' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'amortizationYears' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'amortizationDate' => ['nullable', 'date'],
+            'homeValue' => ['nullable', 'numeric', 'min:0'],
         ], [
             'description.required' => 'Enter a description.',
             'frequency.required' => 'Choose the frequency.',
@@ -104,6 +105,7 @@ class MortgageController extends Controller
             'amount_owing' => $data['amountOwing'] ?? null,
             'interest_rate' => $data['interestRate'] ?? null,
             'amortization_years' => ($data['amortizationYears'] ?? null) ?: null,
+            'home_value' => $data['homeValue'] ?? null,
         ];
     }
 

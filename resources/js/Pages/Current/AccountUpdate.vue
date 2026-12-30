@@ -33,7 +33,7 @@
       placeholder="explanation"
       title="Why it changed (not needed)"
     />
-    <!-- (Nothing to show in the column at the right: no arrow.) -->
+    <!-- (Nothing to show under it: no arrow.) -->
     <button
       v-if="account.has_changes"
       type="button"
@@ -46,6 +46,14 @@
     <div v-if="form.errors.amount" class="error">{{ form.errors.amount }}</div>
     <div v-if="form.errors.note" class="error">{{ form.errors.note }}</div>
     <div v-for="(message, field) in statementErrors" :key="field" class="error">{{ message }}</div>
+    <!-- Its arrow open: every change of it, right under the line. -->
+    <BalanceHistory
+      v-if="showHistory"
+      :url="`/account/${account.id}/history`"
+      kind="account"
+      :refresh="saves"
+      hide-unchanged
+    />
   </form>
 </template>
 
@@ -54,6 +62,7 @@ import { computed, reactive, ref, watch } from 'vue'
 import { router, useForm } from '@inertiajs/vue3'
 import { sidePanel, togglePanel } from '../../sidePanel.js'
 import { justChanged } from './justChanged.js'
+import BalanceHistory from './BalanceHistory.vue'
 
 const props = defineProps({
   account: Object,
@@ -75,25 +84,20 @@ const editing = ref(false)
 // list is scrolled past it).
 const highlighted = computed(() => justChanged.accounts.includes(props.account.id))
 watch(highlighted, lit => { if (lit && row.value?.offsetParent) row.value.scrollIntoView({ block: "nearest" }) })
-// The arrow shows its changes in the column at the right (sidePanel.js);
-// clicked again, or another's, they go.
+// The arrow shows its changes under the line (sidePanel.js: one open at a
+// time); clicked again, or another's, they go.
 const historyKey = computed(() => `account:${props.account.id}`)
 const showHistory = computed(() => sidePanel.view?.key === historyKey.value)
 function toggleHistory() {
   togglePanel({
     kind: 'history',
     key: historyKey.value,
-    // (Its changes start level with the line, in the column.)
-    top: row.value?.getBoundingClientRect().top,
     title: props.account.description,
-    url: `/account/${props.account.id}/history`,
     historyKind: 'account',
-    refresh: saves.value,
   })
 }
 // Counts saves, so its open history is fetched again.
 const saves = ref(0)
-watch(saves, count => { if (showHistory.value) sidePanel.view.refresh = count })
 
 // Show the new amount when it changes elsewhere (e.g. Apply on Reconcile Expense).
 watch(() => props.account.amount, (amount) => {

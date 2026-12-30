@@ -197,6 +197,56 @@
   position: relative;
 }
 
+/* Its history open: the line itself stays at the top of the box while the
+   history scrolls by under it (each of its boxes held there, lit up,
+   covering what passes under). The arrow is held there too, in a column of
+   its own at the end with no width (it shows past the line's right edge, as
+   always), so nothing else in the line moves. */
+.budgetBalanceRow.historyShown {
+  grid-template-columns: 1fr 8vw 0;
+}
+
+.budgetBalanceRow.historyShown.noting {
+  grid-template-columns: 1fr 8vw 9vw 0;
+}
+
+.budgetBalanceRow.creditRow.historyShown,
+.budgetBalanceRow.creditRow.historyShown.noting {
+  grid-template-columns: minmax(0, 1fr) 7.4vw 5.8vw 5.8vw 0;
+}
+
+.balancesCredit.showMinimum .budgetBalanceRow.creditRow.historyShown {
+  grid-template-columns: minmax(0, 1fr) 7.4vw 5.8vw 5.8vw 5.8vw 0;
+}
+
+.budgetBalanceRow.historyShown > :not(.balanceHistory):not(.error):not(.balanceRemove):not(.balanceHistoryToggle):not(.balanceNote) {
+  position: sticky;
+  /* (At the very top of the box, over its padding.) */
+  top: -1vw;
+  z-index: 2;
+  grid-row: 1;
+  padding-block: 0.2vh;
+  background-color: var(--theme-100);
+  /* (Its boxes as tall as the line, and across the gaps between them.) */
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  box-shadow: 0.3vw 0 0 var(--theme-100), -0.3vw 0 0 var(--theme-100);
+}
+
+.budgetBalanceRow.historyShown > .error {
+  grid-column: 1 / -1;
+}
+
+.budgetBalanceRow.historyShown > .balanceHistoryToggle {
+  position: sticky;
+  top: -1vw;
+  z-index: 2;
+  grid-row: 1;
+  grid-column: -2 / -1;
+  justify-self: start;
+}
+
 /* Clickable across its line's height and out to the box's edge; the arrow
    itself stays just after the amount. */
 .balanceHistoryToggle {
@@ -249,7 +299,7 @@
 
 .balanceHistoryRow {
   display: grid;
-  grid-template-columns: 4.6vw 4vw 4.3vw 1fr 3.8vw;
+  grid-template-columns: 4.6vw 4vw 1fr 4.3vw 3.8vw;
   column-gap: 0.3vw;
   align-items: start;
   padding: 0.25vh 0;
@@ -448,8 +498,8 @@ input.balanceAmount.negative,
 
 .column3 .balanceHistoryRow > :nth-child(1) { grid-area: date; }
 .column3 .balanceHistoryRow > :nth-child(2) { grid-area: change; }
-.column3 .balanceHistoryRow > :nth-child(3) { grid-area: amount; }
-.column3 .balanceHistoryRow > :nth-child(4) { grid-area: note; }
+.column3 .balanceHistoryRow > :nth-child(3) { grid-area: note; }
+.column3 .balanceHistoryRow > :nth-child(4) { grid-area: amount; }
 .column3 .balanceHistoryRow > :nth-child(5) { grid-area: by; color: #8A8A8A; }
 
 .column3 .balanceHistoryNote input {
@@ -515,6 +565,15 @@ input.balanceAmount.negative,
   background-color: #ffffff;
   border: 0.1vw solid var(--theme-800);
   border-radius: 0.3vw;
+}
+
+.balanceShowing {
+  display: block;
+  align-self: flex-start;
+  margin-top: 0.3vh;
+  padding: 0.2vh 0.5vw;
+  color: var(--theme-800);
+  font-style: italic;
 }
 
 .balanceInvestigate:hover {

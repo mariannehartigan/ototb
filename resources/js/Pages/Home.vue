@@ -68,10 +68,9 @@
       </fieldset>
     </div>
 
-    <!-- The column at the right, under the Change Log tab: blank at first,
-         then a balance's changes, what a reconciled expense changed, or the
-         whole Change Log (see SidePanel.vue). Outside the fieldset: its Show
-         box works on a read-only account too (Undo isn't offered there). -->
+    <!-- The whole Change Log across the page, opened with its tab (see
+         SidePanel.vue). Outside the fieldset, so it works on a read-only
+         account too (Undo isn't offered there). -->
     <aside class="column3" :class="{ column3Expanded: sidePanel.expanded }" :inert="accountSwitch.pending">
       <SidePanel :key="undoState.generation" />
     </aside>

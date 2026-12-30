@@ -14,10 +14,11 @@
       <div>Amortization period (years)</div>
       <div></div>
       <div>Amortization date</div>
+      <div>Value of home</div>
       <div></div>
     </div>
 
-    <!-- Each with its arrow: its changes, in the Change Log column. -->
+    <!-- Each with its arrow: its changes, under it. -->
     <div v-for="mortgage in mortgages" :key="mortgage.id">
       <MortgageRow :mortgage="mortgage" />
       <LogArrow section="Mortgage" :item="mortgage.description" />

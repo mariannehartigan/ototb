@@ -1,6 +1,6 @@
 <template>
   <!-- Current tab: the plan (or Reconcile Expense, opened with its button
-       beside "Add expense"; back with its ×, or the Current
+       beside "Add Income/Expense"; back with its ×, or the Current
        tab clicked again) on the left (60%), Balances on the right (40%). -->
   <div class="current-tab">
     <div class="current-left">

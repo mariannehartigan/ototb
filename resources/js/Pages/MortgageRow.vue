@@ -70,6 +70,10 @@
     </div>
 
     <div>
+      <MoneyInput type="text" v-model="form.homeValue" placeholder="0.00" @change="changed" />
+    </div>
+
+    <div>
       <button v-if="isNew" type="button" class="addIncomeButton" data-enter-button @click="save">Add</button>
     </div>
 
@@ -112,6 +116,7 @@ const form = useForm({
   amortizationYears: plain(props.mortgage?.amortization_years),
   // A period's end date is worked out, so only a date given directly shows here.
   amortizationDate: props.mortgage?.amortization_years ? '' : day(props.mortgage?.end_date),
+  homeValue: money(props.mortgage?.home_value),
 })
 
 // The end date worked out from the period (e.g. "Mar 30, 2046"), greyed in the date box.
@@ -149,6 +154,7 @@ function save() {
     interestRate: number(form.interestRate) || null,
     amortizationYears: number(form.amortizationYears) || null,
     amortizationDate: form.amortizationDate || null,
+    homeValue: number(form.homeValue) || null,
   }
 
   formError.value = missingField(data)

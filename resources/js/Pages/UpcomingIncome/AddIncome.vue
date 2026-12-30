@@ -33,8 +33,8 @@
 
         </div>
 
-        <!-- Frequency -->
-        <div class="upcomingIncomeFrequencyCol">
+        <!-- Frequency (a single pay: none, it's one time) -->
+        <div v-if="!single" class="upcomingIncomeFrequencyCol">
             <label v-if="labelled" class="addIncomeLabel">Frequency</label>
             <FrequencyDropdown
                 v-model="plannedIncomeForm.frequency"
@@ -139,8 +139,8 @@
             <DepositAccountDropdown v-if="!isFutureChange" v-model="plannedIncomeForm.depositAccountId" />
         </div>
 
-        <!-- End date -->
-        <div class="upcomingIncomeEndDateCol">
+        <!-- End date (none for a single pay) -->
+        <div v-if="!single" class="upcomingIncomeEndDateCol">
             <label v-if="labelled" class="addIncomeLabel">End date <span class="addIncomeOptional">(if known)</span></label>
             <VueDatePicker
                 auto-apply
@@ -185,8 +185,9 @@
                 type="button"
                 class="addIncomeButton"
                 data-enter-button
+                :disabled="saving"
                     @click="submitIncome">
-              Add
+              {{ closeOnSave ? (saving ? 'Adding...' : 'Add income') : 'Add' }}
             </button>
         </div>
 
@@ -215,7 +216,16 @@ const props = defineProps({
   details: Array,
   // Show a label above each field (used when there is no income yet).
   labelled: Boolean,
+  // (Add Income/Expense on the Current tab.) A single pay: one time, on the
+  // date it's paid (no frequency or end date).
+  single: Boolean,
+  // "added" once it's saved, and the form kept as typed until then, for the
+  // box to close.
+  closeOnSave: Boolean,
 })
+
+// Waiting for the save (closeOnSave only).
+const saving = ref(false)
 
 // Label over the "Deposited" field in the labelled form, by frequency.
 // "added" tells the income row to close the future-change form.
@@ -261,7 +271,7 @@ const plannedIncomeForm = useForm({
   startDate: '',
   // startDate: props.type === 'addNewIncome' ? new Date().toISOString().split('T')[0] : '',
   endDate: '',
-  frequency: '',
+  frequency: props.single ? 'onetime' : '',
   depositDateForBiweeklyQuarterlyYearlyOnetime: '',
   // A future change takes effect this month unless another month is chosen.
   effectiveDate: isFutureChange ? `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}-01` : '',
@@ -375,6 +385,8 @@ function submitIncome() {
   }, {
     preserveScroll: true, preserveState: true,
     onError: errors => { serverErrors = errors },
+    onSuccess: () => { if (props.closeOnSave) emit('added') },
+    onFinish: () => { saving.value = false },
     // Not saved: put back what was typed (and say why).
     onNotSaved: () => {
       Object.assign(plannedIncomeForm, typed)
@@ -385,6 +397,11 @@ function submitIncome() {
 
   // (Sent as it is, not through the form, which is cleared for the next income.)
   router.post('/plannedincome', data, options)
+  if (props.closeOnSave) {
+    saving.value = true
+    formError.value = ''
+    return
+  }
 
   plannedIncomeForm.reset()
   descriptionFilled.value = false

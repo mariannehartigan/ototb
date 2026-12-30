@@ -12,6 +12,7 @@
         5vw     /* Amortization period */
         2vw     /* OR */
         9.5vw   /* Amortization date */
+        7vw     /* Value of home */
         3.5vw;  /* Add */
     column-gap: 0.5vw;
     align-items: center;

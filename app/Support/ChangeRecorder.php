@@ -71,6 +71,7 @@ class ChangeRecorder
         'is_weekly_budget' => 'Weekly budget',
         'save_for_five_budget_months' => 'Save for 5-week months',
         'amount_owing' => 'Amount owing',
+        'home_value' => 'Value of home',
         'interest_rate' => 'Interest rate',
         'amortization_years' => 'Amortization (years)',
         'receipt_total' => 'Receipt total',
@@ -183,6 +184,7 @@ class ChangeRecorder
         switch ($field) {
             case 'amount':
             case 'amount_owing':
+            case 'home_value':
             case 'receipt_total':
             case 'balance':
             case 'statement_balance':

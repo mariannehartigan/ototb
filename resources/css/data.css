@@ -77,9 +77,9 @@
   grid-template-columns: minmax(0, 1fr) 8vw 7vw;
 }
 
-/* A Data item's arrow (▸, LogArrow.vue): its changes in the Change Log
-   column. In the box's right margin, level with the item's first line; the
-   line lit up while they show. */
+/* A Data item's arrow (▸, LogArrow.vue): its changes, under it. In the
+   box's right margin, level with the item's first line; the item lit up
+   while they show. */
 .logArrowLine {
   position: relative;
 }
@@ -107,4 +107,17 @@
 .logArrowLine.historyShown {
   background-color: var(--theme-100);
   border-radius: 0.2vw;
+}
+
+/* Its changes, under it (the Change Log's cards, a little smaller). */
+.logArrowChanges {
+  margin: 1vh 0 0.4vh;
+  padding: 0.8vh 0.6vw 0.2vh;
+  background-color: #ffffff;
+  border: 1px solid var(--theme-dce8d2);
+  border-radius: 0.3vw;
+}
+
+.logArrowChanges .changeLog {
+  font-size: 0.8vw;
 }

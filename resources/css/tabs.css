@@ -16,15 +16,15 @@
   z-index: 5;
 }
 
-/* The Change Log's tab: at the right, always, over its column (see
-   .column3). Like a tab that isn't open (green, its name not bold); white,
+/* The Change Log's tab: at the right, always (it opens the whole Change
+   Log across the page: see .column3). Like a tab that isn't open (green, its name not bold); white,
    as the open tab, while it's across the page. Its name in the middle, the
    arrows (show it across the page / back) at its right end. */
 .tabChangeLog {
   position: absolute;
   right: 1.5vw;
   bottom: 0;
-  width: calc(var(--column3-width) - 1.5vw);
+  width: 10.5vw;
   height: calc(var(--section-tabs-height) - 0.8vh);
   padding: 0 1.1vw;
   box-sizing: border-box;

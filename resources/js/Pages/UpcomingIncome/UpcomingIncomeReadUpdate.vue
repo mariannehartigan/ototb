@@ -1,8 +1,6 @@
 <template>
     <!-- One income: its current details, any future changes, and a way to add a change. -->
     <div class="incomeBlock" :class="{ pendingRow: isPending(plannedIncome) }">
-        <!-- Its changes, in the Change Log column. -->
-        <LogArrow section="Income" :item="plannedIncome.description" />
 
         <div
             v-for="row in rows"
@@ -168,6 +166,8 @@
             :details="details"
             @added="addingChange = false"
         />
+        <!-- Its changes, under it (its arrow). -->
+        <LogArrow section="Income" :item="plannedIncome.description" />
     </div>
 </template>
 

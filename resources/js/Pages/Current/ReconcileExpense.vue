@@ -110,15 +110,26 @@
       <button v-else-if="changed" type="submit" class="reconcileSave" :disabled="saving">Update expense</button>
     </form>
 
+    <!-- Once applied: what it changed (e.g. "Reconciled an expense at
+         Costco"), with × to close it. -->
+    <div v-if="appliedChanges" class="reconcileChanges">
+      <div class="sidePanelHead">
+        <div class="sidePanelTitle">{{ appliedChanges.title }}</div>
+        <button type="button" class="sidePanelClose" title="Close" aria-label="Close" @click="closePanel">×</button>
+      </div>
+      <ChangeLog :undo-action-id="appliedChanges.undoActionId" />
+    </div>
+
     <ToReconcile ref="toReconcile" :active-id="bankTransaction?.id ?? null" @reconcile="fillFrom" />
   </div>
 </template>
 
 <script setup>
-import { computed, nextTick, onActivated, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onActivated, onMounted, onUnmounted, ref, watch } from 'vue'
 import { router, usePage } from '@inertiajs/vue3'
 import { showJustChanged } from './justChanged.js'
-import { showInPanel, reconcileRequest } from '../../sidePanel.js'
+import { sidePanel, showInPanel, closePanel, reconcileRequest } from '../../sidePanel.js'
+import ChangeLog from '../ChangeLog.vue'
 
 const emit = defineEmits(['close'])
 import StorePicker from './StorePicker.vue'
@@ -256,6 +267,8 @@ function fillFrom(transaction) {
 // { id, date, budgets and account it changed }, and the form as it was
 // loaded, so Update expense shows once something is changed.
 const investigating = ref(null)
+// What the last Apply changed, under the form (sidePanel.js), until closed.
+const appliedChanges = computed(() => sidePanel.view?.kind === 'changes' ? sidePanel.view : null)
 // The day it was first saved, here (or its date, if that isn't known).
 const enteredOn = receipt => {
   if (!receipt.enteredAt) return niceDate(receipt.date)
@@ -332,12 +345,13 @@ watch(() => reconcileRequest.receiptId, id => {
   investigateReceipt(id)
 }, { immediate: true })
 
-// The reconciled expense showing (Show reconciliation) is kept through a
+// The reconciled expense showing (Show) is kept through a
 // refresh, in this browser tab, for the account it's on. (What was changed
 // in it and not saved isn't.)
 const SHOWING_KEY = 'reconcileShowing'
 const accountId = () => usePage().props.activeAccount?.id ?? null
 watch(() => investigating.value?.id ?? null, id => {
+  reconcileRequest.showing = id
   if (id) sessionStorage.setItem(SHOWING_KEY, JSON.stringify({ account: accountId(), receipt: id }))
   else sessionStorage.removeItem(SHOWING_KEY)
 })
@@ -348,6 +362,8 @@ if (kept?.receipt && !investigating.value) {
   if (kept.account === accountId()) investigateReceipt(kept.receipt)
   else sessionStorage.removeItem(SHOWING_KEY)
 }
+
+onUnmounted(() => { reconcileRequest.showing = null })
 
 // A fresh receipt (the tax rates kept).
 function clearForm() {
@@ -446,7 +462,8 @@ function save() {
     preserveState: true,
     onSuccess: () => {
       // Light up, on the right, the budgets and the account it changed, and
-      // show what it changed in the Change Log's column.
+      // show what it changed under the form (lit up in the whole Change Log
+      // too).
       // (Changed: what it was on before, too.)
       showJustChanged({
         budgets: [...usedLines.map(line => line.budget), ...(updating?.budgets ?? [])],

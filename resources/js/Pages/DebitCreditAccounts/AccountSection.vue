@@ -14,8 +14,6 @@
       </div>
 
       <div v-for="account in accounts" :key="account.id" class="incomeBlock">
-        <!-- Its changes (and its balance's), in the Change Log column. -->
-        <LogArrow section="Accounts" :item="account.description" />
         <div class="assetRow incomeTableRow">
           <div>
             <input
@@ -31,6 +29,8 @@
           </div>
           <div class="assetDate">{{ niceDate(account.date) }}</div>
         </div>
+        <!-- Its changes (and its balance's), under it (its arrow). -->
+        <LogArrow section="Accounts" :item="account.description" />
       </div>
     </template>
 

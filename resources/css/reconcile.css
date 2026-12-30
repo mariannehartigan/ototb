@@ -471,3 +471,12 @@
 .reconcileClose:hover {
   background-color: var(--theme-100);
 }
+
+/* Once applied: what it changed (the Change Log's cards), under the form. */
+.reconcileChanges {
+  margin: 1.5vh 0;
+  padding: 1vh 0.8vw;
+  background-color: #ffffff;
+  border: 1px solid var(--theme-dce8d2);
+  border-radius: 0.4vw;
+}

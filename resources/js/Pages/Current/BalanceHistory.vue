@@ -1,7 +1,7 @@
 <template>
   <div class="balanceHistory">
     <!-- Every change of the balance, newest first: when, how much it
-         changed, the amount it came to, the explanation and who. An explanation can be
+         changed, its description (explanation), the balance it came to and who. An explanation can be
          typed in later (an empty box until then); one the app made, e.g.
          "Ticked Pay received", shows greyed out under it. -->
     <p v-if="loading && !entries.length" class="balanceHistoryEmpty">Loading...</p>
@@ -11,8 +11,8 @@
       <div class="balanceHistoryRow balanceHistoryHeading">
         <div>Date</div>
         <div>Change</div>
-        <div>Amount</div>
-        <div>Explanation</div>
+        <div>Description</div>
+        <div>Balance</div>
         <div>By</div>
       </div>
       <div v-for="entry in shownEntries" :key="entry.id" class="balanceHistoryRow">
@@ -34,9 +34,11 @@
           />
         </div>
         <DollarAmount :class="{ up: entry.change > 0, down: entry.change < 0 }" :amount="entry.change" plus />
-        <DollarAmount :amount="entry.amount" />
         <div class="balanceHistoryNote">
+          <!-- (A weekly budget applied, or a reconciled expense, has no box
+               for one, unless it has one already.) -->
           <input
+            v-if="(entry.source !== 'Weekly budget applied' && !entry.receipt_id) || entry.note"
             v-model="notes[entry.id]"
             type="text"
             class="notesBox"
@@ -48,9 +50,11 @@
           />
           <span v-if="entry.source" class="balanceHistorySource" :title="sourceOf(entry)">{{ sourceOf(entry) }}</span>
           <!-- A reconciled expense: opens it in Reconcile Expense, to see it
-               (and change it). -->
-          <button v-if="entry.receipt_id" type="button" class="balanceInvestigate" title="Open this expense in Reconcile Expense" @click="investigate(entry.receipt_id)">Show reconciliation</button>
+               (and change it); just Showing while it's there. -->
+          <span v-if="entry.receipt_id && reconcileRequest.showing === entry.receipt_id" class="balanceShowing">Showing</span>
+          <button v-else-if="entry.receipt_id" type="button" class="balanceInvestigate" title="Open this expense in Reconcile Expense" @click="investigate(entry.receipt_id)">Show</button>
         </div>
+        <DollarAmount :amount="entry.amount" />
         <div>{{ entry.user || '' }}</div>
       </div>
     </template>
@@ -60,7 +64,7 @@
 <script setup>
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { router, usePage } from '@inertiajs/vue3'
-import { investigate } from '../../sidePanel.js'
+import { investigate, reconcileRequest } from '../../sidePanel.js'
 import { shortDate } from '../../shortDate.js'
 
 const props = defineProps({

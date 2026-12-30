@@ -1,5 +1,23 @@
 <template>
-  <form class="addExpense" @submit.prevent="save">
+  <!-- Add Income/Expense: first Add income, then Add expense. -->
+  <div class="addExpense">
+  <!-- Add income: one pay, saved as a one-time income (the Data tab's), so
+       a rerun keeps it. Ticked "Make this a regular income": the Data
+       tab's boxes for a new income. Either way the plan is made again.
+       (Not inside the expense's form: Enter in its boxes is its own Add,
+       enterKey.js.) -->
+  <div class="addExpenseIncome">
+    <div class="addExpenseTitle">Add income</div>
+    <label class="addExpenseRegular">
+      <input v-model="regularIncome" type="checkbox" />
+      Make this a regular income
+    </label>
+    <div class="addExpenseRegularForm">
+      <AddIncome :key="regularIncome ? 'regular' : 'single'" type="addNewIncome" labelled close-on-save :single="!regularIncome" @added="emit('close')" />
+    </div>
+  </div>
+
+  <form class="addExpenseForm" @submit.prevent="save">
     <!-- An expense on the plan only (not on the Bills tab), from the income
          chosen in "Comes from". A rerun keeps it. Ticked "Make this a regular
          expense": the Data tab's boxes for a new bill instead, saved as one
@@ -64,6 +82,7 @@
     </div>
     </template>
   </form>
+  </div>
 </template>
 
 <script setup>
@@ -72,6 +91,7 @@ import { router, usePage } from '@inertiajs/vue3'
 import FromAccountDropdown from '../Components/FromAccountDropdown.vue'
 import DatePick from '../Components/DatePick.vue'
 import AddFixedExpense from '../UpcomingFixedExpenses/AddFixedExpense.vue'
+import AddIncome from '../UpcomingIncome/AddIncome.vue'
 import { calculate } from '../../money.js'
 
 const emit = defineEmits(['close'])
@@ -87,6 +107,8 @@ const form = reactive({
 
 // Ticked: a regular expense (a bill on the Data tab).
 const regular = ref(false)
+// Ticked: a regular income (else one pay).
+const regularIncome = ref(false)
 
 const first = ref(null)
 onMounted(() => first.value?.focus())
