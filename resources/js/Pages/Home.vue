@@ -131,7 +131,7 @@ const tabs = [
   },
   {
     id: 'graphs',
-    label: 'Graphs',
+    label: 'Trending Graphs',
     component: markRaw(Graphs)
   },
   {

@@ -78,7 +78,7 @@ export const DEFAULT_PATTERN = PATTERNS[0].name
 // big a tile is on the page (vw). light/mid/strong: the theme's colours
 // they're drawn in; paper: the background they're on (for a leaf's vein).
 const DRAWN = {
-  leaves: { tile: 80, size: 7.5, draw: ({ light, mid, paper }) => {
+  leaves: { tile: 80, size: 6, draw: ({ light, mid, paper }) => {
     const leaf = (x, y, angle, fill) =>
       `<g transform="translate(${x} ${y}) rotate(${angle})">` +
       `<path d="M0-8C5-4 5 3 0 8C-5 3-5-4 0-8Z" fill="${fill}"/>` +
@@ -86,7 +86,8 @@ const DRAWN = {
       `<path d="M0 7.5V11" stroke="${fill}" stroke-width="1.1" stroke-linecap="round"/></g>`
     // (Each kept clear of the tile's edges, so none is cut off where tiles meet.)
     return leaf(14, 15, 35, mid) + leaf(46, 16, -50, light) + leaf(66, 36, 60, mid) +
-      leaf(30, 38, 110, light) + leaf(13, 60, -20, light) + leaf(48, 58, 20, mid) + leaf(67, 66, -70, light)
+      leaf(30, 38, 110, light) + leaf(13, 60, -20, light) + leaf(48, 58, 20, mid) + leaf(67, 66, -70, light) +
+      leaf(48, 37, -30, light) + leaf(30, 66, 80, mid) + leaf(12, 38, -60, mid)
   } },
   flowers: { tile: 64, size: 3.8, draw: ({ light, mid, strong }) => {
     const flower = (x, y, r, petals, centre) => {
