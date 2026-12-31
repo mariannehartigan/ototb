@@ -1,5 +1,6 @@
 <template>
-  <!-- One kind of account (debit or credit): a table, then a box for adding one. -->
+  <!-- One kind of account (debit or credit): a table. (One is added with the + by
+       its section's heading on the Accounts tab: DataTab.vue.) -->
   <div>
     <h2 class="addIncomeTitle">
       {{ title }} <span v-if="hint" class="accountSectionHint">({{ hint }})</span>
@@ -34,36 +35,16 @@
       </div>
     </template>
 
-    <!-- Form for adding an account, with a label over each field.
-         data-enter-form: Enter in a box presses Add (see enterKey.js). -->
-    <div class="assetRow addIncomeCard" data-enter-form>
-      <div>
-        <label class="addIncomeLabel">{{ nameLabel }}</label>
-        <input type="text" v-model="form.description">
-      </div>
-      <div>
-        <label class="addIncomeLabel">Balance</label>
-        <MoneyInput type="text" v-model="form.amount" placeholder="0.00" />
-      </div>
-      <div></div>
-      <div class="assetAddCol">
-        <div v-if="formError" class="addIncomeError">{{ formError }}</div>
-        <button type="button" class="addIncomeButton" data-enter-button @click="addAccount">
-          <!-- Bank accounts: just "Add account". -->
-          Add {{ type === 'debit' ? '' : type + ' ' }}account
-        </button>
-      </div>
-    </div>
+    <p v-else class="accountsNone">None yet: add one with the + below.</p>
   </div>
 </template>
 
 <script setup>
 import LogArrow from '../Components/LogArrow.vue'
-import { ref } from 'vue'
-import { router, useForm } from '@inertiajs/vue3'
+import { router } from '@inertiajs/vue3'
 import { money as formatMoney } from '../../money.js'
 
-const props = defineProps({
+defineProps({
   // 'debit' or 'credit'
   type: String,
   title: String,
@@ -88,23 +69,4 @@ function save(account, changes) {
   router.put(`/account/${account.id}`, changes, { preserveScroll: true, preserveState: true })
 }
 
-const form = useForm({ type: props.type, description: '', amount: '' })
-const formError = ref('')
-
-function addAccount() {
-  if (!form.description.trim()) {
-    formError.value = 'Enter the account name.'
-    return
-  }
-  if (form.amount !== '' && isNaN(Number(form.amount))) {
-    formError.value = 'The balance must be a number.'
-    return
-  }
-  formError.value = ''
-
-  form.post('/account', {
-    preserveScroll: true, preserveState: true,
-    onSuccess: () => form.reset('description', 'amount'),
-  })
-}
 </script>

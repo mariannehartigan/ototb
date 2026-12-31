@@ -1,4 +1,4 @@
-/* Current tab: Current (60%) on the left, Balances (40%) on the right, same height. */
+/* Current tab: the plan on the left, Balances on the right, half each, same height. */
 .current-tab {
   position: fixed;
   /* The whole width, but for a little at each side. */
@@ -14,7 +14,7 @@
 
 /* Left side: the plan, or Reconcile Expense. */
 .current-left {
-  flex: 0 0 calc(60% - 0.5vw);
+  flex: 0 0 calc(50% - 0.5vw);
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -576,4 +576,67 @@
    after it). */
 .currentMonthTotalLabel {
   white-space: nowrap;
+}
+
+/* Received / Paid on the plan (an income's and each bill's): a round mark
+   instead of a plain tick box. Not yet: a thin ring (a faint tick in it on
+   hover). Done: filled in the theme's green with a white tick, popping in. */
+input[type="checkbox"].paidCheck {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: 0 0 auto;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0;
+  display: inline-block;
+  vertical-align: middle;
+  cursor: pointer;
+  border-radius: 50%;
+  border: 1.5px solid #b8b8b8;
+  background-color: #ffffff;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 70%;
+  transition: background-color 0.15s, border-color 0.15s, transform 0.15s, box-shadow 0.15s;
+}
+
+input[type="checkbox"].paidCheck:hover {
+  border-color: var(--theme-600, var(--theme-800));
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.3 5 8.7 9.6 3.6' fill='none' stroke='%23b8b8b8' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+input[type="checkbox"].paidCheck:checked {
+  border-color: var(--theme-700);
+  background-color: var(--theme-700);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.3 5 8.7 9.6 3.6' fill='none' stroke='%23ffffff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+/* (Popping in only when just ticked: the one with the focus, not every
+   ticked one each time the page loads.) */
+input[type="checkbox"].paidCheck:checked:focus {
+  animation: paidPop 0.22s ease-out;
+}
+
+input[type="checkbox"].paidCheck:checked:hover {
+  background-color: var(--theme-800);
+  border-color: var(--theme-800);
+}
+
+input[type="checkbox"].paidCheck:focus-visible {
+  box-shadow: 0 0 0 3px rgba(var(--theme-400-rgb), 0.45);
+}
+
+input[type="checkbox"].paidCheck:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+@keyframes paidPop {
+  0% { transform: scale(0.8); }
+  60% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  input[type="checkbox"].paidCheck:checked:focus { animation: none; }
 }

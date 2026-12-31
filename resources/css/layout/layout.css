@@ -29,7 +29,7 @@
   --theme-900-rgb: 51, 105, 30;
   /* The header: the logo, the account tabs and the Account menu. */
   --header-height: 5.5vh;
-  --logo-width: 6vw;
+  --logo-width: 10.5vw;
   /* The row of tabs under it (Bank Accounts ... History). */
   --section-tabs-height: 5vh;
   /* Where the page starts: below the header and the tabs. */

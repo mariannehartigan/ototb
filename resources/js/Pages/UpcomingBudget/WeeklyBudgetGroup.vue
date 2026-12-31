@@ -31,7 +31,7 @@
         :data-tooltip="`Saves ${fiveWeekPercent}% of the total weekly budget each week`"
       >
         <input v-model="form.saveForFive" type="checkbox" @change="save">
-        Save for {{ fiveWeekName }} months
+        Save for {{ fiveWeekName }} months - financial homeostasis
       </label>
       <button
         v-if="weeklyBudget || isFirst"

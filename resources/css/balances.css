@@ -1,7 +1,7 @@
 /* The right side of the Plan tab: the Budget and Credit boxes (each
    scrolls) over the bottom line's box (always showing). */
 .balances-column {
-  flex: 0 0 calc(40% - 0.5vw);
+  flex: 0 0 calc(50% - 0.5vw);
   min-height: 0;
   display: flex;
   flex-direction: column;
@@ -427,6 +427,15 @@ input.balanceAmount.negative,
    fading back at the end). */
 .budgetBalanceRow {
   transition: background-color 1s;
+}
+
+/* A line that opens its changes when clicked (as its arrow does). */
+.budgetBalanceRow.lineClickable {
+  cursor: pointer;
+}
+
+.budgetBalanceRow.lineClickable .balanceHistory {
+  cursor: auto;
 }
 
 /* The line whose changes are showing in the column at the right. */

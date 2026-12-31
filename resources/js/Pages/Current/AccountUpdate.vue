@@ -2,8 +2,9 @@
   <form
     ref="row"
     class="budgetBalanceRow creditRow"
-    :class="{ noting: editing, justChanged: highlighted, historyShown: showHistory }"
+    :class="{ noting: editing, justChanged: highlighted, historyShown: showHistory, lineClickable: account.has_changes }"
     :data-history-key="historyKey"
+    @click="event => { if (account.has_changes && clickedOnLine(event)) toggleHistory() }"
     @focusout="saveOnLeaving"
     @submit.prevent="update"
   >
@@ -12,7 +13,8 @@
          soon as it's changed, then its balance. Clicking into the balance
          shows a box under it for an explanation of the change (not needed);
          it saves when the cursor leaves the line (or on Enter), and the box
-         goes away. The arrow at the right opens every change of it. -->
+         goes away. The arrow at the right (or a click anywhere on the line
+         but its boxes) opens every change of it. -->
     <div class="creditName">{{ account.description }}</div>
     <input
       type="date"
@@ -58,6 +60,7 @@
 </template>
 
 <script setup>
+import { clickedOnLine } from './rowClick.js'
 import { computed, reactive, ref, watch } from 'vue'
 import { router, useForm } from '@inertiajs/vue3'
 import { sidePanel, togglePanel } from '../../sidePanel.js'

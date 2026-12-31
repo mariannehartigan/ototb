@@ -61,6 +61,49 @@
   color: #c62828;
 }
 
+/* An Accounts section's + (its add boxes), at the bottom right of its list. */
+.dataPartAdd {
+  margin: 1.5vh 0 0 auto;
+  width: 1.9rem;
+  height: 1.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--theme-700);
+  background-color: #ffffff;
+  border: 1.5px solid var(--theme-400);
+  transition: background-color 0.15s, color 0.15s, transform 0.15s;
+}
+
+.dataPartAdd:hover,
+.dataPartAdd:focus-visible {
+  color: #ffffff;
+  background-color: var(--theme-700);
+  border-color: var(--theme-700);
+}
+
+/* Open: an × (pressed again: the add boxes gone). */
+.dataPartAdd svg {
+  transition: transform 0.15s;
+}
+
+.dataPartAdd.open svg {
+  transform: rotate(45deg);
+}
+
+/* The add boxes, under what's there. */
+.dataPart > .addIncomeCard {
+  margin-top: 2vh;
+}
+
+/* An Accounts section with nothing in it yet. */
+.accountsNone {
+  margin: 0.5vh 0 0;
+  color: #757575;
+}
+
 /* Each box as Budget and Credit on the Plan tab: its title on a pale green
    band at the top, and under it the rest, scrolling on its own (sideways
    too, for a table wider than the box). */

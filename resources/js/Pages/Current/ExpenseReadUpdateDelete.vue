@@ -10,7 +10,7 @@
          go inside the form: rows are dragged, and the drag needs the form
          to be the only thing at the top.) -->
     <div class="currentExpensePaidCol">
-      <input v-model="form.paid" type="checkbox" />
+      <input v-model="form.paid" type="checkbox" class="paidCheck" :title="form.paid ? 'Paid' : 'Mark as paid'" :aria-label="form.paid ? 'Paid' : 'Mark as paid'" />
     </div>
       <input v-model="formattedDate" />
     <input v-model="form.description" />

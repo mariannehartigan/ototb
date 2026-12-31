@@ -42,7 +42,31 @@
       <div class="dataBoxBody">
         <div v-for="part in box.parts" :id="`data-${part.id}`" :key="part.id" class="dataPart" :class="`dataPart-${part.id}`">
           <h4 v-if="part.label" class="dataPartTitle">{{ part.label }}</h4>
-          <component :is="part.component" :expanded="expanded === box.id || shown.length === 1" />
+          <component
+            :is="part.component"
+            :expanded="expanded === box.id || shown.length === 1"
+            v-bind="part.add?.form === 'mortgage' ? { adding: adding === part.id } : {}"
+            @added="adding = null"
+          />
+          <AddAccountForm
+            v-if="part.add && part.add.form !== 'mortgage' && adding === part.id"
+            :type="part.add.form"
+            :name-label="part.add.form === 'debit' ? 'Name' : 'Description'"
+            :placeholder="part.add.placeholder"
+            @added="adding = null"
+          />
+          <!-- On Accounts, a + at the bottom of the list: that kind's boxes
+               for adding one, just above it (× again: gone). -->
+          <button
+            v-if="part.add"
+            type="button"
+            class="dataPartAdd"
+            :class="{ open: adding === part.id }"
+            :aria-label="adding === part.id ? 'Cancel' : part.add.label"
+            :title="adding === part.id ? 'Cancel' : part.add.label"
+            :aria-expanded="adding === part.id"
+            @click="adding = adding === part.id ? null : part.id"
+          ><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 2.5v11M2.5 8h11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg></button>
         </div>
       </div>
     </section>
@@ -60,11 +84,13 @@
         <span class="dataOverallTotal" :class="{ dataOverallNegative: totals.assets - totals.liabilities < 0 }">{{ dollarsWithCommas(totals.assets - totals.liabilities) }}</span>
       </div>
     </section>
+
   </div>
 </template>
 
 <script setup>
 import { computed, markRaw, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import AddAccountForm from './DebitCreditAccounts/AddAccountForm.vue'
 import { dataRequest } from '../sidePanel.js'
 import { usePage } from '@inertiajs/vue3'
 import { dollarsWithCommas } from '../money.js'
@@ -81,11 +107,11 @@ const props = defineProps({ group: { type: String, required: true } })
 // (The parts' ids are the old tabs' ids, which the set-up steps still use.)
 const boxes = [
   { id: 'assets', group: 'accounts', label: 'Assets', parts: [
-    { id: 'assets', label: 'Bank Accounts', component: markRaw(DebitCreditAccounts) },
-    { id: 'mortgage', label: 'Mortgage', component: markRaw(Mortgage) },
+    { id: 'assets', label: 'Bank Accounts', component: markRaw(DebitCreditAccounts), add: { form: 'debit', label: 'Add a bank account', placeholder: 'e.g. Chequing' } },
+    { id: 'mortgage', label: 'Mortgage', component: markRaw(Mortgage), add: { form: 'mortgage', label: 'Add a mortgage' } },
   ] },
   { id: 'liabilities', group: 'accounts', label: 'Liabilities', parts: [
-    { id: 'debts', label: 'Credit Cards, etc.', component: markRaw(Debts) },
+    { id: 'debts', label: 'Credit Cards, etc.', component: markRaw(Debts), add: { form: 'credit', label: 'Add a credit card, line of credit, loan, etc.', placeholder: 'e.g. Visa' } },
   ] },
   { id: 'income', group: 'cashflow', label: 'Income', parts: [{ id: 'upcomingIncome', component: markRaw(UpcomingIncome) }] },
   { id: 'bills', group: 'cashflow', label: 'Bills', parts: [{ id: 'upcomingFixedExpenses', component: markRaw(UpcomingFixedExpenses) }] },
@@ -109,9 +135,17 @@ const shown = computed(() => boxes.filter(box => box.group === props.group))
 
 // The box shown on its own, or null: all of this tab's.
 const expanded = ref(null)
-const closeOnEscape = event => { if (event.key === 'Escape') expanded.value = null }
+// (Esc with a section's add boxes open: those gone first.)
+const closeOnEscape = event => {
+  if (event.key !== 'Escape') return
+  if (adding.value) adding.value = null
+  else expanded.value = null
+}
 onMounted(() => window.addEventListener('keydown', closeOnEscape))
 onBeforeUnmount(() => window.removeEventListener('keydown', closeOnEscape))
+
+// The Accounts section whose add boxes are showing (its + pressed), or null.
+const adding = ref(null)
 // (The tab clicked again: back to all of its boxes.)
 watch(() => dataRequest.n, () => { expanded.value = null })
 </script>

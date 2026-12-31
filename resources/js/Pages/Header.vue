@@ -1,8 +1,8 @@
 <template>
   <div class="logo-container">
     <Link href="/">
-      <!-- <div class="logo">ON TOP OF THE BILLS</div> -->
-      <img class="logo" src="../../../public/logo.png" />
+      <!-- The logo: the happy stick man on top of the bills, and the name. -->
+      <Logo class="logo" />
     </Link>
   </div>
   <!-- While a new account is being set up (see Home.vue), the steps show
@@ -91,6 +91,7 @@
 <script setup>
 import { computed, h, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Link, router, usePage } from '@inertiajs/vue3'
+import Logo from './Components/Logo.vue'
 import { switchAccount } from '../accountSwitch.js'
 import ColorTheme from './Components/ColorTheme.vue'
 

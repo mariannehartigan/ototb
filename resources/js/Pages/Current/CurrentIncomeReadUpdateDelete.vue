@@ -1,7 +1,7 @@
 <template>
   <form ref="row" :data-income-id="income.id" :data-anchor="`i${income.id}`" @change="update">
       <div class="currentReceivedCol">
-        <input v-model="form.received" type="checkbox" />
+        <input v-model="form.received" type="checkbox" class="paidCheck" :title="form.received ? 'Received' : 'Mark as received'" :aria-label="form.received ? 'Received' : 'Mark as received'" />
       </div>
       <div class="currentDateCol">
         <input v-model="formattedDate" />

@@ -2,8 +2,9 @@
   <form
     ref="row"
     class="budgetBalanceRow"
-    :class="{ noting: editing, justChanged: highlighted, historyShown: showHistory }"
+    :class="{ noting: editing, justChanged: highlighted, historyShown: showHistory, lineClickable: budgetBalance.has_changes || deletable }"
     :data-history-key="historyKey"
+    @click="event => { if ((budgetBalance.has_changes || deletable) && clickedOnLine(event)) toggleHistory() }"
     @focusout="saveOnLeaving"
     @submit.prevent="update"
   >
@@ -12,8 +13,8 @@
          tab) can be renamed too; clearing its name deletes it. -->
     <!-- Clicking into the amount shows a box beside it for an explanation of
          the change (not needed); the line saves when the cursor leaves it
-         (or on Enter), and the box goes away. The arrow at the right opens
-         every change of it (when, how much, the explanation and who), and,
+         (or on Enter), and the box goes away. The arrow at the right (or a
+         click anywhere on the line but its boxes) opens every change of it (when, how much, the explanation and who), and,
          for a budget item's balance or a line typed in here, Remove, once its
          balance has been saved at 0. (Tithe
          and 5-Friday have no Remove: they come from the settings and the
@@ -75,6 +76,7 @@ import { computed, ref, watch } from 'vue'
 import { sidePanel, togglePanel } from '../../sidePanel.js'
 import { justChanged } from './justChanged.js'
 import BalanceHistory from './BalanceHistory.vue'
+import { clickedOnLine } from './rowClick.js'
 import { router, useForm, usePage } from '@inertiajs/vue3'
 
 const props = defineProps({
