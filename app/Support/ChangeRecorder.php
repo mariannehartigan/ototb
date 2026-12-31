@@ -71,7 +71,7 @@ class ChangeRecorder
         'is_weekly_budget' => 'Weekly budget',
         'save_for_five_budget_months' => 'Save for 5-week months',
         'amount_owing' => 'Amount owing',
-        'home_value' => 'Value of home',
+        'home_value' => 'Net sale price',
         'interest_rate' => 'Interest rate',
         'amortization_years' => 'Amortization (years)',
         'amortization_months' => 'Amortization (months)',

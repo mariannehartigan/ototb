@@ -48,24 +48,6 @@
   background: none;
 }
 
-.tabs .tabChangeLog .tabChangeLogArrows {
-  position: absolute;
-  right: 0.6vw;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 1.6em;
-  height: 1.6em;
-  padding: 0;
-  justify-content: center;
-  background: none;
-  border-radius: 0.3vw;
-}
-
-.tabs .tabChangeLog .tabChangeLogArrows:hover {
-  color: var(--theme-600, var(--theme-800));
-  background-color: #ffffff;
-}
-
 .tabs .tabChangeLog.active,
 .tabs .tabChangeLog.active:hover {
   background-color: #ffffff;

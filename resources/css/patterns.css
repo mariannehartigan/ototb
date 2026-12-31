@@ -5,8 +5,8 @@
    (theme.js applyPattern, which always sets one). Each one is also a tile in the
    Colours window (.patternTile.<name>). The boxes themselves stay white. */
 
-/* The little pictures (leaves, hearts, stars...): theme.js draws each one
-   in the theme's colours (--pattern-<name>) and, for the one picked, sets
+/* The little pictures (leaves, hearts, stars, confetti...): theme.js
+   draws each one in the theme's colours (--pattern-<name>) and, for the one picked, sets
    --pattern-shown and --pattern-size. (The Colours window's tiles show each
    one the same way, from ColorTheme.vue.) */
 html.drawnPattern .column2,
@@ -23,7 +23,7 @@ html[data-pattern="grid"] .header,
   background-image:
     linear-gradient(var(--theme-100) 0.07vw, transparent 0.07vw),
     linear-gradient(90deg, var(--theme-100) 0.07vw, transparent 0.07vw);
-  background-size: 1.6vw 1.6vw;
+  background-size: 1.2vw 1.2vw;
 }
 
 html[data-pattern="stripes"] .column2,
@@ -32,8 +32,8 @@ html[data-pattern="stripes"] .header,
   background-color: var(--theme-fafdf6);
   background-image: repeating-linear-gradient(
     45deg,
-    var(--theme-eef5e6) 0 0.5vw,
-    transparent 0.5vw 1.4vw
+    var(--theme-eef5e6) 0 0.35vw,
+    transparent 0.35vw 1vw
   );
 }
 
@@ -43,8 +43,8 @@ html[data-pattern="backstripes"] .header,
   background-color: var(--theme-fafdf6);
   background-image: repeating-linear-gradient(
     -45deg,
-    var(--theme-eef5e6) 0 0.5vw,
-    transparent 0.5vw 1.4vw
+    var(--theme-eef5e6) 0 0.35vw,
+    transparent 0.35vw 1vw
   );
 }
 
@@ -56,7 +56,7 @@ html[data-pattern="pinstripes"] .header,
   background-image: repeating-linear-gradient(
     90deg,
     var(--theme-100) 0 0.07vw,
-    transparent 0.07vw 0.7vw
+    transparent 0.07vw 0.5vw
   );
 }
 
@@ -66,10 +66,10 @@ html[data-pattern="polka"] .header,
 .patternTile.polka {
   background-color: var(--theme-fafdf6);
   background-image:
-    radial-gradient(circle, var(--theme-100) 0.32vw, transparent 0.36vw),
-    radial-gradient(circle, var(--theme-100) 0.32vw, transparent 0.36vw);
-  background-position: 0 0, 1.1vw 1.1vw;
-  background-size: 2.2vw 2.2vw;
+    radial-gradient(circle, var(--theme-100) 0.24vw, transparent 0.28vw),
+    radial-gradient(circle, var(--theme-100) 0.24vw, transparent 0.28vw);
+  background-position: 0 0, 0.8vw 0.8vw;
+  background-size: 1.6vw 1.6vw;
 }
 
 /* Wide see-through bands across and down, with thin lines between. */
@@ -78,8 +78,8 @@ html[data-pattern="plaid"] .header,
 .patternTile.plaid {
   background-color: var(--theme-fafdf6);
   background-image:
-    repeating-linear-gradient(90deg, rgba(var(--theme-400-rgb), 0.09) 0 0.8vw, transparent 0.8vw 1.2vw, rgba(var(--theme-400-rgb), 0.16) 1.2vw 1.3vw, transparent 1.3vw 2.8vw),
-    repeating-linear-gradient(0deg, rgba(var(--theme-400-rgb), 0.09) 0 0.8vw, transparent 0.8vw 1.2vw, rgba(var(--theme-400-rgb), 0.16) 1.2vw 1.3vw, transparent 1.3vw 2.8vw);
+    repeating-linear-gradient(90deg, rgba(var(--theme-400-rgb), 0.09) 0 0.6vw, transparent 0.6vw 0.9vw, rgba(var(--theme-400-rgb), 0.16) 0.9vw 1vw, transparent 1vw 2.1vw),
+    repeating-linear-gradient(0deg, rgba(var(--theme-400-rgb), 0.09) 0 0.6vw, transparent 0.6vw 0.9vw, rgba(var(--theme-400-rgb), 0.16) 0.9vw 1vw, transparent 1vw 2.1vw);
 }
 
 /* Thin lines both ways on the slant. */
@@ -88,8 +88,8 @@ html[data-pattern="crosshatch"] .header,
 .patternTile.crosshatch {
   background-color: var(--theme-fafdf6);
   background-image:
-    repeating-linear-gradient(45deg, var(--theme-100) 0 0.07vw, transparent 0.07vw 0.9vw),
-    repeating-linear-gradient(-45deg, var(--theme-100) 0 0.07vw, transparent 0.07vw 0.9vw);
+    repeating-linear-gradient(45deg, var(--theme-100) 0 0.07vw, transparent 0.07vw 0.65vw),
+    repeating-linear-gradient(-45deg, var(--theme-100) 0 0.07vw, transparent 0.07vw 0.65vw);
 }
 
 /* Gingham: see-through bands of the theme's colour, across and down, a
@@ -101,7 +101,7 @@ html[data-pattern="checks"] .header,
   background-image:
     linear-gradient(90deg, rgba(var(--theme-400-rgb), 0.1) 50%, transparent 50%),
     linear-gradient(rgba(var(--theme-400-rgb), 0.1) 50%, transparent 50%);
-  background-size: 2vw 2vw;
+  background-size: 1.5vw 1.5vw;
 }
 
 html[data-pattern="zigzag"] .column2,
@@ -113,8 +113,8 @@ html[data-pattern="zigzag"] .header,
     linear-gradient(225deg, var(--theme-eef5e6) 25%, transparent 25%),
     linear-gradient(315deg, var(--theme-eef5e6) 25%, transparent 25%),
     linear-gradient(45deg, var(--theme-eef5e6) 25%, transparent 25%);
-  background-position: -0.8vw 0, -0.8vw 0, 0 0, 0 0;
-  background-size: 1.6vw 1.6vw;
+  background-position: -0.6vw 0, -0.6vw 0, 0 0, 0 0;
+  background-size: 1.2vw 1.2vw;
 }
 
 /* Overlapping arcs, like fish scales. */
@@ -123,24 +123,10 @@ html[data-pattern="scales"] .header,
 .patternTile.scales {
   background-color: var(--theme-fafdf6);
   background-image:
-    radial-gradient(circle at 50% 0, transparent 0.62vw, var(--theme-200) 0.65vw 0.72vw, transparent 0.75vw),
-    radial-gradient(circle at 50% 0, transparent 0.62vw, var(--theme-200) 0.65vw 0.72vw, transparent 0.75vw);
-  background-position: 0 0, 0.7vw 0.7vw;
-  background-size: 1.4vw 1.4vw;
-}
-
-/* Little dots of the theme's light, middle and dark, scattered. */
-html[data-pattern="confetti"] .column2,
-html[data-pattern="confetti"] .header,
-.patternTile.confetti {
-  background-color: var(--theme-fafdf6);
-  background-image:
-    radial-gradient(circle, var(--theme-200) 0.14vw, transparent 0.18vw),
-    radial-gradient(circle, var(--theme-400) 0.1vw, transparent 0.14vw),
-    radial-gradient(circle, var(--theme-100) 0.22vw, transparent 0.26vw),
-    radial-gradient(circle, var(--theme-600) 0.07vw, transparent 0.11vw);
-  background-position: 0.3vw 0.5vw, 1.9vw 1.2vw, 1.1vw 2.6vw, 2.8vw 0.2vw;
-  background-size: 3.4vw 3.4vw, 3.4vw 3.4vw, 3.4vw 3.4vw, 3.4vw 3.4vw;
+    radial-gradient(circle at 50% 0, transparent 0.47vw, var(--theme-200) 0.49vw 0.55vw, transparent 0.57vw),
+    radial-gradient(circle at 50% 0, transparent 0.47vw, var(--theme-200) 0.49vw 0.55vw, transparent 0.57vw);
+  background-position: 0 0, 0.525vw 0.525vw;
+  background-size: 1.05vw 1.05vw;
 }
 
 html[data-pattern="plain"] .column2,

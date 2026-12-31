@@ -253,6 +253,80 @@ class GraphController extends Controller
         return response()->json(['months' => array_keys($ends), 'debts' => $debts]);
     }
 
+    // The overall balance (as on the Accounts tab: Total Assets less Total
+    // Liabilities), month by month (the end of each month; this month:
+    // today), from the account's first bank or credit balance:
+    //  - assets: every bank account's balance then, and each mortgage's
+    //    equity (its net sale price less what was owing: less than nothing
+    //    if more was owing),
+    //  - liabilities: what was owed on every credit account then.
+    // A mortgage's amount owing then is estimated (see mortgageOwing); its net
+    // sale price is the one it has now.
+    // [{ month: 'YYYY-MM', assets, liabilities, overall, estimated, so_far }]
+    public function overall()
+    {
+        $accounts = DebitCreditAccount::with('balances')
+            ->where('account_id', activeAccountId())
+            ->get()
+            ->filter(fn ($account) => $account->balances->isNotEmpty());
+
+        $firstDate = $accounts->flatMap(fn ($account) => $account->balances->pluck('date'))->filter()->min();
+        if (! $firstDate) {
+            return response()->json(['months' => [], 'estimated' => false]);
+        }
+
+        $mortgages = PlannedExpense::with('plannedExpenseDetails')
+            ->where('account_id', activeAccountId())
+            ->where('is_mortgage', true)
+            ->whereNotNull('amount_owing')
+            ->orderBy('id')
+            ->get();
+
+        $today = Carbon::today();
+        $ends = [];
+        for ($month = Carbon::parse($firstDate)->startOfMonth(); $month->lte($today); $month->addMonthNoOverflow()) {
+            $ends[$month->format('Y-m')] = $month->isSameMonth($today) ? $today->copy() : $month->copy()->endOfMonth();
+        }
+        $owing = $mortgages->map(fn ($mortgage) => $this->mortgageOwing($mortgage, array_keys($ends)));
+
+        // Each account's balances in order (no date: before the dated ones).
+        $sorted = $accounts->map(fn ($account) => [
+            'credit' => $account->type === 'credit',
+            'balances' => $account->balances
+                ->sortBy(fn ($entry) => sprintf('%s|%012d', $entry->date?->toDateString() ?? '0000-00-00', $entry->id))
+                ->values(),
+        ]);
+
+        $months = [];
+        foreach ($ends as $key => $end) {
+            $day = $end->toDateString();
+            $assets = 0;
+            $liabilities = 0;
+            // (Before an account's first balance: that balance, so adding an
+            // account later isn't a jump.)
+            foreach ($sorted as $account) {
+                $latest = $account['balances']->last(fn ($entry) => ($entry->date?->toDateString() ?? '0000-00-00') <= $day) ?? $account['balances']->first();
+                if ($account['credit']) {
+                    $liabilities += (float) $latest->amount;
+                } else {
+                    $assets += (float) $latest->amount;
+                }
+            }
+            foreach ($mortgages as $i => $mortgage) {
+                $assets += (float) ($mortgage->home_value ?? 0) - ($owing[$i][$key] ?? 0);
+            }
+            $months[] = [
+                'month' => $key,
+                'assets' => round($assets, 2),
+                'liabilities' => round($liabilities, 2),
+                'overall' => round($assets - $liabilities, 2),
+                'so_far' => $end->isSameDay($today),
+            ];
+        }
+
+        return response()->json(['months' => $months, 'estimated' => $mortgages->isNotEmpty()]);
+    }
+
     // A mortgage's balance at the end of each month, estimated: its Amount
     // owing as of when the mortgage was last saved, then each month the
     // interest added (compounded twice a year, as in Canada) and the month's

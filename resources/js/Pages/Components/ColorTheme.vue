@@ -66,6 +66,8 @@
           </button>
         </div>
 
+        <!-- Apply and Cancel: at the bottom, always in sight however far
+             the window is scrolled. -->
         <div class="themeButtons">
           <button type="button" class="themeApply" @click="apply">Apply</button>
           <button type="button" class="themeCancel" @click="cancel">Cancel</button>
@@ -376,10 +378,17 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey, true))
   border-radius: 0.25rem;
 }
 
+/* Kept at the window's bottom edge as it scrolls (over its bottom padding). */
 .themeButtons {
+  position: sticky;
+  bottom: -1.4rem;
+  z-index: 2;
   display: flex;
   gap: 0.6rem;
-  margin-top: 1.3rem;
+  margin: 1.3rem 0 -1.4rem;
+  padding: 0.8rem 0 1.4rem;
+  background-color: #ffffff;
+  border-top: 1px solid #EEEEEE;
 }
 
 .themeApply {

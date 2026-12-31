@@ -22,9 +22,9 @@
         <div v-for="(change, i) in log.changes" :key="i">
           <!-- Added (or re-added, or an add undone): just the value.
                Changed (or changed back): old → new. -->
-          <template v-if="['added', 're-added', 'add-undone'].includes(log.action)">{{ change.field }}: {{ change.to || '(blank)' }}</template>
+          <template v-if="['added', 're-added', 'add-undone'].includes(log.action)">{{ fieldLabel(change.field) }}: {{ change.to || '(blank)' }}</template>
           <template v-else>
-            {{ change.field }}: <span class="changeLogFrom">{{ change.from || '(blank)' }}</span>
+            {{ fieldLabel(change.field) }}: <span class="changeLogFrom">{{ change.from || '(blank)' }}</span>
             → {{ change.to || '(blank)' }}
           </template>
         </div>
@@ -46,8 +46,13 @@
 </template>
 
 <script>
-// The Data tab's sections (the Plan's are on the Current tab).
-export const DATA_SECTIONS = ['Income', 'Bills', 'Budget', 'Accounts', 'Mortgage']
+// The sections of the Accounts, Income & Expenses and Budget tabs (the Plan's are
+// on the Current tab).
+export const DATA_SECTIONS = {
+  accounts: ['Accounts', 'Mortgage'],
+  cashflow: ['Income', 'Bills'],
+  budget: ['Budget'],
+}
 </script>
 
 <script setup>
@@ -62,6 +67,9 @@ const sections = ['Income', 'Bills', 'Budget', 'Accounts', 'Plan', 'Mortgage']
 const section = ref('')
 // Saved as 'Accounts'; the tab is now called Bank Accounts.
 const sectionLabel = name => name === 'Accounts' ? 'Bank Accounts' : name
+// (A field's name as it is now, for changes made before it was renamed.)
+const RENAMED = { 'Value of home': 'Net sale price' }
+const fieldLabel = name => RENAMED[name] ?? name
 
 // (Given: only the changes one save made, e.g. a reconciled expense.)
 const props = defineProps({
@@ -71,7 +79,7 @@ const props = defineProps({
   // Entries to light up: one line's ({ section, item }) or one save's
   // ({ undoActionId }).
   highlight: { type: Object, default: null },
-  // Only these sections (the Data tab's: DATA_SECTIONS).
+  // Only these sections (one tab's: DATA_SECTIONS).
   only: { type: Array, default: null },
   // Only one item's ({ section, item }: its arrow on the Data tab).
   item: { type: Object, default: null },

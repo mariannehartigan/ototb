@@ -13,7 +13,8 @@
       <div>Amortization period</div>
       <div></div>
       <div>Amortization date</div>
-      <div>Value of home</div>
+      <div>Net sale price</div>
+      <div>Equity</div>
       <div>Notes</div>
       <div></div>
     </div>

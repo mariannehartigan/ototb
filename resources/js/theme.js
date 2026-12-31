@@ -47,7 +47,8 @@ export const PATTERNS = [
   { name: 'flowers', label: 'Flowers', drawn: true },
   { name: 'hearts', label: 'Hearts', drawn: true },
   { name: 'stars', label: 'Stars', drawn: true },
-  { name: 'pawprints', label: 'Paw prints', drawn: true },
+  { name: 'pawprints', label: 'Dog paws', drawn: true },
+  { name: 'catpaws', label: 'Cat paws', drawn: true },
   { name: 'snowflakes', label: 'Snowflakes', drawn: true },
   { name: 'raindrops', label: 'Raindrops', drawn: true },
   { name: 'clouds', label: 'Clouds', drawn: true },
@@ -60,7 +61,7 @@ export const PATTERNS = [
   { name: 'plus', label: 'Plus signs', drawn: true },
   { name: 'bricks', label: 'Bricks', drawn: true },
   { name: 'polka', label: 'Polka dots' },
-  { name: 'confetti', label: 'Confetti' },
+  { name: 'confetti', label: 'Confetti', drawn: true },
   { name: 'grid', label: 'Grid' },
   { name: 'stripes', label: 'Stripes' },
   { name: 'backstripes', label: 'Stripes, other way' },
@@ -74,82 +75,138 @@ export const PATTERNS = [
 ]
 export const DEFAULT_PATTERN = PATTERNS[0].name
 
-// The little pictures: each one's tile (in its own units, square) and how
-// big a tile is on the page (vw). light/mid/strong: the theme's colours
-// they're drawn in; paper: the background they're on (for a leaf's vein).
+// The little pictures. The scattered ones (leaves, flowers, hearts...) are
+// one motif placed many times over a big tile, at random spots, sizes,
+// turns and shades (scatter below: the same every time, and never touching),
+// so they're close together with no rows to see; one cut off at the tile's
+// edge carries on at the other side, so the tiles join without a seam. The
+// others (rings, honeycomb...) are a repeating shape. Each one's tile is in
+// its own units, square unless wide/high say otherwise, and size is how big
+// a tile is on the page (vw). light/mid/strong: the theme's colours they're
+// drawn in; paper: the background they're on (for a leaf's vein).
+
+// A motif's reach at scale 1 (in tile units), for keeping them apart.
+const MOTIFS = {
+  leaf: { reach: 10, draw: (s, { fill, paper }) =>
+    `<path d="M0-8C5-4 5 3 0 8C-5 3-5-4 0-8Z" fill="${fill}"/>` +
+    `<path d="M0-5.5V5.5" stroke="${paper}" stroke-width="${(0.9 / s).toFixed(2)}" stroke-linecap="round"/>` +
+    `<path d="M0 7.5V11" stroke="${fill}" stroke-width="1.1" stroke-linecap="round"/>` },
+  flower: { reach: 7.2, draw: (s, { fill, accent }) => {
+    let out = ''
+    for (let k = 0; k < 5; k++) {
+      const a = (k * 72 - 90) * Math.PI / 180
+      out += `<circle cx="${(Math.cos(a) * 4).toFixed(2)}" cy="${(Math.sin(a) * 4).toFixed(2)}" r="3.2" fill="${fill}"/>`
+    }
+    return out + `<circle r="2.4" fill="${accent}"/>`
+  } },
+  heart: { reach: 7, draw: (s, { fill }) => `<path d="M0 4C-7-1-4-8 0-4.5C4-8 7-1 0 4Z" fill="${fill}"/>` },
+  star: { reach: 6, draw: (s, { fill }) => {
+    const points = []
+    for (let k = 0; k < 10; k++) {
+      const a = (k * 36 - 90) * Math.PI / 180, d = k % 2 ? 2.7 : 6
+      points.push(`${(Math.cos(a) * d).toFixed(2)},${(Math.sin(a) * d).toFixed(2)}`)
+    }
+    return `<polygon points="${points.join(' ')}" fill="${fill}"/>`
+  } },
+  // A dog's paw: a wide pad, lobed at the bottom, and four oval toes spread
+  // out (the outer two lower), each with a little claw.
+  dogpaw: { reach: 9, draw: (s, { fill }) => {
+    const toe = (x, y, angle) =>
+      `<g transform="translate(${x} ${y}) rotate(${angle})"><ellipse rx="1.65" ry="2.35"/><path d="M-0.6-2.1L0-3.6L0.6-2.1Z"/></g>`
+    return `<g fill="${fill}" transform="translate(0 -0.5)">` +
+      '<path d="M0 0.6C3.3 0.6 5.6 3 5.3 5.2C5.1 6.8 3.8 7.4 2.6 7C1.6 6.7 0.9 6.4 0 6.4C-0.9 6.4-1.6 6.7-2.6 7C-3.8 7.4-5.1 6.8-5.3 5.2C-5.6 3-3.3 0.6 0 0.6Z"/>' +
+      toe(-5.8, -0.8, -28) + toe(-2.1, -4.4, -9) + toe(2.1, -4.4, 9) + toe(5.8, -0.8, 28) + '</g>'
+  } },
+  // A cat's paw: a rounder pad and four round toes, close together, no claws.
+  catpaw: { reach: 8, draw: (s, { fill }) =>
+    `<g fill="${fill}" transform="translate(0 -0.8)">` +
+    '<path d="M0 0.4C2.9 0.4 5 2.4 5 4.5C5 6.3 3.7 7.1 2.5 6.7C1.5 6.4 0.8 6.1 0 6.1C-0.8 6.1-1.5 6.4-2.5 6.7C-3.7 7.1-5 6.3-5 4.5C-5 2.4-2.9 0.4 0 0.4Z"/>' +
+    '<circle cx="-4.6" cy="-1.1" r="1.7"/><circle cx="-1.75" cy="-3.6" r="1.8"/>' +
+    '<circle cx="1.75" cy="-3.6" r="1.8"/><circle cx="4.6" cy="-1.1" r="1.7"/></g>' },
+  snowflake: { reach: 8, draw: (s, { fill }) => {
+    let out = `<g stroke="${fill}" stroke-width="${(1.1 / s).toFixed(2)}" stroke-linecap="round" fill="none">`
+    for (let k = 0; k < 6; k++) out += `<g transform="rotate(${k * 60})"><path d="M0 0V-8M0-4.4l2-2M0-4.4l-2-2"/></g>`
+    return out + '</g>'
+  } },
+  drop: { reach: 6.5, draw: (s, { fill }) => `<path d="M0-6C2.5-2 4 0 4 2.2A4 4 0 0 1-4 2.2C-4 0-2.5-2 0-6Z" fill="${fill}"/>` },
+  cloud: { reach: 13, draw: (s, { fill }) =>
+    `<g fill="${fill}"><circle cx="-6" cy="1" r="5"/><circle cx="0" cy="-3" r="7"/><circle cx="7" cy="0" r="5.5"/>` +
+    `<rect x="-11" y="0" width="23" height="6" rx="3"/></g>` },
+  bubble: { reach: 8.6, draw: (s, { fill }) => `<circle r="8" fill="none" stroke="${fill}" stroke-width="${(1.2 / s).toFixed(2)}"/>` },
+  triangle: { reach: 6, draw: (s, { fill }) => `<path d="M0-6L5.4 3.6H-5.4Z" fill="${fill}"/>` },
+  plus: { reach: 5.5, draw: (s, { fill }) => `<path d="M0-4V4M-4 0H4" stroke="${fill}" stroke-width="${(2 / s).toFixed(2)}" stroke-linecap="round"/>` },
+  dot: { reach: 2.4, draw: (s, { fill }) => `<circle r="2" fill="${fill}"/>` },
+}
+
+// The same "random" numbers every time, for one name.
+function seeded(name) {
+  let a = [...name].reduce((h, ch) => Math.imul(h ^ ch.charCodeAt(0), 2654435761) >>> 0, 1779033703)
+  return () => {
+    a = (a + 0x6D2B79F5) >>> 0
+    let t = a
+    t = Math.imul(t ^ (t >>> 15), t | 1)
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+// One motif, as many times as fit (up to count) over a tile, at random,
+// apart by gap; each drawn again across any edge it crosses.
+function scatter(name, { motif, tile, count, sizes: [small, big], turn = 180, gap = 1.25, shades }) {
+  const { reach, draw } = MOTIFS[motif]
+  // (Worked out the first time it's drawn.)
+  let placed = null
+  const place = () => {
+    const random = seeded(name)
+    placed = []
+    const apart = (x, y, r) => placed.every(p => {
+      let dx = Math.abs(p.x - x), dy = Math.abs(p.y - y)
+      dx = Math.min(dx, tile - dx); dy = Math.min(dy, tile - dy)
+      return Math.hypot(dx, dy) >= (p.r + r) * gap
+    })
+    for (let tries = 0; tries < 4000 && placed.length < count; tries++) {
+      // (Bigger ones first, while there's room for them.)
+      const size = big - (big - small) * Math.min(1, tries / 1500) * random()
+      const x = random() * tile, y = random() * tile, r = reach * size
+      if (apart(x, y, r)) placed.push({ x, y, r, size, angle: (random() * 2 - 1) * turn, shade: Math.floor(random() * shades.length) })
+    }
+  }
+  return colours => (placed ?? (place(), placed)).map(p => {
+    const look = draw(p.size, shades[p.shade](colours))
+    let out = ''
+    for (const dx of [-tile, 0, tile]) for (const dy of [-tile, 0, tile]) {
+      const x = p.x + dx, y = p.y + dy
+      if (x + p.r < 0 || x - p.r > tile || y + p.r < 0 || y - p.r > tile) continue
+      out += `<g transform="translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${p.angle.toFixed(1)}) scale(${p.size.toFixed(3)})">${look}</g>`
+    }
+    return out
+  }).join('')
+}
+
+// Shades to pick from at random.
+const LIGHT = ({ light, paper }) => ({ fill: light, paper })
+const MID = ({ mid, paper }) => ({ fill: mid, paper })
+const STRONG = ({ strong, paper }) => ({ fill: strong, paper })
+
+const scattered = (name, options) => ({ tile: options.tile, size: options.size, draw: scatter(name, options) })
+
 const DRAWN = {
-  leaves: { tile: 80, size: 6, draw: ({ light, mid, paper }) => {
-    const leaf = (x, y, angle, fill) =>
-      `<g transform="translate(${x} ${y}) rotate(${angle})">` +
-      `<path d="M0-8C5-4 5 3 0 8C-5 3-5-4 0-8Z" fill="${fill}"/>` +
-      `<path d="M0-5.5V5.5" stroke="${paper}" stroke-width="0.9" stroke-linecap="round"/>` +
-      `<path d="M0 7.5V11" stroke="${fill}" stroke-width="1.1" stroke-linecap="round"/></g>`
-    // (Each kept clear of the tile's edges, so none is cut off where tiles meet.)
-    return leaf(14, 15, 35, mid) + leaf(46, 16, -50, light) + leaf(66, 36, 60, mid) +
-      leaf(30, 38, 110, light) + leaf(13, 60, -20, light) + leaf(48, 58, 20, mid) + leaf(67, 66, -70, light) +
-      leaf(48, 37, -30, light) + leaf(30, 66, 80, mid) + leaf(12, 38, -60, mid)
-  } },
-  flowers: { tile: 64, size: 3.8, draw: ({ light, mid, strong }) => {
-    const flower = (x, y, r, petals, centre) => {
-      let out = `<g transform="translate(${x} ${y})">`
-      for (let k = 0; k < 5; k++) {
-        const a = (k * 72 - 90) * Math.PI / 180
-        out += `<circle cx="${(Math.cos(a) * r).toFixed(2)}" cy="${(Math.sin(a) * r).toFixed(2)}" r="${r * 0.8}" fill="${petals}"/>`
-      }
-      return out + `<circle r="${r * 0.6}" fill="${centre}"/></g>`
-    }
-    return flower(16, 18, 4, mid, strong) + flower(48, 46, 3, light, mid) + flower(50, 12, 2, light, mid) + flower(14, 52, 2.4, light, mid)
-  } },
-  hearts: { tile: 48, size: 2.8, draw: ({ light, mid }) => {
-    const heart = (x, y, s, fill, angle = 0) =>
-      `<path transform="translate(${x} ${y}) rotate(${angle}) scale(${s})" d="M0 4C-7-1-4-8 0-4.5C4-8 7-1 0 4Z" fill="${fill}"/>`
-    return heart(12, 13, 1, mid, -12) + heart(36, 37, 0.8, light, 15) + heart(38, 10, 0.5, light) + heart(11, 38, 0.55, mid)
-  } },
-  stars: { tile: 56, size: 3.2, draw: ({ light, mid }) => {
-    const star = (x, y, r, fill, angle = 0) => {
-      const points = []
-      for (let k = 0; k < 10; k++) {
-        const a = (k * 36 - 90 + angle) * Math.PI / 180, d = k % 2 ? r * 0.45 : r
-        points.push(`${(x + Math.cos(a) * d).toFixed(2)},${(y + Math.sin(a) * d).toFixed(2)}`)
-      }
-      return `<polygon points="${points.join(' ')}" fill="${fill}"/>`
-    }
-    return star(14, 14, 6, mid, 8) + star(42, 40, 5, light, -10) + star(44, 12, 3, light) + star(14, 44, 2.6, mid)
-  } },
-  pawprints: { tile: 64, size: 3.8, draw: ({ light, mid }) => {
-    const paw = (x, y, angle, fill) =>
-      `<g transform="translate(${x} ${y}) rotate(${angle})" fill="${fill}">` +
-      `<ellipse cx="0" cy="2.5" rx="4.2" ry="3.6"/>` +
-      `<ellipse cx="-5" cy="-3" rx="1.6" ry="2.1"/><ellipse cx="-1.8" cy="-6" rx="1.6" ry="2.1"/>` +
-      `<ellipse cx="1.8" cy="-6" rx="1.6" ry="2.1"/><ellipse cx="5" cy="-3" rx="1.6" ry="2.1"/></g>`
-    return paw(16, 20, -20, mid) + paw(44, 48, 25, light)
-  } },
-  snowflakes: { tile: 64, size: 3.8, draw: ({ light, mid }) => {
-    const flake = (x, y, r, colour) => {
-      let out = `<g transform="translate(${x} ${y})" stroke="${colour}" stroke-width="1.1" stroke-linecap="round" fill="none">`
-      for (let k = 0; k < 6; k++) {
-        out += `<g transform="rotate(${k * 60})"><path d="M0 0V${-r}"/><path d="M0 ${-r * 0.55}l${r * 0.25} ${-r * 0.25}M0 ${-r * 0.55}l${-r * 0.25} ${-r * 0.25}"/></g>`
-      }
-      return out + '</g>'
-    }
-    return flake(16, 16, 8, mid) + flake(46, 44, 6, light) + flake(50, 12, 3.5, light) + flake(14, 50, 3.5, mid)
-  } },
-  raindrops: { tile: 48, size: 2.6, draw: ({ light, mid }) => {
-    const drop = (x, y, s, fill) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0-6C2.5-2 4 0 4 2.2A4 4 0 0 1-4 2.2C-4 0-2.5-2 0-6Z" fill="${fill}"/>`
-    return drop(10, 12, 1, mid) + drop(34, 20, 0.8, light) + drop(22, 38, 0.9, light) + drop(42, 42, 0.6, mid)
-  } },
-  clouds: { tile: 80, size: 4.6, draw: ({ light, mid }) => {
-    const cloud = (x, y, s, fill) =>
-      `<g transform="translate(${x} ${y}) scale(${s})" fill="${fill}">` +
-      `<circle cx="-6" cy="1" r="5"/><circle cx="0" cy="-3" r="7"/><circle cx="7" cy="0" r="5.5"/>` +
-      `<rect x="-11" y="0" width="23" height="6" rx="3"/></g>`
-    return cloud(22, 22, 1, light) + cloud(58, 58, 0.8, mid) + cloud(64, 18, 0.5, light)
-  } },
-  bubbles: { tile: 64, size: 3.8, draw: ({ light, mid }) => {
-    const ring = (x, y, r, colour) => `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${colour}" stroke-width="1.2"/>`
-    return ring(14, 16, 8, mid) + ring(42, 42, 11, light) + ring(50, 12, 4, mid) + ring(20, 48, 3, light) + ring(32, 26, 2, mid)
-  } },
-  rings: { tile: 32, size: 1.8, draw: ({ light }) =>
+  leaves: scattered('leaves', { motif: 'leaf', tile: 200, size: 15, count: 130, sizes: [0.7, 1.05], gap: 0.8, shades: [LIGHT, MID] }),
+  flowers: scattered('flowers', { motif: 'flower', tile: 200, size: 11.9, count: 90, sizes: [0.45, 1], gap: 1.12,
+    shades: [({ mid, strong }) => ({ fill: mid, accent: strong }), ({ light, mid }) => ({ fill: light, accent: mid })] }),
+  hearts: scattered('hearts', { motif: 'heart', tile: 200, size: 11.7, count: 110, sizes: [0.45, 1], turn: 25, gap: 1.1, shades: [LIGHT, MID] }),
+  stars: scattered('stars', { motif: 'star', tile: 200, size: 11.4, count: 120, sizes: [0.4, 1], gap: 1.15, shades: [LIGHT, MID] }),
+  // (Dog paws: still 'pawprints', the name it was kept under as Paw prints.)
+  pawprints: scattered('pawprints', { motif: 'dogpaw', tile: 200, size: 11.9, count: 80, sizes: [0.6, 1], turn: 40, gap: 1.1, shades: [LIGHT, MID] }),
+  catpaws: scattered('catpaws', { motif: 'catpaw', tile: 200, size: 11.9, count: 95, sizes: [0.5, 0.95], turn: 40, gap: 1.1, shades: [LIGHT, MID] }),
+  snowflakes: scattered('snowflakes', { motif: 'snowflake', tile: 200, size: 11.9, count: 90, sizes: [0.4, 1], turn: 30, gap: 1.1, shades: [LIGHT, MID] }),
+  raindrops: scattered('raindrops', { motif: 'drop', tile: 200, size: 10.8, count: 130, sizes: [0.55, 1], turn: 12, gap: 1.2, shades: [LIGHT, MID] }),
+  clouds: scattered('clouds', { motif: 'cloud', tile: 240, size: 13.8, count: 80, sizes: [0.4, 1], turn: 0, gap: 0.92, shades: [LIGHT, MID] }),
+  bubbles: scattered('bubbles', { motif: 'bubble', tile: 200, size: 11.9, count: 110, sizes: [0.2, 1.3], turn: 0, gap: 1.08, shades: [LIGHT, MID] }),
+  triangles: scattered('triangles', { motif: 'triangle', tile: 200, size: 11.4, count: 130, sizes: [0.45, 1.15], gap: 1.15, shades: [LIGHT, MID] }),
+  plus: scattered('plus', { motif: 'plus', tile: 200, size: 11.1, count: 150, sizes: [0.6, 1.1], turn: 20, gap: 1.2, shades: [LIGHT, MID] }),
+  confetti: scattered('confetti', { motif: 'dot', tile: 200, size: 17, count: 260, sizes: [0.6, 1.3], turn: 0, gap: 1.6, shades: [LIGHT, MID, STRONG] }),
+  rings: { tile: 32, size: 1.4, draw: ({ light }) =>
     `<circle cx="16" cy="16" r="9" fill="none" stroke="${light}" stroke-width="1.5"/>` +
     `<circle cx="0" cy="0" r="9" fill="none" stroke="${light}" stroke-width="1.5"/>` +
     `<circle cx="32" cy="0" r="9" fill="none" stroke="${light}" stroke-width="1.5"/>` +
@@ -157,21 +214,14 @@ const DRAWN = {
     `<circle cx="32" cy="32" r="9" fill="none" stroke="${light}" stroke-width="1.5"/>` },
   // (Each tile: a hexagon and the edge down to the one below; side by
   // side, and one above another, they make the whole honeycomb.)
-  honeycomb: { tile: 48, size: 2, wide: 28, draw: ({ light }) =>
+  honeycomb: { tile: 48, size: 1.5, wide: 28, draw: ({ light }) =>
     `<path d="M14 0L28 8V24L14 32L0 24V8ZM14 32V48" fill="none" stroke="${light}" stroke-width="1.4"/>` },
-  waves: { tile: 40, size: 2.4, high: 20, draw: ({ light }) =>
+  waves: { tile: 40, size: 1.8, high: 20, draw: ({ light }) =>
     `<path d="M0 10Q10 2 20 10T40 10" fill="none" stroke="${light}" stroke-width="1.6"/>` },
-  triangles: { tile: 56, size: 3.2, draw: ({ light, mid }) => {
-    const tri = (x, y, s, fill, angle) => `<path transform="translate(${x} ${y}) rotate(${angle}) scale(${s})" d="M0-5L4.5 3H-4.5Z" fill="${fill}"/>`
-    return tri(14, 14, 1.2, mid, 10) + tri(42, 40, 1, light, -25) + tri(44, 12, 0.6, light, 40) + tri(12, 44, 0.7, mid, -5)
-  } },
-  diamonds: { tile: 32, size: 1.8, draw: ({ light, mid }) =>
+  diamonds: { tile: 32, size: 1.4, draw: ({ light, mid }) =>
     `<path d="M16 6L22 16L16 26L10 16Z" fill="${light}"/>` +
     `<path d="M0 0L32 32M32 0L0 32" stroke="${mid}" stroke-width="0.6" stroke-dasharray="2 2.5" fill="none"/>` },
-  plus: { tile: 36, size: 2, draw: ({ light, mid }) =>
-    `<path d="M9 5V13M5 9H13" stroke="${mid}" stroke-width="2" stroke-linecap="round"/>` +
-    `<path d="M27 23V31M23 27H31" stroke="${light}" stroke-width="2" stroke-linecap="round"/>` },
-  bricks: { tile: 40, size: 2.6, high: 20, draw: ({ light }) =>
+  bricks: { tile: 40, size: 2, high: 20, draw: ({ light }) =>
     `<path d="M0 0.5H40M0 10.5H40M0.5 0.5V10.5M20.5 10.5V20" stroke="${light}" stroke-width="1" fill="none"/>` },
 }
 

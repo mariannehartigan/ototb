@@ -1,5 +1,6 @@
 <template>
-  <!-- The Graphs tab (below Spreadsheets): four graphs, two by two. The
+  <!-- The Graphs tab (below Spreadsheets): five graphs, two across
+       (the overall balance second, debts over time last). The
        arrows at the top right of one show it on its own, the whole width; the
        arrows pointing in (or Esc) go back. Each has its own Time. -->
   <div class="incomePage graphsPage">
@@ -42,59 +43,45 @@
         </LineChart>
       </section>
 
+      <!-- The overall balance (as on the Accounts tab: Total Assets less
+           Total Liabilities), month by month. -->
       <section
-        v-show="!expanded || expanded === 'debts'"
+        v-show="!expanded || expanded === 'overall'"
         class="graph graphCard"
-        :class="{ graphCardExpanded: expanded === 'debts' }"
+        :class="{ graphCardExpanded: expanded === 'overall' }"
       >
         <div class="graphHeader">
           <div>
-            <h3 class="graphTitle">Debts over time</h3>
+            <h3 class="graphTitle">Overall balance over time</h3>
           </div>
           <div class="graphHeaderRight">
-            <TimePicker v-model="debtTime" :options="MONTH_OPTIONS" />
-            <button v-if="expanded === 'debts'" type="button" class="graphExpand" title="Back to all the graphs" aria-label="Back to all the graphs" @click="expanded = null"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M13.5 2.5 9 7M9 3.5V7h3.5M2.5 13.5 7 9M7 12.5V9H3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
-            <button v-else type="button" class="graphExpand" title="Show it bigger" aria-label="Show it bigger" @click="expanded = 'debts'"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M9.5 2.5h4v4M13.5 2.5 9 7M6.5 13.5h-4v-4M2.5 13.5 7 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
+            <TimePicker v-model="overallTime" :options="MONTH_OPTIONS" />
+            <button v-if="expanded === 'overall'" type="button" class="graphExpand" title="Back to all the graphs" aria-label="Back to all the graphs" @click="expanded = null"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M13.5 2.5 9 7M9 3.5V7h3.5M2.5 13.5 7 9M7 12.5V9H3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
+            <button v-else type="button" class="graphExpand" title="Show it bigger" aria-label="Show it bigger" @click="expanded = 'overall'"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M9.5 2.5h4v4M13.5 2.5 9 7M6.5 13.5h-4v-4M2.5 13.5 7 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
           </div>
         </div>
 
-        <p v-if="debtLoading" class="historyEmpty">Loading…</p>
-        <p v-else-if="!debts.length" class="historyEmpty">No debts yet: add a credit account or a mortgage to see this.</p>
+        <p v-if="overallLoading" class="historyEmpty">Loading…</p>
+        <p v-else-if="!overallData.months.length" class="historyEmpty">No balances yet: add a bank account to see this.</p>
+        <p v-else-if="!overallShown.length" class="historyEmpty">Nothing in these months.</p>
 
-        <template v-else>
-          <!-- Which debts count (all of them to start with). -->
-          <div class="graphDebtPicker">
-            <label v-for="debt in debts" :key="debt.key" class="graphDebt">
-              <input type="checkbox" :checked="!off.includes(debt.key)" @change="toggle(debt.key)" />
-              <div>{{ debt.name }}</div>
-              <div class="graphDebtNow">{{ money(debt.values[debt.values.length - 1]) }}{{ debt.estimated ? ' (estimated)' : '' }}</div>
-            </label>
-            <div class="graphDebtAll">
-              <button type="button" class="addIncomeButton" @click="off = []">All</button>
-              <button type="button" class="addIncomeButton" @click="off = debts.map(d => d.key)">None</button>
-            </div>
-          </div>
-
-          <p v-if="!picked.length" class="historyEmpty">Tick a debt to see it.</p>
-          <p v-else-if="!debtMonths.length" class="historyEmpty">Nothing in these months.</p>
-
-          <LineChart
-            :height="chartHeight"
-            v-else
-            :months="debtMonths"
-            :values="debtTotals"
-            :so-far="debtMonths[debtMonths.length - 1] === thisMonth"
-            :label="`Line graph of total debts for ${debtMonths.length} months`"
-          >
-            <template #tooltip="{ index }">
-              <div class="graphTooltipMonth">{{ monthName(debtMonths[index], debtMonths[index] === thisMonth) }}</div>
-              <div v-for="debt in byAmountAt(index)" :key="debt.key" class="graphTooltipRow">
-                <div>{{ debt.name }}</div><div>{{ money(debt.shownValues[index]) }}</div>
-              </div>
-              <div class="graphTooltipRow graphTooltipNet"><div>Total</div><div>{{ money(debtTotals[index]) }}</div></div>
-            </template>
-          </LineChart>
-        </template>
+        <LineChart
+          :height="chartHeight"
+          v-else
+          red-below-zero
+          :months="overallShown.map(m => m.month)"
+          :values="overallShown.map(m => m.overall)"
+          :so-far="overallShown[overallShown.length - 1].so_far"
+          :label="`Line graph of the overall balance for ${overallShown.length} months`"
+        >
+          <template #tooltip="{ index }">
+            <div class="graphTooltipMonth">{{ monthName(overallShown[index].month, overallShown[index].so_far) }}</div>
+            <div class="graphTooltipRow"><div>Total Assets</div><div>{{ money(overallShown[index].assets) }}</div></div>
+            <div class="graphTooltipRow"><div>Total Liabilities</div><div>{{ money(overallShown[index].liabilities) }}</div></div>
+            <div class="graphTooltipRow graphTooltipNet"><div>Overall balance</div><div>{{ money(overallShown[index].overall) }}</div></div>
+          </template>
+        </LineChart>
+        <p v-if="!overallLoading && overallShown.length && overallData.estimated" class="graphNote">Mortgages: what was owing each month is estimated, with today's net sale price.</p>
       </section>
 
       <section
@@ -207,6 +194,62 @@
           </div>
         </div>
       </section>
+
+      <!-- What's owed, debt by debt: last, under Income minus spending yearly. -->
+      <section
+        v-show="!expanded || expanded === 'debts'"
+        class="graph graphCard"
+        :class="{ graphCardExpanded: expanded === 'debts' }"
+      >
+        <div class="graphHeader">
+          <div>
+            <h3 class="graphTitle">Debts over time</h3>
+          </div>
+          <div class="graphHeaderRight">
+            <TimePicker v-model="debtTime" :options="MONTH_OPTIONS" />
+            <button v-if="expanded === 'debts'" type="button" class="graphExpand" title="Back to all the graphs" aria-label="Back to all the graphs" @click="expanded = null"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M13.5 2.5 9 7M9 3.5V7h3.5M2.5 13.5 7 9M7 12.5V9H3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
+            <button v-else type="button" class="graphExpand" title="Show it bigger" aria-label="Show it bigger" @click="expanded = 'debts'"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M9.5 2.5h4v4M13.5 2.5 9 7M6.5 13.5h-4v-4M2.5 13.5 7 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
+          </div>
+        </div>
+
+        <p v-if="debtLoading" class="historyEmpty">Loading…</p>
+        <p v-else-if="!debts.length" class="historyEmpty">No debts yet: add a credit account or a mortgage to see this.</p>
+
+        <template v-else>
+          <!-- Which debts count (all of them to start with). -->
+          <div class="graphDebtPicker">
+            <label v-for="debt in debts" :key="debt.key" class="graphDebt">
+              <input type="checkbox" :checked="!off.includes(debt.key)" @change="toggle(debt.key)" />
+              <div>{{ debt.name }}</div>
+              <div class="graphDebtNow">{{ money(debt.values[debt.values.length - 1]) }}{{ debt.estimated ? ' (estimated)' : '' }}</div>
+            </label>
+            <div class="graphDebtAll">
+              <button type="button" class="addIncomeButton" @click="off = []">All</button>
+              <button type="button" class="addIncomeButton" @click="off = debts.map(d => d.key)">None</button>
+            </div>
+          </div>
+
+          <p v-if="!picked.length" class="historyEmpty">Tick a debt to see it.</p>
+          <p v-else-if="!debtMonths.length" class="historyEmpty">Nothing in these months.</p>
+
+          <LineChart
+            :height="chartHeight"
+            v-else
+            :months="debtMonths"
+            :values="debtTotals"
+            :so-far="debtMonths[debtMonths.length - 1] === thisMonth"
+            :label="`Line graph of total debts for ${debtMonths.length} months`"
+          >
+            <template #tooltip="{ index }">
+              <div class="graphTooltipMonth">{{ monthName(debtMonths[index], debtMonths[index] === thisMonth) }}</div>
+              <div v-for="debt in byAmountAt(index)" :key="debt.key" class="graphTooltipRow">
+                <div>{{ debt.name }}</div><div>{{ money(debt.shownValues[index]) }}</div>
+              </div>
+              <div class="graphTooltipRow graphTooltipNet"><div>Total</div><div>{{ money(debtTotals[index]) }}</div></div>
+            </template>
+          </LineChart>
+        </template>
+      </section>
     </div>
   </div>
 </template>
@@ -227,9 +270,10 @@ const netTime = ref(timeStartingAt('last12'))
 const debtTime = ref(timeStartingAt('last12'))
 const yearTime = ref(timeStartingAt('all'))
 const spendTime = ref(timeStartingAt('thisMonth'))
+const overallTime = ref(timeStartingAt('last12'))
 
 // The graph shown on its own, the whole width ('monthly', 'debts', 'yearly',
-// 'breakdown'), or null: all four (its arrows at the top right).
+// 'breakdown', 'overall'), or null: all of them (its arrows at the top right).
 const expanded = ref(null)
 const closeOnEscape = event => { if (event.key === 'Escape') expanded.value = null }
 onMounted(() => window.addEventListener('keydown', closeOnEscape))
@@ -242,6 +286,12 @@ const chartHeight = computed(() => (expanded.value ? 440 : 260))
 const netMonths = ref([])
 const netLoading = ref(true)
 const netShown = computed(() => netMonths.value.filter(m => inRange(m.month, rangeOf(netTime.value))))
+
+// ---- The overall balance ----
+// { months: [{ month: 'YYYY-MM', assets, liabilities, overall, so_far }], estimated }
+const overallData = ref({ months: [], estimated: false })
+const overallLoading = ref(true)
+const overallShown = computed(() => overallData.value.months.filter(m => inRange(m.month, rangeOf(overallTime.value))))
 
 // ---- Each year ----
 // The months added up by year: { year, start (its first month's), end (its
@@ -379,11 +429,14 @@ const byAmountAt = index => [...picked.value].sort((a, b) => b.shownValues[index
 // ---- Loading (each time the tab is opened, so it's up to date: the tab
 // is made afresh each time) ----
 async function load() {
-  const [net, owed, spent] = await Promise.allSettled([
+  const [net, owed, spent, overall] = await Promise.allSettled([
     window.axios.get('/graphs/net'),
     window.axios.get('/graphs/debts'),
     window.axios.get('/graphs/spending'),
+    window.axios.get('/graphs/overall'),
   ])
+  if (overall.status === 'fulfilled') overallData.value = overall.value.data
+  overallLoading.value = false
   if (net.status === 'fulfilled') netMonths.value = net.value.data
   if (owed.status === 'fulfilled') debtData.value = owed.value.data
   if (spent.status === 'fulfilled') spendItems.value = spent.value.data

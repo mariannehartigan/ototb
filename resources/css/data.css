@@ -1,20 +1,64 @@
-/* The Data tab (DataTab.vue): six boxes, three across and two down (as the
-   Graphs tab's two by two), filling the page under the tabs: Bank Accounts,
-   Credit Cards etc. and Mortgage on top, Income, Bills and Budget under
-   them. One shown on its own takes the whole page. */
+/* The Accounts, Income & Expenses and Budget tabs (DataTab.vue): the tab's boxes
+   side by side (as many across as it has: DataTab.vue sets the columns),
+   filling the page under the tabs. One shown on its own takes the whole
+   page. */
 .dataPage {
   height: var(--columns-height);
   box-sizing: border-box;
   padding: 2vh 0;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-rows: repeat(2, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
   gap: 1vw;
 }
 
 .dataPage.dataPageOne {
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
+}
+
+/* Accounts: the overall balance, under both boxes, in the middle. */
+.dataPage:has(> .dataOverall) {
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
+.dataOverall {
+  grid-column: 1 / -1;
+  /* (Narrower than the page, in the middle.) */
+  justify-self: center;
+  width: 50%;
+  min-width: 34rem;
+}
+
+.dataOverallBody {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.6vw 1.2vw;
+  padding: 1.2vh 1vw;
+  color: var(--theme-900);
+}
+
+/* (Spans are display: contents in reset.css: each its own item here.) */
+.dataOverallBody > span {
+  display: inline-block;
+}
+
+.dataOverallPart b {
+  margin-left: 0.4vw;
+}
+
+.dataOverallSign {
+  color: var(--theme-700);
+}
+
+.dataOverallTotal {
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.dataOverallTotal.dataOverallNegative {
+  color: #c62828;
 }
 
 /* Each box as Budget and Credit on the Plan tab: its title on a pale green
@@ -53,6 +97,20 @@
   overflow: auto;
 }
 
+/* A section's heading in its box (Assets: Bank Accounts; Liabilities:
+   Credit Cards etc., Mortgage), in the theme's colour; space between one
+   section and the next. */
+.dataPartTitle {
+  margin: 0 0 1vh;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--theme-700);
+}
+
+.dataPart + .dataPart {
+  margin-top: 4vh;
+}
+
 /* Each section's own page, in its box: no page spacing. */
 .dataPart > .incomePage {
   padding: 0;
@@ -72,7 +130,7 @@
 }
 
 /* Bank Accounts and Credit Cards etc.: the name takes the room the box has
-   left, so the table fits its third of the page. */
+   left, so the table fits its half of the page. */
 .dataBox .assetRow {
   grid-template-columns: minmax(0, 1fr) 8vw 7vw;
 }

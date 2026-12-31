@@ -72,7 +72,7 @@
                their IP address's country: see ColorSpelling.php): a window
                to make the page's colours from one colour, and pick the
                pattern behind the boxes (ColorTheme.vue). -->
-          <button type="button" class="account-menu-item" @click="open = false; themeOpen = true">{{ $page.props.colorSpelling ?? 'Colour' }}s/Background</button>
+          <button type="button" class="account-menu-item" @click="open = false; themeOpen = true">{{ $page.props.colorSpelling ?? 'Colour' }}s / Background</button>
           <div class="account-menu-divider" />
           <button type="button" class="account-menu-item" @click="openAccounts">Manage Accounts</button>
           <button type="button" class="account-menu-item" @click="logOut">Sign Out</button>

@@ -79,6 +79,7 @@ Route::get('/account/{account}/history', [AccountController::class, 'history'])-
 // accounts too).
 Route::get('/graphs/net', [GraphController::class, 'net']);
 Route::get('/graphs/debts', [GraphController::class, 'debts']);
+Route::get('/graphs/overall', [GraphController::class, 'overall']);
 Route::get('/graphs/spending', [GraphController::class, 'spending']);
 
 // The Plan tab's Spreadsheet: its sheets, for looking at (read-only accounts

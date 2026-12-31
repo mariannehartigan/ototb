@@ -30,13 +30,11 @@
         :class="{ active: activeTab.id === tab.id && !sidePanel.expanded, primaryTab: tab.id === 'current', setupStep: tab.id in tabSetupDone, setupTab: tab.id in tabSetupDone && !tabSetupDone[tab.id] }"
       ><span class="tabLabel">{{ tab.label }}</span>
       </button>
-      <!-- At the right, always: the Change Log's tab, over its column.
-           Clicked, the whole Change Log across the page, as the open tab.
-           The arrows at its right end do the same (pointing in: back). -->
+      <!-- At the right, always: the Change Log's tab. Clicked, the whole
+           Change Log across the page, as the open tab; clicked again (or
+           Esc), gone, and the tab that was open shows again. -->
       <div class="tabChangeLog" :class="{ active: sidePanel.expanded }">
-        <button type="button" class="tabChangeLogName" @click="sidePanel.expanded = true">Change Log</button>
-        <button v-if="sidePanel.expanded" type="button" class="tabChangeLogArrows" title="Back" aria-label="Back" @click="sidePanel.expanded = false"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M13.5 2.5 9 7M9 3.5V7h3.5M2.5 13.5 7 9M7 12.5V9H3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
-        <button v-else type="button" class="tabChangeLogArrows" title="Show the whole Change Log" aria-label="Show the whole Change Log" @click="sidePanel.expanded = true"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M9.5 2.5h4v4M13.5 2.5 9 7M6.5 13.5h-4v-4M2.5 13.5 7 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
+        <button type="button" class="tabChangeLogName" :aria-pressed="sidePanel.expanded" @click="sidePanel.expanded = !sidePanel.expanded">Change Log</button>
       </div>
     </div>
 
@@ -82,7 +80,7 @@
 
 <script setup>
 import { submitOnEnter } from '../enterKey.js'
-import { computed, markRaw, nextTick, reactive, ref, watch } from 'vue'
+import { computed, h, markRaw, nextTick, reactive, ref, watch } from 'vue'
 import { Head, usePage } from '@inertiajs/vue3'
 import Header from '../Pages/Header.vue'
 import NotLoggedIn from '../Pages/NotLoggedIn.vue'
@@ -107,21 +105,25 @@ watch(() => usePage().props.activeAccount?.id, account => panelForAccount(accoun
 window.addEventListener('keydown', event => { if (event.key === 'Escape') sidePanel.expanded = false })
 const readonly = computed(() => !!usePage().props.activeAccount?.readonly)
 
+// One of the tabs DataTab.vue shows (its group).
+function dataTab(group) {
+  return markRaw({ name: 'DataTab-' + group, render: () => h(DataTab, { group }) })
+}
+
 // (Some ids are from older tab names — 'current' was Current — and are kept
 // so the open tab and setup marks saved in browsers still apply.)
 const tabs = [
+  // What the plan is made from (DataTab.vue), on three tabs: Accounts
+  // (Bank Accounts, Credit Cards etc. and Mortgage), Income & Expenses (Income and
+  // Bills) and Budget. (They were one tab, Data; before that, a tab each:
+  // those old ids are their sections now, see dataSections.)
+  { id: 'accounts', label: 'Accounts', component: dataTab('accounts') },
+  { id: 'cashflow', label: 'Income & Expenses', component: dataTab('cashflow') },
+  { id: 'budget', label: 'Budget', component: dataTab('budget') },
   {
     id: 'current',
-    label: 'Current',
+    label: 'Plan',
     component: markRaw(Current)
-  },
-  {
-    // Bank Accounts, Credit Cards etc., Income, Bills and Budget, together
-    // (they were tabs of their own; their old ids are the Data tab's
-    // sections now, see dataSections).
-    id: 'data',
-    label: 'Data',
-    component: markRaw(DataTab)
   },
   {
     // The account's own sheets (Spreadsheet.vue).
@@ -141,16 +143,20 @@ const tabs = [
   },
 ]
 
-// The Data tab's sections, by the ids they had as tabs of their own (the
-// set-up steps and a tab saved in a browser still use them).
-const dataSections = ['assets', 'debts', 'upcomingIncome', 'upcomingFixedExpenses', 'upcomingBudget']
+// The Accounts, Income & Expenses and Budget tabs' sections, by the ids they had as
+// tabs of their own (the set-up steps and a tab saved in a browser still use
+// them), and the tab each is on now. (A tab saved as Data: Accounts.)
+const dataSections = {
+  assets: 'accounts', debts: 'accounts', upcomingIncome: 'cashflow', upcomingFixedExpenses: 'cashflow', upcomingBudget: 'budget',
+  data: 'accounts',
+}
 
-// Tabs kept on the page once opened (see Home's template): Data, Plan and
-// Spreadsheets. openedTabs is filled in below.
+// Tabs kept on the page once opened (see Home's template): Current,
+// Accounts, Income & Expenses, Budget and Spreadsheets. openedTabs is filled in below.
 // Usable while a read-only account is shown (nothing on them changes it).
 const usableReadOnly = ['newAccount', 'graphs', 'history']
 
-const keptTabs = ['data', 'current', 'spreadsheets']
+const keptTabs = ['current', 'accounts', 'cashflow', 'budget', 'spreadsheets']
 const openedTabs = reactive(new Set())
 
 const visibleTabs = computed(() => tabs)
@@ -179,17 +185,17 @@ function closePage() {
 const hasNoIncome = (usePage().props.plannedIncomes ?? []).length === 0
 
 // The open tab is remembered for this browser tab, so a refresh comes back
-// to it. Otherwise: Data if there's no income yet (e.g. a new user), else
-// Plan. (One of the old tabs now on Data: Data.)
+// to it. Otherwise: Income & Expenses if there's no income yet (e.g. a new user),
+// else Current. (One of the old tabs: the tab it's on now.)
 // It's remembered per user and account, so signing up or logging in as
 // someone else (in the same browser tab) doesn't reopen the last tab.
 const savedTabKey = `activeTabId:${user.value?.id ?? ''}:${usePage().props.activeAccount?.id ?? ''}`
 const savedTabId = sessionStorage.getItem(savedTabKey)
 const savedTab = visibleTabs.value
-  .find(tab => tab.id === (dataSections.includes(savedTabId) ? 'data' : savedTabId))
+  .find(tab => tab.id === (dataSections[savedTabId] ?? savedTabId))
 
 const tabById = id => tabs.find(tab => tab.id === id)
-const activeTab = ref(savedTab ?? tabById(hasNoIncome ? 'data' : 'current'))
+const activeTab = ref(savedTab ?? tabById(hasNoIncome ? 'cashflow' : 'current'))
 // Investigate (a reconciled expense, in the column at the right): its
 // Reconcile Expense is on the Current tab.
 watch(() => reconcileRequest.n, () => { activeTab.value = tabById('current') })
@@ -197,19 +203,21 @@ function chooseTab(tab) {
   // (The Change Log across the page goes back to its column.)
   sidePanel.expanded = false
   if (tab.id === 'current' && activeTab.value.id === 'current') planRequest.n++
-  if (tab.id === 'data' && activeTab.value.id === 'data') dataRequest.n++
+  if (tab.id in GROUP_DONE && activeTab.value.id === tab.id) dataRequest.n++
   activeTab.value = tab
 }
 
 watch(activeTab, tab => sessionStorage.setItem(savedTabKey, tab.id))
 watch(activeTab, tab => openedTabs.add(tab.id), { immediate: true })
-// (The Data tab's column and the others' kept apart: see sidePanel.js.)
+// (Accounts', Income & Expenses' and Budget's columns and the others' kept apart:
+// see sidePanel.js.)
 watch(activeTab, tab => panelForTab(tab.id), { immediate: true })
 
 // ---- Setting up a new account ----
-// Bank Accounts, Credit Cards etc, Income, Bills, Budget (the Data tab's
-// sections) and Plan count as set up as below; Data has a sun on it until
-// they all are, and Plan until it is:
+// Bank Accounts, Credit Cards etc, Income, Bills, Budget (the sections of
+// Accounts, Income & Expenses and Budget) and Plan count as set up as below; each of
+// those three tabs has a sun on it until its sections are, and Current
+// until it is:
 //  - Bank Accounts / Credit Cards etc / Income / Bills: as soon as there's at
 //    least one entry on the tab (a bank account, a credit account, an income,
 //    a bill).
@@ -277,19 +285,29 @@ const sectionsDone = computed(() => ({
   upcomingFixedExpenses: !!visited.value.upcomingFixedExpenses,
   upcomingBudget: !!visited.value.upcomingBudget || !!visited.value.finished,
 }))
+// Accounts, Income & Expenses and Budget: done once all their sections are.
+const GROUP_DONE = {
+  accounts: ['assets', 'debts'],
+  cashflow: ['upcomingIncome', 'upcomingFixedExpenses'],
+  budget: ['upcomingBudget'],
+}
 const setupDone = computed(() => ({
   ...sectionsDone.value,
-  data: Object.values(sectionsDone.value).every(done => done),
+  ...Object.fromEntries(Object.entries(GROUP_DONE).map(([tab, ids]) => [tab, ids.every(id => sectionsDone.value[id])])),
   current: !!visited.value.currentDone,
 }))
-// (The tabs row only has suns for its own tabs: Data and Plan.)
-const tabSetupDone = computed(() => ({ data: setupDone.value.data, current: setupDone.value.current }))
+// (The tabs row only has suns for its own tabs: Current, Accounts, Cash
+// Flow and Budget.)
+const tabSetupDone = computed(() => ({
+  current: setupDone.value.current, accounts: setupDone.value.accounts, cashflow: setupDone.value.cashflow, budget: setupDone.value.budget,
+}))
 
-// A page can switch to another tab by id; one of the Data tab's sections
-// (e.g. from the header's set-up steps) opens Data at that box.
+// A page can switch to another tab by id; one of the sections of Accounts,
+// Income & Expenses or Budget (e.g. from the header's set-up steps) opens its tab at
+// that box.
 function goToTab(id) {
-  if (dataSections.includes(id)) {
-    activeTab.value = tabById('data')
+  if (dataSections[id]) {
+    activeTab.value = tabById(dataSections[id])
     nextTick(() => document.getElementById(`data-${id}`)?.scrollIntoView({ block: 'start' }))
     return
   }

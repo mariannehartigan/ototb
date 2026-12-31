@@ -81,6 +81,10 @@
       <MoneyInput type="text" v-model="form.homeValue" placeholder="0.00" @change="changed" />
     </div>
 
+    <!-- Equity: the net sale price less what's owing (blank until there's a
+         sale price). Worked out, not typed. -->
+    <div class="mortgageEquity" :class="{ mortgageEquityNegative: equity < 0 }">{{ equity === null ? '' : dollarsWithCommas(equity) }}</div>
+
     <div>
       <input type="text" v-model="form.notes" class="notesBox" :class="{ notesEmpty: !form.notes }" @change="changed">
     </div>
@@ -114,7 +118,7 @@ const payment = props.mortgage?.current_details?.[0] ?? props.mortgage?.planned_
 
 // Show stored numbers without trailing zeros (4.250 → 4.25), blank if none.
 const plain = value => (value == null || value === '' ? '' : String(Number(value)))
-import { money } from '../money.js'
+import { dollarsWithCommas, money } from '../money.js'
 const day = value => String(value ?? '').slice(0, 10)
 
 // Whether the saved mortgage's amortization is a period (years and/or months).
@@ -158,6 +162,15 @@ function missingField(f) {
 
 // "$1,234" → "1234", "4.25%" → "4.25".
 const number = value => String(value ?? '').replace(/[$,\s%]/g, '')
+
+// The net sale price less the amount owing, as typed (null: no sale price,
+// or not a number yet).
+const equity = computed(() => {
+  const sale = number(form.homeValue)
+  if (sale === '') return null
+  const value = Number(sale) - Number(number(form.amountOwing) || 0)
+  return Number.isFinite(value) ? value : null
+})
 
 // An existing mortgage saves on every change, once its payment is complete.
 function changed() {

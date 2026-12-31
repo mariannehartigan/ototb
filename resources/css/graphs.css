@@ -425,3 +425,10 @@
     background-color: #EEEEEE;
     color: #212121;
 }
+
+/* A note under a graph (how it's worked out). */
+.graphNote {
+    margin: 1vh 0 0;
+    font-size: 0.85em;
+    color: #757575;
+}

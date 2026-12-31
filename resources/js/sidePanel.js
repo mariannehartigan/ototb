@@ -2,15 +2,17 @@
 //  - nothing, at first;
 //  - a balance's changes, under its line, when its arrow (▸) is clicked on
 //    the Current tab ({ kind: 'history', key, title, historyKind });
-//  - a Data item's changes, under it, when its arrow is clicked there
+//  - an Accounts, Income & Expenses or Budget item's changes, under it, when its
+//    arrow is clicked there
 //    ({ kind: 'log', key, section, item });
 //  - what a save changed, e.g. a reconciled expense, under the Reconcile
 //    Expense form ({ kind: 'changes', title, undoActionId });
 // and, opened with the Change Log tab, the whole Change Log across the page
-// (expanded), with what's open lit up (on the Data tab: just its changes,
-// all but the Plan's).
-// The Data tab has its own: what each had open is put back on going back to
-// it (page: 'data', or 'other' for the rest of the tabs).
+// (expanded), with what's open lit up (on Accounts, Income & Expenses or Budget:
+// just that tab's changes).
+// Accounts, Income & Expenses and Budget each have their own: what each had open is
+// put back on going back to it (page: the tab's id, or 'other' for the rest
+// of the tabs).
 // Kept through a refresh (in this browser tab, for the account it was on), so
 // the page looks the same.
 import { reactive, watch } from 'vue'
@@ -36,9 +38,11 @@ watch(() => [sidePanel.view, sidePanel.expanded, sidePanel.account, sidePanel.pa
   }))
 }, { deep: true })
 
-// The tab shown: the Data tab and the rest each keep what their column shows.
+// The tab shown: Accounts, Income & Expenses and Budget each keep what their column
+// shows, and the rest of the tabs theirs.
+export const DATA_TABS = ['accounts', 'cashflow', 'budget']
 export function panelForTab(tabId) {
-  const page = tabId === 'data' ? 'data' : 'other'
+  const page = DATA_TABS.includes(tabId) ? tabId : 'other'
   if (page === sidePanel.page) return
   sidePanel.saved = { ...sidePanel.saved, [sidePanel.page]: sidePanel.view }
   sidePanel.page = page
@@ -72,8 +76,8 @@ export function closePanel() {
 // the plan.
 export const planRequest = reactive({ n: 0 })
 
-// The Data tab clicked while it's open: a box shown on its own goes back to
-// all of them.
+// Accounts, Income & Expenses or Budget clicked while it's open: a box shown on its
+// own goes back to all of them.
 export const dataRequest = reactive({ n: 0 })
 
 // Investigate (on a reconciled expense in a balance's changes): Reconcile
