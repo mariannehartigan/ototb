@@ -73,6 +73,8 @@ class ChangeRecorder
         'amount_owing' => 'Amount owing',
         'home_value' => 'Net sale price',
         'interest_rate' => 'Interest rate',
+        'monthly_payment' => 'Monthly payment',
+        'kind' => 'Kind',
         'amortization_years' => 'Amortization (years)',
         'amortization_months' => 'Amortization (months)',
         'receipt_total' => 'Receipt total',
@@ -190,12 +192,16 @@ class ChangeRecorder
             case 'balance':
             case 'statement_balance':
             case 'minimum_payment':
+            case 'monthly_payment':
                 return '$' . number_format((float) $value, 2);
             // (25.00 and 25 are the same period.)
             case 'amortization_years':
                 return rtrim(rtrim(number_format((float) $value, 2, '.', ''), '0'), '.');
             case 'interest_rate':
                 return rtrim(rtrim(number_format((float) $value, 3), '0'), '.') . '%';
+            // (car_loan: "Car loan".)
+            case 'kind':
+                return ucfirst(str_replace('_', ' ', (string) $value));
             case 'frequency':
             case 'type':
             case 'day_of_week_for_weekly':

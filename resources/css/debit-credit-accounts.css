@@ -75,3 +75,12 @@
     margin-top: 6vh;
     padding: 0;
 }
+
+/* Under an account's name: what kind it is, its interest rate, monthly
+   payment and when it's paid off (where it has them). */
+.accountDetails {
+  margin-top: 0.3vh;
+  padding-left: 0.3vw;
+  font-size: 0.85em;
+  color: #757575;
+}

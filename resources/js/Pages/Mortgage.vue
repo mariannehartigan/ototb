@@ -13,7 +13,7 @@
       <LogArrow section="Mortgage" :item="mortgage.description" />
     </div>
 
-    <MortgageRow v-if="adding" @added="emit('added')" />
+    <MortgageRow v-if="adding" @added="emit('added')" @close="emit('added')" />
 
     <!-- Each one's payments until it's paid off: how much of each is
          interest and how much principal (only with the box opened up). -->
@@ -39,7 +39,7 @@ const props = defineProps({ expanded: { type: Boolean, default: false }, adding:
 const emit = defineEmits(['added'])
 // (Its add line ready to type in.)
 const root = ref(null)
-watch(() => props.adding, async on => { if (on) { await nextTick(); root.value?.querySelector('.mortgageAddRow input')?.focus() } })
+watch(() => props.adding, async on => { if (on) { await nextTick(); root.value?.querySelector('.mortgageAddRow input')?.focus() } }, { immediate: true })
 
 
 const mortgages = computed(() => (page.props.plannedFixedExpenses ?? []).filter(bill => bill.is_mortgage))

@@ -11,8 +11,10 @@ class ThemeController extends Controller
 {
     // The patterns behind the boxes (PATTERNS in theme.js).
     public const PATTERNS = [
-        'leaves', 'flowers', 'hearts', 'stars', 'pawprints', 'catpaws', 'snowflakes', 'raindrops', 'clouds',
-        'bubbles', 'rings', 'honeycomb', 'waves', 'triangles', 'diamonds', 'plus', 'bricks',
+        'leaves', 'flowers', 'hearts', 'stars', 'pawprints', 'catpaws', 'butterflies', 'birds', 'dollars',
+        'coins', 'suns', 'moons', 'sparkles', 'notes', 'clovers', 'trees', 'apples', 'cherries', 'snowflakes', 'raindrops', 'clouds',
+        'bubbles', 'rings', 'honeycomb', 'waves', 'triangles', 'diamonds', 'plus', 'bricks', 'argyle', 'quatrefoil',
+        'herringbone', 'chevrons', 'tiles', 'pindots',
         'polka', 'confetti', 'grid', 'stripes', 'backstripes', 'pinstripes', 'checks', 'plaid',
         'crosshatch', 'zigzag', 'scales', 'plain',
     ];

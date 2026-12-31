@@ -16,10 +16,21 @@ class DebitCreditAccount extends Model
     // Table: debit_credit_accounts. Linked from account_balances, incomes and
     // planned_incomes by their debit_credit_account_id column.
     // (A credit account's statement: due_date, statement_balance,
-    // minimum_payment; typed in on the Current tab.)
-    protected $fillable = ['description', 'type', 'account_id', 'due_date', 'statement_balance', 'minimum_payment'];
+    // minimum_payment; typed in on the Current tab.) kind: what it is
+    // (KINDS), picked in Add an account, with its interest_rate,
+    // monthly_payment and end_date (paid off by) where it has them.
+    protected $fillable = ['description', 'type', 'account_id', 'due_date', 'statement_balance', 'minimum_payment',
+        'kind', 'interest_rate', 'monthly_payment', 'end_date'];
 
-    protected $casts = ['due_date' => 'date'];
+    protected $casts = ['due_date' => 'date', 'end_date' => 'date'];
+
+    // The kinds, each with its type (debit: under Bank Accounts; credit:
+    // under Credit Cards, etc.).
+    public const KINDS = [
+        'bank' => 'debit', 'investment' => 'debit',
+        'credit_card' => 'credit', 'line_of_credit' => 'credit', 'car_loan' => 'credit',
+        'personal_loan' => 'credit', 'student_loan' => 'credit', 'other' => 'credit',
+    ];
 
     // Every amount change adds an entry.
     public function balances(): HasMany {

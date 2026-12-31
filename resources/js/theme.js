@@ -21,17 +21,25 @@ export const BASE = GREEN['500']
 // picked too).
 export const SUGGESTIONS = [
   { name: 'Green', color: '#8BC34A' },
+  { name: 'Lime', color: '#C0CA33' },
+  { name: 'Olive', color: '#827717' },
   { name: 'Forest', color: '#43A047' },
+  { name: 'Mint', color: '#81C784' },
   { name: 'Teal', color: '#26A69A' },
   { name: 'Turquoise', color: '#26C6DA' },
   { name: 'Sky', color: '#42A5F5' },
   { name: 'Blue', color: '#1E63D6' },
   { name: 'Indigo', color: '#5C6BC0' },
+  { name: 'Lavender', color: '#9575CD' },
   { name: 'Purple', color: '#AB47BC' },
+  { name: 'Plum', color: '#7B1F5E' },
   { name: 'Pink', color: '#EC407A' },
   { name: 'Red', color: '#E53935' },
+  { name: 'Burgundy', color: '#8E2442' },
+  { name: 'Coral', color: '#FF7043' },
   { name: 'Orange', color: '#FB8C00' },
   { name: 'Gold', color: '#FFB300' },
+  { name: 'Sand', color: '#C2A878' },
   { name: 'Brown', color: '#8D6E63' },
   { name: 'Slate', color: '#607D8B' },
   { name: 'Grey', color: '#9E9E9E' },
@@ -49,6 +57,18 @@ export const PATTERNS = [
   { name: 'stars', label: 'Stars', drawn: true },
   { name: 'pawprints', label: 'Dog paws', drawn: true },
   { name: 'catpaws', label: 'Cat paws', drawn: true },
+  { name: 'butterflies', label: 'Butterflies', drawn: true },
+  { name: 'birds', label: 'Birds', drawn: true },
+  { name: 'dollars', label: 'Dollar signs', drawn: true },
+  { name: 'coins', label: 'Coins', drawn: true },
+  { name: 'suns', label: 'Suns', drawn: true },
+  { name: 'moons', label: 'Moons', drawn: true },
+  { name: 'sparkles', label: 'Sparkles', drawn: true },
+  { name: 'notes', label: 'Music notes', drawn: true },
+  { name: 'clovers', label: 'Clovers', drawn: true },
+  { name: 'trees', label: 'Trees', drawn: true },
+  { name: 'apples', label: 'Apples', drawn: true },
+  { name: 'cherries', label: 'Cherries', drawn: true },
   { name: 'snowflakes', label: 'Snowflakes', drawn: true },
   { name: 'raindrops', label: 'Raindrops', drawn: true },
   { name: 'clouds', label: 'Clouds', drawn: true },
@@ -60,7 +80,13 @@ export const PATTERNS = [
   { name: 'diamonds', label: 'Diamonds', drawn: true },
   { name: 'plus', label: 'Plus signs', drawn: true },
   { name: 'bricks', label: 'Bricks', drawn: true },
+  { name: 'argyle', label: 'Argyle', drawn: true },
+  { name: 'quatrefoil', label: 'Quatrefoil', drawn: true },
+  { name: 'herringbone', label: 'Herringbone', drawn: true },
+  { name: 'chevrons', label: 'Chevrons', drawn: true },
+  { name: 'tiles', label: 'Tiles', drawn: true },
   { name: 'polka', label: 'Polka dots' },
+  { name: 'pindots', label: 'Pin dots' },
   { name: 'confetti', label: 'Confetti', drawn: true },
   { name: 'grid', label: 'Grid' },
   { name: 'stripes', label: 'Stripes' },
@@ -135,6 +161,51 @@ const MOTIFS = {
   bubble: { reach: 8.6, draw: (s, { fill }) => `<circle r="8" fill="none" stroke="${fill}" stroke-width="${(1.2 / s).toFixed(2)}"/>` },
   triangle: { reach: 6, draw: (s, { fill }) => `<path d="M0-6L5.4 3.6H-5.4Z" fill="${fill}"/>` },
   plus: { reach: 5.5, draw: (s, { fill }) => `<path d="M0-4V4M-4 0H4" stroke="${fill}" stroke-width="${(2 / s).toFixed(2)}" stroke-linecap="round"/>` },
+  // A butterfly: two big wings and two small ones each side, its body
+  // darker.
+  butterfly: { reach: 8, draw: (s, { fill, accent }) =>
+    `<g fill="${fill}"><ellipse cx="-3.7" cy="-2.4" rx="3.6" ry="2.9" transform="rotate(-30 -3.7 -2.4)"/>` +
+    '<ellipse cx="3.7" cy="-2.4" rx="3.6" ry="2.9" transform="rotate(30 3.7 -2.4)"/>' +
+    '<ellipse cx="-2.7" cy="2.9" rx="2.5" ry="2.1" transform="rotate(25 -2.7 2.9)"/>' +
+    '<ellipse cx="2.7" cy="2.9" rx="2.5" ry="2.1" transform="rotate(-25 2.7 2.9)"/></g>' +
+    `<path d="M0-4.2V5.2M0-4.2L-1.6-6.6M0-4.2L1.6-6.6" stroke="${accent}" stroke-width="${(1 / s).toFixed(2)}" stroke-linecap="round" fill="none"/>` },
+  // A bird flying, far off: two curved wings.
+  bird: { reach: 6.5, draw: (s, { fill }) =>
+    `<path d="M-6-0.5Q-3-4 0 0.5Q3-4 6-0.5" stroke="${fill}" stroke-width="${(1.4 / s).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>` },
+  dollar: { reach: 6.5, draw: (s, { fill }) =>
+    `<path d="M3.6-3.4C3.2-5 1.8-5.6 0-5.6C-2.2-5.6-3.6-4.5-3.6-2.9C-3.6 0.6 3.8-0.8 3.8 2.8C3.8 4.6 2.2 5.6 0 5.6C-2 5.6-3.5 4.8-3.9 3M0-7.5V7.5" stroke="${fill}" stroke-width="${(1.6 / s).toFixed(2)}" stroke-linecap="round" fill="none"/>` },
+  // A coin: a disc with a ring round its edge.
+  coin: { reach: 6.4, draw: (s, { fill, paper }) =>
+    `<circle r="6" fill="${fill}"/><circle r="4.3" fill="none" stroke="${paper}" stroke-width="${(0.8 / s).toFixed(2)}"/>` },
+  sun: { reach: 7.5, draw: (s, { fill }) => {
+    let rays = ''
+    for (let k = 0; k < 8; k++) rays += `<path d="M0-5.2V-7.2" transform="rotate(${k * 45})"/>`
+    return `<circle r="3.6" fill="${fill}"/><g stroke="${fill}" stroke-width="${(1.3 / s).toFixed(2)}" stroke-linecap="round">${rays}</g>`
+  } },
+  moon: { reach: 7, draw: (s, { fill }) => `<path d="M2.5-6.6A7 7 0 1 0 2.5 6.6A5.4 5.4 0 1 1 2.5-6.6Z" fill="${fill}"/>` },
+  // A sparkle: four points, curving in.
+  sparkle: { reach: 7, draw: (s, { fill }) => `<path d="M0-7Q0.9-0.9 7 0Q0.9 0.9 0 7Q-0.9 0.9-7 0Q-0.9-0.9 0-7Z" fill="${fill}"/>` },
+  note: { reach: 7, draw: (s, { fill }) =>
+    `<g fill="${fill}"><ellipse cx="-1.6" cy="4.6" rx="2.6" ry="1.9" transform="rotate(-20 -1.6 4.6)"/>` +
+    '<rect x="0.2" y="-6.6" width="1.1" height="11"/><path d="M0.8-6.6Q5.6-5 4.6-0.8Q4-3.6 0.8-4.2Z"/></g>' },
+  // A four-leaf clover, with a little stem.
+  clover: { reach: 7, draw: (s, { fill }) => {
+    let leaves = ''
+    for (let k = 0; k < 4; k++) leaves += `<path d="M0 0C-1.2-1.8-4.6-2.4-4.6-4.6C-4.6-6.4-2.4-6.8-1.2-5.8C-0.6-5.3 0-4.6 0-4.6C0-4.6 0.6-5.3 1.2-5.8C2.4-6.8 4.6-6.4 4.6-4.6C4.6-2.4 1.2-1.8 0 0Z" transform="rotate(${k * 90})"/>`
+    return `<g fill="${fill}">${leaves}</g><path d="M0 0Q1.5 4 4 6.4" stroke="${fill}" stroke-width="${(1 / s).toFixed(2)}" stroke-linecap="round" fill="none"/>`
+  } },
+  // A fir tree: two tiers and a trunk.
+  tree: { reach: 8, draw: (s, { fill }) =>
+    `<g fill="${fill}"><path d="M0-8L4.6-1.6H2.4L6 4H-6L-2.4-1.6H-4.6Z"/><rect x="-1" y="4" width="2" height="3"/></g>` },
+  apple: { reach: 7.5, draw: (s, { fill, accent }) =>
+    `<path d="M0-2.6C-2.8-5.4-6.8-3.6-6.4 1C-6 5-3 7.6 0 6C3 7.6 6 5 6.4 1C6.8-3.6 2.8-5.4 0-2.6Z" fill="${fill}"/>` +
+    `<path d="M0-2.6Q0.2-5 1.4-6.6" stroke="${accent}" stroke-width="${(1 / s).toFixed(2)}" stroke-linecap="round" fill="none"/>` +
+    `<path d="M1.2-5.2C2.4-7 4.6-7 5.4-6.2C4.4-4.8 2.4-4.4 1.2-5.2Z" fill="${accent}"/>` },
+  // Two cherries on stems joined at the top, with a leaf.
+  cherry: { reach: 7.5, draw: (s, { fill, accent }) =>
+    `<g fill="${fill}"><circle cx="-3.2" cy="4" r="2.7"/><circle cx="3.4" cy="4.6" r="2.7"/></g>` +
+    `<path d="M-3.2 1.4Q-2 -3.4 1-6.4M3.4 2Q3 -2.6 1-6.4" stroke="${accent}" stroke-width="${(0.9 / s).toFixed(2)}" stroke-linecap="round" fill="none"/>` +
+    `<path d="M1-6.4C2.6-7.8 5-7.4 5.8-6.4C4.4-5.2 2.2-5.2 1-6.4Z" fill="${accent}"/>` },
   dot: { reach: 2.4, draw: (s, { fill }) => `<circle r="2" fill="${fill}"/>` },
 }
 
@@ -205,6 +276,21 @@ const DRAWN = {
   bubbles: scattered('bubbles', { motif: 'bubble', tile: 200, size: 11.9, count: 110, sizes: [0.2, 1.3], turn: 0, gap: 1.08, shades: [LIGHT, MID] }),
   triangles: scattered('triangles', { motif: 'triangle', tile: 200, size: 11.4, count: 130, sizes: [0.45, 1.15], gap: 1.15, shades: [LIGHT, MID] }),
   plus: scattered('plus', { motif: 'plus', tile: 200, size: 11.1, count: 150, sizes: [0.6, 1.1], turn: 20, gap: 1.2, shades: [LIGHT, MID] }),
+  butterflies: scattered('butterflies', { motif: 'butterfly', tile: 200, size: 11.9, count: 85, sizes: [0.5, 1], turn: 35, gap: 1.1,
+    shades: [({ light, mid }) => ({ fill: light, accent: mid }), ({ mid, strong }) => ({ fill: mid, accent: strong })] }),
+  birds: scattered('birds', { motif: 'bird', tile: 200, size: 11.4, count: 120, sizes: [0.5, 1.1], turn: 20, gap: 1.15, shades: [MID, STRONG] }),
+  dollars: scattered('dollars', { motif: 'dollar', tile: 200, size: 11.4, count: 120, sizes: [0.5, 1.05], turn: 25, gap: 1.15, shades: [LIGHT, MID] }),
+  coins: scattered('coins', { motif: 'coin', tile: 200, size: 11.4, count: 120, sizes: [0.45, 1.05], turn: 0, gap: 1.12, shades: [LIGHT, MID] }),
+  suns: scattered('suns', { motif: 'sun', tile: 200, size: 11.9, count: 100, sizes: [0.45, 1], turn: 22, gap: 1.1, shades: [LIGHT, MID] }),
+  moons: scattered('moons', { motif: 'moon', tile: 200, size: 11.9, count: 110, sizes: [0.45, 1], turn: 40, gap: 1.12, shades: [LIGHT, MID] }),
+  sparkles: scattered('sparkles', { motif: 'sparkle', tile: 200, size: 11.4, count: 130, sizes: [0.35, 1], turn: 15, gap: 1.12, shades: [LIGHT, MID] }),
+  notes: scattered('notes', { motif: 'note', tile: 200, size: 11.4, count: 120, sizes: [0.5, 1], turn: 20, gap: 1.12, shades: [LIGHT, MID] }),
+  clovers: scattered('clovers', { motif: 'clover', tile: 200, size: 11.9, count: 110, sizes: [0.45, 1], turn: 180, gap: 1.1, shades: [LIGHT, MID] }),
+  trees: scattered('trees', { motif: 'tree', tile: 200, size: 11.9, count: 110, sizes: [0.45, 1], turn: 0, gap: 1.05, shades: [LIGHT, MID] }),
+  apples: scattered('apples', { motif: 'apple', tile: 200, size: 11.9, count: 100, sizes: [0.5, 1], turn: 25, gap: 1.1,
+    shades: [({ light, mid }) => ({ fill: light, accent: mid }), ({ mid, strong }) => ({ fill: mid, accent: strong })] }),
+  cherries: scattered('cherries', { motif: 'cherry', tile: 200, size: 11.9, count: 100, sizes: [0.5, 1], turn: 25, gap: 1.1,
+    shades: [({ light, mid }) => ({ fill: light, accent: mid }), ({ mid, strong }) => ({ fill: mid, accent: strong })] }),
   confetti: scattered('confetti', { motif: 'dot', tile: 200, size: 17, count: 260, sizes: [0.6, 1.3], turn: 0, gap: 1.6, shades: [LIGHT, MID, STRONG] }),
   rings: { tile: 32, size: 1.4, draw: ({ light }) =>
     `<circle cx="16" cy="16" r="9" fill="none" stroke="${light}" stroke-width="1.5"/>` +
@@ -221,6 +307,24 @@ const DRAWN = {
   diamonds: { tile: 32, size: 1.4, draw: ({ light, mid }) =>
     `<path d="M16 6L22 16L16 26L10 16Z" fill="${light}"/>` +
     `<path d="M0 0L32 32M32 0L0 32" stroke="${mid}" stroke-width="0.6" stroke-dasharray="2 2.5" fill="none"/>` },
+  // Big diamonds with thin dashed lines crossing them, like a sweater.
+  argyle: { tile: 32, size: 1.9, high: 48, draw: ({ light, mid }) =>
+    `<path d="M16 0L32 24L16 48L0 24Z" fill="${light}"/>` +
+    `<path d="M0 0L32 48M32 0L0 48" stroke="${mid}" stroke-width="0.7" stroke-dasharray="2.5 2.5" fill="none"/>` },
+  // Four overlapping circles round each point, like a four-leaf window.
+  quatrefoil: { tile: 32, size: 1.6, draw: ({ light }) =>
+    `<g fill="none" stroke="${light}" stroke-width="1.3"><circle cx="16" cy="10" r="6"/><circle cx="16" cy="22" r="6"/>` +
+    '<circle cx="10" cy="16" r="6"/><circle cx="22" cy="16" r="6"/></g>' },
+  // Short slanted lines, each column the other way from the one beside it
+  // (and half a step down, so they don't join up into zigzags).
+  herringbone: { tile: 20, size: 0.9, draw: ({ mid }) =>
+    `<path d="M0 0L10 10M0 10L10 20M10 5L20-5M10 15L20 5M10 25L20 15" stroke="${mid}" stroke-width="1.6" fill="none"/>` },
+  // Rows of V's, one above another.
+  chevrons: { tile: 24, size: 1.3, high: 12, draw: ({ light }) =>
+    `<path d="M0 3L12 9L24 3" stroke="${light}" stroke-width="2.4" stroke-linejoin="miter" fill="none"/>` },
+  // Rounded squares, a little apart, like tiles on a wall.
+  tiles: { tile: 24, size: 1.3, draw: ({ light }) =>
+    `<rect x="2" y="2" width="20" height="20" rx="3" fill="${light}"/>` },
   bricks: { tile: 40, size: 2, high: 20, draw: ({ light }) =>
     `<path d="M0 0.5H40M0 10.5H40M0.5 0.5V10.5M20.5 10.5V20" stroke="${light}" stroke-width="1" fill="none"/>` },
 }

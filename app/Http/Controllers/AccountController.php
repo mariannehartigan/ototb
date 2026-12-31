@@ -16,12 +16,39 @@ class AccountController extends Controller
             'type' => ['required', 'in:debit,credit'],
             'description' => ['required', 'string'],
             'amount' => ['nullable', 'numeric'],
+            // What it is (Add an account), and what goes with it: each can
+            // be left blank. Months remaining: the end date that far ahead.
+            'kind' => ['nullable', 'in:' . implode(',', array_keys(DebitCreditAccount::KINDS))],
+            'interest_rate' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'monthly_payment' => ['nullable', 'numeric', 'min:0'],
+            'end_date' => ['nullable', 'date'],
+            'months_remaining' => ['nullable', 'integer', 'min:0', 'max:1200'],
+        ], [
+            'interest_rate.numeric' => 'The Interest rate must be a number.',
+            'interest_rate.min' => 'The Interest rate cannot be less than 0.',
+            'interest_rate.max' => 'The Interest rate cannot be more than 100.',
+            'monthly_payment.numeric' => 'The Monthly payment must be a number.',
+            'monthly_payment.min' => 'The Monthly payment cannot be less than 0.',
+            'end_date.date' => 'Enter the End date.',
+            'months_remaining.integer' => 'The Months remaining must be a whole number.',
+            'months_remaining.min' => 'The Months remaining cannot be less than 0.',
         ]);
+        // (A kind goes under its own type.)
+        abort_if(isset($validated['kind']) && DebitCreditAccount::KINDS[$validated['kind']] !== $validated['type'], 422);
+
+        $endDate = $validated['end_date'] ?? null;
+        if (!$endDate && isset($validated['months_remaining'])) {
+            $endDate = now()->addMonthsNoOverflow((int) $validated['months_remaining'])->toDateString();
+        }
 
         $account = DebitCreditAccount::create([
             'description' => $validated['description'],
             'type' => $validated['type'],
             'account_id' => activeAccountId(),
+            'kind' => $validated['kind'] ?? null,
+            'interest_rate' => $validated['interest_rate'] ?? null,
+            'monthly_payment' => $validated['monthly_payment'] ?? null,
+            'end_date' => $endDate,
         ]);
 
         $account->balances()->create([

@@ -501,6 +501,11 @@ $plannedFixedExpenses = PlannedExpense::with('plannedExpenseDetails')
           'due_date' => $account->due_date?->toDateString(),
           'statement_balance' => $account->statement_balance !== null ? (float) $account->statement_balance : null,
           'minimum_payment' => $account->minimum_payment !== null ? (float) $account->minimum_payment : null,
+          // (What it is, from Add an account, and what goes with it.)
+          'kind' => $account->kind,
+          'interest_rate' => $account->interest_rate !== null ? (float) $account->interest_rate : null,
+          'monthly_payment' => $account->monthly_payment !== null ? (float) $account->monthly_payment : null,
+          'end_date' => $account->end_date?->toDateString(),
         ];
       });
   }

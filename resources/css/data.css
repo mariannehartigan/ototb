@@ -17,7 +17,7 @@
 }
 
 /* Accounts: the overall balance, under both boxes, in the middle. */
-.dataPage:has(> .dataOverall) {
+.dataPage:has(> .dataOverallRow) {
   grid-template-rows: minmax(0, 1fr) auto;
 }
 
@@ -221,4 +221,114 @@
 
 .logArrowChanges .changeLog {
   font-size: 0.8vw;
+}
+
+/* Accounts: the overall balance with the big + to its left (and a space as
+   wide on its right, so the balance stays in the middle). */
+.dataOverallRow {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5vw;
+}
+
+.dataOverallRow > .dataOverall {
+  grid-column: auto;
+}
+
+.addAccountBigSpace {
+  display: block;
+  flex: 0 0 3.4rem;
+}
+
+/* The big +: a white circle (filled in the theme's green under the mouse). */
+.addAccountBig {
+  flex: 0 0 auto;
+  width: 3.4rem;
+  height: 3.4rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--theme-700);
+  background-color: #ffffff;
+  border: 2px solid var(--theme-400);
+  box-shadow: 0 0.3rem 0.8rem rgba(var(--theme-900-rgb), 0.18);
+  transition: background-color 0.15s, color 0.15s, transform 0.15s, box-shadow 0.15s;
+}
+
+.addAccountBig svg {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+
+.addAccountBig:hover,
+.addAccountBig:focus-visible {
+  color: #ffffff;
+  background-color: var(--theme-700);
+  border-color: var(--theme-700);
+  transform: scale(1.06);
+  box-shadow: 0 0.4rem 1rem rgba(var(--theme-900-rgb), 0.25);
+}
+
+/* Accounts with none yet: the message at the top in the middle, the big +
+   under it. */
+.accountsEmpty {
+  grid-column: 1 / -1;
+  align-self: start;
+  justify-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2vh;
+  margin-top: 6vh;
+  padding: 3vh 4vw;
+  background-color: #ffffff;
+  border-radius: 0.6vw;
+  box-shadow: 0 0.1vh 0.4vh rgba(var(--theme-900-rgb), 0.08);
+}
+
+.accountsEmptyText {
+  font-size: 1.2em;
+  color: var(--theme-900);
+}
+
+.accountsEmptyLink {
+  color: var(--theme-800);
+  font-weight: bold;
+  text-decoration: underline;
+}
+
+.accountsEmptyLink:hover {
+  color: var(--theme-900);
+}
+
+/* The × at the top right of a list's add boxes (the + pressed by
+   mistake: closes them). */
+.addIncomeCard:has(> .addCardClose),
+.mortgageAddRow:has(> .addCardClose) {
+  position: relative;
+}
+
+.addCardClose {
+  position: absolute;
+  top: 0.5vh;
+  right: 0.4vw;
+  width: 1.5rem;
+  height: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 50%;
+  color: #757575;
+  background-color: transparent;
+}
+
+.addCardClose:hover,
+.addCardClose:focus-visible {
+  color: var(--theme-900);
+  background-color: var(--theme-100);
 }

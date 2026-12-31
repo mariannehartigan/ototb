@@ -10,6 +10,15 @@
        pointing in (or Esc) go back. The ids (data-assets, ...) are how the
        header's set-up steps go straight to a section (Home.vue's goToTab). -->
   <div class="dataPage" :class="{ dataPageOne: expanded || shown.length === 1 }" :style="{ gridTemplateColumns: expanded ? null : `repeat(${shown.length}, minmax(0, 1fr))` }">
+    <!-- Accounts with none yet (a new user): a message at the top in the
+         middle, with the big + under it, instead of the empty boxes. (Not
+         while a mortgage's add row is open: that's in the Mortgage list.) -->
+    <div v-if="empty" class="accountsEmpty">
+      <p class="accountsEmptyText">No accounts yet. <button type="button" class="accountsEmptyLink" @click="choosing = true">Click here to add an account.</button></p>
+      <button type="button" class="addAccountBig" title="Add an account" aria-label="Add an account" @click="choosing = true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v11M2.5 8h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg></button>
+    </div>
+
+    <template v-else>
     <section
       v-for="box in shown"
       v-show="!expanded || expanded === box.id"
@@ -53,7 +62,9 @@
             :type="part.add.form"
             :name-label="part.add.form === 'debit' ? 'Name' : 'Description'"
             :placeholder="part.add.placeholder"
+            closable
             @added="adding = null"
+            @close="adding = null"
           />
           <!-- On Accounts, a + at the bottom of the list: that kind's boxes
                for adding one, just above it (× again: gone). -->
@@ -74,7 +85,11 @@
     <!-- Accounts: under both boxes, across the page, the overall balance:
          everything under Assets less everything under Liabilities. (Not
          with one box shown on its own.) -->
-    <section v-if="group === 'accounts' && !expanded" class="dataBox dataOverall">
+    <!-- (The big + to its left, opening "Add an account"; a space as wide
+         on its right, so it stays in the middle.) -->
+    <div v-if="group === 'accounts' && !expanded" class="dataOverallRow">
+    <button type="button" class="addAccountBig" title="Add an account" aria-label="Add an account" @click="choosing = true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v11M2.5 8h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg></button>
+    <section class="dataBox dataOverall">
       <div class="dataBoxTitle"><h3>Overall balance</h3></div>
       <div class="dataOverallBody">
         <span class="dataOverallPart">Total Assets <b>{{ dollarsWithCommas(totals.assets) }}</b></span>
@@ -84,13 +99,18 @@
         <span class="dataOverallTotal" :class="{ dataOverallNegative: totals.assets - totals.liabilities < 0 }">{{ dollarsWithCommas(totals.assets - totals.liabilities) }}</span>
       </div>
     </section>
+    <span class="addAccountBigSpace" aria-hidden="true" />
+    </div>
+    </template>
 
+    <AddAccountWindow v-if="choosing" @close="choosing = false" @mortgage="addMortgage" />
   </div>
 </template>
 
 <script setup>
-import { computed, markRaw, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, markRaw, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import AddAccountForm from './DebitCreditAccounts/AddAccountForm.vue'
+import AddAccountWindow from './DebitCreditAccounts/AddAccountWindow.vue'
 import { dataRequest } from '../sidePanel.js'
 import { usePage } from '@inertiajs/vue3'
 import { dollarsWithCommas } from '../money.js'
@@ -138,7 +158,8 @@ const expanded = ref(null)
 // (Esc with a section's add boxes open: those gone first.)
 const closeOnEscape = event => {
   if (event.key !== 'Escape') return
-  if (adding.value) adding.value = null
+  if (choosing.value) choosing.value = false
+  else if (adding.value) adding.value = null
   else expanded.value = null
 }
 onMounted(() => window.addEventListener('keydown', closeOnEscape))
@@ -146,6 +167,19 @@ onBeforeUnmount(() => window.removeEventListener('keydown', closeOnEscape))
 
 // The Accounts section whose add boxes are showing (its + pressed), or null.
 const adding = ref(null)
+// "Add an account" open (the big +).
+const choosing = ref(false)
+// A mortgage picked in it: the window gone, the Mortgage list's add row
+// open, in sight.
+function addMortgage() {
+  choosing.value = false
+  expanded.value = null
+  adding.value = 'mortgage'
+  nextTick(() => document.getElementById('data-mortgage')?.scrollIntoView({ block: 'nearest' }))
+}
+// Accounts with no bank accounts, credit cards etc. or mortgages yet.
+const empty = computed(() => props.group === 'accounts' && !adding.value
+  && !(page.props.debitAccounts ?? []).length && !(page.props.creditAccounts ?? []).length && !mortgages().length)
 // (The tab clicked again: back to all of its boxes.)
 watch(() => dataRequest.n, () => { expanded.value = null })
 </script>

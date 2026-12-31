@@ -3,6 +3,8 @@
        changed; the add row (no mortgage given) saves with its Add button. -->
   <!-- The add row: Enter in a box presses Add (see enterKey.js). -->
   <div class="mortgageRow" :class="isNew ? 'mortgageAddRow' : 'incomeTableRow'" :data-enter-form="isNew ? '' : null">
+    <!-- (The add row: an × at its top right closes it.) -->
+    <button v-if="isNew" type="button" class="addCardClose" title="Close" aria-label="Close" @click="emit('close')"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg></button>
     <div>
       <input type="text" v-model="form.description" :placeholder="isNew ? 'e.g. Mortgage' : ''" @change="changed">
     </div>
@@ -109,7 +111,7 @@ const props = defineProps({
   mortgage: { type: Object, default: null },
 })
 // added: the add row's mortgage saved (Mortgage.vue hides the add row again).
-const emit = defineEmits(['added'])
+const emit = defineEmits(['added', 'close'])
 
 const isNew = !props.mortgage
 
