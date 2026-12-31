@@ -224,7 +224,7 @@ function seeded(name) {
 // One motif, as many times as fit (up to count) over a tile, at random,
 // apart by gap; each drawn again across any edge it crosses.
 function scatter(name, { motif, tile, count, sizes: [small, big], turn = 180, gap = 1.25, shades }) {
-  const { reach, draw } = MOTIFS[motif]
+  const { reach, draw } = typeof motif === 'string' ? MOTIFS[motif] : motif
   // (Worked out the first time it's drawn.)
   let placed = null
   const place = () => {
@@ -331,9 +331,10 @@ const DRAWN = {
 
 // A little picture's tile as a background image, in a theme's colours.
 function drawnImage(name, theme) {
-  const { tile, wide = tile, high = tile, draw } = DRAWN[name]
+  const { tile, wide = tile, high = tile, draw, defs } = DRAWN[name]
+  const colours = { light: theme['100'], mid: theme['200'], strong: theme['400'], pale: theme['50'], paper: theme.fafdf6 }
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${wide}" height="${high}" viewBox="0 0 ${wide} ${high}">` +
-    draw({ light: theme['100'], mid: theme['200'], strong: theme['400'], paper: theme.fafdf6 }) + '</svg>'
+    (defs ? `<defs>${defs(colours)}</defs>` : '') + draw(colours) + '</svg>'
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`
 }
 
@@ -348,7 +349,8 @@ export function drawnSize(name) {
 // patterns.css's html.drawnPattern rule shows --pattern-shown, at
 // --pattern-size (each picture is --pattern-<name>, set by applyTheme).
 export function applyPattern(name) {
-  const known = PATTERNS.find(p => p.name === name) ?? PATTERNS[0]
+  const known = PATTERNS.find(p => p.name === name)
+    ?? (DRAWN[name] && name.startsWith('custom-') ? { name, drawn: true } : PATTERNS[0])
   const root = document.documentElement
   root.dataset.pattern = known.name
   root.classList.toggle('drawnPattern', Boolean(known.drawn))
@@ -422,6 +424,7 @@ const rgbOf = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)).join(
 // Puts a theme on the page (null: the green one).
 export function applyTheme(color) {
   const theme = makeTheme(color)
+  shownTheme = theme
   const root = document.documentElement.style
   for (const [name, hex] of Object.entries(theme)) root.setProperty('--theme-' + name, hex)
   root.setProperty('--theme-400-rgb', rgbOf(theme['400']))
@@ -478,11 +481,89 @@ export const themePreview = { on: false }
 // The person's theme, and pattern, on every page (the green one and leaves
 // when signed out).
 export function followTheme(router, initialPage) {
+  setCustomBackgrounds(initialPage.props.user?.custom_backgrounds ?? [])
   applyTheme(initialPage.props.user?.theme_color ?? null)
   applyPattern(initialPage.props.user?.background_pattern ?? null)
   router.on('navigate', event => {
+    setCustomBackgrounds(event.detail.page.props.user?.custom_backgrounds ?? [])
     if (themePreview.on) return
     applyTheme(event.detail.page.props.user?.theme_color ?? null)
     applyPattern(event.detail.page.props.user?.background_pattern ?? null)
   })
+}
+
+// ---- A person's own backgrounds ----
+// (Colours / Background: "Make your own".) A word they typed and the
+// picture found for it: an emoji, drawn in the theme's colours (an SVG
+// filter makes its dark parts the theme's mid colour and its light parts
+// pale), or a one-colour drawing from the icon search, coloured like the
+// other pictures. Scattered like the leaves. Each is a drawn pattern named
+// custom-<id> (custom-preview: one being tried in the window, not saved).
+
+let shownTheme = makeTheme(null)
+
+const escapeXml = text => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+const EMOJI_FONTS = "'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif"
+
+// The filter mapping an emoji's shades from dark to light onto two of the
+// theme's colours.
+function duotone(id, dark, light) {
+  const channel = (name, i) => {
+    const a = parseInt(dark.slice(1 + i * 2, 3 + i * 2), 16) / 255
+    const b = parseInt(light.slice(1 + i * 2, 3 + i * 2), 16) / 255
+    return `<feFunc${name} type="table" tableValues="${a.toFixed(3)} ${b.toFixed(3)}"/>`
+  }
+  return `<filter id="${id}" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/>` +
+    `<feComponentTransfer>${channel('R', 0)}${channel('G', 1)}${channel('B', 2)}</feComponentTransfer></filter>`
+}
+
+// A custom background's drawn pattern: { tile, size, draw, defs }.
+function customDrawn(name, spec) {
+  const options = { tile: 200, size: 11.9, count: 95, sizes: [0.5, 1], turn: 25, gap: 1.1 }
+  if (spec.icon) {
+    const { body, width, height } = spec.icon
+    const k = 15 / Math.max(width, height)
+    const motif = { reach: 8.5, draw: (s, { fill }) =>
+      `<g color="${fill}" fill="currentColor" transform="scale(${k.toFixed(4)}) translate(${-width / 2} ${-height / 2})">${body}</g>` }
+    return { tile: options.tile, size: options.size, draw: scatter(name + spec.label, { ...options, motif, shades: [MID, STRONG] }) }
+  }
+  const motif = { reach: 11, draw: (s, { filter }) =>
+    `<text font-size="19" text-anchor="middle" dominant-baseline="central" font-family="${EMOJI_FONTS}" filter="url(#${filter})">${escapeXml(spec.emoji)}</text>` }
+  return {
+    tile: options.tile, size: options.size,
+    defs: ({ light, mid, strong, pale }) => duotone('tintLight', mid, pale) + duotone('tintMid', strong, light),
+    draw: scatter(name + spec.label, { ...options, count: 75, motif, shades: [() => ({ filter: 'tintLight' }), () => ({ filter: 'tintMid' })] }),
+  }
+}
+
+// The person's own (from the page: [{ id, label, emoji, icon }]), ready to
+// show; any no longer theirs gone.
+let customKey = ''
+export function setCustomBackgrounds(list) {
+  const key = JSON.stringify(list.map(b => b.id))
+  if (key === customKey) return
+  customKey = key
+  for (const name of Object.keys(DRAWN)) if (name.startsWith('custom-') && name !== 'custom-preview') delete DRAWN[name]
+  const root = typeof document === 'undefined' ? null : document.documentElement.style
+  for (const background of list) {
+    const name = `custom-${background.id}`
+    DRAWN[name] = customDrawn(name, background)
+    root?.setProperty(`--pattern-${name}`, drawnImage(name, shownTheme))
+  }
+}
+
+// One being tried in the Colours window (not saved): shown as
+// custom-preview.
+export function setPreviewBackground(spec) {
+  DRAWN['custom-preview'] = customDrawn('custom-preview', spec)
+  document.documentElement.style.setProperty('--pattern-custom-preview', drawnImage('custom-preview', shownTheme))
+}
+
+// A little tile of one found (in the theme shown now), for the window.
+export function customTileStyle(spec) {
+  const drawn = customDrawn('custom-tile', spec)
+  DRAWN['custom-tile'] = drawn
+  const image = drawnImage('custom-tile', shownTheme)
+  delete DRAWN['custom-tile']
+  return { backgroundColor: shownTheme.fafdf6, backgroundImage: image, backgroundSize: `${drawn.size}vw ${drawn.size}vw` }
 }

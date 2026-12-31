@@ -64,7 +64,67 @@
             <span class="patternTile" :class="pattern.name" :style="tileStyle(pattern)" aria-hidden="true"><span class="patternTileBox" /></span>
             <span class="themeSwatchName">{{ pattern.label }}</span>
           </button>
+          <!-- Their own (Make your own, below), each with an × to delete it. -->
+          <div v-for="own in ownBackgrounds" :key="own.id" class="themePatternOwn">
+            <button
+              type="button"
+              class="themePattern"
+              :class="{ picked: pickedPattern === `custom-${own.id}` }"
+              :aria-pressed="pickedPattern === `custom-${own.id}`"
+              @click="pickPattern(`custom-${own.id}`)"
+            >
+              <span class="patternTile" :style="tileStyle({ name: `custom-${own.id}`, drawn: true })" aria-hidden="true"><span class="patternTileBox" /></span>
+              <span class="themeSwatchName">{{ own.label }}</span>
+            </button>
+            <button type="button" class="themeOwnDelete" :title="`Delete ${own.label}`" :aria-label="`Delete ${own.label}`" @click="deleteOwn(own)">&times;</button>
+          </div>
         </div>
+
+        <!-- Make your own: a word typed (e.g. cats), then pictures for it to
+             pick from: emoji first, then simple drawings from the icon
+             search (when no emoji matches, or More pictures). The one
+             clicked shows behind the window; Apply keeps it, as one of
+             theirs. -->
+        <h3 class="themeSubtitle">Make your own</h3>
+        <form class="ownBgSearch" @submit.prevent="findPictures">
+          <input v-model="word" type="text" maxlength="40" placeholder="Type a word, e.g. cats" aria-label="A word for your own background" />
+          <button type="submit" class="ownBgFind" :disabled="!word.trim() || searching">Find</button>
+        </form>
+        <p v-if="message" class="ownBgMessage">{{ message }}</p>
+        <div v-if="emojiFound.length" class="ownBgGroup">
+          <div class="ownBgGroupTitle">Emoji</div>
+          <div class="ownBgResults">
+            <button
+              v-for="emoji in emojiFound"
+              :key="emoji"
+              type="button"
+              class="themePattern"
+              :class="{ picked: pickedPattern === 'custom-preview' && preview?.emoji === emoji }"
+              :title="emoji"
+              @click="tryOwn({ label: label, emoji })"
+            >
+              <span class="patternTile" :style="ownTile({ label, emoji }, picked)" aria-hidden="true"><span class="patternTileBox" /></span>
+              <span class="themeSwatchName ownBgEmoji">{{ emoji }}</span>
+            </button>
+          </div>
+        </div>
+        <button v-if="searchedWord && !iconsSearched" type="button" class="ownBgMore" :disabled="searching" @click="searchIcons">More pictures</button>
+        <div v-if="iconsFound.length" class="ownBgGroup">
+          <div class="ownBgGroupTitle">Drawings</div>
+          <div class="ownBgResults">
+            <button
+              v-for="icon in iconsFound"
+              :key="icon.id"
+              type="button"
+              class="themePattern"
+              :class="{ picked: pickedPattern === 'custom-preview' && preview?.icon === icon }"
+              @click="tryOwn({ label, icon })"
+            >
+              <span class="patternTile" :style="ownTile({ label, icon }, picked)" aria-hidden="true"><span class="patternTileBox" /></span>
+            </button>
+          </div>
+        </div>
+        <p v-if="searching" class="ownBgMessage">Looking...</p>
 
         <!-- Apply and Cancel: at the bottom, always in sight however far
              the window is scrolled. -->
@@ -89,7 +149,8 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { router, usePage } from '@inertiajs/vue3'
-import { BASE, DEFAULT_PATTERN, PATTERNS, SUGGESTIONS, applyPattern, applyTheme, drawnSize, makeTheme, themePreview } from '../../theme.js'
+import { BASE, DEFAULT_PATTERN, PATTERNS, SUGGESTIONS, applyPattern, applyTheme, customTileStyle, drawnSize, makeTheme, setCustomBackgrounds, setPreviewBackground, themePreview } from '../../theme.js'
+import { findEmoji } from '../../emojiSearch.js'
 import OwnColorPicker from './OwnColorPicker.vue'
 
 const props = defineProps({ spelling: { type: String, default: 'Colour' } })
@@ -146,13 +207,25 @@ function showKept() {
 
 // Kept: the window closes straight away (the page already shows it), and
 // only the person's details come back (not the whole page).
-function apply() {
+async function apply() {
   if (same(picked.value, saved) && pickedPattern.value === savedPattern) return close()
   const color = picked.value
+  let pattern = pickedPattern.value
+  // (One of their own being tried: kept as one of theirs first.)
+  if (pattern === 'custom-preview') {
+    try {
+      const { data } = await window.axios.post('/backgrounds', preview.value)
+      setCustomBackgrounds([...ownBackgrounds.value, data])
+      pattern = `custom-${data.id}`
+    } catch (error) {
+      message.value = error.response?.data?.message ?? 'It could not be saved. Try again?'
+      return
+    }
+  }
   emit('close')
   router.put('/theme', {
     theme_color: same(color, BASE) ? null : color,
-    background_pattern: pickedPattern.value === DEFAULT_PATTERN ? null : pickedPattern.value,
+    background_pattern: pattern === DEFAULT_PATTERN ? null : pattern,
   }, {
     only: ['user'],
     preserveScroll: true,
@@ -162,6 +235,79 @@ function apply() {
       showKept()
     },
   })
+}
+
+// ---- Make your own ----
+const ownBackgrounds = computed(() => page.props.user?.custom_backgrounds ?? [])
+const word = ref('')
+// The word searched (its pictures showing), and its label (Cats).
+const searchedWord = ref('')
+const label = computed(() => searchedWord.value.charAt(0).toUpperCase() + searchedWord.value.slice(1))
+const emojiFound = ref([])
+const iconsFound = ref([])
+const iconsSearched = ref(false)
+const searching = ref(false)
+const message = ref('')
+// The one being tried ({ label, emoji } or { label, icon }), or null.
+const preview = ref(null)
+
+async function findPictures() {
+  const text = word.value.trim()
+  if (!text) return
+  searchedWord.value = text
+  emojiFound.value = []
+  iconsFound.value = []
+  iconsSearched.value = false
+  message.value = ''
+  searching.value = true
+  try {
+    emojiFound.value = await findEmoji(text)
+  } finally {
+    searching.value = false
+  }
+  // (No emoji for it: straight on to the drawings.)
+  if (!emojiFound.value.length) await searchIcons()
+}
+
+async function searchIcons() {
+  iconsSearched.value = true
+  searching.value = true
+  message.value = ''
+  try {
+    const { data } = await window.axios.get('/backgrounds/icons', { params: { query: searchedWord.value } })
+    iconsFound.value = data.icons ?? []
+    if (data.failed) message.value = 'The drawings couldn\'t be searched just now. Try again later?'
+    else if (!iconsFound.value.length && !emojiFound.value.length) message.value = `No pictures found for "${searchedWord.value}". Try another word, e.g. dogs, flowers, coffee or books.`
+    else if (!iconsFound.value.length) message.value = 'No more pictures for that word.'
+  } catch {
+    message.value = 'The drawings couldn\'t be searched just now. Try again later?'
+  } finally {
+    searching.value = false
+  }
+}
+
+// A picture clicked: shown behind the window straight away (kept with Apply).
+function tryOwn(spec) {
+  preview.value = spec
+  setPreviewBackground(spec)
+  pickPattern('custom-preview')
+}
+
+// A found picture's tile, in the colours picked (picked: so it's drawn
+// again when they change).
+const ownTile = (spec, colour) => customTileStyle(spec, colour)
+
+async function deleteOwn(own) {
+  if (!window.confirm(`Delete your background "${own.label}"?`)) return
+  try {
+    await window.axios.delete(`/backgrounds/${own.id}`)
+  } catch {
+    message.value = 'It could not be deleted. Try again?'
+    return
+  }
+  const name = `custom-${own.id}`
+  if (pickedPattern.value === name) pickPattern(DEFAULT_PATTERN)
+  router.reload({ only: ['user'] })
 }
 
 function cancel() {
@@ -411,5 +557,102 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey, true))
 
 .themeCancel:hover {
   background-color: var(--theme-50);
+}
+/* Their own backgrounds, in with the others: an × at the top right of each
+   to delete it. */
+.themePatternOwn {
+  position: relative;
+  display: flex;
+}
+
+.themePatternOwn > .themePattern {
+  flex: 1 1 auto;
+}
+
+.themeOwnDelete {
+  position: absolute;
+  top: 0.1rem;
+  right: 0.1rem;
+  width: 1.3rem;
+  height: 1.3rem;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 1rem;
+  line-height: 1;
+  color: #616161;
+  background-color: #ffffff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15);
+}
+
+.themePatternOwn:hover .themeOwnDelete,
+.themePatternOwn:focus-within .themeOwnDelete {
+  display: flex;
+}
+
+.themeOwnDelete:hover {
+  color: #ffffff;
+  background-color: #A0362B;
+}
+
+/* Make your own: the word, Find, and what's found for it. */
+.ownBgSearch {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.ownBgSearch input {
+  flex: 1 1 auto;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--theme-200);
+  border-radius: 0.3rem;
+}
+
+.ownBgFind,
+.ownBgMore {
+  padding: 0.4rem 1.1rem;
+  color: #ffffff;
+  background-color: var(--theme-800);
+  border-radius: 0.3rem;
+}
+
+.ownBgFind:disabled,
+.ownBgMore:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.ownBgMore {
+  margin-top: 0.8rem;
+  color: var(--theme-900);
+  background-color: var(--theme-50);
+  border: 1px solid var(--theme-400);
+}
+
+.ownBgMessage {
+  margin-top: 0.6rem;
+  color: #616161;
+}
+
+.ownBgGroup {
+  margin-top: 0.9rem;
+}
+
+.ownBgGroupTitle {
+  margin-bottom: 0.3rem;
+  font-weight: bold;
+  color: var(--theme-800);
+}
+
+.ownBgResults {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.35rem;
+}
+
+.ownBgEmoji {
+  font-size: 1.2em;
 }
 </style>

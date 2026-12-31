@@ -15,6 +15,8 @@
         <div>Balance</div>
         <div>By</div>
       </div>
+      <!-- (Ten of them in sight; more: a scrollbar.) -->
+      <div ref="list" class="balanceHistoryList" :style="listHeight ? { maxHeight: listHeight + 'px' } : null">
       <div v-for="entry in shownEntries" :key="entry.id" class="balanceHistoryRow">
         <!-- Clicked: a calendar to move it to another day (one from
              reconciling an expense takes the rest of that expense with it).
@@ -57,12 +59,13 @@
         <DollarAmount :amount="entry.amount" />
         <div>{{ entry.user || '' }}</div>
       </div>
+      </div>
     </template>
   </div>
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { router, usePage } from '@inertiajs/vue3'
 import { investigate, reconcileRequest } from '../../sidePanel.js'
 import { shortDate } from '../../shortDate.js'
@@ -140,4 +143,16 @@ function saveDate(entry, date) {
 // e.g. "Dec 27, 2026"
 // e.g. "Sat Dec 12" (the year only if it isn't this year).
 const niceDate = date => date ? shortDate(new Date(`${date}T00:00:00`)) : ''
+
+// The list as tall as its first ten changes (more scroll in it); none set
+// with ten or fewer.
+const SHOWN = 10
+const list = ref(null)
+const listHeight = ref(null)
+watch(() => shownEntries.value.length, async () => {
+  await nextTick()
+  const rows = list.value?.children
+  if (!rows || rows.length <= SHOWN) return (listHeight.value = null)
+  listHeight.value = Math.ceil(rows[SHOWN - 1].offsetTop + rows[SHOWN - 1].offsetHeight - rows[0].offsetTop)
+}, { immediate: true })
 </script>

@@ -6,22 +6,31 @@
 
 .currentExpenseRow form {
     display: grid;
-    grid-template-columns: calc(3.5vw - 1vw) 5vw 10vw 5vw 6vw 5.5vw 5vw 1.5vw;
+    grid-template-columns: calc(6vw - 1vw) 9.5vw 5vw 6vw 5.5vw 5vw 1.5vw 5vw;
     align-items: start;
 }
 
 /* Its account and preauthorized or manual under theirs; no Remaining for
    an expense, so the toggle goes in the column after it. */
 .currentExpenseRow form > .currentExpenseAccount {
-    grid-column: 5;
+    grid-column: 4;
+}
+
+/* Paid: at the far right of the line. */
+.currentExpenseRow form > .currentExpensePaidCol {
+    grid-column: 8;
+    grid-row: 1;
+    justify-self: end;
+    width: auto;
+    padding-right: 1vw;
 }
 
 .currentExpenseRow form > .currentExpensePreauthorized {
-    grid-column: 6;
+    grid-column: 5;
 }
 
 .currentExpenseRow form > .currentExpandToggle {
-    grid-column: 8;
+    grid-column: 7;
 }
 
 .currentExpandToggle {
@@ -53,7 +62,7 @@
 
 /* The opened line: under Date to the end. */
 .currentExpenseRow form > .currentExpenseDetails {
-    grid-column: 2 / -1;
+    grid-column: 1 / -2;
     display: grid;
     grid-template-columns: 1fr auto;
     align-items: center;

@@ -34,8 +34,7 @@
   --section-tabs-height: 5vh;
   /* Where the page starts: below the header and the tabs. */
   --top-height: calc(var(--header-height) + var(--section-tabs-height));
-  /* (No footer, and no column at either side: the Change Log opens across
-     the page, from its tab.) */
+  /* (No footer, and no column at either side.) */
   --footer-height: 0px;
   --columns-height: calc(100vh - var(--top-height));
   --column1-width: 0px;
@@ -62,30 +61,6 @@
   /* A little space at each side. */
   padding: 0 1.5vw;
   box-sizing: border-box;
-}
-
-/* The whole Change Log, opened with its tab (the last in the tabs row):
-   across the page, under the tabs, white, scrolling on its own. Closed:
-   nothing. */
-.column3 {
-  display: none;
-}
-
-.column3.column3Expanded {
-  display: block;
-  position: fixed;
-  top: var(--top-height);
-  bottom: 0;
-  left: 1.5vw;
-  right: 1.5vw;
-  box-sizing: border-box;
-  padding: 1.5vh 1.5vw;
-  overflow-y: auto;
-  background-color: #ffffff;
-  border-left: 0.1vw solid var(--theme-100);
-  border-right: 0.1vw solid var(--theme-100);
-  z-index: 4;
-  box-shadow: -0.4vw 0 1vw rgba(0, 0, 0, 0.12);
 }
 
 /* Above what it shows: its title (if any) at the left, × at the right. */

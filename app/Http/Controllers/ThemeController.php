@@ -28,13 +28,20 @@ class ThemeController extends Controller
             // Null: back to the green theme.
             'theme_color' => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             // Null: the first pattern (leaves). (The names as in theme.js.)
-            'background_pattern' => ['nullable', 'in:' . implode(',', self::PATTERNS)],
+            // (Or one of their own: custom-<id>.)
+            'background_pattern' => ['nullable', 'string', 'max:20'],
         ]);
+        $pattern = $validated['background_pattern'] ?? null;
+        if ($pattern !== null && !in_array($pattern, self::PATTERNS, true)) {
+            $own = preg_match('/^custom-(\d+)$/', $pattern, $match)
+                && \App\Models\CustomBackground::where('id', $match[1])->where('user_id', $request->user()->id)->exists();
+            abort_unless($own, 422);
+        }
 
         $request->user()
             ->forceFill([
                 'theme_color' => $validated['theme_color'] ? strtoupper($validated['theme_color']) : null,
-                'background_pattern' => $validated['background_pattern'] ?? null,
+                'background_pattern' => $pattern,
             ])
             ->saveQuietly();
 

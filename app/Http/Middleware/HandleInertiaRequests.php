@@ -74,6 +74,9 @@ class HandleInertiaRequests extends Middleware
         'theme_color' => $request->user()->theme_color,
         // The pattern behind the boxes (null: leaves).
         'background_pattern' => $request->user()->background_pattern,
+        // Their own backgrounds (Colours / Background's "Make your own").
+        'custom_backgrounds' => \App\Models\CustomBackground::where('user_id', $request->user()->id)
+          ->orderBy('id')->get()->map->forPage()->values(),
       ] : null,
         // A one-time message for the header (e.g. an invitation accepted).
         'notice' => fn () => $request->session()->get('notice'),

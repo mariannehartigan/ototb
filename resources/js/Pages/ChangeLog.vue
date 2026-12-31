@@ -12,7 +12,7 @@
       <option v-for="name in shownSections" :key="name" :value="name">{{ sectionLabel(name) }}</option>
     </select>
 
-    <p v-if="!rows.length" class="historyEmpty">No changes yet.</p>
+    <p v-if="!rows.length" class="historyEmpty">{{ words.length && logs.length ? 'No changes match.' : 'No changes yet.' }}</p>
 
     <div v-for="log in rows" :key="log.id" class="changeLogEntry" :class="{ changeLogLit: isLit(log) }">
       <div class="changeLogMeta">{{ when(log.at) }} · {{ log.user }}</div>
@@ -83,6 +83,9 @@ const props = defineProps({
   only: { type: Array, default: null },
   // Only one item's ({ section, item }: its arrow on the Data tab).
   item: { type: Object, default: null },
+  // Words to look for, split by commas (e.g. "budget, groceries"): only the
+  // entries with every one of them in them, anywhere (case ignored).
+  filter: { type: String, default: '' },
 })
 
 const shownSections = computed(() => props.only ? sections.filter(name => props.only.includes(name)) : sections)
@@ -91,7 +94,15 @@ const logs = computed(() => (usePage().props.changeLogs ?? [])
   .filter(log => !props.undoActionId || log.undoActionId === props.undoActionId)
   .filter(log => !props.only || props.only.includes(log.section))
   .filter(log => !props.item || (log.section === props.item.section && log.item === props.item.item)))
-const rows = computed(() => logs.value.filter(log => props.hideFilter || !section.value || log.section === section.value))
+const words = computed(() => props.filter.toLowerCase().split(',').map(word => word.trim()).filter(Boolean))
+// (All of an entry's text, as shown.)
+const textOf = log => [
+  when(log.at), log.user, sectionLabel(log.section), log.section, log.item, actionLabel[log.action] ?? log.action,
+  ...(log.changes ?? []).flatMap(change => [fieldLabel(change.field), change.from, change.to]),
+].filter(part => part != null).join(' ').toLowerCase()
+const rows = computed(() => logs.value
+  .filter(log => props.hideFilter || !section.value || log.section === section.value)
+  .filter(log => !words.value.length || words.value.every(word => textOf(log).includes(word))))
 
 const isLit = log => !!props.highlight && (props.highlight.undoActionId
   ? log.undoActionId === props.highlight.undoActionId

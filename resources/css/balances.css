@@ -75,28 +75,18 @@
   outline: 0.1vw dashed var(--theme-600);
 }
 
-/* The bank accounts' bottom lines, a box each, one under the other. */
+/* Bank Account(s): the bank accounts' bottom lines in one box, one under
+   the other with a line between (it scrolls when there isn't room for them
+   all, its title staying put). */
 .bottomLines {
   flex: 0 1 auto;
-  min-height: 0;
   max-height: 50%;
-  display: flex;
-  flex-direction: column;
-  gap: 1vw;
-  /* (Scrolls when there isn't room for them all.) */
-  overflow-y: auto;
 }
 
-.bottomLineBox {
-  flex: 0 0 auto;
-  box-sizing: border-box;
-  padding: 1vw;
-  /* The same room at the right as the scrolling list above keeps for its
-     scrollbar, so the amounts line up with the ones above. */
-  overflow-y: auto;
-  scrollbar-gutter: stable;
-  background-color: white;
-  border: 0.1vw solid #c2c2c2;
+.bottomLineBox + .bottomLineBox {
+  margin-top: 1.2vh;
+  padding-top: 1.2vh;
+  border-top: 1px solid var(--theme-dce8d2);
 }
 
 .budgetBalanceRow {
@@ -696,4 +686,126 @@ input.balanceAmount.negative,
   align-items: center;
   gap: 0.4vw;
   cursor: pointer;
+}
+
+/* The Budget box's lines (and the add line under them) no wider than they
+   need: each amount just past its name, not over at the box's far side.
+   (A line's changes, opened under it, are as wide.) */
+.balancesBudget .budgetBalanceRow,
+.balancesBudget .balancesAdd > * {
+  max-width: 27vw;
+}
+
+/* Each box's lines in the middle of it, not spread out to its sides:
+   Budget's (and its add line), Credit's, and each bank account's. */
+.balancesBudget .balancesScroll > div,
+.balancesBudget .balancesAdd > * {
+  max-width: 27vw;
+  margin-inline: auto;
+}
+
+.balancesCredit .balancesScroll > * {
+  max-width: 34vw;
+  margin-inline: auto;
+}
+
+.bottomLines .bottomLineBox {
+  max-width: 27vw;
+  margin-inline: auto;
+}
+
+/* (Budget never scrolls sideways: the explanation box, while the cursor's
+   in an amount, may reach just past its side.) */
+.balancesBudget .balancesScroll {
+  overflow-x: hidden;
+}
+
+/* (The explanation box, while the cursor's in an amount, out past it: the
+   amount stays where it was.) */
+.balancesBudget .budgetBalanceRow.noting {
+  width: calc(27vw + 9.5vw);
+  max-width: calc(27vw + 9.5vw);
+}
+
+/* A line's changes: ten in sight, the rest scroll (the headings stay put
+   above them). */
+.balanceHistoryList {
+  position: relative;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.balanceHistoryList > .balanceHistoryRow:first-child {
+  border-top: 1px solid var(--theme-e8f0e0);
+}
+
+/* The arrows at the right of a box's title (BoxExpand.vue). */
+.balancesTitleButtons {
+  display: flex;
+  align-items: center;
+  gap: 0.3vw;
+}
+
+.balancesExpand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5vw;
+  height: 1.5vw;
+  min-width: 22px;
+  min-height: 22px;
+  padding: 0;
+  border-radius: 0.25vw;
+  color: var(--theme-800);
+}
+
+.balancesExpand svg {
+  width: 65%;
+  height: 65%;
+}
+
+.balancesExpand:hover,
+.balancesExpand:focus-visible {
+  background-color: var(--theme-100);
+}
+
+/* Budget shrunk to its title: the box under it fills the rest of the
+   column. */
+.balancesBox.balancesFill {
+  flex: 1 1 auto;
+  max-height: none;
+}
+
+.balancesBox.balancesShrunk {
+  flex: 0 0 auto;
+  max-height: none;
+}
+
+.balancesBox.balancesShrunk > :not(.balancesSectionTitle) {
+  display: none;
+}
+
+.balancesBox.balancesShrunk > .balancesSectionTitle {
+  border-bottom: none;
+}
+
+/* (A title with buttons: as much room at the right of the last one as
+   above and below it.) */
+.balancesSectionTitle.balancesTitleWithCog {
+  padding-right: 0.6vh;
+}
+
+/* (Credit never scrolls sideways: only its arrows' clickable edge reaches
+   past its lines, and a scrollbar there would cover its last line.) */
+.balancesCredit .balancesScroll {
+  overflow-x: hidden;
+}
+
+/* A box down to its title: the title opens it. */
+.balancesSectionTitle.balancesTitleOpens {
+  cursor: pointer;
+}
+
+.balancesSectionTitle.balancesTitleOpens:hover {
+  background-color: var(--theme-e1efd2);
 }

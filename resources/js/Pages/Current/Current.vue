@@ -21,13 +21,14 @@
          line below it; an income has no account or preauthorized or
          manual). -->
     <div class="currentHeading currentGrid">
-      <div>Rec'd/Paid</div>
       <div>Date</div>
       <div>Description</div>
       <div>Amount</div>
       <div>From Account</div>
       <div title="Preauthorized or Manual">Preauth/Manual</div>
       <div>Remaining</div>
+      <div></div>
+      <div class="currentHeadingPaid">Rec'd/Paid</div>
     </div>
     </div>
     <AddExpense v-if="adding && !readonly" @close="adding = false" />
@@ -70,7 +71,6 @@
       </div>
       <!-- After a month's last income: its incomes' Remainings added up. -->
       <div v-if="monthTotals.has(income.id)" class="currentGrid currentMonthTotal">
-        <div></div>
         <div></div>
         <div class="currentMonthTotalLabel">{{ monthOnly(income.date) }} total remaining</div>
         <div></div>
@@ -125,7 +125,6 @@
         </div>
       </template>
       <div class="currentGrid currentMonthTotal">
-        <div></div>
         <div></div>
         <div class="currentMonthTotalLabel">{{ monthOnly(month.last.date) }} total remaining</div>
         <div></div>

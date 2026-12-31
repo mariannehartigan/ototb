@@ -7,9 +7,6 @@
 //    ({ kind: 'log', key, section, item });
 //  - what a save changed, e.g. a reconciled expense, under the Reconcile
 //    Expense form ({ kind: 'changes', title, undoActionId });
-// and, opened with the Change Log tab, the whole Change Log across the page
-// (expanded), with what's open lit up (on Accounts, Income & Expenses or Budget:
-// just that tab's changes).
 // Accounts, Income & Expenses and Budget each have their own: what each had open is
 // put back on going back to it (page: the tab's id, or 'other' for the rest
 // of the tabs).
@@ -26,15 +23,14 @@ const kept = (() => {
 // (saved: what the other page had open.)
 export const sidePanel = reactive({
   view: kept?.view ?? null,
-  expanded: !!kept?.expanded,
   account: kept?.account ?? null,
   page: kept?.page ?? 'other',
   saved: kept?.saved ?? {},
 })
 
-watch(() => [sidePanel.view, sidePanel.expanded, sidePanel.account, sidePanel.page, sidePanel.saved], () => {
+watch(() => [sidePanel.view, sidePanel.account, sidePanel.page, sidePanel.saved], () => {
   sessionStorage.setItem(KEPT, JSON.stringify({
-    view: sidePanel.view, expanded: sidePanel.expanded, account: sidePanel.account, page: sidePanel.page, saved: sidePanel.saved,
+    view: sidePanel.view, account: sidePanel.account, page: sidePanel.page, saved: sidePanel.saved,
   }))
 }, { deep: true })
 
@@ -53,7 +49,6 @@ export function panelForTab(tabId) {
 export function panelForAccount(account) {
   if (sidePanel.account !== null && sidePanel.account !== account) {
     sidePanel.view = null
-    sidePanel.expanded = false
     sidePanel.saved = {}
   }
   sidePanel.account = account
@@ -87,8 +82,6 @@ export const dataRequest = reactive({ n: 0 })
 export const reconcileRequest = reactive({ receiptId: null, n: 0, showing: null })
 
 export function investigate(receiptId) {
-  // (Across the page, it would be over Reconcile Expense.)
-  sidePanel.expanded = false
   reconcileRequest.receiptId = receiptId
   reconcileRequest.n++
 }

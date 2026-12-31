@@ -56,13 +56,22 @@
    Description, Amount, From Account, Preauthorized or Manual, Remaining,
    then a narrow one for an expense's show-details toggle. */
 .current-container {
-  --current-columns: 3.5vw 5vw 10vw 5vw 6vw 5.5vw 5vw 1.5vw;
+  --current-columns: 6vw 9.5vw 5vw 6vw 5.5vw 5vw 1.5vw 5vw;
 }
 
 /* An income has no account or preauthorized or manual: its Remaining goes
    under Remaining. */
 .currentIncomeRow > :nth-child(5) {
-  grid-column: 7;
+  grid-column: 6;
+}
+
+/* Received / Paid: at the far right of each line (its heading too). */
+.currentIncomeRow > .currentReceivedCol {
+  grid-column: 8;
+  grid-row: 1;
+  justify-self: end;
+  width: auto;
+  padding-right: 1vw;
 }
 
 /* The buttons and the column headings stay at the top of the box while
@@ -671,4 +680,20 @@ input[type="checkbox"].paidCheck:disabled {
 .currentCondensedMonth > .currentIncomeRow .moneyBox {
   font-weight: 700;
   color: var(--theme-900);
+}
+
+.currentHeadingPaid {
+  justify-self: end;
+  white-space: nowrap;
+}
+
+/* An income's circle: on the green band, its edge would blend in and make
+   it look smaller than a bill's (on white), though they're the same size;
+   a white ring round it keeps it reading the same. */
+.currentReceivedCol input[type="checkbox"].paidCheck {
+  box-shadow: 0 0 0 2px #ffffff;
+}
+
+.currentReceivedCol input[type="checkbox"].paidCheck:focus-visible {
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 5px rgba(var(--theme-400-rgb), 0.45);
 }

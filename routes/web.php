@@ -35,6 +35,7 @@ use App\Http\Controllers\SpreadsheetController;
 use App\Http\Controllers\BalanceOrderController;
 use App\Http\Controllers\CreditColumnsController;
 use App\Http\Controllers\ThemeController;
+use App\Http\Controllers\CustomBackgroundController;
 use App\Http\Middleware\EnsureAccountIsEditable;
 use App\Http\Middleware\RecordUndo;
 
@@ -107,6 +108,11 @@ Route::middleware(EnsureAccountIsEditable::class)->group(function () {
 // Colour theme, in the avatar menu: the person's own, on every account
 // (read-only ones too; not part of Undo or the Change Log).
 Route::put('/theme', [ThemeController::class, 'update']);
+// Their own backgrounds (the word typed, and its picture), and the icon
+// search for them.
+Route::get('/backgrounds/icons', [CustomBackgroundController::class, 'icons'])->middleware('throttle:30,1');
+Route::post('/backgrounds', [CustomBackgroundController::class, 'store']);
+Route::delete('/backgrounds/{background}', [CustomBackgroundController::class, 'destroy'])->whereNumber('background');
 
 // Undo: puts back the person's latest change (not itself noted for undo).
 Route::post('/undo', [UndoController::class, 'store'])->middleware(EnsureAccountIsEditable::class);

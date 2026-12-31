@@ -27,15 +27,9 @@
         v-for="tab in visibleTabs"
         :key="tab.id"
         @click="chooseTab(tab)"
-        :class="{ active: activeTab.id === tab.id && !sidePanel.expanded, primaryTab: tab.id === 'current', setupStep: tab.id in tabSetupDone, setupTab: tab.id in tabSetupDone && !tabSetupDone[tab.id] }"
+        :class="{ active: activeTab.id === tab.id, primaryTab: tab.id === 'current', setupStep: tab.id in tabSetupDone, setupTab: tab.id in tabSetupDone && !tabSetupDone[tab.id] }"
       ><span class="tabLabel">{{ tab.label }}</span>
       </button>
-      <!-- At the right, always: the Change Log's tab. Clicked, the whole
-           Change Log across the page, as the open tab; clicked again (or
-           Esc), gone, and the tab that was open shows again. -->
-      <div class="tabChangeLog" :class="{ active: sidePanel.expanded }">
-        <button type="button" class="tabChangeLogName" :aria-pressed="sidePanel.expanded" @click="sidePanel.expanded = !sidePanel.expanded">Change Log</button>
-      </div>
     </div>
 
     <!-- Enter in a box adds or saves it (enterKey.js). -->
@@ -66,13 +60,6 @@
       </fieldset>
     </div>
 
-    <!-- The whole Change Log across the page, opened with its tab (see
-         SidePanel.vue). Outside the fieldset, so it works on a read-only
-         account too (Undo isn't offered there). -->
-    <aside class="column3" :class="{ column3Expanded: sidePanel.expanded }" :inert="accountSwitch.pending">
-      <SidePanel :key="undoState.generation" />
-    </aside>
-
     <UndoNotice v-if="user" />
 
   </div>
@@ -89,8 +76,8 @@ import Current from './Current/CurrentTab.vue'
 import SpreadsheetTab from './Current/SpreadsheetTab.vue'
 import History from './History.vue'
 import Graphs from './Graphs.vue'
-import SidePanel from './Components/SidePanel.vue'
-import { sidePanel, panelForAccount, panelForTab, reconcileRequest, planRequest, dataRequest } from '../sidePanel.js'
+import ChangeLogTab from './ChangeLogTab.vue'
+import { panelForAccount, panelForTab, reconcileRequest, planRequest, dataRequest } from '../sidePanel.js'
 import AccountTabs from './AccountTabs/AccountTabs.vue'
 import UndoNotice from './Components/UndoNotice.vue'
 import { undoState } from '../undo.js'
@@ -101,8 +88,6 @@ const user = computed(() => usePage().props.user)
 
 // Another account shown: the column at the right starts blank again.
 watch(() => usePage().props.activeAccount?.id, account => panelForAccount(account ?? null), { immediate: true })
-// Esc: the whole Change Log back to its column.
-window.addEventListener('keydown', event => { if (event.key === 'Escape') sidePanel.expanded = false })
 const readonly = computed(() => !!usePage().props.activeAccount?.readonly)
 
 // One of the tabs DataTab.vue shows (its group).
@@ -141,6 +126,12 @@ const tabs = [
     label: 'History',
     component: markRaw(History)
   },
+  {
+    // Every change made to the account, with a filter (ChangeLogTab.vue).
+    id: 'changeLog',
+    label: 'Change Log',
+    component: markRaw(ChangeLogTab)
+  },
 ]
 
 // The Accounts, Income & Expenses and Budget tabs' sections, by the ids they had as
@@ -154,7 +145,7 @@ const dataSections = {
 // Tabs kept on the page once opened (see Home's template): Current,
 // Accounts, Income & Expenses, Budget and Spreadsheets. openedTabs is filled in below.
 // Usable while a read-only account is shown (nothing on them changes it).
-const usableReadOnly = ['newAccount', 'graphs', 'history']
+const usableReadOnly = ['newAccount', 'graphs', 'history', 'changeLog']
 
 const keptTabs = ['current', 'accounts', 'cashflow', 'budget', 'spreadsheets']
 const openedTabs = reactive(new Set())
@@ -200,8 +191,6 @@ const activeTab = ref(savedTab ?? tabById(hasNoIncome ? 'cashflow' : 'current'))
 // Reconcile Expense is on the Current tab.
 watch(() => reconcileRequest.n, () => { activeTab.value = tabById('current') })
 function chooseTab(tab) {
-  // (The Change Log across the page goes back to its column.)
-  sidePanel.expanded = false
   if (tab.id === 'current' && activeTab.value.id === 'current') planRequest.n++
   if (tab.id in GROUP_DONE && activeTab.value.id === tab.id) dataRequest.n++
   activeTab.value = tab
