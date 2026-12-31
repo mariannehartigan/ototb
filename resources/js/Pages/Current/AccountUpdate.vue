@@ -54,6 +54,7 @@
       :url="`/account/${account.id}/history`"
       kind="account"
       :refresh="saves"
+      :add-url="`/balancechange/account/${account.id}`"
       hide-unchanged
     />
   </form>

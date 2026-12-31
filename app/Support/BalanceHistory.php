@@ -36,7 +36,7 @@ class BalanceHistory
                 // does by itself (a weekly budget applied, a month's surplus
                 // or shortage), otherwise "Unknown" (e.g. made before who
                 // made it was kept).
-                'user' => $entry->user?->name
+                'user' => $entry->by_name ?? $entry->user?->name
                     ?? ($entry->source === 'Weekly budget applied' || $entry->is_month_surplus ? 'Automatic' : 'Unknown'),
             ];
             $previous = $amount;

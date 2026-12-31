@@ -813,3 +813,107 @@ input.balanceAmount.negative,
 .balancesSectionTitle.balancesTitleOpens:hover {
   background-color: var(--theme-e1efd2);
 }
+
+/* The line at the top of a balance's changes, to type one in (in place of
+   the headings): the day, + and − then $ and the amount, a description,
+   By, and + to add it. */
+.balanceHistoryRow.balanceHistoryAdd {
+  grid-template-columns: 4.6vw auto minmax(0, 1fr) 4.3vw auto;
+  align-items: center;
+  padding-bottom: 0.6vh;
+}
+
+.balanceHistoryAdd input[type="text"] {
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.15vh 0.25vw;
+  font: inherit;
+  background-color: #ffffff;
+  border: 1px solid var(--theme-dce8d2);
+  border-radius: 0.2vw;
+}
+
+/* Its day: looks like a box, a calendar when clicked. */
+.balanceAddDate {
+  padding: 0.15vh 0.25vw;
+  background-color: #ffffff;
+  border: 1px solid var(--theme-dce8d2);
+  border-radius: 0.2vw;
+  white-space: nowrap;
+}
+
+.balanceAddChange {
+  display: flex;
+  align-items: center;
+  gap: 0.15vw;
+}
+
+.balanceAddSign {
+  width: 1.15vw;
+  height: 1.15vw;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--theme-800);
+  background-color: #ffffff;
+  border: 1px solid var(--theme-dce8d2);
+  border-radius: 0.2vw;
+  cursor: pointer;
+}
+
+.balanceAddSign:hover {
+  background-color: var(--theme-100);
+}
+
+.balanceAddSign.chosen {
+  color: #ffffff;
+  background-color: var(--theme-700);
+  border-color: var(--theme-700);
+}
+
+.balanceAddDollar {
+  display: inline;
+  margin-left: 0.15vw;
+}
+
+.balanceHistoryAdd .balanceAddAmount {
+  width: 3.6vw;
+  flex: 0 0 3.6vw;
+  text-align: right;
+}
+
+.balanceHistoryAdd .balanceAddSave {
+  position: static;
+  transform: none;
+  margin-left: 0.15vw;
+}
+
+.balanceAddError {
+  margin-bottom: 0.4vh;
+}
+
+/* Under it (a budget's): the account an expense was paid from. */
+.balanceAddFrom {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 0.3vw;
+  margin-top: 0.4vh;
+  color: var(--theme-800);
+}
+
+.balanceAddFrom select {
+  font: inherit;
+  padding: 0.1vh 0.2vw;
+  background-color: #ffffff;
+  border: 1px solid var(--theme-dce8d2);
+  border-radius: 0.2vw;
+}
+
+.balanceAddFrom select:disabled {
+  opacity: 0.5;
+}

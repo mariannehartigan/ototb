@@ -4,11 +4,45 @@
          changed, its description (explanation), the balance it came to and who. An explanation can be
          typed in later (an empty box until then); one the app made, e.g.
          "Ticked Pay received", shows greyed out under it. -->
+    <!-- At the top (in place of the headings): a line to type a change in
+         (not on a read-only account). Its day: today, or clicked, one
+         before. + or − at the left of the $: up or down (typing a number
+         picks +, a - picks −; − picked first puts the - in the box; pressed,
+         it switches). A description if wanted, and By: the person signed
+         in, or another name typed. Enter or the + at the end adds it. -->
+    <template v-if="addUrl && !readonly && !failed">
+      <div class="balanceHistoryRow balanceHistoryAdd" @keydown.enter.prevent.stop="add">
+        <div class="balanceHistoryDate changeable balanceAddDate" :title="'Click to change the date'">
+          {{ niceDate(newChange.date) }}
+          <input v-model="newChange.date" type="date" :max="today()" aria-label="Date" />
+        </div>
+        <div class="balanceAddChange">
+          <button type="button" class="balanceAddSign" :class="{ chosen: sign === '+' }" :aria-pressed="sign === '+'" title="Up" aria-label="Up (+)" @click="choose('+')">+</button>
+          <button type="button" class="balanceAddSign" :class="{ chosen: sign === '-' }" :aria-pressed="sign === '-'" title="Down" aria-label="Down (−)" @click="choose('-')">−</button>
+          <span class="balanceAddDollar">$</span>
+          <input ref="changeBox" v-model="newChange.change" type="text" inputmode="decimal" class="balanceAddAmount" aria-label="Change" @input="tidyChange" />
+        </div>
+        <input v-model="newChange.note" type="text" class="balanceAddNote" placeholder="description" aria-label="Description" />
+        <input v-model="newChange.by" type="text" class="balanceAddBy" title="By" aria-label="By" />
+        <button type="button" class="addPlanBalanceSave balanceAddSave" title="Add this change" aria-label="Add this change" :disabled="adding" @click="add">+</button>
+        <!-- A budget's expense (−): the bank or credit account it was paid
+             from, if any; added, it comes off that account too (onto what's
+             owing, for a credit account), lit up on the right. -->
+        <label v-if="kind === 'budget' && payingAccounts.length" class="balanceAddFrom">
+          From
+          <select v-model="newChange.from" :disabled="sign === '+'" :title="sign === '+' ? 'Only for an expense (−)' : 'The account it was paid from'" aria-label="From account">
+            <option value="">(no account)</option>
+            <option v-for="account in payingAccounts" :key="account.id" :value="account.id">{{ account.description }}</option>
+          </select>
+        </label>
+      </div>
+      <div v-if="addError" class="error balanceAddError">{{ addError }}</div>
+    </template>
     <p v-if="loading && !entries.length" class="balanceHistoryEmpty">Loading...</p>
     <p v-else-if="failed" class="balanceHistoryEmpty">The history couldn't be loaded.</p>
     <p v-else-if="!shownEntries.length" class="balanceHistoryEmpty">No changes yet.</p>
     <template v-else>
-      <div class="balanceHistoryRow balanceHistoryHeading">
+      <div v-if="!addUrl || readonly" class="balanceHistoryRow balanceHistoryHeading">
         <div>Date</div>
         <div>Change</div>
         <div>Description</div>
@@ -69,6 +103,7 @@ import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { router, usePage } from '@inertiajs/vue3'
 import { investigate, reconcileRequest } from '../../sidePanel.js'
 import { shortDate } from '../../shortDate.js'
+import { showJustChanged } from './justChanged.js'
 
 const props = defineProps({
   // Where the history comes from, e.g. /budgetbalance/12/history.
@@ -80,6 +115,9 @@ const props = defineProps({
   refresh: Number,
   // (Not the ones that changed nothing, e.g. where a balance started, at 0.)
   hideUnchanged: Boolean,
+  // Where a change typed into the line at the top is sent, e.g.
+  // /balancechange/budget/12 (none: no such line).
+  addUrl: { type: String, default: null },
 })
 
 // What the app did, e.g. "Child benefit (Dec 20, 2026) received" (without
@@ -112,6 +150,69 @@ async function load() {
 onMounted(load)
 watch(() => [props.url, props.refresh], load)
 
+// ---- A change typed in at the top ----
+const myName = () => usePage().props.user?.name ?? ''
+const newChange = reactive({ date: today(), change: '', note: '', by: myName(), from: '' })
+// (As Reconcile Expense lists them: the most used first.)
+const payingAccounts = computed(() => [...(usePage().props.debitCreditAccounts ?? [])]
+  .sort((a, b) => (b.uses ?? 0) - (a.uses ?? 0) || a.id - b.id))
+// + or − picked before anything's typed (after: what's typed says).
+const chosenSign = ref(null)
+const sign = computed(() => {
+  const typed = newChange.change.trim()
+  if (typed.startsWith('-')) return '-'
+  if (typed) return '+'
+  return chosenSign.value
+})
+const changeBox = ref(null)
+// Just a number: digits, one point, a - only at the front (a + typed
+// there picks +).
+function tidyChange() {
+  let typed = newChange.change
+  if (typed.startsWith('+')) {
+    chosenSign.value = '+'
+    typed = typed.slice(1)
+  }
+  const negative = typed.startsWith('-')
+  let rest = typed.replace(/[^\d.]/g, '')
+  const point = rest.indexOf('.')
+  if (point !== -1) rest = rest.slice(0, point + 1) + rest.slice(point + 1).replace(/\./g, '')
+  newChange.change = (negative ? '-' : '') + rest
+  if (negative) chosenSign.value = '-'
+}
+function choose(which) {
+  chosenSign.value = which
+  const typed = newChange.change.trim()
+  newChange.change = which === '-'
+    ? (typed.startsWith('-') ? typed : '-' + typed)
+    : typed.replace(/^-/, '')
+  changeBox.value?.focus()
+}
+const adding = ref(false)
+const addError = ref('')
+function add() {
+  if (adding.value) return
+  const amount = Number(newChange.change)
+  if (!newChange.change.replace('-', '') || Number.isNaN(amount)) return (addError.value = 'Enter how much it changed.')
+  if (amount === 0) return (addError.value = 'The change cannot be 0.')
+  addError.value = ''
+  adding.value = true
+  const from = props.kind === 'budget' && amount < 0 && newChange.from !== '' ? newChange.from : null
+  router.post(props.addUrl, { change: amount, date: newChange.date, note: newChange.note, by: newChange.by, from_account: from }, {
+    preserveScroll: true,
+    preserveState: true,
+    onSuccess: () => {
+      Object.assign(newChange, { date: today(), change: '', note: '', by: myName(), from: '' })
+      // (The account it came off: shown, and lit up for a moment.)
+      if (from !== null) showJustChanged({ accounts: [from] })
+      chosenSign.value = null
+      load()
+    },
+    onError: errors => { addError.value = Object.values(errors)[0] ?? 'It couldn\'t be added.' },
+    onFinish: () => { adding.value = false },
+  })
+}
+
 function saveNote(entry) {
   if (readonly.value || (notes[entry.id] ?? '') === (entry.note ?? '')) return
   router.put(`/balancenote/${props.kind}/${entry.id}`, { note: notes[entry.id] }, {
@@ -124,7 +225,7 @@ function saveNote(entry) {
 const canMove = entry => !readonly.value && entry.change !== null
 
 // The computer's own day (not UTC's): no later than today.
-const today = () => {
+function today() {
   const now = new Date()
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
 }

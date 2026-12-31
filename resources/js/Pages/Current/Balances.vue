@@ -137,6 +137,7 @@ import BudgetBalanceUpdate from './BudgetBalanceUpdate.vue'
 import AccountUpdate from './AccountUpdate.vue'
 import BottomLine from './BottomLine.vue'
 import BoxExpand from './BoxExpand.vue'
+import { justChanged } from './justChanged.js'
 
 // An amount box clicked into (not one the cursor was already in, nor text
 // dragged over): the cursor at the end of the number, not where it landed.
@@ -228,6 +229,25 @@ function titleClicked(event, box) {
 
 const boxClass = box => ({ balancesShrunk: folded.has(box), balancesFill: fill.value === box })
 
+// An account just changed (e.g. a budget's expense paid from it): its box
+// opened if it's down to its title, and the account brought into view, lit
+// up (justChanged.js).
+watch(() => justChanged.accounts, async ids => {
+  if (!ids.length) return
+  const boxes = new Set()
+  for (const id of ids) {
+    if (creditAccounts.value.some(account => account.id === id)) boxes.add('credit')
+    if (bottomLines.value.some(line => line.accountId === id)) boxes.add('bank')
+  }
+  for (const box of boxes) {
+    if (folded.has(box)) folded.delete(box)
+    else if (titleOnly[box]) expandBox(box)
+  }
+  await nextTick()
+  await new Promise(requestAnimationFrame)
+  for (const box of boxes) boxOf(box)?.querySelector('.justChanged')?.scrollIntoView({ block: 'nearest' })
+})
+
 // (Measured again whenever a box or its lines change size.)
 function measure() {
   for (const [box, element] of [['budget', budgetBox.value], ['credit', credit.value], ['bank', bottom.value]]) {
@@ -308,6 +328,19 @@ function keep(part, pixels) {
 // than its title bar (see smallest).
 function resize(part, start, change) {
   const budget = start.budget
+  if (part === 'credit' && change > 0) {
+    // Pulled up: Credit grows (up to all its lines), then the bank
+    // accounts' box under it (up to all of its), Budget giving up the room
+    // (down to its title); once neither can grow, it goes no further.
+    const room = Math.max(0, budget - start.minBudget)
+    const growCredit = Math.max(0, Math.min(change, start.maxCredit - start.credit, room))
+    keep('credit', start.credit + growCredit)
+    if (bottom.value) {
+      const growBottom = Math.max(0, Math.min(change - growCredit, start.maxBottom - start.bottom, room - growCredit))
+      keep('bottom', start.bottom + growBottom)
+    }
+    return
+  }
   if (part === 'credit') {
     const height = Math.max(start.minCredit, Math.min(start.credit + budget - start.minBudget, start.maxCredit, start.credit + change))
     keep('credit', height)
@@ -356,6 +389,7 @@ const sizes = () => ({
   minCredit: smallest(credit.value),
   maxCredit: largest(credit.value),
   minBottom: smallestBottom(),
+  maxBottom: largest(bottom.value),
 })
 
 const dragging = ref(null)

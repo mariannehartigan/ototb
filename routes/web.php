@@ -29,6 +29,7 @@ use App\Http\Controllers\MortgageController;
 use App\Http\Controllers\AccountInvitationController;
 use App\Http\Controllers\UndoController;
 use App\Http\Controllers\BalanceNoteController;
+use App\Http\Controllers\BalanceChangeController;
 use App\Http\Controllers\BalanceDateController;
 use App\Http\Controllers\StoreController;
 use App\Http\Controllers\SpreadsheetController;
@@ -162,6 +163,9 @@ Route::middleware([EnsureAccountIsEditable::class, RecordUndo::class])->group(fu
     // expense, if it came from one).
     Route::put('/balancedate/{kind}/{entry}', [BalanceDateController::class, 'update'])
         ->whereIn('kind', ['budget', 'account'])->whereNumber('entry');
+    // A change typed into the line at the top of a balance's history.
+    Route::post('/balancechange/{kind}/{id}', [BalanceChangeController::class, 'store'])
+        ->whereIn('kind', ['budget', 'account'])->whereNumber('id');
     Route::resource('/account', AccountController::class)->only(['store', 'update']);
     Route::resource('/receipt', ReceiptController::class)->only(['store', 'show', 'update']);
     // Reconcile Expense's stores: renamed (or merged into another of the same name).

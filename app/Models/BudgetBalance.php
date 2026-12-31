@@ -63,7 +63,7 @@ class BudgetBalance extends Model
         return $this->note ? ['note' => [null, $this->note]] : [];
     }
 
-    protected $fillable = ['planned_budget_id', 'is_five_week_savings', 'is_weekly_budget_tally', 'weekly_budget_id', 'is_tithe', 'is_month_surplus', 'is_plan_only', 'plan_only_group', 'description', 'amount', 'date', 'note', 'source', 'receipt_id', 'user_id', 'account_id'];
+    protected $fillable = ['planned_budget_id', 'is_five_week_savings', 'is_weekly_budget_tally', 'weekly_budget_id', 'is_tithe', 'is_month_surplus', 'is_plan_only', 'plan_only_group', 'description', 'amount', 'date', 'note', 'source', 'receipt_id', 'user_id', 'by_name', 'account_id'];
 
     // The entries of the same balance as $balance: a budget item's, a weekly
     // budget's 5-Friday savings or running tally (no weekly budget: the first
