@@ -422,10 +422,14 @@ input.balanceAmount.negative,
 /* A line that opens its changes when clicked (as its arrow does). */
 .budgetBalanceRow.lineClickable {
   cursor: pointer;
+  /* (Clicked twice quickly, to open and close it, its name isn't selected,
+     which would stop the second click.) */
+  user-select: none;
 }
 
 .budgetBalanceRow.lineClickable .balanceHistory {
   cursor: auto;
+  user-select: text;
 }
 
 /* The line whose changes are showing in the column at the right. */

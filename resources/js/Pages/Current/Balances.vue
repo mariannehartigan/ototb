@@ -7,7 +7,9 @@
        Between each two, a bar to drag up or down. The arrows at the right
        of a box's title show it on its own, the others shrunk to their
        titles (the bars gone); pressed again, back as they were. -->
-  <div ref="column" class="balances-column">
+  <!-- (An amount clicked into: the cursor at its end, to add or take
+       something off, e.g. +20.) -->
+  <div ref="column" class="balances-column" @pointerdown.capture="pressedMoney" @click.capture="cursorToEnd">
     <section ref="budgetBox" class="balancesBox balancesBudget" :class="boxClass('budget')">
       <h3 class="balancesSectionTitle balancesTitleWithCog" :class="{ balancesTitleOpens: titleOnly.budget }" @click="event => titleClicked(event, 'budget')">
         <span>Budget</span>
@@ -22,6 +24,7 @@
           item-key="order_key"
           animation="200"
           :force-fallback="true"
+          :fallback-tolerance="5"
           :disabled="readonly"
           @end="saveOrder"
         >
@@ -134,6 +137,23 @@ import BudgetBalanceUpdate from './BudgetBalanceUpdate.vue'
 import AccountUpdate from './AccountUpdate.vue'
 import BottomLine from './BottomLine.vue'
 import BoxExpand from './BoxExpand.vue'
+
+// An amount box clicked into (not one the cursor was already in, nor text
+// dragged over): the cursor at the end of the number, not where it landed.
+let focusingMoney = null
+function pressedMoney(event) {
+  const box = event.target.closest?.('input[data-money]')
+  focusingMoney = box && box !== document.activeElement ? box : null
+}
+function cursorToEnd(event) {
+  const box = focusingMoney
+  focusingMoney = null
+  // (The box itself may have moved from under the mouse: in Credit, the
+  // explanation box opens beside it.)
+  if (!box || document.activeElement !== box || box.selectionStart !== box.selectionEnd) return
+  const end = box.value.length
+  box.setSelectionRange(end, end)
+}
 
 // The arrows at the right of each box's title. A box with more than fits:
 // arrows out, to make it tall enough for all of it, the room taken from
