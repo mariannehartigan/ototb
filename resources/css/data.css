@@ -114,6 +114,7 @@
   flex-direction: column;
   background-color: white;
   border: 0.16vw solid #a0a0a0; /* (Bolder: a main box.) */
+  border-radius: 0.45vw; /* (Slightly rounded.) */
 }
 
 .dataBoxTitle {

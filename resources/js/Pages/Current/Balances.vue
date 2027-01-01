@@ -15,7 +15,7 @@
         <span>Budget</span>
         <BoxExpand :open="arrowsIn('budget')" @click="pressBox('budget')" />
       </h3>
-      <div class="balancesScroll">
+      <div v-more-below class="balancesScroll">
         <!-- Dragged into any order (kept for the account; not on a read-only
              one). Usually Month surplus/shortage, then the lines typed in
              here, last. -->
@@ -78,7 +78,7 @@
       <div v-if="creditMenu" ref="creditMenuBox" class="balancesCogMenu" :style="creditMenuAt">
         <label><input type="checkbox" :checked="showMinimum" @change="setShowMinimum($event.target.checked)" /> Show minimum payment</label>
       </div>
-      <div class="balancesScroll">
+      <div v-more-below class="balancesScroll">
         <div class="budgetBalanceRow creditRow creditHeading">
           <div></div>
           <div>Due date</div>
@@ -95,36 +95,9 @@
       </div>
     </section>
 
-    <!-- The same between Credit (or Budget, with no credit accounts) and the
-         bottom lines: they get taller and the box above shorter, or the
-         other way. -->
-    <div
-      v-if="bottomLines.length && !folded.size"
-      class="balancesSplitter"
-      :class="{ dragging: dragging === 'bottom' }"
-      role="separator"
-      aria-orientation="horizontal"
-      aria-label="Drag to make the bank accounts' boxes taller or shorter"
-      tabindex="0"
-      @pointerdown="event => startDrag(event, 'bottom')"
-      @keydown.up.prevent="nudge('bottom', 0.03)"
-      @keydown.down.prevent="nudge('bottom', -0.03)"
-    ></div>
-
-    <!-- Bank Account (Bank Accounts with more than one): each bank
-         account's bottom lines, one under the other, a line between them
-         (scrolling when there isn't room for them all). -->
-    <section v-if="bottomLines.length" ref="bottom" class="balancesBox bottomLines" :class="boxClass('bank')" :style="folded.has('bank') || fill === 'bank' ? null : bottomStyle">
-      <h3 class="balancesSectionTitle balancesTitleWithCog" :class="{ balancesTitleOpens: titleOnly.bank }" @click="event => titleClicked(event, 'bank')">
-        <span>{{ bottomLines.length > 1 ? 'Bank Accounts' : 'Bank Account' }}</span>
-        <BoxExpand :open="arrowsIn('bank')" @click="pressBox('bank')" />
-      </h3>
-      <div class="balancesScroll">
-        <div v-for="line in bottomLines" :key="line.accountId" class="bottomLineBox">
-          <BottomLine :line="line" />
-        </div>
-      </div>
-    </section>
+        <!-- (The bank accounts: across the bottom of the page, under both
+         sides: BankAccountsStrip.vue. Here, as with none: no box for them,
+         so the boxes' sizes are worked out for Budget and Credit alone.) -->
   </div>
 </template>
 
@@ -135,7 +108,6 @@ import Draggable from 'vuedraggable'
 import AddPlanBalance from './AddPlanBalance.vue'
 import BudgetBalanceUpdate from './BudgetBalanceUpdate.vue'
 import AccountUpdate from './AccountUpdate.vue'
-import BottomLine from './BottomLine.vue'
 import BoxExpand from './BoxExpand.vue'
 import { justChanged } from './justChanged.js'
 import { sidePanel } from '../../sidePanel.js'
@@ -200,7 +172,8 @@ function expandBox(box, more = Infinity, pressed = true, downFirst = false) {
   const height = { budget: start.budget, credit: start.credit, bank: start.bottom }
   const least = { budget: start.minBudget, credit: start.minCredit, bank: start.minBottom }
   const wanted = Math.max(0, Math.min(more, largest(boxOf(box)) - height[box]))
-  let needed = wanted
+  // (The room under the boxes first: no one gives anything up for it.)
+  let needed = Math.max(0, wanted - start.free)
   // (From the bigger of the other two first; downFirst, only the ones below
   // it, nearest first.)
   const order = ['budget', 'credit', 'bank']
@@ -214,7 +187,7 @@ function expandBox(box, more = Infinity, pressed = true, downFirst = false) {
     needed -= take
   }
   height[box] += wanted - needed
-  // (Budget takes what's left of the column.)
+  // (Budget: as tall as its lines, in what's left of the column.)
   if (credit.value) keep('credit', height.credit)
   if (bottom.value) keep('bottom', height.bank)
   if (pressed) expanded.value = box
@@ -263,11 +236,14 @@ watch(() => sidePanel.view, async (view, before) => {
   // ("A bit bigger": no more than 60% of the column, the rest scrolling.)
   const now = heightOf(boxOf(box))
   const most = Math.max(now, heightOf(column.value) * 0.6)
+  // (Where its top is just before it grows: it may have moved already, a
+  // Budget line's changes closing above it.)
+  const topBefore = scroll.getBoundingClientRect().top
   expandBox(box, Math.min(heightOf(history) + 8, most - now), false, true)
   await nextTick()
   // (Credit: the boxes below it couldn't give up all that after all, so the
   // rest came from Budget and its top moved up: as much given back.)
-  const moved = held ? held.top - scroll.getBoundingClientRect().top : 0
+  const moved = topBefore - scroll.getBoundingClientRect().top
   if (box === 'credit' && moved > 1) {
     keep('credit', Math.max(now, heightOf(boxOf(box)) - moved))
     await nextTick()
@@ -281,7 +257,6 @@ watch(() => sidePanel.view, async (view, before) => {
 // gap at the bottom).
 const fill = computed(() => {
   if (!folded.has('budget')) return null
-  if (bottomLines.value.length && !folded.has('bank')) return 'bank'
   if (creditAccounts.value.length && !folded.has('credit')) return 'credit'
   return null
 })
@@ -304,7 +279,6 @@ watch(() => justChanged.accounts, async ids => {
   const boxes = new Set()
   for (const id of ids) {
     if (creditAccounts.value.some(account => account.id === id)) boxes.add('credit')
-    if (bottomLines.value.some(line => line.accountId === id)) boxes.add('bank')
   }
   for (const box of boxes) {
     if (folded.has(box)) folded.delete(box)
@@ -357,7 +331,8 @@ function saveOrder(event) {
 }
 // Credit's and the bottom lines' heights, as parts of the column (null: as
 // tall as their lines, up to a third (Credit) or a half (the bottom lines),
-// until a bar is dragged). Budget takes what's left. Kept in this browser.
+// until a bar is dragged; at most that, never taller than their lines).
+// Budget: as tall as its lines, in what's left. Kept in this browser.
 const column = ref(null)
 const credit = ref(null)
 const bottom = ref(null)
@@ -365,8 +340,9 @@ const parts = {
   credit: ref(Number(localStorage.getItem('planCreditPart')) || null),
   bottom: ref(Number(localStorage.getItem('planBottomPart')) || null),
 }
+// (At most that: no taller than its lines.)
 const styleFor = part => computed(() => parts[part].value
-  ? { flex: '0 0 auto', height: `${parts[part].value * 100}%`, maxHeight: 'none' }
+  ? { flex: '0 0 auto', maxHeight: `${parts[part].value * 100}%` }
   : null)
 const creditStyle = styleFor('credit')
 // (The bottom lines: at most that, never taller than their boxes.)
@@ -399,7 +375,8 @@ function resize(part, start, change) {
     // Pulled up: Credit grows (up to all its lines), then the bank
     // accounts' box under it (up to all of its), Budget giving up the room
     // (down to its title); once neither can grow, it goes no further.
-    const room = Math.max(0, budget - start.minBudget)
+    // (The room under the boxes first, then Budget's.)
+    const room = start.free + Math.max(0, budget - start.minBudget)
     const growCredit = Math.max(0, Math.min(change, start.maxCredit - start.credit, room))
     keep('credit', start.credit + growCredit)
     if (bottom.value) {
@@ -409,7 +386,7 @@ function resize(part, start, change) {
     return
   }
   if (part === 'credit') {
-    const height = Math.max(start.minCredit, Math.min(start.credit + budget - start.minBudget, start.maxCredit, start.credit + change))
+    const height = Math.max(start.minCredit, Math.min(start.credit + start.free + budget - start.minBudget, start.maxCredit, start.credit + change))
     keep('credit', height)
     // Pulled down past the smallest Credit can be (its title): Budget gets
     // more from the bank accounts' box under it (down to its title too);
@@ -421,7 +398,7 @@ function resize(part, start, change) {
     return
   }
   // (What the boxes above can give up.)
-  const spare = Math.max(0, credit.value ? start.credit - start.minCredit : 0) + Math.max(0, budget - start.minBudget)
+  const spare = start.free + Math.max(0, credit.value ? start.credit - start.minCredit : 0) + Math.max(0, budget - start.minBudget)
   // (No taller than its boxes.)
   const content = largest(bottom.value)
   const height = Math.max(Math.min(start.minBottom, content), Math.min(start.bottom + spare, content, start.bottom + change))
@@ -448,7 +425,16 @@ function largest(box) {
   return Math.ceil(height) + 2
 }
 
+// The room left in the column under the boxes (each only as tall as its
+// lines).
+function freeRoom() {
+  const boxes = column.value?.querySelectorAll(':scope > .balancesBox')
+  if (!boxes?.length) return 0
+  return Math.max(0, column.value.getBoundingClientRect().bottom - boxes[boxes.length - 1].getBoundingClientRect().bottom)
+}
+
 const sizes = () => ({
+  free: freeRoom(),
   budget: heightOf(column.value.querySelector('.balancesBudget')),
   credit: heightOf(credit.value),
   bottom: heightOf(bottom.value),

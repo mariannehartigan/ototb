@@ -113,7 +113,7 @@ const tabs = [
   {
     // The account's own sheets (Spreadsheet.vue).
     id: 'spreadsheets',
-    label: 'Spreadsheet',
+    label: 'Spreadsheets',
     component: markRaw(SpreadsheetTab)
   },
   {

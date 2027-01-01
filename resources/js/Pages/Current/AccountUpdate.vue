@@ -32,7 +32,7 @@
       v-model="form.note"
       type="text"
       class="balanceNote notesBox"
-      placeholder="explanation"
+      placeholder="description"
       title="Why it changed (not needed)"
     />
     <!-- (Nothing to show under it: no arrow.) -->
@@ -42,7 +42,7 @@
       class="balanceHistoryToggle"
       :class="{ open: showHistory }"
       :aria-expanded="showHistory"
-      title="Every change: when, the amount, the explanation and who"
+      title="Every change: when, the amount, the description and who"
       @click="toggleHistory"
     ><span class="balanceHistoryGlyph">▸</span></button>
     <div v-if="form.errors.amount" class="error">{{ form.errors.amount }}</div>

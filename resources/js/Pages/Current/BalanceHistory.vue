@@ -14,7 +14,9 @@
       <div class="balanceHistoryRow balanceHistoryAdd" @keydown.enter.prevent.stop="add">
         <div class="balanceHistoryDate changeable balanceAddDate" :title="'Click to change the date'">
           {{ niceDate(newChange.date) }}
-          <input v-model="newChange.date" type="date" :max="today()" aria-label="Date" />
+          <!-- (Cleared with the calendar's Clear: today again, as a change
+               needs a day.) -->
+          <input v-model="newChange.date" type="date" :max="today()" aria-label="Date" @change="event => { if (!event.target.value) { newChange.date = today(); event.target.value = newChange.date } }" />
         </div>
         <div class="balanceAddChange">
           <!-- (+ on top of −.) -->
@@ -26,8 +28,9 @@
           <input ref="changeBox" v-model="newChange.change" type="text" inputmode="decimal" class="balanceAddAmount" aria-label="Change" @input="tidyChange" />
         </div>
         <input v-model="newChange.note" type="text" class="balanceAddNote" placeholder="description" aria-label="Description" />
-        <!-- (Clicked into: the name all selected, so typing replaces it.) -->
-        <input v-model="newChange.by" type="text" class="balanceAddBy" title="By" aria-label="By" @focus="selectAll" @mouseup="keepSelected" />
+        <!-- (Clicked into: the name all selected, so typing replaces it. No
+             list from the browser of names and email addresses it keeps.) -->
+        <input v-model="newChange.by" type="text" class="balanceAddBy" title="Added by" aria-label="Added by" name="balance-change-entered-by" autocomplete="off" data-lpignore="true" data-1p-ignore @focus="selectAll" @mouseup="keepSelected" />
         <!-- A budget's expense (−): the bank or credit account it was paid
              from, if any; added, it comes off that account too (onto what's
              owing, for a credit account), lit up on the right. (The + after
@@ -85,7 +88,7 @@
             class="notesBox"
             :class="{ notesEmpty: !notes[entry.id] }"
             :readonly="readonly"
-            :title="readonly ? null : 'Add or change the explanation'"
+            :title="readonly ? null : 'Add or change the description'"
             @change="saveNote(entry)"
             @keydown.enter.prevent="$event.target.blur()"
           />

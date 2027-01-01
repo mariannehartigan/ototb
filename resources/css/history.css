@@ -8,7 +8,7 @@
     box-sizing: border-box;
     background-color: #ffffff;
     border: 0.16vw solid #a0a0a0; /* (Bolder: a main box.) */
-    border-radius: 8px;
+    border-radius: 0.45vw;
 }
 
 /* The Income and Expense dropdowns side by side. */

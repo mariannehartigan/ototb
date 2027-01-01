@@ -9,6 +9,7 @@ import './tabSwitchHold.js'
 // A date box's calendar icon opens and closes its calendar.
 import './calendarToggle.js'
 import { moneyDirective } from './money.js'
+import { moreBelowDirective } from './moreBelow.js'
 import MoneyInput from './Pages/Components/MoneyInput.vue'
 import DollarAmount from './Pages/Components/DollarAmount.vue'
 import '../css/app.css'
@@ -32,6 +33,8 @@ createInertiaApp({
       .component('VueDatePicker', VueDatePicker)
       // Amount boxes: two decimal places (see money.js).
       .directive('money', moneyDirective)
+      // A list that scrolls: its cut-off last line faded (see moreBelow.js).
+      .directive('more-below', moreBelowDirective)
       // Amounts with the $ at the left and the number at the right, lined up.
       .component('MoneyInput', MoneyInput)
       .component('DollarAmount', DollarAmount)

@@ -1,6 +1,6 @@
 <template>
   <!-- Same box (size and border) as Current.vue. -->
-  <div class="current-container">
+  <div v-more-below class="current-container">
     <!-- Its title at the left; × at the right, back to the plan (or the
          Current tab, clicked again). -->
     <div class="reconcileHeader">

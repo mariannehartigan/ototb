@@ -1,5 +1,5 @@
 <template>
-  <div ref="box" class="current-container" @scroll.passive="save">
+  <div ref="box" v-more-below class="current-container" @scroll.passive="save">
 
     <!-- Expanded: everything. Condensed: an income already received isn't
          shown, only what under it isn't paid yet (an income not received

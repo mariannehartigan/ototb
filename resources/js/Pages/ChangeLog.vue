@@ -57,7 +57,7 @@ export const DATA_SECTIONS = {
 // Saved as 'Accounts'; the tab is now called Bank Accounts.
 export const sectionLabel = name => name === 'Accounts' ? 'Bank Accounts' : name
 // (A field's name as it is now, for changes made before it was renamed.)
-const RENAMED = { 'Value of home': 'Net sale price' }
+const RENAMED = { 'Value of home': 'Net sale price', Explanation: 'Description' }
 export const fieldLabel = name => RENAMED[name] ?? name
 
 // What happened. (Changed: shown without a word, just old → new. The last

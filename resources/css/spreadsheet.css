@@ -19,6 +19,7 @@
   padding: 1vh 1vw;
   background-color: #ffffff;
   border: 0.16vw solid #a0a0a0; /* (Bolder: a main box.) */
+  border-radius: 0.45vw; /* (Slightly rounded.) */
 }
 
 .spreadsheetTop {

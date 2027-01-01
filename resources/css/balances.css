@@ -21,14 +21,19 @@
   box-sizing: border-box;
   background-color: white;
   border: 0.16vw solid #a0a0a0; /* (Bolder: a main box.) */
+  border-radius: 0.45vw; /* (Slightly rounded.) */
 }
 
+/* Each only as tall as its lines (no empty room at its bottom; what's
+   left of the column under them). Budget shrinks (and scrolls) when
+   there isn't room for all of both; Credit is at most a third, or what
+   its bar was dragged to. */
 .balancesBudget {
-  flex: 1 1 0;
+  flex: 0 1 auto;
 }
 
 .balancesCredit {
-  flex: 0 1 auto;
+  flex: 0 0 auto;
   max-height: 33%;
 }
 
@@ -37,6 +42,7 @@
   min-height: 0;
   padding: 1vw;
   overflow: auto;
+  --fade-padding: 1vw;
   /* (The same room for a scrollbar in each box, so the amounts line up.) */
   scrollbar-gutter: stable;
 }
@@ -51,6 +57,7 @@
 /* (Close under the lines above.) */
 .balancesBudget .balancesScroll {
   padding-bottom: 0.3vw;
+  --fade-padding: 0.3vw;
 }
 
 .balancesAdd .addPlanBalance {
@@ -81,10 +88,37 @@
   max-height: 50%;
 }
 
-.bottomLineBox + .bottomLineBox {
-  margin-top: 1.2vh;
-  padding-top: 1.2vh;
-  border-top: 1px solid var(--theme-dce8d2);
+/* The bank accounts, across the bottom of the Plan tab (BankAccountsStrip):
+   as tall as one account, the accounts side by side sharing the width, a
+   line between them; more than fit, scrolling sideways. (Not cut off at
+   its edges otherwise, so the amounts' pop-ups show above it.) */
+.bankStrip {
+  flex: 0 0 auto;
+  overflow: visible;
+}
+
+.bankStrip > .balancesSectionTitle {
+  border-radius: 0.3vw 0.3vw 0 0;
+}
+
+.bankStripRow {
+  display: flex;
+  padding: 0.8vh 0;
+}
+
+.bankStripScrolls .bankStripRow {
+  overflow-x: auto;
+}
+
+.bankStripAccount {
+  flex: 1 0 24vw;
+  min-width: 24vw;
+  box-sizing: border-box;
+  padding: 0 1.5vw;
+}
+
+.bankStripAccount + .bankStripAccount {
+  border-left: 1px solid var(--theme-dce8d2);
 }
 
 .budgetBalanceRow {
@@ -392,6 +426,13 @@
   font-weight: 700;
 }
 
+/* (The left-hand bank account along the bottom: opening rightwards, so
+   it isn't off the edge of the page.) */
+.bankStripAccount:first-child .bottomLinePopup {
+  right: auto;
+  left: 0;
+}
+
 .bottomLineTooltip:hover .bottomLinePopup,
 .bottomLineTooltip:focus .bottomLinePopup {
   opacity: 1;
@@ -448,6 +489,8 @@ input.balanceAmount.negative,
 .balanceHistoryDate {
   position: relative;
   white-space: nowrap;
+  /* (Never thinner than a line of text.) */
+  min-height: 1.3em;
 }
 
 .balanceHistoryDate.changeable {
@@ -773,10 +816,10 @@ input.balanceAmount.negative,
   background-color: var(--theme-100);
 }
 
-/* Budget shrunk to its title: the box under it fills the rest of the
-   column. */
+/* Budget shrunk to its title: the box under it may have all the rest of
+   the column (no taller than its lines). */
 .balancesBox.balancesFill {
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   max-height: none;
 }
 

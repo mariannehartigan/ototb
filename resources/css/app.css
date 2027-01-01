@@ -51,6 +51,23 @@ body:has(.sortable-fallback) {
   -webkit-user-select: none;
 }
 
+/* A list that scrolls, with more below what's in sight (v-more-below): the
+   line cut off at its bottom a little faded, under a pale band held at
+   the bottom of the box. Only a look: clicks go through it. */
+.fadesAtBottom.moreBelow::after {
+  content: '';
+  display: block;
+  position: sticky;
+  /* (Down over the box's padding, at the very bottom: --fade-padding, as
+     much as its padding at the bottom.) */
+  bottom: calc(-1 * var(--fade-padding, 0px));
+  z-index: 4;
+  height: 2.4em;
+  margin-top: -2.4em;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.8));
+  pointer-events: none;
+}
+
 body:has(.sortable-chosen) ::selection,
 body:has(.sortable-fallback) ::selection {
   background: transparent;

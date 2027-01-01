@@ -36,7 +36,7 @@ class ChangeRecorder
     // Column names worded for people.
     private const LABELS = [
         // A balance change's explanation (Plan tab).
-        'note' => 'Explanation',
+        'note' => 'Description',
         'description' => 'Description',
         'name' => 'Name',
         'day_of_week' => 'Day of the week',

@@ -38,7 +38,7 @@
     background-color: #ffffff;
     padding: 1.4vh 1vw;
     border: 0.16vw solid #a0a0a0; /* (Bolder: a main box.) */
-    border-radius: 8px;
+    border-radius: 0.45vw;
 }
 
 /* The buttons and boxes on the right of a graph's title. */
