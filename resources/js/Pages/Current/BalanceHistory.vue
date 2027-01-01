@@ -11,7 +11,11 @@
          it switches). A description if wanted, and By: the person signed
          in, or another name typed. Enter or the + at the end adds it. -->
     <template v-if="addUrl && !readonly && !failed">
-      <div class="balanceHistoryRow balanceHistoryAdd" @keydown.enter.prevent.stop="add">
+      <!-- (In the same columns as the changes under it: the day, the
+           change, the description (and From) under theirs, By under who,
+           the + at the end; its right edge where theirs is, beside their
+           scroll bar.) -->
+      <div class="balanceHistoryRow balanceHistoryAdd" :style="gutter ? { paddingRight: gutter + 'px' } : null" @keydown.enter.prevent.stop="add">
         <div class="balanceHistoryDate changeable balanceAddDate" :title="'Click to change the date'">
           {{ niceDate(newChange.date) }}
           <!-- (Cleared with the calendar's Clear: today again, as a change
@@ -27,10 +31,8 @@
           <span class="balanceAddDollar">$</span>
           <input ref="changeBox" v-model="newChange.change" type="text" inputmode="decimal" class="balanceAddAmount" aria-label="Change" @input="tidyChange" />
         </div>
+        <div class="balanceAddMiddle">
         <input v-model="newChange.note" type="text" class="balanceAddNote" placeholder="description" aria-label="Description" />
-        <!-- (Clicked into: the name all selected, so typing replaces it. No
-             list from the browser of names and email addresses it keeps.) -->
-        <input v-model="newChange.by" type="text" class="balanceAddBy" title="Added by" aria-label="Added by" name="balance-change-entered-by" autocomplete="off" data-lpignore="true" data-1p-ignore @focus="selectAll" @mouseup="keepSelected" />
         <!-- A budget's expense (−): the bank or credit account it was paid
              from, if any; added, it comes off that account too (onto what's
              owing, for a credit account), lit up on the right. (The + after
@@ -42,6 +44,10 @@
             <option v-for="account in payingAccounts" :key="account.id" :value="account.id">{{ account.description }}</option>
           </select>
         </label>
+        </div>
+        <!-- (Clicked into: the name all selected, so typing replaces it. No
+             list from the browser of names and email addresses it keeps.) -->
+        <input v-model="newChange.by" type="text" class="balanceAddBy" title="Added by" aria-label="Added by" name="balance-change-entered-by" autocomplete="off" data-lpignore="true" data-1p-ignore @focus="selectAll" @mouseup="keepSelected" />
         <button type="button" class="addPlanBalanceSave balanceAddSave" title="Add this change" aria-label="Add this change" :disabled="adding" @click="add">+</button>
       </div>
       <div v-if="addError" class="error balanceAddError">{{ addError }}</div>
@@ -266,10 +272,15 @@ const niceDate = date => date ? shortDate(new Date(`${date}T00:00:00`)) : ''
 const SHOWN = 10
 const list = ref(null)
 const listHeight = ref(null)
+// (And how wide its scroll bar is, the entry line's right edge kept that
+// far in to match: none, e.g. with the Mac's scroll bars.)
+const gutter = ref(0)
 watch(() => shownEntries.value.length, async () => {
   await nextTick()
   const rows = list.value?.children
-  if (!rows || rows.length <= SHOWN) return (listHeight.value = null)
-  listHeight.value = Math.ceil(rows[SHOWN - 1].offsetTop + rows[SHOWN - 1].offsetHeight - rows[0].offsetTop)
+  if (!rows || rows.length <= SHOWN) listHeight.value = null
+  else listHeight.value = Math.ceil(rows[SHOWN - 1].offsetTop + rows[SHOWN - 1].offsetHeight - rows[0].offsetTop)
+  await nextTick()
+  gutter.value = list.value ? list.value.offsetWidth - list.value.clientWidth : 0
 }, { immediate: true })
 </script>

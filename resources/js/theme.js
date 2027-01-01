@@ -46,7 +46,14 @@ export const SUGGESTIONS = [
   { name: 'Sand', color: '#C2A878' },
   { name: 'Brown', color: '#8D6E63' },
   { name: 'Slate', color: '#607D8B' },
+  // (Neutrals: greys a little warm or cool, then the darker ones.)
+  { name: 'Stone', color: '#9A938A' },
+  { name: 'Taupe', color: '#8B7E74' },
+  { name: 'Sage', color: '#8F9779' },
   { name: 'Grey', color: '#9E9E9E' },
+  { name: 'Pewter', color: '#6E7378' },
+  { name: 'Charcoal', color: '#424242' },
+  { name: 'Black', color: '#212121' },
 ]
 
 // The patterns behind the boxes, in the Colours window. Some are drawn with
@@ -436,10 +443,13 @@ export function makeTheme(color) {
   // How strong: as strong as the picked colour, relative to the green (up to
   // a little stronger, so it never glares).
   const strength = Math.min(1.25, picked.C / base.C)
+  // (A dark grey, e.g. Charcoal or Black: its darker steps darker, the
+  // light ones left light, so it isn't the same as Grey.)
+  const darken = picked.C < 0.03 && picked.L < 0.6 ? Math.max(0.5, 0.35 + picked.L * 0.6) : 1
   const theme = {}
   for (const [name, hex] of Object.entries(GREEN)) {
     const c = hexToOklch(hex)
-    theme[name] = oklchToHex({ L: c.L, C: c.C * strength, h: c.h + turn })
+    theme[name] = oklchToHex({ L: c.L < 0.75 ? c.L * darken : c.L, C: c.C * strength, h: c.h + turn })
   }
   return theme
 }

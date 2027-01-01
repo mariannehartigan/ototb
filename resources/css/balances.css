@@ -353,8 +353,9 @@
 
 .balanceHistoryRow {
   display: grid;
-  /* (The date wide enough for "Thu Dec 31, 2026" on one line.) */
-  grid-template-columns: 6.6vw 4vw 1fr 4.3vw 3.8vw;
+  /* (The date wide enough for "Thu Dec 31, 2026" on one line; the change
+     for the entry line's + − $ and amount; at the end, room for its +.) */
+  grid-template-columns: 6.6vw 5.2vw 1fr 4.3vw 4.4vw 1.4vw;
   column-gap: 0.3vw;
   align-items: start;
   padding: 0.25vh 0;
@@ -816,11 +817,11 @@ input.balanceAmount.negative,
 }
 
 /* A line's changes: ten in sight, the rest scroll (the headings stay put
-   above them). */
+   above them). At its top or bottom, the wheel goes on to scroll Budget
+   or Credit (it doesn't just stop). */
 .balanceHistoryList {
   position: relative;
   overflow-y: auto;
-  overscroll-behavior: contain;
 }
 
 .balanceHistoryList > .balanceHistoryRow:first-child {
@@ -899,12 +900,30 @@ input.balanceAmount.negative,
 }
 
 /* The line at the top of a balance's changes, to type one in (in place of
-   the headings): the day, + and − then $ and the amount, a description,
-   By, and + to add it. */
+   the headings), in their columns: the day, + and − then $ and the amount,
+   a description (and From) across the description and balance columns, By
+   under who, and + to add it. */
 .balanceHistoryRow.balanceHistoryAdd {
-  grid-template-columns: 6.6vw auto minmax(0, 1fr) 4.3vw auto auto;
   align-items: center;
   padding-bottom: 0.6vh;
+  box-sizing: border-box;
+}
+.balanceAddMiddle {
+  grid-column: 3 / span 2;
+  display: flex;
+  align-items: center;
+  gap: 0.3vw;
+  min-width: 0;
+}
+.balanceAddMiddle > .balanceAddNote {
+  flex: 1 1 3em;
+}
+.balanceHistoryAdd .balanceAddBy {
+  grid-column: 5;
+}
+.balanceHistoryAdd > .balanceAddSave {
+  grid-column: 6;
+  justify-self: end;
 }
 
 .balanceHistoryAdd input[type="text"] {
@@ -974,15 +993,15 @@ input.balanceAmount.negative,
 }
 
 .balanceHistoryAdd .balanceAddAmount {
-  width: 3.6vw;
-  flex: 0 0 3.6vw;
+  width: auto;
+  flex: 1 1 auto;
+  min-width: 0;
   text-align: right;
 }
 
 .balanceHistoryAdd .balanceAddSave {
   position: static;
   transform: none;
-  margin-left: 0.15vw;
 }
 
 .balanceAddError {
@@ -999,7 +1018,7 @@ input.balanceAmount.negative,
 }
 
 .balanceAddFrom select {
-  max-width: 7vw;
+  max-width: 6vw;
   font: inherit;
   padding: 0.1vh 0.2vw;
   background-color: #ffffff;
