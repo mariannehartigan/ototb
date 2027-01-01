@@ -2,8 +2,9 @@
   <!-- The Plan tab's bank accounts: a box across the bottom of the whole
        page, under the plan and Balances, as tall as one bank account. Each
        bank account's bottom lines (BottomLine.vue) side by side, sharing
-       the width; more than fit, it scrolls sideways. -->
-  <section v-if="bottomLines.length" class="balancesBox bankStrip" :class="{ bankStripScrolls: scrolls }">
+       the width; more than fit, it scrolls sideways. One or two: only as wide
+       as they need, in the middle. -->
+  <section v-if="bottomLines.length" class="balancesBox bankStrip" :class="{ bankStripScrolls: scrolls && bottomLines.length > 2, bankStripFew: bottomLines.length <= 2 }">
     <h3 class="balancesSectionTitle">{{ bottomLines.length > 1 ? 'Bank Accounts' : 'Bank Account' }}</h3>
     <div ref="row" class="bankStripRow">
       <div v-for="line in bottomLines" :key="line.accountId" class="bankStripAccount">

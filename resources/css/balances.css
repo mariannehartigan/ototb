@@ -118,6 +118,19 @@
   padding: 0 1.5vw;
 }
 
+/* (One or two bank accounts: the box only as wide as they need, in the
+   middle, not stretched across the page.) */
+.bankStripFew {
+  align-self: center;
+  width: max-content;
+  max-width: 100%;
+}
+
+.bankStripFew .bankStripAccount {
+  flex: 0 0 26vw;
+  min-width: 26vw;
+}
+
 .bankStripAccount + .bankStripAccount {
   border-left: 1px solid var(--theme-dce8d2);
 }
@@ -1055,10 +1068,6 @@ input.balanceAmount.negative,
 
 .recentChangeBy.negative {
   color: #A0362B;
-}
-
-.recentChangePrevious {
-  color: #555;
 }
 
 .recentChangeWho {
