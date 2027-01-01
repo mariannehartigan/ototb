@@ -7,8 +7,8 @@
   justify-content: flex-start;
 }
 
-/* The logo (Logo.vue): him a little shorter than the header, the name
-   beside him. */
+/* The logo (Logo.vue): the name in a leaf, a little shorter than the
+   header. */
 .logo {
   height: calc(var(--header-height) - 0.9vh);
   font-size: 1.75vh;

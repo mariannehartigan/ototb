@@ -52,6 +52,7 @@
     <BalanceHistory
       v-if="showHistory"
       :url="`/account/${account.id}/history`"
+      :preview="account.history_preview"
       kind="account"
       :refresh="saves"
       :add-url="`/balancechange/account/${account.id}`"

@@ -112,6 +112,9 @@ import { showJustChanged } from './justChanged.js'
 const props = defineProps({
   // Where the history comes from, e.g. /budgetbalance/12/history.
   url: String,
+  // Its latest entries, sent with the page (HomeController): shown straight
+  // away, until the whole list has come.
+  preview: { type: Array, default: null },
   // Where an entry's explanation is saved: "budget" or "account" (see
   // BalanceNoteController).
   kind: String,
@@ -130,11 +133,11 @@ const sourceOf = entry => String(entry.source ?? '').replace(/^Ticked /, '')
 
 const readonly = computed(() => !!usePage().props.activeAccount?.readonly)
 
-const entries = ref([])
+const entries = ref(props.preview ? [...props.preview] : [])
 const shownEntries = computed(() => props.hideUnchanged
   ? entries.value.filter(entry => entry.change ? true : entry.change === null && entry.amount !== 0)
   : entries.value)
-const notes = reactive({})
+const notes = reactive(Object.fromEntries(entries.value.map(entry => [entry.id, entry.note ?? ''])))
 const loading = ref(false)
 const failed = ref(false)
 

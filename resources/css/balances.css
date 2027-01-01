@@ -929,10 +929,11 @@ input.balanceAmount.negative,
   opacity: 0.5;
 }
 
-/* The entry line's amount: stands out, as the box to type in first. */
+/* The entry line's amount: stands out (yellow, not bold), as the box to
+   type in first. */
 .balanceHistoryAdd input[type="text"].balanceAddAmount {
   background-color: #FFF9C4;
   border: 1px solid var(--theme-700);
   box-shadow: 0 0 0 2px rgba(var(--theme-400-rgb), 0.35);
-  font-weight: 700;
+  font-weight: normal;
 }

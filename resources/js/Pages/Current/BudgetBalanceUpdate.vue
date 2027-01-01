@@ -64,6 +64,7 @@
     <BalanceHistory
       v-if="showHistory"
       :url="`/budgetbalance/${budgetBalance.id}/history`"
+      :preview="budgetBalance.history_preview"
       kind="budget"
       :refresh="saves"
       :add-url="`/balancechange/budget/${budgetBalance.id}`"

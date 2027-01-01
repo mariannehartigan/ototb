@@ -50,7 +50,13 @@ class BalanceHistory
     // leaves out the rest there). None: its arrow isn't shown.
     public static function hasChanges(Collection $entries): bool
     {
-        foreach (self::of($entries) as $row) {
+        return self::rowsHaveChanges(self::of($entries));
+    }
+
+    // The same, for rows already made with of().
+    public static function rowsHaveChanges(array $rows): bool
+    {
+        foreach ($rows as $row) {
             if ($row['change'] !== null ? $row['change'] != 0 : $row['amount'] != 0) {
                 return true;
             }
@@ -58,6 +64,11 @@ class BalanceHistory
 
         return false;
     }
+
+    // How many of a balance's latest rows go with the page (the Plan tab's
+    // Budget and Credit lines), so its changes show straight away when
+    // opened, while the rest are fetched.
+    public const PREVIEW = 10;
 
     private static function day($entry): string
     {

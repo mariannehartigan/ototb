@@ -482,13 +482,14 @@ $plannedFixedExpenses = PlannedExpense::with('plannedExpenseDetails')
   // in the order the accounts were added.
   private function latestAccounts(string $type) {
 
-    return DebitCreditAccount::with('balances')
+    return DebitCreditAccount::with('balances.user:id,name')
       ->where('account_id', activeAccountId())
       ->where('type', $type)
       ->orderBy('id')
       ->get()
       ->map(function ($account) {
         $latest = $account->latestBalance();
+        $rows = \App\Support\BalanceHistory::of($account->balances);
         return [
           'id' => $account->id,
           'description' => $account->description,
@@ -496,7 +497,9 @@ $plannedFixedExpenses = PlannedExpense::with('plannedExpenseDetails')
           'amount' => $latest ? (float) $latest->amount : 0.0,
           'date' => $latest?->date?->toDateString(),
           // (Nothing to show in the column at the right: no arrow.)
-          'has_changes' => \App\Support\BalanceHistory::hasChanges($account->balances),
+          'has_changes' => \App\Support\BalanceHistory::rowsHaveChanges($rows),
+          // Its latest changes, shown straight away when they're opened.
+          'history_preview' => array_slice($rows, 0, \App\Support\BalanceHistory::PREVIEW),
           // (Credit: its statement, typed in on the Current tab.)
           'due_date' => $account->due_date?->toDateString(),
           'statement_balance' => $account->statement_balance !== null ? (float) $account->statement_balance : null,
@@ -556,12 +559,16 @@ $plannedFixedExpenses = PlannedExpense::with('plannedExpenseDetails')
   private function inDraggedOrder($balances) {
     $balances->each(fn ($balance) => $balance->order_key = BudgetBalance::orderKey($balance));
 
-    // Whether each has anything to show in the column at the right (none:
-    // no arrow).
-    $withChanges = BudgetBalance::where('account_id', activeAccountId())->get()
+    // Whether each has anything to show in its changes (none: no arrow),
+    // and its latest changes, shown straight away when they're opened.
+    $histories = BudgetBalance::with('user:id,name')->where('account_id', activeAccountId())->get()
       ->groupBy(fn ($entry) => BudgetBalance::orderKey($entry))
-      ->filter(fn ($entries) => \App\Support\BalanceHistory::hasChanges($entries));
-    $balances->each(fn ($balance) => $balance->has_changes = $withChanges->has($balance->order_key));
+      ->map(fn ($entries) => \App\Support\BalanceHistory::of($entries));
+    $balances->each(function ($balance) use ($histories) {
+      $rows = $histories->get($balance->order_key, []);
+      $balance->has_changes = \App\Support\BalanceHistory::rowsHaveChanges($rows);
+      $balance->history_preview = array_slice($rows, 0, \App\Support\BalanceHistory::PREVIEW);
+    });
 
     $order = Setting::where('account_id', activeAccountId())->value('balance_order');
     $order = is_string($order) ? json_decode($order, true) : $order;

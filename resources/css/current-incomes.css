@@ -627,9 +627,9 @@ input[type="checkbox"].paidCheck {
   transition: background-color 0.15s, border-color 0.15s, transform 0.15s, box-shadow 0.15s;
 }
 
+/* (Hovered: just a darker edge, no checkmark until it's clicked.) */
 input[type="checkbox"].paidCheck:hover {
   border-color: var(--theme-600, var(--theme-800));
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.3 5 8.7 9.6 3.6' fill='none' stroke='%23b8b8b8' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
 input[type="checkbox"].paidCheck:checked {
@@ -687,13 +687,21 @@ input[type="checkbox"].paidCheck:disabled {
   white-space: nowrap;
 }
 
-/* An income's circle: on the green band, its edge would blend in and make
-   it look smaller than a bill's (on white), though they're the same size;
-   a white ring round it keeps it reading the same. */
+/* An income's circle (Received): bigger than a bill's, with no ring
+   round it; unticked, a darker edge so it shows on the green band. */
 .currentReceivedCol input[type="checkbox"].paidCheck {
-  box-shadow: 0 0 0 2px #ffffff;
+  width: 1.28rem;
+  height: 1.28rem;
+}
+
+.currentReceivedCol input[type="checkbox"].paidCheck:not(:checked) {
+  border-color: var(--theme-700);
+}
+
+.currentReceivedCol input[type="checkbox"].paidCheck:not(:checked):hover {
+  border-color: var(--theme-900);
 }
 
 .currentReceivedCol input[type="checkbox"].paidCheck:focus-visible {
-  box-shadow: 0 0 0 2px #ffffff, 0 0 0 5px rgba(var(--theme-400-rgb), 0.45);
+  box-shadow: 0 0 0 3px rgba(var(--theme-400-rgb), 0.45);
 }
