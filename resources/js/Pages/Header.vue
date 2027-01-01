@@ -46,7 +46,8 @@
         <!-- My accounts: the account being viewed (checked), then the others
              this user can open, most recently viewed first; clicking one
              switches to it, like its tab under the header. Then Colours,
-             then Manage Accounts and Sign Out. -->
+             then Account (their name, email address and accounts), Manage
+             Accounts and Sign Out. -->
         <!-- A plain avatar (a person in a circle) opens the menu. -->
         <button class="account-menu-toggle" title="Account" aria-label="Account" :aria-expanded="open" @click="open = !open">
           <svg class="account-avatar" viewBox="0 0 32 32" aria-hidden="true">
@@ -74,10 +75,12 @@
                pattern behind the boxes (ColorTheme.vue). -->
           <button type="button" class="account-menu-item" @click="open = false; themeOpen = true">{{ $page.props.colorSpelling ?? 'Colour' }}s / Background</button>
           <div class="account-menu-divider" />
+          <button type="button" class="account-menu-item" @click="open = false; accountOpen = true">Account</button>
           <button type="button" class="account-menu-item" @click="openAccounts">Manage Accounts</button>
           <button type="button" class="account-menu-item" @click="logOut">Sign Out</button>
         </div>
       </div>
+      <AccountWindow v-if="accountOpen" @close="accountOpen = false" />
       <ColorTheme v-if="themeOpen" :spelling="$page.props.colorSpelling ?? 'Colour'" @close="themeOpen = false" />
     </div>
     <div v-else>
@@ -94,6 +97,7 @@ import { Link, router, usePage } from '@inertiajs/vue3'
 import Logo from './Components/Logo.vue'
 import { switchAccount } from '../accountSwitch.js'
 import ColorTheme from './Components/ColorTheme.vue'
+import AccountWindow from './Components/AccountWindow.vue'
 
 const page = usePage()
 
@@ -171,6 +175,7 @@ function pickAccount(account) {
 const open = ref(false)
 // The Colours window.
 const themeOpen = ref(false)
+const accountOpen = ref(false)
 const menu = ref(null)
 
 // Asks Home.vue to show the New Account page (Manage Accounts), or a tab by id.

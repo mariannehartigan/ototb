@@ -66,6 +66,87 @@ class CashflowSummaryController extends Controller
         return response()->json(['months' => $months, 'tithing' => $tithing]);
     }
 
+    // The Budget tab, across the bottom: Amount available for budget, in a
+    // month (this one to start), for a budget kept in cash, where money's
+    // there only once a pay has come in. Each day a pay comes in: the pay
+    // (all of that day's), less its tithe and the bills due from then until
+    // the next pay (the month's first pay: the bills before it too), is
+    // what's there to budget then; and the month's total (its income less
+    // its bills and tithe, as Income minus bills).
+    public function available(Request $request, GetIncomesService $incomes, GenerateBillsService $bills)
+    {
+        abort_unless(activeAccountId(), 403);
+        $validated = $request->validate(['month' => ['nullable', 'date_format:Y-m']]);
+        $month = isset($validated['month'])
+            ? Carbon::createFromFormat('Y-m-d', $validated['month'] . '-01')->startOfDay()
+            : Carbon::today()->startOfMonth();
+
+        $setting = Setting::where('account_id', activeAccountId())->first();
+        $tithing = (bool) $setting?->tithe;
+        $titheAll = (bool) $setting?->tithe_all_incomes;
+
+        $in = $incomes->getIncomes($month->copy());
+        $due = $bills->billsDueIn($month->copy());
+        usort($due, fn ($a, $b) => strcmp($a['date'], $b['date']));
+
+        // Each day a pay comes in, in date order.
+        $days = [];
+        foreach ($in as $income) {
+            $cents = (int) round(((float) $income['amount']) * 100);
+            $day = &$days[$income['date']];
+            $day ??= ['date' => $income['date'], 'incomes' => [], 'income' => 0, 'titheFrom' => 0, 'bills' => []];
+            $day['incomes'][] = ['name' => $income['description'] ?? '', 'amount' => $cents / 100];
+            $day['income'] += $cents;
+            if ($tithing && ($titheAll || $income['tithe'])) $day['titheFrom'] += $cents;
+            unset($day);
+        }
+        ksort($days);
+        $dates = array_keys($days);
+
+        // Each bill under the last pay on or before its day (before the
+        // first: the first). No pay this month: none to budget.
+        foreach ($due as $bill) {
+            if (! $dates) break;
+            $at = $dates[0];
+            foreach ($dates as $date) {
+                if ($date <= $bill['date']) $at = $date;
+            }
+            $days[$at]['bills'][] = [
+                'date' => $bill['date'],
+                'name' => $bill['description'] ?? '',
+                'amount' => ((int) round(((float) $bill['amount']) * 100)) / 100,
+            ];
+        }
+
+        $list = [];
+        $total = 0;
+        foreach ($days as $day) {
+            $billed = (int) round(array_sum(array_map(fn ($bill) => $bill['amount'] * 100, $day['bills'])));
+            $tithe = (int) round($day['titheFrom'] / 10);
+            $left = $day['income'] - $billed - $tithe;
+            $total += $left;
+            $list[] = [
+                'date' => $day['date'],
+                'incomes' => $day['incomes'],
+                'income' => $day['income'] / 100,
+                'bills' => $day['bills'],
+                'billed' => $billed / 100,
+                'tithe' => $tithe / 100,
+                'available' => $left / 100,
+            ];
+        }
+
+        // (Bills with no pay in the month to come from.)
+        $unpaid = $dates ? 0 : (int) round(array_sum(array_map(fn ($bill) => ((float) $bill['amount']) * 100, $due)));
+
+        return response()->json([
+            'month' => $month->format('Y-m'),
+            'tithing' => $tithing,
+            'days' => $list,
+            'total' => ($total - $unpaid) / 100,
+        ]);
+    }
+
     // Each income or bill in a month: its name, how many times it's paid, and
     // each time's amount and all of them (cents). (Keyed by which one it is:
     // two incomes can have the same name.)

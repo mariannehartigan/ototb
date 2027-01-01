@@ -84,14 +84,20 @@ import { undoState } from '../undo.js'
 import NewAccount from './AccountTabs/NewAccount.vue'
 import { accountSwitch } from '../accountSwitch.js'
 import { prefetchGraphs } from '../graphsData.js'
+import { prefetchCashflow } from '../cashflowData.js'
 
 const user = computed(() => usePage().props.user)
 
 // Another account shown: the column at the right starts blank again.
 watch(() => usePage().props.activeAccount?.id, account => panelForAccount(account ?? null), { immediate: true })
-// Trending Graphs' data fetched ahead, so the tab opens with its graphs
-// (each account's, once it's shown; not for a guest).
-watch(() => usePage().props.activeAccount?.id, account => { if (usePage().props.user) prefetchGraphs(account ?? null) }, { immediate: true })
+// Trending Graphs' data and Income & Expenses' Income minus bills fetched
+// ahead, so those tabs open with them (each account's, once it's shown;
+// not for a guest).
+watch(() => usePage().props.activeAccount?.id, account => {
+  if (!usePage().props.user) return
+  prefetchGraphs(account ?? null)
+  prefetchCashflow(account ?? null)
+}, { immediate: true })
 const readonly = computed(() => !!usePage().props.activeAccount?.readonly)
 
 // One of the tabs DataTab.vue shows (its group).

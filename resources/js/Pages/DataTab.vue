@@ -106,6 +106,11 @@
          income less its bills, from this month on (not with one box shown
          on its own). -->
     <CashflowSummary v-if="group === 'cashflow' && !expanded" />
+
+    <!-- Budget: under its boxes, across the page, the amount there is to
+         budget in a month, day by day as pays come in (not with one box
+         shown on its own). -->
+    <BudgetAvailable v-if="group === 'budget' && !expanded" />
     </template>
 
     <AddAccountWindow v-if="choosing" @close="choosing = false" @mortgage="addMortgage" />
@@ -126,6 +131,7 @@ import UpcomingIncome from './UpcomingIncome/UpcomingIncome.vue'
 import UpcomingFixedExpenses from './UpcomingFixedExpenses/UpcomingFixedExpenses.vue'
 import Budget from './UpcomingBudget/UpcomingBudgets.vue'
 import CashflowSummary from './CashflowSummary.vue'
+import BudgetAvailable from './BudgetAvailable.vue'
 
 // Which tab: 'accounts', 'cashflow' or 'budget' (see GROUPS).
 const props = defineProps({ group: { type: String, required: true } })

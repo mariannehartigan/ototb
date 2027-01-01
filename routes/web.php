@@ -36,6 +36,7 @@ use App\Http\Controllers\SpreadsheetController;
 use App\Http\Controllers\BalanceOrderController;
 use App\Http\Controllers\CreditColumnsController;
 use App\Http\Controllers\ThemeController;
+use App\Http\Controllers\UserEmailController;
 use App\Http\Controllers\CustomBackgroundController;
 use App\Http\Controllers\CashflowSummaryController;
 use App\Http\Middleware\EnsureAccountIsEditable;
@@ -104,6 +105,9 @@ Route::get('/banktransactions', [BankTransactionController::class, 'index']);
 // Income & Expenses' month by month totals (income less bills and tithe),
 // from this month on (read-only accounts can look too).
 Route::get('/cashflowsummary', [CashflowSummaryController::class, 'index']);
+// The Budget tab's Amount available for budget (a month's, day by day as
+// pays come in).
+Route::get('/budgetavailable', [CashflowSummaryController::class, 'available']);
 Route::middleware(EnsureAccountIsEditable::class)->group(function () {
     Route::post('/banktransactions/import', [BankTransactionController::class, 'import']);
     Route::put('/banktransactions/link', [BankTransactionController::class, 'link']);
@@ -114,6 +118,9 @@ Route::middleware(EnsureAccountIsEditable::class)->group(function () {
 // Colour theme, in the avatar menu: the person's own, on every account
 // (read-only ones too; not part of Undo or the Change Log).
 Route::put('/theme', [ThemeController::class, 'update']);
+// Account (avatar menu): the email address they sign in with changed (their
+// password asked for).
+Route::put('/user/email', [UserEmailController::class, 'update'])->middleware('throttle:6,1');
 // Their own backgrounds (the word typed, and its picture), and the icon
 // search for them.
 Route::get('/backgrounds/icons', [CustomBackgroundController::class, 'icons'])->middleware('throttle:30,1');

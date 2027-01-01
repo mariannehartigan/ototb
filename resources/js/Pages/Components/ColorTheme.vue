@@ -99,7 +99,7 @@
              search (when no emoji matches, or More pictures). The one
              clicked shows behind the window; Apply keeps it, as one of
              theirs. -->
-        <h3 class="themeSubtitle">Make your own</h3>
+        <h3 ref="ownTitle" class="themeSubtitle">Make your own</h3>
         <form class="ownBgSearch" @submit.prevent="findPictures">
           <input v-model="word" type="text" maxlength="40" placeholder="Type a word, e.g. cats" aria-label="A word for your own background" />
           <button type="submit" class="ownBgFind" :disabled="!word.trim() || searching">Find</button>
@@ -123,7 +123,7 @@
           </div>
         </div>
         <button v-if="searchedWord && !iconsSearched" type="button" class="ownBgMore" :disabled="searching" @click="searchIcons">More pictures</button>
-        <div v-if="iconsFound.length" class="ownBgGroup">
+        <div v-if="iconsFound.length" ref="drawingsGroup" class="ownBgGroup">
           <div class="ownBgGroupTitle">Drawings</div>
           <div class="ownBgResults">
             <button
@@ -162,7 +162,7 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { router, usePage } from '@inertiajs/vue3'
 import { DEFAULT_COLOR, DEFAULT_PATTERN, DEFAULT_PATTERN_SIZE, PATTERN_SIZES, PATTERNS, applyPatternSize, scaleOf, SUGGESTIONS, applyPattern, applyTheme, customTileStyle, drawnSize, makeTheme, setCustomBackgrounds, setPreviewBackground, themePreview } from '../../theme.js'
 import { findEmoji } from '../../emojiSearch.js'
@@ -293,6 +293,17 @@ async function findPictures() {
   }
   // (No emoji for it: straight on to the drawings.)
   if (!emojiFound.value.length) await searchIcons()
+  else showResults(ownTitle)
+}
+
+// Found: the window scrolled so they're in sight (from "Make your own"
+// down; More pictures: from the drawings down), not left out of sight
+// below.
+const ownTitle = ref(null)
+const drawingsGroup = ref(null)
+async function showResults(from) {
+  await nextTick()
+  from.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
 async function searchIcons() {
@@ -310,6 +321,7 @@ async function searchIcons() {
   } finally {
     searching.value = false
   }
+  showResults(emojiFound.value.length && iconsFound.value.length ? drawingsGroup : ownTitle)
 }
 
 // A picture clicked: shown behind the window straight away (kept with Apply).

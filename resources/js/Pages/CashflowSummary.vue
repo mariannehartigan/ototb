@@ -78,10 +78,10 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { usePage } from '@inertiajs/vue3'
-import axios from 'axios'
 import { dollarsWithCommas } from '../money.js'
+import { CASHFLOW_KEPT, fetchCashflow, keptCashflow } from '../cashflowData.js'
 
-const KEPT = 'cashflowSummaryLength'
+const KEPT = CASHFLOW_KEPT
 const kept = (() => { try { return JSON.parse(localStorage.getItem(KEPT) ?? 'null') } catch { return null } })()
 const count = ref(kept?.count ?? 8)
 const unit = ref(kept?.unit === 'years' ? 'years' : 'months')
@@ -104,12 +104,21 @@ const monthCount = computed(() => {
   return Math.min(120, unit.value === 'years' ? n * 12 : n)
 })
 
+// (Fetched ahead, cashflowData.js: shown straight away, then fetched
+// again quietly.)
+const accountId = () => usePage().props.activeAccount?.id ?? null
+const ahead = keptCashflow(accountId(), monthCount.value)
+if (ahead) {
+  months.value = ahead.months
+  tithing.value = ahead.tithing
+}
+
 let asked = 0
 async function load() {
   const mine = ++asked
-  loading.value = true
+  loading.value = !months.value.length || mine > 1
   try {
-    const { data } = await axios.get('/cashflowsummary', { params: { months: monthCount.value } })
+    const data = await fetchCashflow(accountId(), monthCount.value)
     if (mine !== asked) return
     months.value = data.months
     tithing.value = data.tithing

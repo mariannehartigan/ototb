@@ -24,36 +24,52 @@ export const DEFAULT_COLOR = '#827717'
 // Colours to pick from in the Colours window (any other colour can be
 // picked too).
 export const SUGGESTIONS = [
-  { name: 'Green', color: '#8BC34A' },
-  { name: 'Lime', color: '#C0CA33' },
+  // (Four to a row in the Colours window: the neutrals first, then each
+  // colour's row, starting with a very muted one of it.)
+  { name: 'Black', color: '#212121' },
+  { name: 'Charcoal', color: '#424242' },
+  { name: 'Pewter', color: '#6E7378' },
+  { name: 'Grey', color: '#9E9E9E' },
+
+  { name: 'Stone', color: '#9A938A' },
+  { name: 'Taupe', color: '#8B7E74' },
+  { name: 'Brown', color: '#8D6E63' },
+  { name: 'Sand', color: '#C2A878' },
+
+  { name: 'Sage', color: '#8F9779' },
   { name: 'Olive', color: '#827717' },
-  { name: 'Forest', color: '#43A047' },
+  { name: 'Lime', color: '#C0CA33' },
+  { name: 'Green', color: '#8BC34A' },
+
+  { name: 'Eucalyptus', color: '#8FA39A' },
   { name: 'Mint', color: '#81C784' },
+  { name: 'Forest', color: '#43A047' },
   { name: 'Teal', color: '#26A69A' },
+
+  { name: 'Slate', color: '#607D8B' },
   { name: 'Turquoise', color: '#26C6DA' },
   { name: 'Sky', color: '#42A5F5' },
   { name: 'Blue', color: '#1E63D6' },
+
+  { name: 'Heather', color: '#958FA6' },
   { name: 'Indigo', color: '#5C6BC0' },
   { name: 'Lavender', color: '#9575CD' },
   { name: 'Purple', color: '#AB47BC' },
-  { name: 'Plum', color: '#7B1F5E' },
+
+  { name: 'Mauve', color: '#A38E9A' },
   { name: 'Pink', color: '#EC407A' },
-  { name: 'Red', color: '#E53935' },
+  { name: 'Plum', color: '#7B1F5E' },
   { name: 'Burgundy', color: '#8E2442' },
+
+  { name: 'Clay', color: '#A8918A' },
   { name: 'Coral', color: '#FF7043' },
+  { name: 'Red', color: '#E53935' },
   { name: 'Orange', color: '#FB8C00' },
+
+  { name: 'Wheat', color: '#AFA58A' },
   { name: 'Gold', color: '#FFB300' },
-  { name: 'Sand', color: '#C2A878' },
-  { name: 'Brown', color: '#8D6E63' },
-  { name: 'Slate', color: '#607D8B' },
-  // (Neutrals: greys a little warm or cool, then the darker ones.)
-  { name: 'Stone', color: '#9A938A' },
-  { name: 'Taupe', color: '#8B7E74' },
-  { name: 'Sage', color: '#8F9779' },
-  { name: 'Grey', color: '#9E9E9E' },
-  { name: 'Pewter', color: '#6E7378' },
-  { name: 'Charcoal', color: '#424242' },
-  { name: 'Black', color: '#212121' },
+  { name: 'Mustard', color: '#C9A227' },
+  { name: 'Amber', color: '#FFA000' },
 ]
 
 // The patterns behind the boxes, in the Colours window. Some are drawn with
@@ -118,6 +134,7 @@ export const PATTERN_SIZES = [
   { name: 'small', label: 'Small', scale: 1 },
   { name: 'medium', label: 'Medium', scale: 1.6 },
   { name: 'large', label: 'Large', scale: 2.4 },
+  { name: 'xlarge', label: 'Extra large', scale: 3.6 },
 ]
 export const DEFAULT_PATTERN_SIZE = 'small'
 export const scaleOf = size => (PATTERN_SIZES.find(s => s.name === size) ?? PATTERN_SIZES[0]).scale

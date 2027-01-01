@@ -31,7 +31,7 @@ class ThemeController extends Controller
             // (Or one of their own: custom-<id>.)
             'background_pattern' => ['nullable', 'string', 'max:20'],
             // Null: small (the size it always was).
-            'background_size' => ['nullable', 'in:medium,large'],
+            'background_size' => ['nullable', 'in:medium,large,xlarge'],
         ]);
         $pattern = $validated['background_pattern'] ?? null;
         if ($pattern !== null && !in_array($pattern, self::PATTERNS, true)) {
