@@ -1,7 +1,8 @@
 /* The right side of the Plan tab: the Budget and Credit boxes (each
    scrolls) over the bottom line's box (always showing). */
 .balances-column {
-  flex: 0 0 calc(50% - 0.5vw);
+  flex: 1 1 0;
+  min-width: 0;
   min-height: 0;
   display: flex;
   flex-direction: column;
@@ -977,4 +978,123 @@ input.balanceAmount.negative,
   border: 1px solid var(--theme-700);
   box-shadow: 0 0 0 2px rgba(var(--theme-400-rgb), 0.35);
   font-weight: normal;
+}
+
+/* Recent changes (RecentChanges.vue): a narrow column at the far right of
+   the Plan tab, while Budget or Credit has had changes lately. One box,
+   like Budget's, its changes one under the other, newest first, scrolling
+   when there are more than fit. */
+.recentChanges {
+  flex: 0 0 14vw;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  overflow: hidden;
+  background-color: white;
+  border: 0.16vw solid #a0a0a0; /* (Bolder: a main box.) */
+  border-radius: 0.45vw; /* (Slightly rounded.) */
+}
+
+.recentChanges > .balancesSectionTitle {
+  white-space: nowrap;
+}
+
+.recentChangesList {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 0.8vw;
+}
+
+.recentChange {
+  padding: 1vh 0;
+  line-height: 1.35;
+  overflow: hidden;
+}
+
+.recentChange + .recentChange {
+  border-top: 1px solid var(--theme-dce8d2);
+}
+
+.recentChangeLine {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5vw;
+}
+
+.recentChangeName {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 700;
+  color: var(--theme-900);
+}
+
+.recentChangeSection {
+  display: block;
+  flex: 0 0 auto;
+  font-size: 0.8em;
+  color: var(--theme-700);
+}
+
+.recentChangeWhat {
+  font-style: italic;
+  color: #555;
+  overflow-wrap: anywhere;
+}
+
+.recentChangeBy {
+  display: inline;
+  color: var(--theme-800);
+}
+
+.recentChangeBy.negative {
+  color: #A0362B;
+}
+
+.recentChangePrevious {
+  color: #555;
+}
+
+.recentChangeWho {
+  font-size: 0.8em;
+  color: #777;
+}
+
+/* One whose time is up: it fades away, then closes up. */
+.recentChange-leave-active {
+  transition: opacity 1.5s ease, max-height 0.4s ease 1.5s, padding 0.4s ease 1.5s;
+  max-height: 20em;
+}
+
+.recentChange-leave-to {
+  opacity: 0;
+  max-height: 0;
+  padding-block: 0;
+}
+
+/* The column: fading in or out, and opening or closing at the side (the
+   others widening as it goes). */
+.recentColumn-enter-active {
+  transition: flex-basis 0.4s ease, margin 0.4s ease, opacity 0.8s ease 0.4s;
+}
+
+.recentColumn-leave-active {
+  transition: opacity 1.5s ease, flex-basis 0.4s ease 1.5s, margin 0.4s ease 1.5s, border-width 0.4s ease 1.5s;
+}
+
+.recentColumn-enter-from,
+.recentColumn-leave-to {
+  opacity: 0;
+  flex-basis: 0;
+  margin-left: -1vw;
+}
+
+.recentColumn-leave-to {
+  border-width: 0;
 }

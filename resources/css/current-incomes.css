@@ -22,11 +22,13 @@
 }
 
 /* Left side: the plan, or Reconcile Expense. */
+/* (Half each with Balances; the Recent changes column there too, they
+   share what it leaves, the plan never narrower than its columns need.) */
 .current-left {
-  flex: 0 0 calc(50% - 0.5vw);
+  flex: 1 1 0;
+  min-width: min(45.5vw, 50% - 0.5vw);
   display: flex;
   flex-direction: column;
-  min-width: 0;
   position: relative;
 }
 

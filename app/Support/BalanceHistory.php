@@ -25,6 +25,8 @@ class BalanceHistory
                 'id' => $entry->id,
                 'date' => self::day($entry),
                 'time' => $entry->created_at?->timezone(config('app.timezone'))->format('g:i a'),
+                // (Exactly when it was made: the Plan tab's Recent changes.)
+                'at' => $entry->created_at?->toIso8601String(),
                 'amount' => $amount,
                 'change' => $previous === null ? null : round($amount - $previous, 2),
                 'note' => $entry->note,
@@ -69,6 +71,40 @@ class BalanceHistory
     // Budget and Credit lines), so its changes show straight away when
     // opened, while the rest are fetched.
     public const PREVIEW = 10;
+
+    // A line's changes made in the last 25 hours, for the Plan tab's Recent
+    // changes column (the page keeps each until the end of the day it was
+    // made, or an hour if made in the last hour before midnight, by the
+    // computer's own clock): what it was, the amount before and after.
+    // (A change of nothing isn't one.)
+    public static function recent(array $rows, string $section, string $line, string $key): array
+    {
+        $since = now()->subHours(25);
+        $recent = [];
+        foreach ($rows as $row) {
+            if (! $row['at'] || \Carbon\Carbon::parse($row['at'])->lt($since)) {
+                continue;
+            }
+            if ($row['change'] !== null && $row['change'] == 0) {
+                continue;
+            }
+            $recent[] = [
+                'key' => $key . ':' . $row['id'],
+                'section' => $section,
+                'line' => $line,
+                'what' => $row['source'] ?: ($row['change'] === null ? 'Added' : 'Changed'),
+                // (What was typed with it, when it's not already the what.)
+                'note' => $row['source'] && $row['note'] !== $row['source'] ? $row['note'] : ($row['source'] ? null : $row['note']),
+                'change' => $row['change'],
+                'amount' => $row['amount'],
+                'previous' => $row['change'] === null ? null : round($row['amount'] - $row['change'], 2),
+                'user' => $row['user'],
+                'at' => $row['at'],
+            ];
+        }
+
+        return $recent;
+    }
 
     private static function day($entry): string
     {

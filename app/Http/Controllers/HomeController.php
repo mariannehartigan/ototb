@@ -29,6 +29,17 @@ class HomeController extends Controller
       private MakePlanService $makePlanService
   ) {}
 
+  // Budget's and Credit's changes of the last 25 hours, gathered as their
+  // lines are (budgetBalances, latestAccounts('credit')): the Plan tab's
+  // Recent changes, newest first. (By key: the lines may be gathered twice.)
+  private array $recent = [];
+
+  private function recentChanges(): array {
+    $recent = array_values($this->recent);
+    usort($recent, fn ($a, $b) => strcmp($b['at'], $a['at']) ?: strcmp($b['key'], $a['key']));
+    return $recent;
+  }
+
   public function index() {
 
     // Logged out: just show the sign-in page. There's no plan to build.
@@ -210,6 +221,8 @@ $plannedFixedExpenses = PlannedExpense::with('plannedExpenseDetails')
       'budgetBalances' => $this->budgetBalances(),
       'creditAccounts' => $this->latestAccounts('credit'),
       'debitAccounts' => $this->latestAccounts('debit'),
+      // (After those two: gathered with them.)
+      'recentChanges' => $this->recentChanges(),
       // Reconcile Expense's stores, the most picked first.
       'stores' => \App\Models\Store::forAccount(activeAccountId()),
       // All the debit and credit accounts (debit first), for the From Account dropdown.
@@ -490,6 +503,11 @@ $plannedFixedExpenses = PlannedExpense::with('plannedExpenseDetails')
       ->map(function ($account) {
         $latest = $account->latestBalance();
         $rows = \App\Support\BalanceHistory::of($account->balances);
+        if ($account->type === 'credit') {
+          foreach (\App\Support\BalanceHistory::recent($rows, 'Credit', $account->description, 'credit') as $change) {
+            $this->recent[$change['key']] = $change;
+          }
+        }
         return [
           'id' => $account->id,
           'description' => $account->description,
@@ -568,6 +586,9 @@ $plannedFixedExpenses = PlannedExpense::with('plannedExpenseDetails')
       $rows = $histories->get($balance->order_key, []);
       $balance->has_changes = \App\Support\BalanceHistory::rowsHaveChanges($rows);
       $balance->history_preview = array_slice($rows, 0, \App\Support\BalanceHistory::PREVIEW);
+      foreach (\App\Support\BalanceHistory::recent($rows, 'Budget', (string) $balance->description, 'budget') as $change) {
+        $this->recent[$change['key']] = $change;
+      }
     });
 
     $order = Setting::where('account_id', activeAccountId())->value('balance_order');

@@ -16,8 +16,7 @@
 <script setup>
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { router, usePage } from '@inertiajs/vue3'
-
-const HOUR = 60 * 60 * 1000
+import { showUntil } from '../../showUntil.js'
 
 const page = usePage()
 const closed = ref(new Set())
@@ -26,13 +25,6 @@ const closed = ref(new Set())
 const now = ref(Date.now())
 const timer = setInterval(() => { now.value = Date.now() }, 60 * 1000)
 onBeforeUnmount(() => clearInterval(timer))
-
-function showUntil(at) {
-  const applied = new Date(at).getTime()
-  const midnight = new Date(applied)
-  midnight.setHours(24, 0, 0, 0)
-  return Math.max(midnight.getTime(), applied + HOUR)
-}
 
 const shown = computed(() => (page.props.budgetNotices ?? [])
   .filter(notice => !closed.value.has(notice.id) && now.value < showUntil(notice.at)))

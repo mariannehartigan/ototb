@@ -14,6 +14,10 @@
       </div>
 
       <Balances />
+
+      <!-- Budget's and Credit's changes of today (for a while): a column at
+           the far right, only while there are some. -->
+      <RecentChanges />
     </div>
 
     <BankAccountsStrip />
@@ -27,6 +31,7 @@ import Current from './Current.vue'
 import ReconcileExpense from './ReconcileExpense.vue'
 import Balances from './Balances.vue'
 import BankAccountsStrip from './BankAccountsStrip.vue'
+import RecentChanges from './RecentChanges.vue'
 
 // (Remembered through a refresh, like the tabs across the top.)
 const SUBTAB_KEY = 'planSubTab'
