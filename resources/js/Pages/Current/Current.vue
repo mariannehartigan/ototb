@@ -100,6 +100,11 @@
       </template>
     </Draggable>
     <p v-if="!stillToCome.length" class="currentStillToComeEmpty">Nothing to come out.</p>
+    <!-- Under them: their amounts added up (in the Amount column). -->
+    <div v-else class="currentGrid currentMonthTotal currentStillToComeTotal">
+      <div class="currentStillToComeTotalLabel">Current pending bills total</div>
+      <DollarAmount class="currentMonthTotalAmount" :amount="stillToComeTotal" />
+    </div>
 
 
     <div v-for="month in condensedMonths" :key="month.key" class="currentCondensedMonth">
@@ -293,6 +298,10 @@ const stillToCome = computed(() => byDate(incomesWithExpenses.value
   .flatMap(income => income.expenses.filter(expense => !expense.paid))
   .map(expense => ({ item: expense, day: day(expense.date), order: 1 })))
   .map(row => row.item))
+
+// Their amounts added up (to the cent).
+const stillToComeTotal = computed(() => Math.round(stillToCome.value
+  .reduce((sum, expense) => sum + (Number(expense.amount) || 0) * 100, 0)) / 100)
 
 // Dragged into an order of their own (each bill's still_to_come_position).
 // One not dragged yet goes by its date: just after the last bill on or

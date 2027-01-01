@@ -6,11 +6,8 @@
    Colours window (.patternTile.<name>). The boxes themselves stay white. */
 
 /* (How big they're drawn, Colours / Background's Small, Medium, Large:
-   --pattern-scale, set by theme.js applyPatternSize. The window's tiles
-   always small.) */
-.patternTile {
-  --pattern-scale: 1;
-}
+   --pattern-scale, set by theme.js applyPatternSize; the window's tiles
+   too, so they show the size picked.) */
 
 /* The little pictures (leaves, hearts, stars, confetti...): theme.js
    draws each one in the theme's colours (--pattern-<name>) and, for the one picked, sets

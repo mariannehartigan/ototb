@@ -263,6 +263,7 @@ import PieChart from './Components/PieChart.vue'
 import TimePicker from './Components/TimePicker.vue'
 import { MONTH_OPTIONS, SPEND_OPTIONS, YEAR_OPTIONS, inRange, rangeOf, thisMonth, timeStartingAt } from './graphTime.js'
 import { dollarsWithCommas } from '../money.js'
+import { fetchGraphs, keptGraphs } from '../graphsData.js'
 
 // Each graph's Time (see graphTime.js): a year to start with (the yearly
 // one: every year; the spending breakdown: this month).
@@ -426,23 +427,21 @@ const debtTotals = computed(() =>
 )
 const byAmountAt = index => [...picked.value].sort((a, b) => b.shownValues[index] - a.shownValues[index])
 
-// ---- Loading (each time the tab is opened, so it's up to date: the tab
-// is made afresh each time) ----
+// ---- Loading (graphsData.js): what was fetched ahead shown straight
+// away, then fetched again quietly each time the tab is opened, so it's
+// up to date (the tab is made afresh each time) ----
+function show(data) {
+  if (data.overall) overallData.value = data.overall
+  if (data.net) netMonths.value = data.net
+  if (data.debts) debtData.value = data.debts
+  if (data.spending) spendItems.value = data.spending
+  overallLoading.value = netLoading.value = debtLoading.value = spendLoading.value = false
+}
 async function load() {
-  const [net, owed, spent, overall] = await Promise.allSettled([
-    window.axios.get('/graphs/net'),
-    window.axios.get('/graphs/debts'),
-    window.axios.get('/graphs/spending'),
-    window.axios.get('/graphs/overall'),
-  ])
-  if (overall.status === 'fulfilled') overallData.value = overall.value.data
-  overallLoading.value = false
-  if (net.status === 'fulfilled') netMonths.value = net.value.data
-  if (owed.status === 'fulfilled') debtData.value = owed.value.data
-  if (spent.status === 'fulfilled') spendItems.value = spent.value.data
-  spendLoading.value = false
-  netLoading.value = false
-  debtLoading.value = false
+  const account = usePage().props.activeAccount?.id ?? null
+  const kept = keptGraphs(account)
+  if (kept) show(kept)
+  show(await fetchGraphs(account))
 }
 onMounted(load)
 

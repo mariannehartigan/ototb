@@ -90,8 +90,8 @@
 }
 
 /* The bank accounts, across the bottom of the Plan tab (BankAccountsStrip):
-   as tall as one account, the accounts side by side sharing the width, a
-   line between them; more than fit, scrolling sideways. (Not cut off at
+   as tall as one account, the accounts side by side sharing the width (no
+   line between them); more than fit, scrolling sideways. (Not cut off at
    its edges otherwise, so the amounts' pop-ups show above it.) */
 .bankStrip {
   flex: 0 0 auto;
@@ -131,9 +131,23 @@
   min-width: 26vw;
 }
 
-.bankStripAccount + .bankStripAccount {
-  border-left: 1px solid var(--theme-dce8d2);
+/* Each account's words with its amounts just after them (not out at the
+   far side): its lines one grid, the words as wide as the longest, the
+   account in the middle of its space. */
+.bankStripAccount {
+  display: flex;
+  justify-content: center;
 }
+.bankStripAccount .bottomLine {
+  display: grid;
+  grid-template-columns: max-content 7vw;
+  column-gap: 0.6vw;
+  align-items: start;
+}
+.bankStripAccount .bottomLine > .budgetBalanceRow {
+  display: contents;
+}
+
 
 .budgetBalanceRow {
   display: grid;
@@ -152,8 +166,9 @@
   border-bottom: 1px solid var(--theme-200);
 }
 
+/* (Plain, like the rest of the page's content.) */
 .bottomLine {
-  font-weight: bold;
+  font-weight: normal;
 }
 
 .budgetBalanceRow input {
@@ -1006,7 +1021,7 @@ input.balanceAmount.negative,
 }
 
 /* Recent changes (RecentChanges.vue): a narrow column at the far right of
-   the Plan tab, while Budget or Credit has had changes lately. One box,
+   the Plan tab, always there (Budget's and Credit's changes of lately). One box,
    like Budget's, its changes one under the other, newest first, scrolling
    when there are more than fit. */
 .recentChanges {
@@ -1024,6 +1039,13 @@ input.balanceAmount.negative,
 
 .recentChanges > .balancesSectionTitle {
   white-space: nowrap;
+}
+
+/* None: a quiet line saying so. */
+.recentChangesNone {
+  margin: 1vh 0.8vw;
+  color: var(--theme-8baa6e);
+  font-style: italic;
 }
 
 .recentChangesList {

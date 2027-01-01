@@ -32,8 +32,8 @@
 
       <Balances />
 
-      <!-- Budget's and Credit's changes of today (for a while): a column at
-           the far right, only while there are some. -->
+      <!-- Budget's and Credit's changes (Today's changes): a column at
+           the far right, always there. -->
       <RecentChanges />
     </div>
 

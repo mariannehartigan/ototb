@@ -164,7 +164,7 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { router, usePage } from '@inertiajs/vue3'
-import { DEFAULT_COLOR, DEFAULT_PATTERN, DEFAULT_PATTERN_SIZE, PATTERN_SIZES, PATTERNS, applyPatternSize, SUGGESTIONS, applyPattern, applyTheme, customTileStyle, drawnSize, makeTheme, setCustomBackgrounds, setPreviewBackground, themePreview } from '../../theme.js'
+import { DEFAULT_COLOR, DEFAULT_PATTERN, DEFAULT_PATTERN_SIZE, PATTERN_SIZES, PATTERNS, applyPatternSize, scaleOf, SUGGESTIONS, applyPattern, applyTheme, customTileStyle, drawnSize, makeTheme, setCustomBackgrounds, setPreviewBackground, themePreview } from '../../theme.js'
 import { findEmoji } from '../../emojiSearch.js'
 import OwnColorPicker from './OwnColorPicker.vue'
 
@@ -201,9 +201,9 @@ function pick(color, isOwn = false) {
 }
 
 // A little picture's tile (theme.js draws them; the others are in
-// patterns.css).
+// patterns.css), at the size picked.
 const tileStyle = pattern => pattern.drawn
-  ? { backgroundColor: 'var(--theme-fafdf6)', backgroundImage: `var(--pattern-${pattern.name})`, backgroundSize: drawnSize(pattern.name) }
+  ? { backgroundColor: 'var(--theme-fafdf6)', backgroundImage: `var(--pattern-${pattern.name})`, backgroundSize: drawnSize(pattern.name, scaleOf(pickedSize.value)) }
   : null
 
 // A pattern: shown behind the boxes straight away (not yet kept).
@@ -321,7 +321,7 @@ function tryOwn(spec) {
 
 // A found picture's tile, in the colours picked (picked: so it's drawn
 // again when they change).
-const ownTile = (spec, colour) => customTileStyle(spec, colour)
+const ownTile = (spec, colour) => customTileStyle(spec, colour, scaleOf(pickedSize.value))
 
 async function deleteOwn(own) {
   if (!window.confirm(`Delete your background "${own.label}"?`)) return

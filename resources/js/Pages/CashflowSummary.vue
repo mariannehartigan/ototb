@@ -1,5 +1,5 @@
 <template>
-  <!-- Income & Expenses, across the bottom: Income - Bills. From this month
+  <!-- Income & Expenses, across the bottom: Income minus bills. From this month
        on, each month's income less its bills (and the tithe, when it's on),
        as the incomes and bills stand, changes that take effect later
        included (CashflowSummaryController): e.g. January +$7,228.34, green
@@ -19,7 +19,7 @@
       class="cashflowSummaryGrip"
       role="separator"
       aria-orientation="horizontal"
-      aria-label="Drag to make Income - Bills taller or shorter"
+      aria-label="Drag to make Income minus bills taller or shorter"
       title="Drag to make it taller or shorter"
       tabindex="0"
       @pointerdown="startDrag"
@@ -27,7 +27,7 @@
       @keydown.down.prevent="nudge(-1)"
     />
     <div class="dataBoxTitle">
-      <h3>Income - Bills</h3>
+      <h3>Income minus bills</h3>
       <label class="cashflowSummaryHow">
         Show
         <input v-model.number="count" type="number" min="1" :max="unit === 'years' ? 10 : 120" class="cashflowSummaryCount" aria-label="How many" />
@@ -89,6 +89,14 @@ const months = ref([])
 const tithing = ref(false)
 const loading = ref(false)
 const failed = ref(false)
+
+// Months or years changed: the number made the same length, about (8
+// months -> 1 year; 2 years -> 24 months).
+watch(unit, (now, before) => {
+  const n = Math.max(1, Math.floor(Number(count.value) || 1))
+  if (now === 'years' && before === 'months') count.value = Math.min(10, Math.max(1, Math.round(n / 12)))
+  if (now === 'months' && before === 'years') count.value = Math.min(120, n * 12)
+})
 
 // How many months that is (1 to 120).
 const monthCount = computed(() => {

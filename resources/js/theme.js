@@ -113,7 +113,7 @@ export const PATTERN_SIZES = [
   { name: 'large', label: 'Large', scale: 2.4 },
 ]
 export const DEFAULT_PATTERN_SIZE = 'small'
-const scaleOf = size => (PATTERN_SIZES.find(s => s.name === size) ?? PATTERN_SIZES[0]).scale
+export const scaleOf = size => (PATTERN_SIZES.find(s => s.name === size) ?? PATTERN_SIZES[0]).scale
 let shownScale = 1
 
 // Puts a size on the page (null: small): the patterns drawn in CSS through
@@ -587,10 +587,11 @@ export function setPreviewBackground(spec) {
 }
 
 // A little tile of one found (in the theme shown now), for the window.
-export function customTileStyle(spec) {
+export function customTileStyle(spec, _colour, scale = 1) {
   const drawn = customDrawn('custom-tile', spec)
   DRAWN['custom-tile'] = drawn
   const image = drawnImage('custom-tile', shownTheme)
   delete DRAWN['custom-tile']
-  return { backgroundColor: shownTheme.fafdf6, backgroundImage: image, backgroundSize: `${drawn.size}vw ${drawn.size}vw` }
+  const size = (drawn.size * scale).toFixed(3)
+  return { backgroundColor: shownTheme.fafdf6, backgroundImage: image, backgroundSize: `${size}vw ${size}vw` }
 }

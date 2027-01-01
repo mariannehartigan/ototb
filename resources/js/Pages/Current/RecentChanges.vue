@@ -1,14 +1,16 @@
 <template>
-  <!-- Recent changes: a column at the far right of the Plan tab, there
-       while Budget or Credit has had something added or changed lately
-       (e.g. "Weekly budget applied", −$25.00, was $910.61), in the
+  <!-- Today's changes: a column at the far right of the Plan tab, always
+       there ("No changes yet today." when there are none), listing what
+       Budget or Credit has had added or changed (e.g. "Weekly budget
+       applied", −$25.00, was $910.61), in the
        order their lines are in Budget, then Credit. Each stays until the
        end of the day it was made, or for an hour if made at 11 pm or
-       later (showUntil.js), then fades away; the last one gone, the
-       column fades and closes too. -->
+       later (showUntil.js), then fades away. (Called "Recent changes" in
+       that hour after midnight, while one from yesterday still shows.) -->
   <Transition name="recentColumn">
-    <aside v-if="shown.length" class="recentChanges" aria-label="Recent changes">
-      <h3 class="balancesSectionTitle">Recent changes</h3>
+    <aside class="recentChanges" aria-label="Recent changes">
+      <h3 class="balancesSectionTitle">{{ title }}</h3>
+      <p v-if="!shown.length" class="recentChangesNone">No changes yet today.</p>
       <TransitionGroup v-more-below tag="div" name="recentChange" class="recentChangesList">
         <div v-for="change in shown" :key="change.key" class="recentChange">
           <div class="recentChangeLine">
@@ -56,6 +58,13 @@ const shown = computed(() => (page.props.recentChanges ?? [])
   .filter(change => now.value < showUntil(change.at))
   .slice()
   .sort((a, b) => place(a) - place(b) || (a.at < b.at ? 1 : a.at > b.at ? -1 : 0)))
+
+// "Today's changes"; "Recent changes" while one made before today still
+// shows (one made at 11 pm or later, for its hour).
+const title = computed(() => {
+  const today = new Date(now.value).toDateString()
+  return shown.value.some(change => new Date(change.at).toDateString() !== today) ? 'Recent changes' : "Today's changes"
+})
 
 const signed = amount => (amount > 0 ? '+' : '') + dollarsWithCommas(amount)
 
