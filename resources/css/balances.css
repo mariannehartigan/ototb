@@ -20,7 +20,7 @@
   flex-direction: column;
   box-sizing: border-box;
   background-color: white;
-  border: 0.1vw solid #c2c2c2;
+  border: 0.16vw solid #a0a0a0; /* (Bolder: a main box.) */
 }
 
 .balancesBudget {
@@ -43,11 +43,9 @@
 
 /* Budget's box for adding a line, under the lines that scroll. (The same
    room at the right as they keep for a scrollbar, so it lines up.) */
+/* Adding a line: after the last budget line, in the list that scrolls. */
 .balancesAdd {
-  flex: 0 0 auto;
-  padding: 0.6vh 1vw 0.8vh;
-  overflow-y: auto;
-  scrollbar-gutter: stable;
+  padding: 0.6vh 0 0.8vh;
 }
 
 /* (Close under the lines above.) */

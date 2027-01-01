@@ -37,7 +37,7 @@
     /* (White on the pattern behind the boxes, patterns.css.) */
     background-color: #ffffff;
     padding: 1.4vh 1vw;
-    border: 1px solid var(--theme-100);
+    border: 0.16vw solid #a0a0a0; /* (Bolder: a main box.) */
     border-radius: 8px;
 }
 

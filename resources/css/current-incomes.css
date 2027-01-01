@@ -47,7 +47,7 @@
   box-sizing: border-box;
   padding: 2vw 1vw;
   background-color: white;
-  border: 0.1vw solid #c2c2c2;
+  border: 0.16vw solid #a0a0a0; /* (Bolder: a main box.) */
   overflow: auto;
 }
 

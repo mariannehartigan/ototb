@@ -32,11 +32,11 @@
             <BudgetBalanceUpdate :budgetBalance="element" />
           </template>
         </Draggable>
-      </div>
-      <!-- Adding a line: always at the bottom of the box, under the lines
-           that scroll. (Readonly accounts can't add lines.) -->
-      <div v-if="!readonly" class="balancesAdd">
-        <AddPlanBalance />
+        <!-- Adding a line: after the last one, scrolled down to like the
+             rest. (Readonly accounts can't add lines.) -->
+        <div v-if="!readonly" class="balancesAdd">
+          <AddPlanBalance />
+        </div>
       </div>
     </section>
 
@@ -192,16 +192,22 @@ function pressBox(box) {
 
 // (more: how much taller it's to be, at most; none: all of it in sight.
 // Not pressed with the arrows: no arrows in for it.)
-function expandBox(box, more = Infinity, pressed = true) {
+// (downFirst: the room taken only from the boxes below it, so its top, and
+// the lines in it, stay where they are.)
+function expandBox(box, more = Infinity, pressed = true, downFirst = false) {
   if (!expanded.value && pressed) sizesBefore = { credit: parts.credit.value, bottom: parts.bottom.value }
   const start = sizes()
   const height = { budget: start.budget, credit: start.credit, bank: start.bottom }
   const least = { budget: start.minBudget, credit: start.minCredit, bank: start.minBottom }
   const wanted = Math.max(0, Math.min(more, largest(boxOf(box)) - height[box]))
   let needed = wanted
-  // (From the bigger of the other two first.)
-  const others = ['budget', 'credit', 'bank'].filter(other => other !== box && boxOf(other))
-    .sort((a, b) => (height[b] - least[b]) - (height[a] - least[a]))
+  // (From the bigger of the other two first; downFirst, only the ones below
+  // it, nearest first.)
+  const order = ['budget', 'credit', 'bank']
+  const others = downFirst
+    ? order.filter(other => order.indexOf(other) > order.indexOf(box) && boxOf(other))
+    : order.filter(other => other !== box && boxOf(other))
+      .sort((a, b) => (height[b] - least[b]) - (height[a] - least[a]))
   for (const other of others) {
     const take = Math.min(needed, Math.max(0, height[other] - least[other]))
     height[other] -= take
@@ -216,14 +222,21 @@ function expandBox(box, more = Infinity, pressed = true) {
 
 // A Budget or Credit line's changes opened in a small box: the box made
 // taller, by as much as they take (no more than all of it in sight, nor
-// than 60% of the column), the
-// others giving up the room; closed again, the sizes go back as they were
+// than 60% of the column), the boxes below it giving up the room first, and
+// the line clicked left where it was on the page; closed again, the sizes go back as they were
 // (unless a bar was dragged or arrows pressed meanwhile).
 let grownBefore = null
 const panelBox = view => view?.kind === 'history' ? (view.historyKind === 'budget' ? 'budget' : 'credit') : null
 watch(() => sidePanel.view, async (view, before) => {
   const box = panelBox(view)
-  if (panelBox(before) && grownBefore) {
+  // Where its lines are now: the line clicked stays just there (its changes
+  // open under it).
+  const scrollBefore = box ? boxOf(box)?.querySelector('.balancesScroll') : null
+  const held = scrollBefore ? { top: scrollBefore.getBoundingClientRect().top, scrollTop: scrollBefore.scrollTop } : null
+  // (Sizes put back when its changes close, or another line's open in the
+  // same box; a line in another box opened meanwhile, they wait, so that
+  // line doesn't move.)
+  if (panelBox(before) && grownBefore && !(box && box !== panelBox(before))) {
     if (!expanded.value) {
       for (const [part, name] of [['credit', 'planCreditPart'], ['bottom', 'planBottomPart']]) {
         parts[part].value = grownBefore[part]
@@ -246,13 +259,22 @@ watch(() => sidePanel.view, async (view, before) => {
   const scroll = boxOf(box).querySelector('.balancesScroll')
   // (Already all in sight: nothing to do.)
   if (scroll.scrollHeight <= scroll.clientHeight + 1) return
-  grownBefore = { credit: parts.credit.value, bottom: parts.bottom.value }
+  grownBefore = grownBefore ?? { credit: parts.credit.value, bottom: parts.bottom.value }
   // ("A bit bigger": no more than 60% of the column, the rest scrolling.)
   const now = heightOf(boxOf(box))
   const most = Math.max(now, heightOf(column.value) * 0.6)
-  expandBox(box, Math.min(heightOf(history) + 8, most - now), false)
+  expandBox(box, Math.min(heightOf(history) + 8, most - now), false, true)
   await nextTick()
-  history.closest('form')?.scrollIntoView({ block: 'nearest' })
+  // (Credit: the boxes below it couldn't give up all that after all, so the
+  // rest came from Budget and its top moved up: as much given back.)
+  const moved = held ? held.top - scroll.getBoundingClientRect().top : 0
+  if (box === 'credit' && moved > 1) {
+    keep('credit', Math.max(now, heightOf(boxOf(box)) - moved))
+    await nextTick()
+  }
+  // (The line where it was: if the box's top had to move after all, its
+  // lines scrolled by as much.)
+  if (held) scroll.scrollTop = held.scrollTop + (scroll.getBoundingClientRect().top - held.top)
 })
 
 // With Budget shrunk to its title: the box under it fills the column (no

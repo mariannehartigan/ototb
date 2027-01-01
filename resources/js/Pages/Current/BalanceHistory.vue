@@ -26,7 +26,8 @@
           <input ref="changeBox" v-model="newChange.change" type="text" inputmode="decimal" class="balanceAddAmount" aria-label="Change" @input="tidyChange" />
         </div>
         <input v-model="newChange.note" type="text" class="balanceAddNote" placeholder="description" aria-label="Description" />
-        <input v-model="newChange.by" type="text" class="balanceAddBy" title="By" aria-label="By" />
+        <!-- (Clicked into: the name all selected, so typing replaces it.) -->
+        <input v-model="newChange.by" type="text" class="balanceAddBy" title="By" aria-label="By" @focus="selectAll" @mouseup="keepSelected" />
         <!-- A budget's expense (−): the bank or credit account it was paid
              from, if any; added, it comes off that account too (onto what's
              owing, for a credit account), lit up on the right. (The + after
@@ -34,7 +35,7 @@
         <label v-if="kind === 'budget' && payingAccounts.length" class="balanceAddFrom">
           From
           <select v-model="newChange.from" :disabled="sign === '+'" :title="sign === '+' ? 'Only for an expense (−)' : 'The account it was paid from'" aria-label="From account">
-            <option value="">(no account)</option>
+            <option value="">select account</option>
             <option v-for="account in payingAccounts" :key="account.id" :value="account.id">{{ account.description }}</option>
           </select>
         </label>
@@ -159,6 +160,11 @@ watch(() => [props.url, props.refresh], load)
 
 // ---- A change typed in at the top ----
 const myName = () => usePage().props.user?.name ?? ''
+// (The click that focused it would otherwise put the cursor in as the
+// mouse button comes up: that once, it doesn't. Clicked again, it does.)
+let justFocused = false
+const selectAll = event => { event.target.select(); justFocused = true }
+const keepSelected = event => { if (justFocused) event.preventDefault(); justFocused = false }
 const newChange = reactive({ date: today(), change: '', note: '', by: myName(), from: '' })
 // (As Reconcile Expense lists them: the most used first.)
 const payingAccounts = computed(() => [...(usePage().props.debitCreditAccounts ?? [])]

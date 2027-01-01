@@ -7,7 +7,7 @@
     min-height: calc(100% - 3vh);
     box-sizing: border-box;
     background-color: #ffffff;
-    border: 1px solid var(--theme-100);
+    border: 0.16vw solid #a0a0a0; /* (Bolder: a main box.) */
     border-radius: 8px;
 }
 

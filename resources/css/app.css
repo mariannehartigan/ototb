@@ -34,6 +34,14 @@
 body {
   font-size: 0.9vw;
 }
+
+/* Text selected (on the page and in boxes): the theme's light colour, not
+   the browser's blue. */
+::selection {
+  background-color: var(--theme-200);
+  color: var(--theme-900);
+}
+
 /* While a row is held or dragged (Plan tab: expenses, budget balances, Bills
    still to come out), the mouse sweeping over the page doesn't select text,
    so nothing turns blue. (Sortable marks the held row sortable-chosen.) */
