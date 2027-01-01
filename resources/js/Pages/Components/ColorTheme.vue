@@ -126,11 +126,12 @@
         </div>
         <p v-if="searching" class="ownBgMessage">Looking...</p>
 
-        <!-- Apply and Cancel: at the bottom, always in sight however far
+        <!-- Apply and Cancel (and Restore default, at the right): at the bottom, always in sight however far
              the window is scrolled. -->
         <div class="themeButtons">
           <button type="button" class="themeApply" @click="apply">Apply</button>
           <button type="button" class="themeCancel" @click="cancel">Cancel</button>
+          <button type="button" class="themeRestore" title="Olive, with Honeycomb behind the boxes" @click="restoreDefault">Restore default</button>
         </div>
       </div>
 
@@ -149,7 +150,7 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { router, usePage } from '@inertiajs/vue3'
-import { BASE, DEFAULT_PATTERN, PATTERNS, SUGGESTIONS, applyPattern, applyTheme, customTileStyle, drawnSize, makeTheme, setCustomBackgrounds, setPreviewBackground, themePreview } from '../../theme.js'
+import { DEFAULT_COLOR, DEFAULT_PATTERN, PATTERNS, SUGGESTIONS, applyPattern, applyTheme, customTileStyle, drawnSize, makeTheme, setCustomBackgrounds, setPreviewBackground, themePreview } from '../../theme.js'
 import { findEmoji } from '../../emojiSearch.js'
 import OwnColorPicker from './OwnColorPicker.vue'
 
@@ -159,10 +160,10 @@ const emit = defineEmits(['close'])
 const page = usePage()
 const saved = page.props.user?.theme_color ?? null
 const savedPattern = page.props.user?.background_pattern ?? DEFAULT_PATTERN
-const same = (a, b) => (a ?? BASE).toUpperCase() === (b ?? BASE).toUpperCase()
+const same = (a, b) => (a ?? DEFAULT_COLOR).toUpperCase() === (b ?? DEFAULT_COLOR).toUpperCase()
 
 const suggestions = SUGGESTIONS.map(s => ({ ...s, theme: makeTheme(s.color) }))
-const picked = ref(saved ?? BASE)
+const picked = ref(saved ?? DEFAULT_COLOR)
 // "Your own": the saved colour if it isn't one of the suggestions.
 const own = ref(saved && !SUGGESTIONS.some(s => same(s.color, saved)) ? saved : '#4DB6AC')
 const ownTheme = computed(() => makeTheme(own.value))
@@ -224,7 +225,7 @@ async function apply() {
   }
   emit('close')
   router.put('/theme', {
-    theme_color: same(color, BASE) ? null : color,
+    theme_color: same(color, DEFAULT_COLOR) ? null : color,
     background_pattern: pattern === DEFAULT_PATTERN ? null : pattern,
   }, {
     only: ['user'],
@@ -308,6 +309,14 @@ async function deleteOwn(own) {
   const name = `custom-${own.id}`
   if (pickedPattern.value === name) pickPattern(DEFAULT_PATTERN)
   router.reload({ only: ['user'] })
+}
+
+// Restore default: the default colour and background (Olive, Honeycomb),
+// kept straight away.
+function restoreDefault() {
+  pick(DEFAULT_COLOR)
+  pickPattern(DEFAULT_PATTERN)
+  apply()
 }
 
 function cancel() {
@@ -556,6 +565,18 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey, true))
 }
 
 .themeCancel:hover {
+  background-color: var(--theme-50);
+}
+
+.themeRestore {
+  margin-left: auto;
+  padding: 0.45rem 1.1rem;
+  color: var(--theme-800);
+  border: 1px solid var(--theme-200);
+  border-radius: 0.3rem;
+}
+
+.themeRestore:hover {
   background-color: var(--theme-50);
 }
 /* Their own backgrounds, in with the others: an × at the top right of each

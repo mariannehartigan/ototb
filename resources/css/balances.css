@@ -325,7 +325,10 @@
 /* The history: under the line, across it. */
 .balanceHistory {
   grid-column: 1 / -1;
-  margin: 0.4vh 0 1vh;
+  /* (Straight under the highlighted line above it, its edges in line with
+     it: 0.3vw past the line at the left, just short of its end at the
+     right.) */
+  margin: 0 0.2vw 1vh -0.3vw;
   padding: 0.6vh 0.5vw;
   font-size: 0.85em;
   background-color: var(--theme-f7faf4);
@@ -467,6 +470,16 @@ input.balanceAmount.negative,
   margin-left: auto;
 }
 
+/* (Highlighted, with its changes open: across its whole column, the amount
+   still at the right, so the highlight has no gap before it.) */
+.budgetBalanceRow.historyShown > .moneyBox {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  margin-left: 0;
+  padding-left: max(0px, calc(100% - 6em));
+}
+
 /* A budget or account an expense just changed: lit up for 10 seconds (and
    fading back at the end). */
 .budgetBalanceRow {
@@ -486,10 +499,10 @@ input.balanceAmount.negative,
   user-select: text;
 }
 
-/* The line whose changes are showing in the column at the right. */
+/* The line whose changes are showing under it: highlighted by its own
+   parts (above), so nothing of it shows between it and its changes. */
 .budgetBalanceRow.historyShown {
-  background-color: var(--theme-100);
-  border-radius: 0.2vw;
+  background-color: transparent;
 }
 
 .budgetBalanceRow.justChanged {
@@ -513,7 +526,6 @@ input.balanceAmount.negative,
 
 .balanceHistoryDate.changeable:hover {
   color: var(--theme-900);
-  text-decoration: underline dotted;
 }
 
 .balanceHistoryDate input {

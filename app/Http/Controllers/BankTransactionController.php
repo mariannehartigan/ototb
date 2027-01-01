@@ -20,6 +20,7 @@ class BankTransactionController extends Controller
     public function index(Request $request)
     {
         $accountId = activeAccountId();
+        $this->guessLinks($accountId);
         $links = BankAccountLink::where('account_id', $accountId)->pluck('debit_credit_account_id', 'bank_account');
 
         $transactions = BankTransaction::where('account_id', $accountId)
@@ -106,6 +107,49 @@ class BankTransactionController extends Controller
         );
 
         return response()->json(['ok' => true]);
+    }
+
+    // An account in the files not yet said to be one of theirs: a good guess
+    // kept for it, so it's filled in straight away (and stays, until it's
+    // changed): the one with its name in it ("Visa 4510..." is Visa), or
+    // else, for a chequing or savings account, their only bank account (e.g.
+    // "Chequing 0567" is RBC, when RBC is their only one).
+    private function guessLinks($accountId): void
+    {
+        if (! $accountId) {
+            return;
+        }
+        $linked = BankAccountLink::where('account_id', $accountId)->pluck('bank_account')->all();
+        $names = BankTransaction::where('account_id', $accountId)->whereNotIn('bank_account', $linked)->distinct()->pluck('bank_account');
+        if ($names->isEmpty()) {
+            return;
+        }
+        $accounts = \App\Models\DebitCreditAccount::where('account_id', $accountId)->get(['id', 'description', 'type']);
+        foreach ($names as $name) {
+            // (Closest first: just its name, e.g. Chequing; then one whose name
+            // is in it; then one with it in its name, e.g. Joint Chequing.)
+            $full = mb_strtolower($name);
+            $plain = trim(preg_replace('/[\d\s*-]+$/', '', $full));
+            $guess = null;
+            foreach ([
+                fn ($description) => $description === $plain,
+                fn ($description) => str_contains($full, $description),
+                fn ($description) => $plain !== '' && str_contains($description, $plain),
+            ] as $matches) {
+                $found = $accounts->filter(fn ($account) => trim($account->description) !== '' && $matches(mb_strtolower(trim($account->description))));
+                if ($found->isNotEmpty()) {
+                    $guess = $found->count() === 1 ? $found->first() : null;
+                    break;
+                }
+            }
+            if (! $guess && preg_match('/chequing|checking|savings|bank/i', $name)) {
+                $banks = $accounts->where('type', 'debit');
+                $guess = $banks->count() === 1 ? $banks->first() : null;
+            }
+            if ($guess) {
+                BankAccountLink::create(['account_id' => $accountId, 'bank_account' => $name, 'debit_credit_account_id' => $guess->id]);
+            }
+        }
     }
 
     // ---- Reading the file ----

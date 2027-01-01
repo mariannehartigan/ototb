@@ -200,6 +200,12 @@ const requiredDone = computed(() =>
   ['upcomingIncome', 'upcomingFixedExpenses', 'assets', 'current'].every(id => props.setupDone[id])
 )
 const guideVisible = ref(!requiredDone.value)
+// (The getting-started line, or a notice: in a strip under the header, the
+// page starting below it: layout.css, html.headerStrip.)
+watch(() => !!user.value && (!!notice.value || guideVisible.value), on => {
+  document.documentElement.classList.toggle('headerStrip', on)
+}, { immediate: true })
+onBeforeUnmount(() => document.documentElement.classList.remove('headerStrip'))
 watch(requiredDone, done => {
   if (done) setTimeout(() => { guideVisible.value = false }, 2500)
 })

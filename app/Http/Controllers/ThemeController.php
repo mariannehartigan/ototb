@@ -25,9 +25,9 @@ class ThemeController extends Controller
         abort_unless($request->user(), 401);
 
         $validated = $request->validate([
-            // Null: back to the green theme.
+            // Null: the default colour (Olive).
             'theme_color' => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
-            // Null: the first pattern (leaves). (The names as in theme.js.)
+            // Null: the default pattern (Honeycomb). (The names as in theme.js.)
             // (Or one of their own: custom-<id>.)
             'background_pattern' => ['nullable', 'string', 'max:20'],
         ]);

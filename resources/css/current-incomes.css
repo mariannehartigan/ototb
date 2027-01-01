@@ -1,7 +1,8 @@
 /* Current tab: the plan on the left, Balances on the right, half each, same height. */
 .current-tab {
   position: fixed;
-  /* The whole width, but for a little at each side. */
+  /* The whole width, but for a little at each side; a gap under the line
+     under the header, as on Income & Expenses. */
   margin-top: 2vh;
   margin-bottom: 2vh;
   top: var(--top-height);
@@ -223,19 +224,55 @@
   display: flex;
 }
 
-.currentAddExpense {
-  padding: 0.4vh 0.9vw;
+/* The left box's tabs (CurrentTab.vue): Cash Flow, Reconcile Expense, Add
+   Income/Expense, along its top, the first in line with its left edge; the
+   open one joins the box under it. */
+.planSubTabs {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.3vw;
+  /* (Over the box's top border, so the open one joins it.) */
+  margin-bottom: -0.16vw;
+  position: relative;
+  z-index: 4;
+}
+
+.planSubTab {
+  padding: 0.6vh 1.1vw;
+  white-space: nowrap;
   color: var(--theme-800);
-  background-color: #ffffff;
-  border: 0.1vw solid var(--theme-800);
-  border-radius: 0.3vw;
+  background-color: var(--theme-eef5e6);
+  border: 0.16vw solid #a0a0a0;
+  border-bottom: none;
+  border-radius: 0.4vw 0.4vw 0 0;
+  /* (Sitting on the box's top border; the open one over it.) */
+  margin-bottom: 0.16vw;
   cursor: pointer;
 }
 
-.currentAddExpense:hover,
-.currentAddExpense.open {
-  color: #ffffff;
-  background-color: var(--theme-800);
+.planSubTab:hover {
+  background-color: var(--theme-e8f3dc);
+}
+
+.planSubTab.active {
+  font-weight: 700;
+  color: var(--theme-900);
+  background-color: #ffffff;
+  /* (Covering the box's top border under it.) */
+  padding-bottom: calc(0.6vh + 0.16vw);
+  margin-bottom: 0;
+}
+
+/* (Under the first tab: the box's top left corner square, so the tab's
+   side runs straight down into the box's.) */
+.planSubTabs + .current-container {
+  border-top-left-radius: 0;
+}
+
+/* Add Income/Expense on its own: the form at the top of the box. */
+.planAddPanel .addExpense {
+  margin: 0;
 }
 
 /* The "Add an expense" form. */

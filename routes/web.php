@@ -37,6 +37,7 @@ use App\Http\Controllers\BalanceOrderController;
 use App\Http\Controllers\CreditColumnsController;
 use App\Http\Controllers\ThemeController;
 use App\Http\Controllers\CustomBackgroundController;
+use App\Http\Controllers\CashflowSummaryController;
 use App\Http\Middleware\EnsureAccountIsEditable;
 use App\Http\Middleware\RecordUndo;
 
@@ -99,6 +100,10 @@ Route::middleware(EnsureAccountIsEditable::class)->group(function () {
 // be changed, files imported, transactions skipped or put back, and which
 // account each account in the files is. (Not part of Undo or the Change Log.)
 Route::get('/banktransactions', [BankTransactionController::class, 'index']);
+
+// Income & Expenses' month by month totals (income less bills and tithe),
+// from this month on (read-only accounts can look too).
+Route::get('/cashflowsummary', [CashflowSummaryController::class, 'index']);
 Route::middleware(EnsureAccountIsEditable::class)->group(function () {
     Route::post('/banktransactions/import', [BankTransactionController::class, 'import']);
     Route::put('/banktransactions/link', [BankTransactionController::class, 'link']);

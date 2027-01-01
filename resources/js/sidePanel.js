@@ -21,16 +21,19 @@ const kept = (() => {
 
 // (account: the account it's for.)
 // (saved: what the other page had open.)
+// (other: on the Plan tab, Budget and Credit each have a line open at once:
+// the one in the other box, left open when a line in this one opened.)
 export const sidePanel = reactive({
   view: kept?.view ?? null,
+  other: kept?.other ?? null,
   account: kept?.account ?? null,
   page: kept?.page ?? 'other',
   saved: kept?.saved ?? {},
 })
 
-watch(() => [sidePanel.view, sidePanel.account, sidePanel.page, sidePanel.saved], () => {
+watch(() => [sidePanel.view, sidePanel.other, sidePanel.account, sidePanel.page, sidePanel.saved], () => {
   sessionStorage.setItem(KEPT, JSON.stringify({
-    view: sidePanel.view, account: sidePanel.account, page: sidePanel.page, saved: sidePanel.saved,
+    view: sidePanel.view, other: sidePanel.other, account: sidePanel.account, page: sidePanel.page, saved: sidePanel.saved,
   }))
 }, { deep: true })
 
@@ -40,15 +43,17 @@ export const DATA_TABS = ['accounts', 'cashflow', 'budget']
 export function panelForTab(tabId) {
   const page = DATA_TABS.includes(tabId) ? tabId : 'other'
   if (page === sidePanel.page) return
-  sidePanel.saved = { ...sidePanel.saved, [sidePanel.page]: sidePanel.view }
+  sidePanel.saved = { ...sidePanel.saved, [sidePanel.page]: sidePanel.view, [sidePanel.page + ':other']: sidePanel.other }
   sidePanel.page = page
   sidePanel.view = sidePanel.saved[page] ?? null
+  sidePanel.other = sidePanel.saved[page + ':other'] ?? null
 }
 
 // The account shown: another one's column starts blank.
 export function panelForAccount(account) {
   if (sidePanel.account !== null && sidePanel.account !== account) {
     sidePanel.view = null
+    sidePanel.other = null
     sidePanel.saved = {}
   }
   sidePanel.account = account
@@ -56,15 +61,36 @@ export function panelForAccount(account) {
 
 export function showInPanel(view) {
   sidePanel.view = view
+  sidePanel.other = null
 }
 
-// Clicked again (or closed with its ×): blank.
+// Whether it's open (the latest one, or Budget's or Credit's left open).
+export const isOpen = key => sidePanel.view?.key === key || sidePanel.other?.key === key
+
+// A different kind of balance's line (Budget's, Credit's): its box has one
+// open at once, the other box keeping its own.
+const otherBox = (a, b) => a?.kind === 'history' && b?.kind === 'history' && a.historyKind !== b.historyKind
+
+// Clicked again (or closed with its ×): blank (or, on the Plan tab, the other
+// box's line still open). Another in the same box: that one instead.
 export function togglePanel(view) {
-  sidePanel.view = sidePanel.view?.key && sidePanel.view.key === view.key ? null : view
+  const { view: open, other } = sidePanel
+  if (open?.key && open.key === view.key) {
+    sidePanel.view = other
+    sidePanel.other = null
+    return
+  }
+  if (other?.key && other.key === view.key) {
+    sidePanel.other = null
+    return
+  }
+  sidePanel.other = otherBox(open, view) ? open : otherBox(other, view) ? other : null
+  sidePanel.view = view
 }
 
 export function closePanel() {
   sidePanel.view = null
+  sidePanel.other = null
 }
 
 // The Current tab clicked while it's open: from Reconcile Expense, back to

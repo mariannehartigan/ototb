@@ -445,33 +445,6 @@
 }
 
 /* Reconcile Expense's title at the left, × (back to the plan) at the right. */
-.reconcileHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1vw;
-  margin: -1vw 0 1vh;
-}
-
-.reconcileTitle {
-  margin: 0;
-  font-size: 1.15em;
-  font-weight: 700;
-  color: var(--theme-900);
-}
-
-.reconcileClose {
-  padding: 0 0.4vw;
-  font-size: 1.4em;
-  line-height: 1;
-  color: var(--theme-800);
-  border-radius: 0.2vw;
-}
-
-.reconcileClose:hover {
-  background-color: var(--theme-100);
-}
-
 /* Once applied: what it changed (the Change Log's cards), under the form. */
 .reconcileChanges {
   margin: 1.5vh 0;

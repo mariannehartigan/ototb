@@ -27,11 +27,13 @@
   --theme-2a5a1e: #2A5A1E;
   --theme-400-rgb: 156, 204, 101;
   --theme-900-rgb: 51, 105, 30;
-  /* The header: the logo, the account tabs and the Account menu. */
-  --header-height: 5.5vh;
+  /* The header, one row: the logo, the account tabs, the tabs (Plan ...
+     Change Log) and the Account menu. */
+  --header-height: 6vh;
   --logo-width: 8.5vw;
-  /* The row of tabs under it (Bank Accounts ... History). */
-  --section-tabs-height: 5vh;
+  /* (Room under it only for the getting-started line, or a notice, while
+     one shows: html.headerStrip, Header.vue.) */
+  --section-tabs-height: 0px;
   /* Where the page starts: below the header and the tabs. */
   --top-height: calc(var(--header-height) + var(--section-tabs-height));
   /* (No footer, and no column at either side.) */
@@ -42,12 +44,31 @@
   --column3-width: 0px;
 }
 
+html.headerStrip {
+  --section-tabs-height: 6vh;
+}
+
 .header {
-  background-color: var(--theme-50);
+  background-color: var(--theme-100);
+  box-sizing: border-box;
   height: var(--header-height);
   width: 100vw;
   position:fixed;
   z-index: 10; /* so the Account dropdown shows over the columns */
+}
+
+/* The line the tabs stand on, the same grey as the boxes' edges: from the
+   page's left edge to its right (where the boxes start and end, 1.5vw in),
+   the boxes at the top of the page sitting on it. */
+.header::after {
+  content: "";
+  position: absolute;
+  left: 1.5vw;
+  right: 1.5vw;
+  bottom: 0;
+  height: 0.16vw;
+  background-color: #a0a0a0;
+  pointer-events: none;
 }
 
 .column2 {

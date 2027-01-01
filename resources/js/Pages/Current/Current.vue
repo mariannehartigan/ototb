@@ -1,16 +1,13 @@
 <template>
-  <div ref="box" v-more-below class="current-container" @scroll.passive="save">
+  <div ref="box" v-more-below class="current-container" @scroll.passive="onScroll">
 
     <!-- Expanded: everything. Condensed: an income already received isn't
          shown, only what under it isn't paid yet (an income not received
          shows everything, as a bill is sometimes paid early). Remembered
          for next time. -->
-    <!-- "Add an expense" (to the plan only) opens its form below. -->
     <!-- Stays at the top while the rest scrolls. -->
     <div class="currentTop">
     <div class="currentToolbar">
-      <button type="button" class="currentAddExpense" @click="emit('reconcile')">Reconcile Expense</button>
-      <button v-if="!readonly" type="button" class="currentAddExpense" :class="{ open: adding }" @click="adding = !adding">Add Income/Expense</button>
       <div class="currentViewToggle" role="group" aria-label="View">
         <button type="button" :class="{ active: !condensed }" :aria-pressed="!condensed" @click="pickView(false)">Expanded</button>
         <button type="button" :class="{ active: condensed }" :aria-pressed="condensed" @click="pickView(true)">Condensed</button>
@@ -31,7 +28,6 @@
       <div class="currentHeadingPaid">Rec'd/Paid</div>
     </div>
     </div>
-    <AddExpense v-if="adding && !readonly" @close="adding = false" />
 
     <!-- Expanded: each income with its expenses under it (they can be
          dragged to another income). -->
@@ -138,20 +134,14 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, watch } from 'vue'
 import axios from 'axios'
 import { router, usePage } from '@inertiajs/vue3'
 import Draggable from 'vuedraggable'
 import CurrentIncomeReadUpdateDelete from './CurrentIncomeReadUpdateDelete.vue'
 import ExpenseReadUpdateDelete from './ExpenseReadUpdateDelete.vue'
-import AddExpense from './AddExpense.vue'
-// (Reconcile Expense: opens it in place of the plan; see CurrentTab.vue.)
-const emit = defineEmits(['reconcile'])
 // Expanded or Condensed (see the template and planView.js).
 import { condensed, chooseView, autoState, useSaved, onSwitchBack } from './planView.js'
-
-// The "Add an expense" form is open.
-const adding = ref(false)
 
 // Where it starts (when the Plan opens, and when a view is chosen with the
 // buttons): Expanded with the first income with an expense not paid yet
@@ -261,6 +251,25 @@ onMounted(async () => {
   await nextTick()
   if (!(stillThere && saved.top && scrollToRow(saved.top))) scrollToStart()
   // (After the scroll it makes.)
+  setTimeout(() => { restoring = false }, 100)
+})
+
+// Another of the Plan's tabs shown (Reconcile Expense, Add Income/Expense)
+// and Cash Flow again: just where it was.
+// (Noted as it scrolls: once another tab shows, it's off the page, at 0.)
+let scrolledTo = null
+let away = false
+function onScroll() {
+  if (!away && box.value?.isConnected) scrolledTo = box.value.scrollTop
+  save()
+}
+onDeactivated(() => { away = true })
+onActivated(async () => {
+  away = false
+  if (scrolledTo === null || !box.value) return
+  restoring = true
+  await nextTick()
+  box.value.scrollTop = scrolledTo
   setTimeout(() => { restoring = false }, 100)
 })
 

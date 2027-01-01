@@ -1,34 +1,40 @@
 /* ---- Account tabs: in the header, after the logo (see AccountTabs.vue) ---- */
+/* Only as wide as they need, up to about two accounts' worth; more, and
+   they scroll sideways (a thin scrollbar under them). */
 .account-tabs {
   position: fixed;
   top: 0;
   left: var(--logo-width);
-  /* (Leaves room for Saving... and the Account menu at the right.) */
-  right: 18vw;
+  max-width: 22vw;
   height: var(--header-height);
   padding-left: 1vw;
   box-sizing: border-box;
   display: flex;
-  align-items: flex-end; /* the tabs stand on the row of tabs below */
+  align-items: center;
   gap: 0.3vw;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
   z-index: 12; /* its settings dropdown shows over the tabs and the page */
 }
 
 .account-tab {
-  position: relative; /* the settings dropdown hangs from it */
-  height: var(--header-height); /* up to the top of the window */
+  flex: none;
+  height: calc(var(--header-height) * 0.62);
+  box-sizing: border-box;
   padding: 0 1.2vw;
   display: flex;
   align-items: center;
   white-space: nowrap;
   color: var(--theme-800);
-  background-color: var(--theme-e8f3dc);
-  border-radius: 0.4vw 0.4vw 0 0; /* a tab: rounded at the top only */
+  background-color: var(--theme-50);
+  border: 1px solid var(--theme-200);
+  border-radius: 0.4vw;
   cursor: pointer; /* the whole tab is clickable */
 }
 
 .account-tab:hover {
-  background-color: var(--theme-e1efd2);
+  background-color: #ffffff;
 }
 
 /* The name fills the tab's height. (Clicks anywhere on the tab count.) */
@@ -70,10 +76,25 @@
   pointer-events: none; /* a click there goes to the tab */
 }
 
-/* The account being shown: the open tab, the same green as the row of
-   tabs under it, so it runs into it. */
+/* The account being shown: filled in, so it stands out from the others and
+   from the tabs beside them. */
 .account-tab.active {
-  background-color: var(--theme-100);
+  color: #ffffff;
+  background-color: var(--theme-800);
+  border-color: var(--theme-800);
+}
+
+.account-tab.active .account-tab-cog {
+  color: #ffffff;
+}
+
+.account-tab.active .account-tab-cog:hover,
+.account-tab.active .account-tab-cog.active {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+.account-tab.active .account-tab-readonly {
+  color: var(--theme-100);
 }
 
 .account-tab-readonly {
@@ -140,10 +161,11 @@
 }
 
 /* The settings dropdown under the account being shown. */
+/* (Placed under its tab by AccountTabs.vue: fixed, so the tabs' scrolling
+   doesn't cut it off.) */
 .account-settings-menu {
-  position: absolute;
-  top: 100%;
-  left: 0;
+  position: fixed;
+  z-index: 20;
   min-width: 22vw;
   padding: 1.5vh 1.2vw;
   white-space: normal;

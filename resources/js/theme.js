@@ -17,6 +17,10 @@ export const GREEN = {
 }
 export const BASE = GREEN['500']
 
+// What everyone has until they pick something else in Colours (and what
+// Restore default goes back to): Olive, with Honeycomb behind the boxes.
+export const DEFAULT_COLOR = '#827717'
+
 // Colours to pick from in the Colours window (any other colour can be
 // picked too).
 export const SUGGESTIONS = [
@@ -99,7 +103,7 @@ export const PATTERNS = [
   { name: 'scales', label: 'Scales' },
   { name: 'plain', label: 'Plain' },
 ]
-export const DEFAULT_PATTERN = PATTERNS[0].name
+export const DEFAULT_PATTERN = 'honeycomb'
 
 // The little pictures. The scattered ones (leaves, flowers, hearts...) are
 // one motif placed many times over a big tile, at random spots, sizes,
@@ -345,12 +349,12 @@ export function drawnSize(name) {
   return `${size}vw ${(size * high / wide).toFixed(3)}vw`
 }
 
-// Puts a pattern behind the boxes (null: the first one). A little picture:
+// Puts a pattern behind the boxes (null: the default, Honeycomb). A little picture:
 // patterns.css's html.drawnPattern rule shows --pattern-shown, at
 // --pattern-size (each picture is --pattern-<name>, set by applyTheme).
 export function applyPattern(name) {
   const known = PATTERNS.find(p => p.name === name)
-    ?? (DRAWN[name] && name.startsWith('custom-') ? { name, drawn: true } : PATTERNS[0])
+    ?? (DRAWN[name] && name.startsWith('custom-') ? { name, drawn: true } : PATTERNS.find(p => p.name === DEFAULT_PATTERN))
   const root = document.documentElement
   root.dataset.pattern = known.name
   root.classList.toggle('drawnPattern', Boolean(known.drawn))
@@ -421,9 +425,9 @@ export function makeTheme(color) {
 
 const rgbOf = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)).join(', ')
 
-// Puts a theme on the page (null: the green one).
+// Puts a theme on the page (null: the default, Olive).
 export function applyTheme(color) {
-  const theme = makeTheme(color)
+  const theme = makeTheme(color ?? DEFAULT_COLOR)
   shownTheme = theme
   const root = document.documentElement.style
   for (const [name, hex] of Object.entries(theme)) root.setProperty('--theme-' + name, hex)
@@ -478,8 +482,8 @@ function setFavicon(background) {
 // meanwhile keep showing it).
 export const themePreview = { on: false }
 
-// The person's theme, and pattern, on every page (the green one and leaves
-// when signed out).
+// The person's theme, and pattern, on every page (the default, Olive and
+// Honeycomb, when signed out).
 export function followTheme(router, initialPage) {
   setCustomBackgrounds(initialPage.props.user?.custom_backgrounds ?? [])
   applyTheme(initialPage.props.user?.theme_color ?? null)
@@ -500,7 +504,7 @@ export function followTheme(router, initialPage) {
 // other pictures. Scattered like the leaves. Each is a drawn pattern named
 // custom-<id> (custom-preview: one being tried in the window, not saved).
 
-let shownTheme = makeTheme(null)
+let shownTheme = makeTheme(DEFAULT_COLOR)
 
 const escapeXml = text => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 const EMOJI_FONTS = "'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif"

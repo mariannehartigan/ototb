@@ -1,6 +1,6 @@
 /* The pattern behind the boxes (Colours, in the avatar menu): in the space
    around them on every tab (.column2), and in the header above the tabs
-   (.header; not the row of tabs), drawn in the theme's colours, so it
+   (.header, with the tabs in it), drawn in the theme's colours, so it
    changes with the theme. The <html> element's data-pattern says which
    (theme.js applyPattern, which always sets one). Each one is also a tile in the
    Colours window (.patternTile.<name>). The boxes themselves stay white. */
@@ -135,9 +135,9 @@ html[data-pattern="plain"] .column2,
   background-image: none;
 }
 
-/* (Plain: the header as it always was.) */
+/* (Plain: the header white too, running into the page.) */
 html[data-pattern="plain"] .header {
-  background-color: var(--theme-50);
+  background-color: #ffffff;
   background-image: none;
 }
 
@@ -148,4 +148,11 @@ html[data-pattern="pindots"] .header,
   background-color: var(--theme-fafdf6);
   background-image: radial-gradient(circle, var(--theme-200) 0.07vw, transparent 0.09vw);
   background-size: 0.6vw 0.6vw;
+}
+
+/* (The header and the page: one pattern, with no seam where they meet,
+   each drawn from the window's top left corner, not its own.) */
+html .column2,
+html .header {
+  background-attachment: fixed;
 }

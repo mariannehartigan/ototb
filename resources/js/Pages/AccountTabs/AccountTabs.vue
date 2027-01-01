@@ -2,12 +2,13 @@
   <!-- The row under the header: a tab for each account of the people whose
        account is being viewed (see tabAccounts), and + to add a new one.
        Every account the user can see is in the Account dropdown (Header.vue). -->
-  <div class="account-tabs">
+  <div ref="strip" class="account-tabs">
     <div
       v-for="account in tabAccounts"
       :key="account.id"
       class="account-tab"
       :class="{ active: account.id === activeAccountId && !newAccountOpen }"
+      :data-account="account.id"
       @click="selectAccount(account)"
     >
       <!-- Clicking anywhere on the tab (its padding too) picks the account, or
@@ -45,7 +46,7 @@
       </button>
 
       <!-- The settings, in a dropdown under the tab. -->
-      <div v-if="settingsOpen && hasSettings(account)" ref="settingsMenu" class="account-settings-menu" @click.stop>
+      <div v-if="settingsOpen && hasSettings(account)" ref="settingsMenu" class="account-settings-menu" :style="settingsPlace" @click.stop>
         <Settings @close="settingsOpen = false" />
       </div>
     </div>
@@ -62,7 +63,7 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { usePage } from '@inertiajs/vue3'
 import { preloadAccounts, rememberAccount, switchAccount } from '../../accountSwitch.js'
 import Settings from '../Settings.vue'
@@ -93,13 +94,40 @@ function closeOnEscape(event) {
   if (event.key === 'Escape') settingsOpen.value = false
 }
 
+// The settings dropdown: under the account's tab (placed on the page, so
+// the tabs scrolling sideways don't cut it off).
+const settingsPlace = ref(null)
+watch(settingsOpen, open => {
+  const tab = strip.value?.querySelector('.account-tab.active')
+  if (!open || !tab) return
+  const place = tab.getBoundingClientRect()
+  settingsPlace.value = { top: place.bottom + 'px', left: Math.min(place.left, window.innerWidth * 0.75) + 'px' }
+})
+
+// How wide the account tabs are, for the tabs after them in the header
+// (tabs.css: --account-tabs-width); the account being shown scrolled into
+// sight.
+const strip = ref(null)
+let sizer = null
+const noteWidth = () => {
+  if (strip.value) document.documentElement.style.setProperty('--account-tabs-width', strip.value.offsetWidth + 'px')
+}
+function showActive() {
+  strip.value?.querySelector('.account-tab.active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+}
+
 onMounted(() => {
   document.addEventListener('mousedown', closeOnOutsideClick)
   document.addEventListener('keydown', closeOnEscape)
+  sizer = new ResizeObserver(noteWidth)
+  sizer.observe(strip.value)
+  noteWidth()
+  showActive()
 })
 onBeforeUnmount(() => {
   document.removeEventListener('mousedown', closeOnOutsideClick)
   document.removeEventListener('keydown', closeOnEscape)
+  sizer?.disconnect()
 })
 
 const page = usePage()
@@ -117,6 +145,7 @@ const tabAccounts = computed(() => {
     || (account.editorIds ?? []).some(id => people.has(id)))
 })
 const activeAccountId = computed(() => page.props.activeAccount?.id ?? null)
+watch(activeAccountId, () => nextTick(showActive))
 const userId = computed(() => page.props.user?.id ?? null)
 
 // Keep each account's data as it's shown, and load the others' ahead, so

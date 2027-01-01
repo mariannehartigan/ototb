@@ -65,7 +65,7 @@
 import { clickedOnLine } from './rowClick.js'
 import { computed, reactive, ref, watch } from 'vue'
 import { router, useForm } from '@inertiajs/vue3'
-import { sidePanel, togglePanel } from '../../sidePanel.js'
+import { isOpen, togglePanel } from '../../sidePanel.js'
 import { justChanged } from './justChanged.js'
 import BalanceHistory from './BalanceHistory.vue'
 
@@ -90,9 +90,10 @@ const editing = ref(false)
 const highlighted = computed(() => justChanged.accounts.includes(props.account.id))
 watch(highlighted, lit => { if (lit && row.value?.offsetParent) row.value.scrollIntoView({ block: "nearest" }) })
 // The arrow shows its changes under the line (sidePanel.js: one open at a
-// time); clicked again, or another's, they go.
+// time in each of Budget and Credit); clicked again, or another's in the
+// same box, they go.
 const historyKey = computed(() => `account:${props.account.id}`)
-const showHistory = computed(() => sidePanel.view?.key === historyKey.value)
+const showHistory = computed(() => isOpen(historyKey.value))
 function toggleHistory() {
   togglePanel({
     kind: 'history',

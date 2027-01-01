@@ -246,6 +246,13 @@ class GenerateBillsService
     }
 
 
+    // Every bill payment due in a month, as the bills stand (their changes
+    // from when they take effect), e.g. for Income & Expenses' month by
+    // month totals (CashflowSummaryController).
+    public function billsDueIn(Carbon $date): array {
+        return $this->generateBills($date);
+    }
+
     private function generateBills(Carbon $date): array {
 
         $bills = [];

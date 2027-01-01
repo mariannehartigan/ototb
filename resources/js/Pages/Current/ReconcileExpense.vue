@@ -1,12 +1,6 @@
 <template>
   <!-- Same box (size and border) as Current.vue. -->
   <div v-more-below class="current-container">
-    <!-- Its title at the left; × at the right, back to the plan (or the
-         Current tab, clicked again). -->
-    <div class="reconcileHeader">
-      <h2 class="reconcileTitle">Reconcile Expense</h2>
-      <button type="button" class="reconcileClose" title="Back to the plan" aria-label="Back to the plan" @click="emit('close')">×</button>
-    </div>
     <form ref="form" class="reconcile" @submit.prevent="save">
       <!-- Investigating an expense already reconciled (from its balance's
            changes in the column at the right): Update expense once anything
@@ -131,7 +125,6 @@ import { showJustChanged } from './justChanged.js'
 import { sidePanel, showInPanel, closePanel, reconcileRequest } from '../../sidePanel.js'
 import ChangeLog from '../ChangeLog.vue'
 
-const emit = defineEmits(['close'])
 import StorePicker from './StorePicker.vue'
 import ToReconcile from './ToReconcile.vue'
 

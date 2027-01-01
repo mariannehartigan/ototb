@@ -1,32 +1,41 @@
-/* The tabs across, under the header (Current ... History), in the middle of
-   the page. The open one joins the white page below it. */
+/* The tabs (Plan ... Change Log), in the header after the account tabs
+   (--account-tabs-width: AccountTabs.vue), up to the Account menu. The open
+   one joins the white page below it. */
 .tabs {
   position: fixed;
-  top: var(--header-height);
-  left: 0;
-  width: 100vw;
-  height: var(--section-tabs-height);
-  padding: 0 1.5vw;
+  top: 0;
+  left: calc(var(--logo-width) + var(--account-tabs-width, 0px));
+  right: 10vw;
+  height: var(--header-height);
+  /* (A little way after the account tabs.) */
+  padding: 0 0 0 6vw;
   box-sizing: border-box;
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
   align-items: flex-end;
   gap: 0.3vw;
-  background-color: var(--theme-100);
-  z-index: 5;
+  /* (Not room for them all, e.g. many accounts' tabs: they scroll sideways
+     rather than run under the Account menu.) */
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  z-index: 11;
 }
 
 .tabs button {
-  /* (The whole height of the row: no gap above it.) A border round its top
-     and sides; none at the bottom, so the open one joins the page. */
-  height: var(--section-tabs-height);
+  /* (Most of the header's height, standing on the line along its bottom.)
+     Filled, with a border round its top and sides. */
+  flex: none;
+  height: calc(var(--header-height) * 0.78);
   box-sizing: border-box;
+  margin-bottom: 0.16vw;
   padding: 0 1.1vw;
   display: flex;
   align-items: center;
   white-space: nowrap;
   color: var(--theme-800);
-  border: 0.1vw solid #a0a0a0;
+  background-color: var(--theme-eef5e6);
+  border: 0.16vw solid #a0a0a0;
   border-bottom: none;
   border-radius: 0.4vw 0.4vw 0 0;
 }
@@ -35,7 +44,10 @@
   background-color: var(--theme-e8f3dc);
 }
 
+/* The open one: white and bold, standing on the line like the others. */
 .tabs button.active {
+  font-weight: 700;
+  color: var(--theme-900);
   background-color: #ffffff;
 }
 
@@ -80,29 +92,3 @@
   opacity: 1;
 }
 
-/* The Plan tab, the one used most: it stands out from the others. Filled
-   green with bold white text, a little taller, with space at its sides.
-   Open: white with a thick green edge on top, so it still looks like the
-   open tab. */
-.tabs button.primaryTab {
-  height: var(--section-tabs-height);
-  margin: 0 0.6vw;
-  padding: 0 1.6vw;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  color: #ffffff;
-  background-color: var(--theme-800);
-  box-shadow: 0 -0.2vh 0.6vh rgba(var(--theme-900-rgb), 0.3);
-}
-
-.tabs button.primaryTab:hover {
-  background-color: var(--theme-4a7a28);
-}
-
-.tabs button.primaryTab.active {
-  color: var(--theme-900);
-  background-color: #ffffff;
-  border-top: 0.4vh solid var(--theme-800);
-  border-bottom: none;
-  box-shadow: none;
-}

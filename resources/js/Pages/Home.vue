@@ -20,14 +20,14 @@
       @back="closePage"
     />
 
-    <!-- The tabs across, under the header (Plan, the one used most, stands
-         out). -->
+    <!-- The tabs, in the header after the account tabs (Plan, the one used
+         most, first). -->
     <div class="tabs">
       <button v-if="user"
         v-for="tab in visibleTabs"
         :key="tab.id"
         @click="chooseTab(tab)"
-        :class="{ active: activeTab.id === tab.id, primaryTab: tab.id === 'current', setupStep: tab.id in tabSetupDone, setupTab: tab.id in tabSetupDone && !tabSetupDone[tab.id] }"
+        :class="{ active: activeTab.id === tab.id, setupStep: tab.id in tabSetupDone, setupTab: tab.id in tabSetupDone && !tabSetupDone[tab.id] }"
       ><span class="tabLabel">{{ tab.label }}</span>
       </button>
     </div>
@@ -102,14 +102,14 @@ const tabs = [
   // (Bank Accounts, Credit Cards etc. and Mortgage), Income & Expenses (Income and
   // Bills) and Budget. (They were one tab, Data; before that, a tab each:
   // those old ids are their sections now, see dataSections.)
-  { id: 'accounts', label: 'Accounts', component: dataTab('accounts') },
-  { id: 'cashflow', label: 'Income & Expenses', component: dataTab('cashflow') },
-  { id: 'budget', label: 'Budget', component: dataTab('budget') },
   {
     id: 'current',
     label: 'Plan',
     component: markRaw(Current)
   },
+  { id: 'accounts', label: 'Accounts', component: dataTab('accounts') },
+  { id: 'cashflow', label: 'Income & Expenses', component: dataTab('cashflow') },
+  { id: 'budget', label: 'Budget', component: dataTab('budget') },
   {
     // The account's own sheets (Spreadsheet.vue).
     id: 'spreadsheets',

@@ -61,13 +61,16 @@
   border-top: 0.1vw solid #c2c2c2;
 }
 
-/* Welcome line for a new account, centred in the header. */
+/* Welcome line for a new account (or a notice), centred in a strip under
+   the header. */
 .header-welcome {
   position: fixed;
-  top: 0;
+  top: var(--header-height);
   left: 0;
   right: 0;
-  height: var(--header-height);
+  height: var(--section-tabs-height);
+  z-index: 9;
+  background-color: var(--theme-50);
   display: flex;
   align-items: center;
   justify-content: center;

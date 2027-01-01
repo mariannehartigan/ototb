@@ -16,6 +16,143 @@
   grid-template-rows: minmax(0, 1fr);
 }
 
+/* Income & Expenses: month by month (CashflowSummary.vue), under both
+   boxes, across the page. */
+.dataPage:has(> .cashflowSummary) {
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
+.cashflowSummary {
+  grid-column: 1 / -1;
+}
+
+.cashflowSummaryHow {
+  display: flex;
+  align-items: center;
+  gap: 0.4vw;
+  color: var(--theme-900);
+}
+
+.cashflowSummaryHow input.cashflowSummaryCount,
+.cashflowSummaryHow select {
+  padding: 0.1vh 0.3vw;
+  color: var(--theme-900);
+  background-color: #ffffff;
+  border: 1px solid var(--theme-200);
+  border-radius: 0.2vw;
+}
+
+.cashflowSummaryHow input.cashflowSummaryCount {
+  width: 3.6em;
+  text-align: right;
+}
+
+.cashflowSummaryBody {
+  padding: 1vh 1vw 1.2vh;
+}
+
+.cashflowSummaryNote {
+  margin: 0;
+  color: #757575;
+}
+
+/* The months side by side, each as wide as it needs (at least a share of
+   the page); more than fit, it scrolls sideways. */
+.cashflowSummaryRow {
+  display: flex;
+  gap: 0.8vw;
+  overflow-x: auto;
+  padding-bottom: 0.4vh;
+  transition: opacity 0.2s;
+}
+
+.cashflowSummaryRow.loading {
+  opacity: 0.55;
+}
+
+.cashflowMonth {
+  flex: 1 0 7.5vw;
+  min-width: 7.5vw;
+  padding: 0.6vh 0.7vw;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  background-color: var(--theme-f7faf4);
+  border: 1px solid var(--theme-dce8d2);
+  border-radius: 0.3vw;
+}
+
+.cashflowMonthName {
+  color: var(--theme-900);
+  white-space: nowrap;
+}
+
+/* The amount: green above nothing, brick red below. Hovered: how it's
+   worked out. */
+.cashflowMonthLeft {
+  display: inline-block;
+  margin-top: 0.2vh;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: help;
+}
+
+.cashflowMonthLeft.positive {
+  color: #2E7D32;
+}
+
+.cashflowMonthLeft.negative {
+  color: #A0362B;
+}
+
+.cashflowWorking {
+  position: fixed;
+  z-index: 30;
+  transform: translate(-50%, calc(-100% - 0.8vh));
+  display: grid;
+  grid-template-columns: auto auto;
+  column-gap: 1.2vw;
+  row-gap: 0.2vh;
+  padding: 0.8vh 0.9vw;
+  font-size: 0.9em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: #ffffff;
+  background-color: var(--theme-900);
+  border-radius: 0.3vw;
+  box-shadow: 0 0.4vh 1.2vh rgba(0, 0, 0, 0.2);
+  pointer-events: none;
+}
+
+.cashflowWorking > div:nth-child(even) {
+  text-align: right;
+}
+
+.cashflowWorkingResult {
+  padding-top: 0.3vh;
+  border-top: 1px solid rgba(255, 255, 255, 0.6);
+  font-weight: 700;
+}
+
+/* What's different from the month before. */
+.cashflowWorkingSince {
+  grid-column: 1 / -1;
+  margin-top: 0.8vh;
+  font-weight: 700;
+}
+
+.cashflowWorkingWhat {
+  display: inline;
+  opacity: 0.8;
+}
+
+.cashflowWorkingUp {
+  color: #A5D6A7;
+}
+
+.cashflowWorkingDown {
+  color: #FFAB91;
+}
+
 /* Accounts: the overall balance, under both boxes, in the middle. */
 .dataPage:has(> .dataOverallRow) {
   grid-template-rows: minmax(0, 1fr) auto;
