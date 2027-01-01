@@ -105,6 +105,27 @@ export const PATTERNS = [
 ]
 export const DEFAULT_PATTERN = 'honeycomb'
 
+// How big the pattern is drawn (Colours / Background): Small, the size it
+// always was, then Medium and Large. (Saved as null, 'medium', 'large'.)
+export const PATTERN_SIZES = [
+  { name: 'small', label: 'Small', scale: 1 },
+  { name: 'medium', label: 'Medium', scale: 1.6 },
+  { name: 'large', label: 'Large', scale: 2.4 },
+]
+export const DEFAULT_PATTERN_SIZE = 'small'
+const scaleOf = size => (PATTERN_SIZES.find(s => s.name === size) ?? PATTERN_SIZES[0]).scale
+let shownScale = 1
+
+// Puts a size on the page (null: small): the patterns drawn in CSS through
+// --pattern-scale (patterns.css), the little pictures through their tile's
+// size (applyPattern).
+export function applyPatternSize(size) {
+  shownScale = scaleOf(size)
+  document.documentElement.style.setProperty('--pattern-scale', String(shownScale))
+  const name = document.documentElement.dataset.pattern
+  if (name) applyPattern(name)
+}
+
 // The little pictures. The scattered ones (leaves, flowers, hearts...) are
 // one motif placed many times over a big tile, at random spots, sizes,
 // turns and shades (scatter below: the same every time, and never touching),
@@ -344,9 +365,9 @@ function drawnImage(name, theme) {
 
 // How big a little picture's tile is (vw, across and down), for the page
 // and the Colours window's tiles.
-export function drawnSize(name) {
+export function drawnSize(name, scale = 1) {
   const { tile, wide = tile, high = tile, size } = DRAWN[name]
-  return `${size}vw ${(size * high / wide).toFixed(3)}vw`
+  return `${(size * scale).toFixed(3)}vw ${(size * scale * high / wide).toFixed(3)}vw`
 }
 
 // Puts a pattern behind the boxes (null: the default, Honeycomb). A little picture:
@@ -360,7 +381,7 @@ export function applyPattern(name) {
   root.classList.toggle('drawnPattern', Boolean(known.drawn))
   if (known.drawn) {
     root.style.setProperty('--pattern-shown', `var(--pattern-${known.name})`)
-    root.style.setProperty('--pattern-size', drawnSize(known.name))
+    root.style.setProperty('--pattern-size', drawnSize(known.name, shownScale))
   }
 }
 
@@ -487,11 +508,13 @@ export const themePreview = { on: false }
 export function followTheme(router, initialPage) {
   setCustomBackgrounds(initialPage.props.user?.custom_backgrounds ?? [])
   applyTheme(initialPage.props.user?.theme_color ?? null)
+  applyPatternSize(initialPage.props.user?.background_size ?? null)
   applyPattern(initialPage.props.user?.background_pattern ?? null)
   router.on('navigate', event => {
     setCustomBackgrounds(event.detail.page.props.user?.custom_backgrounds ?? [])
     if (themePreview.on) return
     applyTheme(event.detail.page.props.user?.theme_color ?? null)
+    applyPatternSize(event.detail.page.props.user?.background_size ?? null)
     applyPattern(event.detail.page.props.user?.background_pattern ?? null)
   })
 }

@@ -48,7 +48,21 @@
           </button>
         </div>
 
-        <h3 class="themeSubtitle">Background</h3>
+        <div class="themeBackgroundHead">
+          <h3 class="themeSubtitle">Background</h3>
+          <!-- How big it's drawn: Small (as it always was), Medium, Large. -->
+          <div class="themeSizes" role="group" aria-label="Background size">
+            <button
+              v-for="size in PATTERN_SIZES"
+              :key="size.name"
+              type="button"
+              class="themeSize"
+              :class="{ picked: pickedSize === size.name }"
+              :aria-pressed="pickedSize === size.name"
+              @click="pickSize(size.name)"
+            >{{ size.label }}</button>
+          </div>
+        </div>
         <div class="themePatterns">
           <button
             v-for="pattern in PATTERNS"
@@ -150,7 +164,7 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { router, usePage } from '@inertiajs/vue3'
-import { DEFAULT_COLOR, DEFAULT_PATTERN, PATTERNS, SUGGESTIONS, applyPattern, applyTheme, customTileStyle, drawnSize, makeTheme, setCustomBackgrounds, setPreviewBackground, themePreview } from '../../theme.js'
+import { DEFAULT_COLOR, DEFAULT_PATTERN, DEFAULT_PATTERN_SIZE, PATTERN_SIZES, PATTERNS, applyPatternSize, SUGGESTIONS, applyPattern, applyTheme, customTileStyle, drawnSize, makeTheme, setCustomBackgrounds, setPreviewBackground, themePreview } from '../../theme.js'
 import { findEmoji } from '../../emojiSearch.js'
 import OwnColorPicker from './OwnColorPicker.vue'
 
@@ -200,16 +214,26 @@ function pickPattern(name) {
   applyPattern(name)
 }
 
+// How big: shown straight away (not yet kept).
+const savedSize = page.props.user?.background_size ?? DEFAULT_PATTERN_SIZE
+const pickedSize = ref(savedSize)
+function pickSize(name) {
+  pickedSize.value = name
+  themePreview.on = true
+  applyPatternSize(name)
+}
+
 // What's kept, put back on the page.
 function showKept() {
   applyTheme(page.props.user?.theme_color ?? null)
+  applyPatternSize(page.props.user?.background_size ?? null)
   applyPattern(page.props.user?.background_pattern ?? null)
 }
 
 // Kept: the window closes straight away (the page already shows it), and
 // only the person's details come back (not the whole page).
 async function apply() {
-  if (same(picked.value, saved) && pickedPattern.value === savedPattern) return close()
+  if (same(picked.value, saved) && pickedPattern.value === savedPattern && pickedSize.value === savedSize) return close()
   const color = picked.value
   let pattern = pickedPattern.value
   // (One of their own being tried: kept as one of theirs first.)
@@ -227,6 +251,7 @@ async function apply() {
   router.put('/theme', {
     theme_color: same(color, DEFAULT_COLOR) ? null : color,
     background_pattern: pattern === DEFAULT_PATTERN ? null : pattern,
+    background_size: pickedSize.value === DEFAULT_PATTERN_SIZE ? null : pickedSize.value,
   }, {
     only: ['user'],
     preserveScroll: true,
@@ -316,6 +341,7 @@ async function deleteOwn(own) {
 function restoreDefault() {
   pick(DEFAULT_COLOR)
   pickPattern(DEFAULT_PATTERN)
+  pickSize(DEFAULT_PATTERN_SIZE)
   apply()
 }
 
@@ -481,6 +507,47 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey, true))
   margin: 1.3rem 0 0.7rem;
   font-size: 1.05em;
   font-weight: bold;
+}
+
+/* Background's title, with Small / Medium / Large at its right. */
+.themeBackgroundHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.themeSizes {
+  display: flex;
+}
+
+.themeSize {
+  padding: 0.25rem 0.8rem;
+  color: var(--theme-800);
+  background-color: #ffffff;
+  border: 1px solid var(--theme-200);
+}
+
+.themeSize + .themeSize {
+  margin-left: -1px;
+}
+
+.themeSize:first-child {
+  border-radius: 0.3rem 0 0 0.3rem;
+}
+
+.themeSize:last-child {
+  border-radius: 0 0.3rem 0.3rem 0;
+}
+
+.themeSize:hover {
+  background-color: var(--theme-50);
+}
+
+.themeSize.picked {
+  color: #ffffff;
+  background-color: var(--theme-800);
+  border-color: var(--theme-800);
 }
 
 .themePatterns {

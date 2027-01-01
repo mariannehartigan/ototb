@@ -30,6 +30,8 @@ class ThemeController extends Controller
             // Null: the default pattern (Honeycomb). (The names as in theme.js.)
             // (Or one of their own: custom-<id>.)
             'background_pattern' => ['nullable', 'string', 'max:20'],
+            // Null: small (the size it always was).
+            'background_size' => ['nullable', 'in:medium,large'],
         ]);
         $pattern = $validated['background_pattern'] ?? null;
         if ($pattern !== null && !in_array($pattern, self::PATTERNS, true)) {
@@ -42,6 +44,7 @@ class ThemeController extends Controller
             ->forceFill([
                 'theme_color' => $validated['theme_color'] ? strtoupper($validated['theme_color']) : null,
                 'background_pattern' => $pattern,
+                'background_size' => $validated['background_size'] ?? null,
             ])
             ->saveQuietly();
 

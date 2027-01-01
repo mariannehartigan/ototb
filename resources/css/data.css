@@ -24,6 +24,37 @@
 
 .cashflowSummary {
   grid-column: 1 / -1;
+  position: relative;
+  /* (The bar along its top reaches past its edge.) */
+  overflow: visible;
+}
+
+/* Years: the bar to drag, along its top (in the gap above it; only the
+   cursor shows it's there). */
+.cashflowSummaryGrip {
+  position: absolute;
+  top: -1vw;
+  left: 0;
+  right: 0;
+  height: 1vw;
+  cursor: row-resize;
+  touch-action: none;
+  user-select: none;
+  z-index: 2;
+}
+
+/* Years: twelve to a row, one under the other, scrolling up and down. */
+.cashflowSummaryRow.byYear {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-content: start;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.cashflowSummaryRow.byYear .cashflowMonth {
+  min-width: 0;
+  margin: 0;
 }
 
 .cashflowSummaryHow {
@@ -70,15 +101,26 @@
   opacity: 0.55;
 }
 
+/* Each as wide as eight fit across; fewer, in the middle; up to twelve,
+   narrower to fit; more, as narrow as twelve, scrolling sideways. */
 .cashflowMonth {
-  flex: 1 0 7.5vw;
-  min-width: 7.5vw;
+  flex: 0 1 calc((100% - 7 * 0.8vw) / 8);
+  min-width: calc((100% - 11 * 0.8vw) / 12);
+  box-sizing: border-box;
   padding: 0.6vh 0.7vw;
   text-align: center;
   font-variant-numeric: tabular-nums;
   background-color: var(--theme-f7faf4);
   border: 1px solid var(--theme-dce8d2);
   border-radius: 0.3vw;
+}
+
+.cashflowMonth:first-child {
+  margin-left: auto;
+}
+
+.cashflowMonth:last-child {
+  margin-right: auto;
 }
 
 .cashflowMonthName {

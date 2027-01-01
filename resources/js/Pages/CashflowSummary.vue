@@ -7,8 +7,25 @@
        and what's different from the month before (e.g. a third pay, a bill
        gone up).
        8 months to start; how many months or years is chosen in its title
-       bar, and remembered. More than fit: it scrolls sideways. -->
+       bar, and remembered. Months: side by side, more than fit scrolling
+       sideways; years: twelve to a row, scrolling up and down, as tall as
+       the bar along its top is dragged. -->
   <section class="dataBox cashflowSummary">
+    <!-- Years: along its top (in the gap above it, unseen but for the
+         cursor), a bar to drag for more rows in sight: no fewer than one, no
+         more than there are. -->
+    <div
+      v-if="byYear"
+      class="cashflowSummaryGrip"
+      role="separator"
+      aria-orientation="horizontal"
+      aria-label="Drag to make Income - Bills taller or shorter"
+      title="Drag to make it taller or shorter"
+      tabindex="0"
+      @pointerdown="startDrag"
+      @keydown.up.prevent="nudge(1)"
+      @keydown.down.prevent="nudge(-1)"
+    />
     <div class="dataBoxTitle">
       <h3>Income - Bills</h3>
       <label class="cashflowSummaryHow">
@@ -23,7 +40,7 @@
     <div class="cashflowSummaryBody">
       <p v-if="failed" class="cashflowSummaryNote">Couldn't work them out just now.</p>
       <p v-else-if="!months.length" class="cashflowSummaryNote">Working them out...</p>
-      <div v-else class="cashflowSummaryRow" :class="{ loading }">
+      <div v-else ref="list" class="cashflowSummaryRow" :class="{ loading, byYear }" :style="byYear && height ? { height: height + 'px' } : null">
         <div v-for="month in cards" :key="month.month" class="cashflowMonth">
           <div class="cashflowMonthName">{{ month.label }}</div>
           <div
@@ -59,7 +76,7 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { usePage } from '@inertiajs/vue3'
 import axios from 'axios'
 import { dollarsWithCommas } from '../money.js'
@@ -123,6 +140,52 @@ const lastMonthName = key => {
   const [year, month] = key.split('-').map(Number)
   const before = new Date(year, month - 2, 1)
   return monthName(before.getFullYear() + '-' + String(before.getMonth() + 1).padStart(2, '0'))
+}
+
+// ---- Years: twelve to a row, one under the other ----
+// (Scrolling up and down; as tall as the bar above it is dragged, no less
+// than a row, remembered.)
+const byYear = computed(() => unit.value === 'years')
+const list = ref(null)
+const HEIGHT = 'cashflowSummaryHeight'
+const height = ref(Number(localStorage.getItem(HEIGHT)) || 0)
+// One row's height (with the room under it), and the most: all of them (no
+// more than 70% of the page).
+const oneRow = () => {
+  const card = list.value?.querySelector('.cashflowMonth')
+  return card ? card.offsetHeight + 6 : 60
+}
+const allRows = () => {
+  const cards = list.value?.querySelectorAll('.cashflowMonth')
+  if (!cards?.length) return oneRow()
+  return cards[cards.length - 1].getBoundingClientRect().bottom - cards[0].getBoundingClientRect().top + 6
+}
+const most = () => Math.max(oneRow(), Math.min(allRows(), window.innerHeight * 0.7))
+const fit = value => Math.round(Math.min(most(), Math.max(oneRow(), value)))
+// (A row to start, or what was kept, once the cards are there.)
+watch([byYear, () => months.value.length], async () => {
+  if (!byYear.value) return
+  await nextTick()
+  height.value = fit(height.value || oneRow())
+})
+function keep() { localStorage.setItem(HEIGHT, String(height.value)) }
+function startDrag(event) {
+  event.preventDefault()
+  const startY = event.clientY
+  const startHeight = list.value?.offsetHeight ?? height.value
+  const move = e => { height.value = fit(startHeight + (startY - e.clientY)) }
+  const stop = () => {
+    window.removeEventListener('pointermove', move)
+    window.removeEventListener('pointerup', stop)
+    keep()
+  }
+  window.addEventListener('pointermove', move)
+  window.addEventListener('pointerup', stop)
+}
+// (Up and down arrows on the bar: a row at a time.)
+function nudge(rows) {
+  height.value = fit((list.value?.offsetHeight ?? height.value) + rows * oneRow())
+  keep()
 }
 
 // Each month, with its name.

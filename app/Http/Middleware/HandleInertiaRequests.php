@@ -74,6 +74,8 @@ class HandleInertiaRequests extends Middleware
         'theme_color' => $request->user()->theme_color,
         // The pattern behind the boxes (null: leaves).
         'background_pattern' => $request->user()->background_pattern,
+        // How big it's drawn (null: small).
+        'background_size' => $request->user()->background_size,
         // Their own backgrounds (Colours / Background's "Make your own").
         'custom_backgrounds' => \App\Models\CustomBackground::where('user_id', $request->user()->id)
           ->orderBy('id')->get()->map->forPage()->values(),
