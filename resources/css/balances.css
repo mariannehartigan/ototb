@@ -289,7 +289,8 @@
 
 .balanceHistoryRow {
   display: grid;
-  grid-template-columns: 4.6vw 4vw 1fr 4.3vw 3.8vw;
+  /* (The date wide enough for "Thu Dec 31, 2026" on one line.) */
+  grid-template-columns: 6.6vw 4vw 1fr 4.3vw 3.8vw;
   column-gap: 0.3vw;
   align-items: start;
   padding: 0.25vh 0;
@@ -448,6 +449,7 @@ input.balanceAmount.negative,
    day (the date box itself is unseen, over the words). */
 .balanceHistoryDate {
   position: relative;
+  white-space: nowrap;
 }
 
 .balanceHistoryDate.changeable {
@@ -697,14 +699,14 @@ input.balanceAmount.negative,
    (A line's changes, opened under it, are as wide.) */
 .balancesBudget .budgetBalanceRow,
 .balancesBudget .balancesAdd > * {
-  max-width: 27vw;
+  max-width: 42vw;
 }
 
 /* Each box's lines in the middle of it, not spread out to its sides:
    Budget's (and its add line), Credit's, and each bank account's. */
 .balancesBudget .balancesScroll > div,
 .balancesBudget .balancesAdd > * {
-  max-width: 27vw;
+  max-width: 42vw;
   margin-inline: auto;
 }
 
@@ -727,8 +729,8 @@ input.balanceAmount.negative,
 /* (The explanation box, while the cursor's in an amount, out past it: the
    amount stays where it was.) */
 .balancesBudget .budgetBalanceRow.noting {
-  width: calc(27vw + 9.5vw);
-  max-width: calc(27vw + 9.5vw);
+  width: 42vw;
+  max-width: 42vw;
 }
 
 /* A line's changes: ten in sight, the rest scroll (the headings stay put
@@ -818,7 +820,7 @@ input.balanceAmount.negative,
    the headings): the day, + and − then $ and the amount, a description,
    By, and + to add it. */
 .balanceHistoryRow.balanceHistoryAdd {
-  grid-template-columns: 4.6vw auto minmax(0, 1fr) 4.3vw auto;
+  grid-template-columns: 6.6vw auto minmax(0, 1fr) 4.3vw auto auto;
   align-items: center;
   padding-bottom: 0.6vh;
 }
@@ -849,9 +851,18 @@ input.balanceAmount.negative,
   gap: 0.15vw;
 }
 
+/* + on top of −. */
+.balanceAddSigns {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
 .balanceAddSign {
-  width: 1.15vw;
-  height: 1.15vw;
+  width: 1.1vw;
+  height: 0.75vw;
+  min-height: 11px;
+  font-size: 0.9em;
   padding: 0;
   display: flex;
   align-items: center;
@@ -896,17 +907,17 @@ input.balanceAmount.negative,
   margin-bottom: 0.4vh;
 }
 
-/* Under it (a budget's): the account an expense was paid from. */
+/* (A budget's, before the +): the account an expense was paid from. */
 .balanceAddFrom {
-  grid-column: 1 / -1;
   display: flex;
   align-items: center;
   gap: 0.3vw;
-  margin-top: 0.4vh;
+  min-width: 0;
   color: var(--theme-800);
 }
 
 .balanceAddFrom select {
+  max-width: 7vw;
   font: inherit;
   padding: 0.1vh 0.2vw;
   background-color: #ffffff;
@@ -916,4 +927,12 @@ input.balanceAmount.negative,
 
 .balanceAddFrom select:disabled {
   opacity: 0.5;
+}
+
+/* The entry line's amount: stands out, as the box to type in first. */
+.balanceHistoryAdd input[type="text"].balanceAddAmount {
+  background-color: #FFF9C4;
+  border: 1px solid var(--theme-700);
+  box-shadow: 0 0 0 2px rgba(var(--theme-400-rgb), 0.35);
+  font-weight: 700;
 }

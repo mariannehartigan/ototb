@@ -17,17 +17,20 @@
           <input v-model="newChange.date" type="date" :max="today()" aria-label="Date" />
         </div>
         <div class="balanceAddChange">
-          <button type="button" class="balanceAddSign" :class="{ chosen: sign === '+' }" :aria-pressed="sign === '+'" title="Up" aria-label="Up (+)" @click="choose('+')">+</button>
-          <button type="button" class="balanceAddSign" :class="{ chosen: sign === '-' }" :aria-pressed="sign === '-'" title="Down" aria-label="Down (−)" @click="choose('-')">−</button>
+          <!-- (+ on top of −.) -->
+          <span class="balanceAddSigns">
+            <button type="button" class="balanceAddSign" :class="{ chosen: sign === '+' }" :aria-pressed="sign === '+'" title="Up" aria-label="Up (+)" @click="choose('+')">+</button>
+            <button type="button" class="balanceAddSign" :class="{ chosen: sign === '-' }" :aria-pressed="sign === '-'" title="Down" aria-label="Down (−)" @click="choose('-')">−</button>
+          </span>
           <span class="balanceAddDollar">$</span>
           <input ref="changeBox" v-model="newChange.change" type="text" inputmode="decimal" class="balanceAddAmount" aria-label="Change" @input="tidyChange" />
         </div>
         <input v-model="newChange.note" type="text" class="balanceAddNote" placeholder="description" aria-label="Description" />
         <input v-model="newChange.by" type="text" class="balanceAddBy" title="By" aria-label="By" />
-        <button type="button" class="addPlanBalanceSave balanceAddSave" title="Add this change" aria-label="Add this change" :disabled="adding" @click="add">+</button>
         <!-- A budget's expense (−): the bank or credit account it was paid
              from, if any; added, it comes off that account too (onto what's
-             owing, for a credit account), lit up on the right. -->
+             owing, for a credit account), lit up on the right. (The + after
+             it.) -->
         <label v-if="kind === 'budget' && payingAccounts.length" class="balanceAddFrom">
           From
           <select v-model="newChange.from" :disabled="sign === '+'" :title="sign === '+' ? 'Only for an expense (−)' : 'The account it was paid from'" aria-label="From account">
@@ -35,6 +38,7 @@
             <option v-for="account in payingAccounts" :key="account.id" :value="account.id">{{ account.description }}</option>
           </select>
         </label>
+        <button type="button" class="addPlanBalanceSave balanceAddSave" title="Add this change" aria-label="Add this change" :disabled="adding" @click="add">+</button>
       </div>
       <div v-if="addError" class="error balanceAddError">{{ addError }}</div>
     </template>

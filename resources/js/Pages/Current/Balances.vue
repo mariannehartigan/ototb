@@ -138,6 +138,7 @@ import AccountUpdate from './AccountUpdate.vue'
 import BottomLine from './BottomLine.vue'
 import BoxExpand from './BoxExpand.vue'
 import { justChanged } from './justChanged.js'
+import { sidePanel } from '../../sidePanel.js'
 
 // An amount box clicked into (not one the cursor was already in, nor text
 // dragged over): the cursor at the end of the number, not where it landed.
@@ -173,6 +174,7 @@ const boxOf = box => ({ budget: budgetBox, credit, bank: bottom })[box].value
 
 const arrowsIn = box => expanded.value === box || (!folded.has(box) && fits[box])
 function pressBox(box) {
+  grownBefore = null
   if (expanded.value === box) {
     // Back as they were.
     for (const [part, name] of [['credit', 'planCreditPart'], ['bottom', 'planBottomPart']]) {
@@ -188,12 +190,14 @@ function pressBox(box) {
   expandBox(box)
 }
 
-function expandBox(box) {
-  if (!expanded.value) sizesBefore = { credit: parts.credit.value, bottom: parts.bottom.value }
+// (more: how much taller it's to be, at most; none: all of it in sight.
+// Not pressed with the arrows: no arrows in for it.)
+function expandBox(box, more = Infinity, pressed = true) {
+  if (!expanded.value && pressed) sizesBefore = { credit: parts.credit.value, bottom: parts.bottom.value }
   const start = sizes()
   const height = { budget: start.budget, credit: start.credit, bank: start.bottom }
   const least = { budget: start.minBudget, credit: start.minCredit, bank: start.minBottom }
-  const wanted = Math.max(0, largest(boxOf(box)) - height[box])
+  const wanted = Math.max(0, Math.min(more, largest(boxOf(box)) - height[box]))
   let needed = wanted
   // (From the bigger of the other two first.)
   const others = ['budget', 'credit', 'bank'].filter(other => other !== box && boxOf(other))
@@ -207,8 +211,49 @@ function expandBox(box) {
   // (Budget takes what's left of the column.)
   if (credit.value) keep('credit', height.credit)
   if (bottom.value) keep('bottom', height.bank)
-  expanded.value = box
+  if (pressed) expanded.value = box
 }
+
+// A Budget or Credit line's changes opened in a small box: the box made
+// taller, by as much as they take (no more than all of it in sight, nor
+// than 60% of the column), the
+// others giving up the room; closed again, the sizes go back as they were
+// (unless a bar was dragged or arrows pressed meanwhile).
+let grownBefore = null
+const panelBox = view => view?.kind === 'history' ? (view.historyKind === 'budget' ? 'budget' : 'credit') : null
+watch(() => sidePanel.view, async (view, before) => {
+  const box = panelBox(view)
+  if (panelBox(before) && grownBefore) {
+    if (!expanded.value) {
+      for (const [part, name] of [['credit', 'planCreditPart'], ['bottom', 'planBottomPart']]) {
+        parts[part].value = grownBefore[part]
+        if (grownBefore[part]) localStorage.setItem(name, String(grownBefore[part]))
+        else localStorage.removeItem(name)
+      }
+    }
+    grownBefore = null
+  }
+  if (!box || expanded.value || folded.has(box)) return
+  // (Once they've loaded: up to a second.)
+  let history = null
+  for (let tries = 0; tries < 20; tries++) {
+    await new Promise(done => setTimeout(done, 50))
+    history = boxOf(box)?.querySelector('.balanceHistory')
+    if (history && !history.querySelector('.balanceHistoryEmpty')?.textContent.startsWith('Loading')) break
+  }
+  if (!history || sidePanel.view !== view) return
+  await nextTick()
+  const scroll = boxOf(box).querySelector('.balancesScroll')
+  // (Already all in sight: nothing to do.)
+  if (scroll.scrollHeight <= scroll.clientHeight + 1) return
+  grownBefore = { credit: parts.credit.value, bottom: parts.bottom.value }
+  // ("A bit bigger": no more than 60% of the column, the rest scrolling.)
+  const now = heightOf(boxOf(box))
+  const most = Math.max(now, heightOf(column.value) * 0.6)
+  expandBox(box, Math.min(heightOf(history) + 8, most - now), false)
+  await nextTick()
+  history.closest('form')?.scrollIntoView({ block: 'nearest' })
+})
 
 // With Budget shrunk to its title: the box under it fills the column (no
 // gap at the bottom).
@@ -396,6 +441,7 @@ const dragging = ref(null)
 function startDrag(event, part) {
   event.preventDefault()
   expanded.value = null
+  grownBefore = null
   const startY = event.clientY
   const start = sizes()
   dragging.value = part
