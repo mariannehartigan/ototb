@@ -20,6 +20,9 @@
             <span :class="{ bottomLineResult: line.result }">{{ line.label }}</span>
             <span :class="{ bottomLineResult: line.result }">{{ line.amount }}</span>
           </template>
+          <!-- (What it's aiming for: everything spoken for, nothing over.) -->
+          <span class="bottomLineTarget">Target</span>
+          <span class="bottomLineTarget">$0.00</span>
         </span>
       </div>
     </div>

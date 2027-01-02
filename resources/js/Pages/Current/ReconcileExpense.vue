@@ -4,7 +4,33 @@
     <!-- A change from a Budget or Credit line's list (←) that isn't a
          reconciled expense: what it was, in place of the form; Close, back
          to Cash Flow. -->
-    <div v-if="shownChange" class="reconcileChange">
+    <!-- A Budget line's pen: its balance, changed here (as typing into it
+         on the line does), with a description of why if wanted. -->
+    <div v-if="shownBalance" class="reconcileChange">
+      <div class="reconcileFromBank">
+        <div class="reconcileChangeTitle">Change Budget: {{ shownBalance.line }}</div>
+        <button type="button" class="toReconcileLink" @click="closeBalance">Close</button>
+      </div>
+      <form class="reconcileChangeDetails" @submit.prevent="saveBalance">
+        <div class="reconcileChangeLabel">Balance now</div>
+        <div class="reconcileChangeText" :class="{ down: Number(balanceNow) < 0 }">{{ dollarsWithCommas(balanceNow) }}</div>
+        <label for="balanceNew">New balance</label>
+        <div><MoneyInput id="balanceNew" v-model="balanceForm.amount" type="text" class="reconcileChangeInput reconcileChangeMoney" /></div>
+        <template v-if="balanceDifference">
+          <div class="reconcileChangeLabel">Change</div>
+          <div :class="{ up: balanceDifference > 0, down: balanceDifference < 0 }">{{ signedDollars(balanceDifference) }}</div>
+        </template>
+        <label for="balanceNote">Description</label>
+        <div><input id="balanceNote" v-model="balanceForm.note" type="text" maxlength="255" placeholder="Why it changed (not needed)" class="reconcileChangeInput reconcileChangeWide" /></div>
+        <div></div>
+        <div class="reconcileChangeSave">
+          <button v-if="balanceEdited" type="submit" class="reconcileSave" :disabled="balanceForm.processing">{{ balanceForm.processing ? 'Saving...' : 'Save change' }}</button>
+          <span v-else-if="balanceSaved" class="reconcileChangeSaved">Saved</span>
+          <span v-if="balanceError" class="error">{{ balanceError }}</span>
+        </div>
+      </form>
+    </div>
+    <div v-else-if="shownChange" class="reconcileChange">
       <div class="reconcileFromBank">
         <div class="reconcileChangeTitle">{{ shownChange.section }}: {{ shownChange.line }}</div>
         <button type="button" class="toReconcileLink" @click="closeChange">Close</button>
@@ -63,7 +89,7 @@
         </div>
       </div>
     </div>
-    <form v-show="!shownChange" ref="form" class="reconcile" @submit.prevent="save">
+    <form v-show="!shownChange && !shownBalance" ref="form" class="reconcile" @submit.prevent="save">
       <!-- Investigating an expense already reconciled (from its balance's
            changes in the column at the right): Update expense once anything
            is changed; Close, a fresh form and back to Cash Flow. -->
@@ -182,7 +208,7 @@
 
 <script setup>
 import { computed, nextTick, onActivated, onMounted, onUnmounted, ref, watch } from 'vue'
-import { router, usePage } from '@inertiajs/vue3'
+import { router, useForm, usePage } from '@inertiajs/vue3'
 import { showJustChanged } from './justChanged.js'
 import { sidePanel, showInPanel, closePanel, reconcileRequest, planRequest } from '../../sidePanel.js'
 import { dollarsWithCommas } from '../../money.js'
@@ -398,6 +424,8 @@ async function investigateReceipt(id) {
 // A change that isn't a reconciled expense, shown in place of the form:
 // what it is now (fetched, with its edits since), and what's typed over it.
 const shownChange = ref(null)
+// (A Budget line's balance being changed: its pen, further down.)
+const shownBalance = ref(null)
 const current = ref({})
 const changeEdits = ref([])
 const edit = ref({ date: '', change: '', note: '', by: '' })
@@ -473,6 +501,7 @@ watch(() => reconcileRequest.receiptId, id => {
   if (!id) return
   reconcileRequest.receiptId = null
   shownChange.value = null
+  shownBalance.value = null
   investigateReceipt(id)
 }, { immediate: true })
 
@@ -481,6 +510,55 @@ watch(() => reconcileRequest.receiptId, id => {
 watch(() => shownChange.value?.key ?? null, key => { reconcileRequest.showingChange = key })
 function closeChange() {
   shownChange.value = null
+  planRequest.n++
+}
+// A Budget line's balance being changed (its pen): what it is now (kept up
+// as it changes), the new balance and a description typed.
+const balanceForm = useForm({ amount: '', note: '' })
+const balanceError = ref('')
+const balanceSaved = ref(false)
+const balanceNow = computed(() => {
+  const key = shownBalance.value?.key?.replace(/^balance:/, '')
+  const line = (usePage().props.budgetBalances ?? []).find(b => String(b.order_key) === key)
+  return line ? line.amount : shownBalance.value?.amount
+})
+const balanceDifference = computed(() => {
+  const typed = Number(balanceForm.amount)
+  if (balanceForm.amount === '' || Number.isNaN(typed)) return 0
+  return Math.round((typed - Number(balanceNow.value)) * 100) / 100
+})
+const balanceEdited = computed(() => !!balanceDifference.value || !!String(balanceForm.note).trim())
+watch(shownBalance, value => {
+  balanceError.value = ''
+  balanceSaved.value = false
+  balanceForm.amount = value ? Number(value.amount).toFixed(2) : ''
+  balanceForm.note = ''
+})
+watch(() => shownBalance.value?.key ?? null, key => { reconcileRequest.showingBalance = key })
+function saveBalance() {
+  const shown = shownBalance.value
+  if (!shown || !balanceEdited.value) return
+  balanceError.value = ''
+  balanceForm
+    .transform(data => ({ amount: balanceDifference.value ? data.amount : balanceNow.value, note: data.note }))
+    .put(`/budgetbalance/${shown.id}`, {
+      preserveScroll: true,
+      preserveState: true,
+      onSuccess: () => {
+        balanceSaved.value = true
+        balanceForm.note = ''
+        balanceForm.amount = Number(balanceNow.value).toFixed(2)
+        // (The line has a new entry now: its id, for another change.)
+        const key = shown.key.replace(/^balance:/, '')
+        const line = (usePage().props.budgetBalances ?? []).find(b => String(b.order_key) === key)
+        if (line && shownBalance.value === shown) shown.id = line.id
+        reconcileRequest.balanceEdits++
+      },
+      onError: errors => { balanceError.value = Object.values(errors)[0] ?? 'It couldn\'t be saved.' },
+    })
+}
+function closeBalance() {
+  shownBalance.value = null
   planRequest.n++
 }
 const signedDollars = value => (value > 0 ? '+' : value < 0 ? '−' : '') + dollarsWithCommas(Math.abs(value))
@@ -515,6 +593,7 @@ function closeInvestigating() {
 
 function clearForm() {
   shownChange.value = null
+  shownBalance.value = null
   bankTransaction.value = null
   investigating.value = null
   receiptDate.value = today()
@@ -637,5 +716,12 @@ watch(() => reconcileRequest.change, details => {
   reconcileRequest.change = null
   clearForm()
   shownChange.value = details
+}, { immediate: true })
+// (A Budget line's pen, the same way.)
+watch(() => reconcileRequest.balance, details => {
+  if (!details) return
+  reconcileRequest.balance = null
+  clearForm()
+  shownBalance.value = { ...details }
 }, { immediate: true })
 </script>

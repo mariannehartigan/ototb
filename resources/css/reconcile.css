@@ -571,3 +571,13 @@
   font-size: 0.85em;
   color: #8A8A8A;
 }
+
+.reconcileChangeSaved {
+  color: var(--theme-800);
+  font-style: italic;
+}
+
+/* (The new balance's box as wide as an amount, not across the card.) */
+.reconcileChangeDetails .moneyBox {
+  width: 9em;
+}

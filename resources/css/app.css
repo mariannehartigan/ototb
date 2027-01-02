@@ -68,6 +68,40 @@ body:has(.sortable-fallback) {
   pointer-events: none;
 }
 
+/* (The same at the top, while it's scrolled down: --fade-padding-top, as
+   much as its padding at the top.) */
+.fadesAtBottom.moreAbove::before {
+  content: '';
+  display: block;
+  position: sticky;
+  top: calc(-1 * var(--fade-padding-top, var(--fade-padding, 0px)));
+  z-index: 4;
+  height: 2.4em;
+  margin-bottom: -2.4em;
+  background: linear-gradient(to top, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.8));
+  pointer-events: none;
+}
+
+/* (A box with its own heading held at the top, Cash Flow's Expanded /
+   Condensed and Credit's column headings: the fade hangs just under the
+   heading instead, where the lines go out of sight. A Budget line open
+   on its changes, held at the top too: none.) */
+.fadesAtBottom.moreAbove:has(> .currentTop, .creditHeading, .historyShown)::before {
+  display: none;
+}
+
+.fadesAtBottom.moreAbove > .currentTop::after,
+.fadesAtBottom.moreAbove .creditHeading::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 2.4em;
+  background: linear-gradient(to top, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.8));
+  pointer-events: none;
+}
+
 body:has(.sortable-chosen) ::selection,
 body:has(.sortable-fallback) ::selection {
   background: transparent;

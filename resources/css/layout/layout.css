@@ -67,7 +67,8 @@ html.headerStrip {
   right: 1.5vw;
   bottom: 0;
   height: 0.16vw;
-  background-color: #a0a0a0;
+  /* (None shown now: the boxes have no lines round them either.) */
+  background-color: transparent;
   pointer-events: none;
 }
 

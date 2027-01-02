@@ -7,7 +7,7 @@
     min-height: calc(100% - 3vh);
     box-sizing: border-box;
     background-color: #ffffff;
-    border: 0.16vw solid #a0a0a0; /* (Bolder: a main box.) */
+    border: 0.16vw solid transparent; /* (No line round a main box: its edge just where it ends.) */
     border-radius: 0.45vw;
 }
 

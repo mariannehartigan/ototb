@@ -21,7 +21,7 @@
   flex-direction: column;
   box-sizing: border-box;
   background-color: white;
-  border: 0.16vw solid #a0a0a0; /* (Bolder: a main box.) */
+  border: 0.16vw solid transparent; /* (No line round a main box: its edge just where it ends.) */
   border-radius: 0.45vw; /* (Slightly rounded.) */
 }
 
@@ -59,6 +59,7 @@
 .balancesBudget .balancesScroll {
   padding-bottom: 0.3vw;
   --fade-padding: 0.3vw;
+  --fade-padding-top: 1vw;
 }
 
 .balancesAdd .addPlanBalance {
@@ -480,6 +481,12 @@
   padding-top: 0.3vh;
   border-top: 1px solid rgba(255, 255, 255, 0.6);
   font-weight: 700;
+}
+
+/* Balance after bills & budget's target, under its answer. */
+.bottomLinePopup > .bottomLineTarget {
+  padding-top: 0.5vh;
+  opacity: 0.8;
 }
 
 /* (The left-hand bank account along the bottom: opening rightwards, so
@@ -1114,7 +1121,7 @@ input.balanceAmount.negative,
   box-sizing: border-box;
   overflow: hidden;
   background-color: white;
-  border: 0.16vw solid #a0a0a0; /* (Bolder: a main box.) */
+  border: 0.16vw solid transparent; /* (No line round a main box: its edge just where it ends.) */
   border-radius: 0.45vw; /* (Slightly rounded.) */
 }
 
@@ -1127,6 +1134,8 @@ input.balanceAmount.negative,
   min-height: 0;
   overflow-y: auto;
   padding: 0.6vw 0.45vw 0.4vw;
+  --fade-padding: 0.4vw;
+  --fade-padding-top: 0.6vw;
 }
 
 /* Each change: a tile, a coloured edge at its left (green up, red down,
@@ -1383,4 +1392,74 @@ input.balanceAmount.negative,
 
 .balanceHistoryGrip:focus-visible {
   outline: 0.1vw dashed var(--theme-600);
+}
+
+/* Budget's lines: each name in a column of its own, as wide as a long name,
+   with its amount just after it (not over at the box's far side), then
+   the pen, then the description box while the cursor's in the amount. A
+   line's changes, opened under it, still go all the way across. */
+.balancesBudget .budgetBalanceRow,
+.balancesBudget .budgetBalanceRow.noting,
+.balancesBudget .budgetBalanceRow.historyShown,
+.balancesBudget .budgetBalanceRow.historyShown.noting {
+  grid-template-columns: minmax(0, 13vw) 8vw 1.8vw auto 1fr;
+}
+
+.balancesBudget .budgetBalanceRow > .balanceNote {
+  grid-column: 4;
+  width: 9vw;
+}
+
+/* The pen: the line's balance changed in Reconcile Expense. Lit while it's
+   there. */
+.balancePen {
+  justify-self: start;
+  align-self: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.4vw;
+  height: 1.4vw;
+  padding: 0;
+  color: var(--theme-700);
+  background-color: transparent;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.balancePen svg {
+  width: 0.85vw;
+  height: 0.85vw;
+  fill: currentColor;
+}
+
+.budgetBalanceRow.historyShown > .balancePen {
+  border-radius: 50%;
+  box-shadow: none;
+}
+
+.balancePen:hover {
+  color: var(--theme-900);
+  border-color: var(--theme-700);
+}
+
+.balancePen.showing {
+  color: #ffffff;
+  background-color: var(--theme-800);
+  border-color: var(--theme-800);
+}
+
+.balancePen:focus-visible {
+  outline: 0.12vw solid var(--theme-900);
+  outline-offset: 0.1vw;
+}
+
+/* (The add line's + in the pen's column, under the pens.) */
+.balancesBudget .addPlanBalance .addPlanBalanceSave {
+  position: static;
+  transform: none;
+  align-self: center;
+  justify-self: start;
+  margin-left: 0.1vw;
 }

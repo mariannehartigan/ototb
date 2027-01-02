@@ -32,6 +32,21 @@
     />
     <div v-else>{{ budgetBalance.description }}</div>
     <MoneyInput type="text" v-model="form.amount" class="balanceAmount" :class="{ negative: Number(form.amount) < 0 }" @focus="editing = true" />
+    <!-- The pen just after the amount: the balance changed in Reconcile
+         Expense instead (lit while it's there). Not on a read-only
+         account. -->
+    <button
+      v-if="!readonly"
+      type="button"
+      class="balancePen"
+      :class="{ showing: penShowing }"
+      title="Change"
+      aria-label="Change"
+      @pointerdown.stop
+      @mousedown.stop
+      @touchstart.stop
+      @click.stop="openChange"
+    ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zm17.71-10.21a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" /></svg></button>
     <input
       v-if="editing"
       v-model="form.note"
@@ -76,7 +91,7 @@
 
 <script setup>
 import { computed, ref, watch } from 'vue'
-import { isOpen, togglePanel } from '../../sidePanel.js'
+import { isOpen, togglePanel, changeBalance, reconcileRequest } from '../../sidePanel.js'
 import { justChanged } from './justChanged.js'
 import BalanceHistory from './BalanceHistory.vue'
 import { clickedOnLine } from './rowClick.js'
@@ -114,6 +129,17 @@ function toggleHistory() {
     key: historyKey.value,
     title: props.budgetBalance.description,
     historyKind: 'budget',
+  })
+}
+// Its pen: the line's balance, to change in Reconcile Expense.
+const penKey = computed(() => `balance:${props.budgetBalance.order_key}`)
+const penShowing = computed(() => reconcileRequest.showingBalance === penKey.value)
+function openChange() {
+  changeBalance({
+    key: penKey.value,
+    id: props.budgetBalance.id,
+    line: props.budgetBalance.description,
+    amount: props.budgetBalance.amount,
   })
 }
 // Counts saves, so its open history is fetched again.

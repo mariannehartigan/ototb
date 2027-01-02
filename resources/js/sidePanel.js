@@ -108,7 +108,9 @@ export const dataRequest = reactive({ n: 0 })
 // (change: any other change in a balance's list, its details, until the tab
 // has taken it; showingChange: its key while it's shown there.)
 // (balanceEdits: counts the edits saved there, so the lists fetch again.)
-export const reconcileRequest = reactive({ receiptId: null, n: 0, showing: null, change: null, showingChange: null, balanceEdits: 0 })
+// (balance: a Budget line's pen, the line to change there, until the tab
+// has taken it; showingBalance: its key while it's being changed.)
+export const reconcileRequest = reactive({ receiptId: null, n: 0, showing: null, change: null, showingChange: null, balanceEdits: 0, balance: null, showingBalance: null })
 
 export function investigate(receiptId) {
   reconcileRequest.receiptId = receiptId
@@ -117,6 +119,12 @@ export function investigate(receiptId) {
 
 // A change that isn't a reconciled expense (e.g. a weekly budget applied, or
 // one typed in): its details shown in Reconcile Expense.
+// A Budget line's pen: its balance, to change in Reconcile Expense.
+export function changeBalance(details) {
+  reconcileRequest.balance = details
+  reconcileRequest.n++
+}
+
 export function showChange(details) {
   reconcileRequest.change = details
   reconcileRequest.n++
