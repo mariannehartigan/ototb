@@ -80,7 +80,7 @@
           <button type="button" class="account-menu-item" @click="logOut">Sign Out</button>
         </div>
       </div>
-      <AccountWindow v-if="accountOpen" @close="accountOpen = false" />
+      <AccountWindow v-if="accountOpen" @close="accountOpen = false" @add="accountOpen = false; openAccounts()" />
       <ColorTheme v-if="themeOpen" :spelling="$page.props.colorSpelling ?? 'Colour'" @close="themeOpen = false" />
     </div>
     <div v-else>

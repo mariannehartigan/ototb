@@ -1,8 +1,10 @@
 <template>
   <!-- Account, from the avatar menu: the person's name and the email
        address they sign in with (which they can change, typing their
-       password), and the accounts they're on (e.g. Sample family). Esc, a
-       click outside or Close shuts it. -->
+       password), and the accounts they're on (e.g. Sample family; "view
+       only" by one they can look at but not change), with + to add another
+       (e.g. a business, or someone whose finances they look after: the New
+       account page). Esc, a click outside or Close shuts it. -->
   <Teleport to="body">
     <div class="themeOverlay" @mousedown.self="emit('close')">
       <div class="themeWindow accountWindow" role="dialog" aria-modal="true" aria-label="Account">
@@ -37,14 +39,21 @@
           </dd>
         </dl>
 
-        <h3 class="themeSubtitle">{{ accounts.length === 1 ? 'Your account' : 'Your accounts' }}</h3>
+        <h3 class="themeSubtitle">Your account(s)</h3>
         <ul v-if="accounts.length" class="accountList">
           <li v-for="account in accounts" :key="account.id">
             {{ account.description }}
-            <span class="accountAccess">{{ account.readonly ? 'read only' : 'can change' }}</span>
+            <span v-if="account.readonly" class="accountAccess">view only</span>
           </li>
         </ul>
         <p v-else class="accountNone">None yet.</p>
+        <!-- Under them: what adding another is for, and + at the end to add it. -->
+        <div class="accountAddRow">
+          <p class="accountAddHint">Add account, e.g. for a business separate from personal finances, or for someone whose finances you look after.</p>
+          <button type="button" class="accountAdd" title="Add an account" aria-label="Add an account" @click="emit('add')">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v11M2.5 8h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+          </button>
+        </div>
 
         <div class="accountClose">
           <button type="button" class="themeCancel" @click="emit('close')">Close</button>
@@ -58,7 +67,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useForm, usePage } from '@inertiajs/vue3'
 
-const emit = defineEmits(['close'])
+const emit = defineEmits(['close', 'add'])
 const page = usePage()
 const user = computed(() => page.props.user)
 const accounts = computed(() => page.props.accounts ?? [])
@@ -166,6 +175,41 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey, true))
   font-style: italic;
 }
 
+/* Under the accounts: what adding one is for, a round + at the end to add it. */
+.accountAddRow {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin-top: 0.8rem;
+}
+
+.accountAdd {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.8rem;
+  height: 1.8rem;
+  color: #ffffff;
+  background-color: var(--theme-800);
+  border-radius: 50%;
+}
+
+.accountAdd:hover {
+  background-color: var(--theme-900);
+}
+
+.accountAdd svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.accountAddHint {
+  margin: 0;
+  font-size: 0.9em;
+  color: #757575;
+}
+
 .accountList {
   margin: 0;
   padding: 0;
@@ -175,12 +219,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey, true))
 .accountList li {
   display: flex;
   justify-content: space-between;
-  padding: 0.45rem 0;
-  border-top: 1px solid var(--theme-e8f0e0);
-}
-
-.accountList li:last-child {
-  border-bottom: 1px solid var(--theme-e8f0e0);
+  padding: 0.3rem 0;
 }
 
 .accountAccess,
