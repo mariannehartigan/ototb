@@ -25,6 +25,8 @@ class BalanceNoteController extends Controller
 
         $balance = $model::where('account_id', activeAccountId())->findOrFail($entry);
         $note = trim((string) ($validated['note'] ?? ''));
+        // (Kept among its edits, shown when it's opened in Reconcile Expense.)
+        \App\Models\BalanceChangeEdit::record($kind, $balance->id, 'note', $balance->note, $note);
         $balance->update(['note' => $note === '' ? null : $note]);
 
         return back();

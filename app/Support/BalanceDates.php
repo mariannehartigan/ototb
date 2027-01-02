@@ -50,6 +50,48 @@ class BalanceDates
         $entry->refresh();
     }
 
+    // One change made a different amount (e.g. −20.00 made −25.00): the
+    // balances after it follow, so the balance as it is now changes by the
+    // difference. (The change itself is what the person changed, in the
+    // Change Log; the balances after it are worked out, not listed.)
+    public static function rechange(Model $entry, float $change): void
+    {
+        $entries = self::sameBalance($entry)->get()->sortBy(fn ($each) => self::sortKey($each))->values();
+
+        $changes = [];
+        $previous = 0.0;
+        foreach ($entries as $each) {
+            $changes[$each->id] = round((float) $each->amount - $previous, 2);
+            $previous = (float) $each->amount;
+        }
+        $changes[$entry->id] = round($change, 2);
+
+        $running = 0.0;
+        $amounts = [];
+        foreach ($entries as $each) {
+            $running = round($running + $changes[$each->id], 2);
+            $amounts[$each->id] = $running;
+        }
+
+        $edited = $entries->firstWhere('id', $entry->id);
+        $edited->amount = $amounts[$edited->id];
+        $edited->save();
+
+        ChangeRecorder::paused(function () use ($entries, $amounts, $entry) {
+            foreach ($entries as $each) {
+                if ($each->id === $entry->id) {
+                    continue;
+                }
+                if (round((float) $each->amount, 2) !== $amounts[$each->id]) {
+                    $each->amount = $amounts[$each->id];
+                    $each->save();
+                }
+            }
+        });
+
+        $entry->refresh();
+    }
+
     // Takes one change off its balance (an expense being changed): the
     // balances after it follow, so the balance as it is now goes back by
     // what it changed. (The first, where it started: the rest stay.)

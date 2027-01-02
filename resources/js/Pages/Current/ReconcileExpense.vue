@@ -9,28 +9,59 @@
         <div class="reconcileChangeTitle">{{ shownChange.section }}: {{ shownChange.line }}</div>
         <button type="button" class="toReconcileLink" @click="closeChange">Close</button>
       </div>
-      <dl class="reconcileChangeDetails">
-        <dt>Date</dt>
-        <dd>{{ shownChange.date }}<template v-if="shownChange.time">, {{ shownChange.time }}</template></dd>
-        <template v-if="shownChange.change !== null">
-          <dt>Change</dt>
-          <dd :class="{ up: shownChange.change > 0, down: shownChange.change < 0 }">{{ signedDollars(shownChange.change) }}</dd>
-          <dt>Balance</dt>
-          <dd>{{ dollarsWithCommas(shownChange.previous) }} → {{ dollarsWithCommas(shownChange.amount) }}</dd>
+      <!-- What it is now, to change (not on a read-only account): its date
+           and how much it changed (not where the balance started), its
+           description and who it was by; Save changes once anything is. -->
+      <form class="reconcileChangeDetails" @submit.prevent="saveChange">
+        <label for="changeDate">Date</label>
+        <div>
+          <input v-if="canEditChange && !changeIsFirst" id="changeDate" v-model="edit.date" type="date" :max="today()" class="reconcileChangeInput" />
+          <span v-else class="reconcileChangeText">{{ niceDay(current.date) }}</span>
+          <span v-if="current.time" class="reconcileChangeTime">{{ current.time }}</span>
+        </div>
+        <template v-if="!changeIsFirst">
+          <label for="changeAmount">Change</label>
+          <div>
+            <input v-if="canEditChange" id="changeAmount" v-model="edit.change" type="text" inputmode="decimal" class="reconcileChangeInput reconcileChangeMoney" :class="{ up: Number(edit.change) > 0, down: Number(edit.change) < 0 }" title="How much it went up (+) or down (−)" />
+            <span v-else :class="{ up: current.change > 0, down: current.change < 0 }">{{ signedDollars(current.change) }}</span>
+          </div>
+          <div class="reconcileChangeLabel">Balance</div>
+          <div class="reconcileChangeText">{{ dollarsWithCommas(current.previous) }} → {{ dollarsWithCommas(current.amount) }}</div>
         </template>
         <template v-else>
-          <dt>Balance</dt>
-          <dd>{{ dollarsWithCommas(shownChange.amount) }} (where it started)</dd>
+          <div class="reconcileChangeLabel">Balance</div>
+          <div class="reconcileChangeText">{{ dollarsWithCommas(current.amount) }} (where it started)</div>
         </template>
-        <template v-if="shownChange.what">
-          <dt>What happened</dt>
-          <dd>{{ shownChange.what }}</dd>
+        <template v-if="current.what">
+          <div class="reconcileChangeLabel">What happened</div>
+          <div class="reconcileChangeText">{{ current.what }}</div>
         </template>
-        <dt>Description</dt>
-        <dd :class="{ reconcileChangeNone: !shownChange.note }">{{ shownChange.note || 'None' }}</dd>
-        <dt>By</dt>
-        <dd>{{ shownChange.user || 'Unknown' }}</dd>
-      </dl>
+        <label for="changeNote">Description</label>
+        <div>
+          <input v-if="canEditChange" id="changeNote" v-model="edit.note" type="text" maxlength="255" placeholder="None" class="reconcileChangeInput reconcileChangeWide" />
+          <span v-else :class="{ reconcileChangeNone: !current.note }">{{ current.note || 'None' }}</span>
+        </div>
+        <label for="changeBy">By</label>
+        <div>
+          <input v-if="canEditChange" id="changeBy" v-model="edit.by" type="text" maxlength="60" class="reconcileChangeInput" />
+          <span v-else>{{ current.user || 'Unknown' }}</span>
+        </div>
+        <div></div>
+        <div v-if="canEditChange" class="reconcileChangeSave">
+          <button v-if="changeEdited" type="submit" class="reconcileSave" :disabled="savingChange">{{ savingChange ? 'Saving...' : 'Save changes' }}</button>
+          <span v-if="changeError" class="error">{{ changeError }}</span>
+        </div>
+      </form>
+      <!-- Its edits since it was made, newest first: what was changed, from
+           what to what, who and when. -->
+      <div class="reconcileChangeEdits">
+        <div class="reconcileChangeEditsTitle">Earlier edits</div>
+        <p v-if="!changeEdits.length" class="reconcileChangeNone">None yet.</p>
+        <div v-for="(item, i) in changeEdits" :key="i" class="reconcileChangeEdit">
+          <div><span class="reconcileChangeEditField">{{ editLabel(item.field) }}:</span> {{ editValue(item.field, item.from) }} → {{ editValue(item.field, item.to) }}</div>
+          <div class="reconcileChangeEditWho">{{ item.by }} · {{ editWhen(item.at) }}</div>
+        </div>
+      </div>
     </div>
     <form v-show="!shownChange" ref="form" class="reconcile" @submit.prevent="save">
       <!-- Investigating an expense already reconciled (from its balance's
@@ -155,6 +186,7 @@ import { router, usePage } from '@inertiajs/vue3'
 import { showJustChanged } from './justChanged.js'
 import { sidePanel, showInPanel, closePanel, reconcileRequest, planRequest } from '../../sidePanel.js'
 import { dollarsWithCommas } from '../../money.js'
+import { shortDate } from '../../shortDate.js'
 import ChangeLog from '../ChangeLog.vue'
 
 import StorePicker from './StorePicker.vue'
@@ -363,8 +395,78 @@ async function investigateReceipt(id) {
   loaded.value = snapshot()
   form.value?.scrollIntoView({ block: 'nearest' })
 }
-// A change that isn't a reconciled expense, shown in place of the form.
+// A change that isn't a reconciled expense, shown in place of the form:
+// what it is now (fetched, with its edits since), and what's typed over it.
 const shownChange = ref(null)
+const current = ref({})
+const changeEdits = ref([])
+const edit = ref({ date: '', change: '', note: '', by: '' })
+const savingChange = ref(false)
+const changeError = ref('')
+const canEditChange = computed(() => !usePage().props.activeAccount?.readonly)
+const changeIsFirst = computed(() => current.value.change === null || current.value.change === undefined)
+const startOf = row => ({
+  date: row.date ?? '',
+  change: row.change === null || row.change === undefined ? '' : (row.change > 0 ? '+' : '') + Number(row.change).toFixed(2),
+  note: row.note ?? '',
+  by: row.user ?? '',
+})
+let started = startOf({})
+const changeEdited = computed(() => JSON.stringify(edit.value) !== JSON.stringify(started))
+function showCurrent(row) {
+  current.value = { ...row, what: String(row.source ?? '').replace(/^Ticked /, '') }
+  started = startOf(row)
+  edit.value = { ...started }
+}
+async function loadChange() {
+  const shown = shownChange.value
+  if (!shown?.kind) return
+  try {
+    const { data } = await window.axios.get(`/balanceedit/${shown.kind}/${shown.id}`)
+    if (shownChange.value !== shown) return
+    showCurrent(data.entry)
+    changeEdits.value = data.edits
+  } catch {
+    changeError.value = 'It couldn\'t be fetched just now.'
+  }
+}
+watch(shownChange, value => {
+  changeError.value = ''
+  changeEdits.value = []
+  if (!value) return
+  // (What the list had, straight away; then what's kept, with its edits.)
+  showCurrent({ date: value.isoDate, time: value.time, change: value.change, previous: value.previous, amount: value.amount, note: value.note, source: value.what, user: value.user })
+  loadChange()
+})
+function saveChange() {
+  const shown = shownChange.value
+  if (!shown || !changeEdited.value) return
+  const change = String(edit.value.change).replace(/[$,\s]/g, '').replace('−', '-')
+  savingChange.value = true
+  changeError.value = ''
+  router.put(`/balanceedit/${shown.kind}/${shown.id}`, {
+    date: changeIsFirst.value ? null : edit.value.date,
+    change: changeIsFirst.value ? null : change,
+    note: edit.value.note,
+    by: edit.value.by,
+  }, {
+    preserveScroll: true,
+    preserveState: true,
+    onSuccess: () => { reconcileRequest.balanceEdits++; loadChange() },
+    onError: errors => { changeError.value = Object.values(errors)[0] ?? 'It couldn\'t be saved.' },
+    onFinish: () => { savingChange.value = false },
+  })
+}
+const EDIT_LABELS = { date: 'Date', change: 'Change', note: 'Description', by: 'By' }
+const editLabel = field => EDIT_LABELS[field] ?? field
+const niceDay = date => date ? shortDate(new Date(`${date}T00:00:00`)) : ''
+const editValue = (field, value) => {
+  if (value === null || value === undefined || value === '') return 'none'
+  if (field === 'date') return niceDay(value)
+  if (field === 'change') return signedDollars(Number(value))
+  return `"${value}"`
+}
+const editWhen = at => at ? new Date(at).toLocaleString('en-CA', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : ''
 
 // (Asked for before the form was showing, too.)
 watch(() => reconcileRequest.receiptId, id => {

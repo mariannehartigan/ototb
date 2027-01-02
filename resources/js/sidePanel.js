@@ -107,7 +107,8 @@ export const dataRequest = reactive({ n: 0 })
 // showing: the one in the form now, which a balance's changes mark Showing.)
 // (change: any other change in a balance's list, its details, until the tab
 // has taken it; showingChange: its key while it's shown there.)
-export const reconcileRequest = reactive({ receiptId: null, n: 0, showing: null, change: null, showingChange: null })
+// (balanceEdits: counts the edits saved there, so the lists fetch again.)
+export const reconcileRequest = reactive({ receiptId: null, n: 0, showing: null, change: null, showingChange: null, balanceEdits: 0 })
 
 export function investigate(receiptId) {
   reconcileRequest.receiptId = receiptId

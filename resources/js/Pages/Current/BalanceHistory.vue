@@ -205,6 +205,8 @@ async function load() {
 }
 onMounted(load)
 watch(() => [props.url, props.refresh], load)
+// (A change edited in Reconcile Expense: fetched again.)
+watch(() => reconcileRequest.balanceEdits, load)
 
 // ---- A change typed in at the top ----
 const myName = () => usePage().props.user?.name ?? ''
@@ -323,9 +325,12 @@ function show(entry) {
   if (entry.receipt_id) return investigate(entry.receipt_id)
   showChange({
     key: changeKey(entry),
+    kind: props.kind,
+    id: entry.id,
     section: props.kind === 'account' ? 'Credit' : 'Budget',
     line: props.line,
     date: niceDate(entry.date),
+    isoDate: entry.date,
     time: entry.time,
     change: entry.change,
     previous: entry.change === null ? null : Math.round((entry.amount - entry.change) * 100) / 100,

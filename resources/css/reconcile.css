@@ -475,31 +475,99 @@
 .reconcileChangeDetails {
   display: grid;
   grid-template-columns: max-content 1fr;
-  gap: 0.6vh 1.5vw;
+  align-items: center;
+  gap: 0.8vh 1.5vw;
   margin: 1.2vh 0.6vw 2vh;
 }
 
-.reconcileChangeDetails dt {
+.reconcileChangeDetails > label,
+.reconcileChangeLabel {
   color: var(--theme-800);
 }
 
-.reconcileChangeDetails dd {
-  margin: 0;
+.reconcileChangeText {
+  display: inline;
   color: #333;
   font-variant-numeric: tabular-nums;
 }
 
-.reconcileChangeDetails dd.up {
+.reconcileChangeTime {
+  display: inline;
+  margin-left: 0.6vw;
+  color: #757575;
+}
+
+.reconcileChangeDetails input.reconcileChangeInput {
+  width: 11em;
+  padding: 0.3vh 0.4vw;
+  font: inherit;
+  color: #333;
+  background-color: #ffffff !important;
+  border: 1px solid var(--theme-200) !important;
+  border-radius: 0.25vw;
+  box-sizing: border-box;
+}
+
+.reconcileChangeDetails input.reconcileChangeWide {
+  width: 100%;
+  max-width: 28em;
+}
+
+.reconcileChangeDetails input.reconcileChangeMoney {
+  width: 8em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.reconcileChangeDetails .up {
   color: var(--theme-900);
   font-weight: 600;
 }
 
-.reconcileChangeDetails dd.down {
+.reconcileChangeDetails .down {
   color: #A0362B;
   font-weight: 600;
 }
 
-.reconcileChangeDetails dd.reconcileChangeNone {
+.reconcileChangeNone {
   color: #8A8A8A;
   font-style: italic;
+}
+
+.reconcileChangeSave {
+  display: flex;
+  align-items: center;
+  gap: 1vw;
+  min-height: 1.5em;
+}
+
+/* Its edits since it was made, under it. */
+.reconcileChangeEdits {
+  margin: 0 0.6vw 2vh;
+  padding-top: 1vh;
+  border-top: 1px solid var(--theme-e8f0e0);
+}
+
+.reconcileChangeEditsTitle {
+  margin-bottom: 0.6vh;
+  font-weight: 700;
+  color: var(--theme-900);
+}
+
+.reconcileChangeEdit {
+  padding: 0.5vh 0;
+}
+
+.reconcileChangeEdit + .reconcileChangeEdit {
+  border-top: 1px solid var(--theme-e8f0e0);
+}
+
+.reconcileChangeEditField {
+  display: inline;
+  color: var(--theme-800);
+}
+
+.reconcileChangeEditWho {
+  font-size: 0.85em;
+  color: #8A8A8A;
 }

@@ -36,6 +36,9 @@ class BalanceDateController extends Controller
             : null;
 
         UndoRecorder::describe($receipt ? 'Changed the date of a reconciled expense' : 'Changed the date of a balance change');
+        // (Kept among its edits, shown when it's opened in Reconcile Expense.)
+        $was = $balance->date ? \Illuminate\Support\Carbon::parse($balance->date)->toDateString() : null;
+        \App\Models\BalanceChangeEdit::record($kind, $balance->id, 'date', $was, \Illuminate\Support\Carbon::parse($validated['date'])->toDateString());
 
         DB::transaction(function () use ($balance, $receipt, $validated) {
             if (! $receipt) {

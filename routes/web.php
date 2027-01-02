@@ -171,6 +171,12 @@ Route::middleware([EnsureAccountIsEditable::class, RecordUndo::class])->group(fu
     // An explanation on one change of a balance (its history on the Plan tab).
     Route::put('/balancenote/{kind}/{entry}', [BalanceNoteController::class, 'update'])
         ->whereIn('kind', ['budget', 'account'])->whereNumber('entry');
+    // One change of a balance opened in Reconcile Expense: it and its
+    // edits, and edited there.
+    Route::get('/balanceedit/{kind}/{entry}', [\App\Http\Controllers\BalanceEditController::class, 'show'])
+        ->whereIn('kind', ['budget', 'account'])->whereNumber('entry');
+    Route::put('/balanceedit/{kind}/{entry}', [\App\Http\Controllers\BalanceEditController::class, 'update'])
+        ->whereIn('kind', ['budget', 'account'])->whereNumber('entry');
     // The day of one change of a balance (and the rest of its reconciled
     // expense, if it came from one).
     Route::put('/balancedate/{kind}/{entry}', [BalanceDateController::class, 'update'])
