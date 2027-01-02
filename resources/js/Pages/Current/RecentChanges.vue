@@ -16,7 +16,26 @@
              for one just added): the line and how much it changed; what
              the app did or was typed with it (not just "Changed"); the
              amount before and after; who and when. -->
-        <div v-for="change in shown" :key="change.key" class="recentChange" :class="change.change === null ? 'added' : change.change < 0 ? 'down' : 'up'">
+        <!-- (A weekly budget applied: one tile for all the lines it put money
+             into at once, "Weekly budget applied" at its top and who and
+             when once at its foot.) -->
+        <template v-for="tile in tiles" :key="tile.key">
+        <div v-if="tile.group" class="recentChange recentChangeGroup" :class="tile.direction">
+          <div class="recentChangeGroupTitle">{{ tile.what }}</div>
+          <div v-for="change in tile.items" :key="change.key" class="recentChangeItem">
+            <div class="recentChangeLine">
+              <span class="recentChangeName">{{ change.line }}</span>
+              <span class="recentChangeBy" :class="{ negative: change.change < 0 }">{{ signed(change.change) }}</span>
+            </div>
+            <div class="recentChangeAmounts">
+              <span class="recentChangeWas">{{ dollarsWithCommas(change.previous) }}</span>
+              <span class="recentChangeArrow" aria-label="to">→</span>
+              <span class="recentChangeNow">{{ dollarsWithCommas(change.amount) }}</span>
+            </div>
+          </div>
+          <div class="recentChangeWho">{{ tile.user }} · {{ when(tile.at) }}</div>
+        </div>
+        <div v-else v-for="change in [tile.change]" :key="change.key" class="recentChange" :class="change.change === null ? 'added' : change.change < 0 ? 'down' : 'up'">
           <div class="recentChangeLine">
             <span class="recentChangeName">{{ change.line }}</span>
             <span v-if="change.change !== null" class="recentChangeBy">{{ signed(change.change) }}</span>
@@ -32,6 +51,7 @@
           </div>
           <div class="recentChangeWho">{{ change.user }} · {{ when(change.at) }}</div>
         </div>
+        </template>
       </TransitionGroup>
     </aside>
   </Transition>
@@ -63,6 +83,31 @@ const shown = computed(() => (page.props.recentChanges ?? [])
   .filter(change => now.value < showUntil(change.at))
   .slice()
   .sort((a, b) => place(a) - place(b) || (a.at < b.at ? 1 : a.at > b.at ? -1 : 0)))
+
+// The tiles: each change on its own, but those of one weekly budget
+// applied (the same minute, by the same) in one, where the first of them
+// is. Its edge: green if they all went up.
+const GROUPED = ['Weekly budget applied']
+const tiles = computed(() => {
+  const list = []
+  const groups = {}
+  for (const change of shown.value) {
+    if (GROUPED.includes(change.what) && change.change !== null) {
+      const key = `${change.what}|${change.user}|${String(change.at).slice(0, 16)}`
+      if (!groups[key]) {
+        groups[key] = { key: 'group:' + key, group: true, what: change.what, user: change.user, at: change.at, items: [] }
+        list.push(groups[key])
+      }
+      groups[key].items.push(change)
+    } else {
+      list.push({ key: change.key, group: false, change })
+    }
+  }
+  for (const tile of list) {
+    if (tile.group) tile.direction = tile.items.every(change => change.change > 0) ? 'up' : tile.items.every(change => change.change < 0) ? 'down' : 'added'
+  }
+  return list
+})
 
 // "Today's changes"; "Recent changes" while one made before today still
 // shows (one made at 11 pm or later, for its hour).

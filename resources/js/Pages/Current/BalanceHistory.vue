@@ -32,7 +32,7 @@
           <input ref="changeBox" v-model="newChange.change" type="text" inputmode="decimal" class="balanceAddAmount" aria-label="Change" @input="tidyChange" />
         </div>
         <div class="balanceAddMiddle">
-        <input v-model="newChange.note" type="text" class="balanceAddNote" placeholder="description" aria-label="Description" />
+        <input v-model="newChange.note" type="text" class="balanceAddNote" placeholder="description (optional)" aria-label="Description (optional)" />
         <!-- A budget's expense (−): the bank or credit account it was paid
              from, if any; added, it comes off that account too (onto what's
              owing, for a credit account), lit up on the right. (The + after
@@ -104,7 +104,7 @@
           <button v-else-if="entry.receipt_id" type="button" class="balanceInvestigate" title="Open this expense in Reconcile Expense" @click="investigate(entry.receipt_id)">Show</button>
         </div>
         <DollarAmount :amount="entry.amount" />
-        <div>{{ entry.user || '' }}</div>
+        <div class="balanceHistoryWho" :title="entry.user || null">{{ entry.user || '' }}</div>
       </div>
       </div>
     </template>

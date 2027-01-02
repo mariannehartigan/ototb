@@ -322,6 +322,16 @@
   transition: transform 0.15s;
 }
 
+/* (No arrow shown by Budget's and Credit's lines: the line itself is
+   clicked to open or close it. It shows only while reached with the
+   keyboard, to say which line Enter opens.) */
+.balanceHistoryToggle .balanceHistoryGlyph {
+  visibility: hidden;
+}
+.balanceHistoryToggle:focus-visible .balanceHistoryGlyph {
+  visibility: visible;
+}
+
 .balanceHistoryToggle.open .balanceHistoryGlyph {
   transform: rotate(90deg);
 }
@@ -927,6 +937,10 @@ input.balanceAmount.negative,
 .balanceAddMiddle > .balanceAddNote {
   grid-column: 3;
 }
+/* ("description (optional)" a little smaller, to fit its box.) */
+.balanceAddMiddle > .balanceAddNote::placeholder {
+  font-size: 0.72em;
+}
 .balanceAddMiddle > .balanceAddFrom {
   grid-column: 4;
 }
@@ -940,10 +954,24 @@ input.balanceAmount.negative,
 .balanceHistoryList .balanceHistoryRow > .moneyBox:nth-child(2) > .moneyNumber {
   margin-left: auto;
 }
-/* (What the app did, e.g. "Weekly budget applied": onto a second line
-   when the column's too narrow, not cut off.) */
-.balanceHistoryList .balanceHistorySource {
-  white-space: normal;
+/* Each change on one line: what the app did (e.g. "Weekly budget
+   applied") and who, cut off with … when there isn't room (in full when
+   hovered), and Show no taller than the line. */
+.balanceHistoryList .balanceHistoryRow {
+  align-items: center;
+}
+.balanceHistoryWho {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.balanceHistoryList .balanceInvestigate {
+  flex: none;
+  align-self: center;
+  margin-top: 0;
+  padding: 0 0.4vw;
+  line-height: 1.35;
 }
 .balanceHistoryAdd .balanceAddBy {
   grid-column: 5;
@@ -1073,7 +1101,7 @@ input.balanceAmount.negative,
    like Budget's, its changes one under the other, newest first, scrolling
    when there are more than fit. */
 .recentChanges {
-  flex: 0 0 14vw;
+  flex: 0 0 11vw;
   min-width: 0;
   min-height: 0;
   display: flex;
@@ -1188,6 +1216,35 @@ input.balanceAmount.negative,
   display: inline;
   font-weight: 600;
   color: var(--theme-900);
+}
+
+/* A weekly budget applied: its title, then each line it put money into,
+   a fine line between them. */
+.recentChangeGroupTitle {
+  margin-bottom: 0.2vw;
+  font-weight: 700;
+  color: var(--theme-900);
+}
+
+.recentChangeItem {
+  padding: 0.3vw 0;
+}
+
+.recentChangeItem + .recentChangeItem {
+  border-top: 1px solid var(--theme-e8f0e0);
+}
+
+.recentChangeItem .recentChangeName {
+  font-weight: 600;
+}
+
+.recentChangeItem .recentChangeAmounts {
+  margin-top: 0.1vw;
+  font-size: 0.92em;
+}
+
+.recentChangeItem .recentChangeBy.negative {
+  color: #A0362B;
 }
 
 .recentChangeWho {

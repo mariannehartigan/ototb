@@ -199,7 +199,10 @@
 
 /* "Saving...", "Saved" or "Not saved", left of the Account menu. */
 .save-status {
-  margin-right: 1.5vw;
+  /* (A box of its own, so its gap from the avatar shows: reset.css makes
+     spans none.) */
+  display: inline-block;
+  margin-right: 2vw;
   font-size: 0.9vw;
   white-space: nowrap;
 }
