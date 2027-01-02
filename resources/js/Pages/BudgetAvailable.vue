@@ -3,9 +3,10 @@
        month (this one to start; ‹ › for the one before or after), from
        Income & Expenses (CashflowSummaryController::available). For a budget
        kept in cash, where money's there only once a pay has come in: each
-       day a pay comes in, that pay less its tithe and the bills due until
-       the next pay (the first pay: the bills before it too), clicked open
-       to show them; then the month's total. -->
+       day a pay comes in, that pay less its tithe and the bills the Plan
+       pays from it, clicked open to show them; then the month's total. (A
+       month the Plan isn't made for yet: estimated from Income & Expenses,
+       and says so.) -->
   <section class="dataBox budgetAvailable">
     <div class="dataBoxTitle">
       <h3>Amount available for budget</h3>
@@ -20,6 +21,7 @@
       <p v-else-if="!data" class="cashflowSummaryNote">Working it out...</p>
       <p v-else-if="!data.days.length" class="cashflowSummaryNote">No pay comes in this month.</p>
       <template v-else>
+        <p v-if="data.estimated" class="cashflowSummaryNote budgetAvailableEstimated">Estimated: the Plan isn't made for this month yet.</p>
         <div v-for="day in data.days" :key="day.date" class="budgetAvailableDay">
           <button
             type="button"
@@ -51,7 +53,7 @@
               <div>{{ bill.name }}</div>
               <div class="budgetAvailableBillAmount">−{{ dollars(bill.amount) }}</div>
             </div>
-            <p v-if="!day.bills.length" class="cashflowSummaryNote">No bills until the next pay.</p>
+            <p v-if="!day.bills.length" class="cashflowSummaryNote">No bills paid from this pay.</p>
           </div>
         </div>
         <div class="budgetAvailableTotal">

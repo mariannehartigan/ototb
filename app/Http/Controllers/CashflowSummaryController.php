@@ -69,10 +69,14 @@ class CashflowSummaryController extends Controller
     // The Budget tab, across the bottom: Amount available for budget, in a
     // month (this one to start), for a budget kept in cash, where money's
     // there only once a pay has come in. Each day a pay comes in: the pay
-    // (all of that day's), less its tithe and the bills due from then until
-    // the next pay (the month's first pay: the bills before it too), is
-    // what's there to budget then; and the month's total (its income less
-    // its bills and tithe, as Income minus bills).
+    // (all of that day's), less its tithe and the bills the Plan pays from
+    // it (some paid ahead for next month, some split across pays), is
+    // what's there to budget then; and the month's total. A month the Plan
+    // isn't made for yet: worked out from Income & Expenses instead, as the
+    // Plan would (each bill from the last pay before it; one due before the
+    // month's first pay paid ahead by last month's, and next month's due
+    // before its first pay paid ahead by this month's last), and marked
+    // estimated.
     public function available(Request $request, GetIncomesService $incomes, GenerateBillsService $bills)
     {
         abort_unless(activeAccountId(), 403);
@@ -85,8 +89,26 @@ class CashflowSummaryController extends Controller
         $tithing = (bool) $setting?->tithe;
         $titheAll = (bool) $setting?->tithe_all_incomes;
 
+        $fromPlan = $this->availableFromPlan($month);
+        if ($fromPlan !== null) {
+            return response()->json(['month' => $month->format('Y-m'), 'tithing' => $tithing, 'estimated' => false] + $fromPlan);
+        }
+
         $in = $incomes->getIncomes($month->copy());
         $due = $bills->billsDueIn($month->copy());
+        // (As the Plan does: a bill due before the month's first pay is paid
+        // ahead by last month's pays; next month's due before next month's
+        // first pay, by this month's.)
+        $firstPay = $in ? min(array_column($in, 'date')) : null;
+        if ($firstPay) {
+            $due = array_values(array_filter($due, fn ($bill) => $bill['date'] >= $firstPay));
+            $next = $month->copy()->addMonthNoOverflow();
+            $nextPays = array_column($incomes->getIncomes($next->copy()), 'date');
+            $nextFirst = $nextPays ? min($nextPays) : null;
+            foreach ($bills->billsDueIn($next->copy()) as $bill) {
+                if ($nextFirst === null || $bill['date'] < $nextFirst) $due[] = $bill;
+            }
+        }
         usort($due, fn ($a, $b) => strcmp($a['date'], $b['date']));
 
         // Each day a pay comes in, in date order.
@@ -142,9 +164,70 @@ class CashflowSummaryController extends Controller
         return response()->json([
             'month' => $month->format('Y-m'),
             'tithing' => $tithing,
+            'estimated' => true,
             'days' => $list,
             'total' => ($total - $unpaid) / 100,
         ]);
+    }
+
+    // The month's pays in the Plan, each day's with the tithe and bills
+    // the Plan pays from them (not the budgets it puts money into: that's
+    // what's being worked out). Null: the Plan has no pays that month.
+    private function availableFromPlan(Carbon $month): ?array
+    {
+        $pays = \App\Models\Income::where('account_id', activeAccountId())
+            ->whereBetween('date', [$month->toDateString(), $month->copy()->endOfMonth()->toDateString()])
+            ->orderBy('date')->orderBy('id')
+            ->get(['id', 'date', 'description', 'amount']);
+        if ($pays->isEmpty()) {
+            return null;
+        }
+        $spent = \App\Models\Expense::where('account_id', activeAccountId())
+            ->whereIn('income_id', $pays->pluck('id'))
+            ->orderBy('date')->orderBy('position')->orderBy('id')
+            ->get(['income_id', 'date', 'description', 'amount', 'tithe', 'planned_budget_id', 'is_weekly_budget'])
+            ->groupBy('income_id');
+
+        $cents = fn ($amount) => (int) round(((float) $amount) * 100);
+        $days = [];
+        foreach ($pays as $pay) {
+            $date = Carbon::parse($pay->date)->toDateString();
+            $day = &$days[$date];
+            $day ??= ['date' => $date, 'incomes' => [], 'income' => 0, 'tithe' => 0, 'bills' => []];
+            $day['incomes'][] = ['name' => $pay->description ?? '', 'amount' => $cents($pay->amount) / 100];
+            $day['income'] += $cents($pay->amount);
+            foreach ($spent->get($pay->id, collect()) as $expense) {
+                if ($expense->tithe) {
+                    $day['tithe'] += $cents($expense->amount);
+                } elseif (! $expense->planned_budget_id && ! $expense->is_weekly_budget) {
+                    $day['bills'][] = [
+                        'date' => Carbon::parse($expense->date)->toDateString(),
+                        'name' => $expense->description ?? '',
+                        'amount' => $cents($expense->amount) / 100,
+                    ];
+                }
+            }
+            unset($day);
+        }
+
+        $list = [];
+        $total = 0;
+        foreach ($days as $day) {
+            usort($day['bills'], fn ($a, $b) => strcmp($a['date'], $b['date']));
+            $billed = (int) round(array_sum(array_map(fn ($bill) => $bill['amount'] * 100, $day['bills'])));
+            $left = $day['income'] - $billed - $day['tithe'];
+            $total += $left;
+            $list[] = [
+                'date' => $day['date'],
+                'incomes' => $day['incomes'],
+                'income' => $day['income'] / 100,
+                'bills' => $day['bills'],
+                'billed' => $billed / 100,
+                'tithe' => $day['tithe'] / 100,
+                'available' => $left / 100,
+            ];
+        }
+        return ['days' => $list, 'total' => $total / 100];
     }
 
     // Each income or bill in a month: its name, how many times it's paid, and
