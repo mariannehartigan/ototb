@@ -12,18 +12,23 @@
       <h3 class="balancesSectionTitle">{{ title }}</h3>
       <p v-if="!shown.length" class="recentChangesNone">No changes yet today.</p>
       <TransitionGroup v-more-below tag="div" name="recentChange" class="recentChangesList">
-        <div v-for="change in shown" :key="change.key" class="recentChange">
+        <!-- Each: a tile, its edge green for up, red for down (the theme's
+             for one just added): the line and how much it changed; what
+             the app did or was typed with it (not just "Changed"); the
+             amount before and after; who and when. -->
+        <div v-for="change in shown" :key="change.key" class="recentChange" :class="change.change === null ? 'added' : change.change < 0 ? 'down' : 'up'">
           <div class="recentChangeLine">
             <span class="recentChangeName">{{ change.line }}</span>
-            <span class="recentChangeSection">{{ change.section }}</span>
+            <span v-if="change.change !== null" class="recentChangeBy">{{ signed(change.change) }}</span>
+            <span v-else class="recentChangeBy">Added</span>
           </div>
-          <div class="recentChangeWhat">{{ change.what }}<template v-if="change.note">: {{ change.note }}</template></div>
+          <div v-if="described(change)" class="recentChangeWhat">{{ described(change) }}</div>
           <div class="recentChangeAmounts">
             <template v-if="change.change !== null">
-              <span class="recentChangeBy" :class="{ negative: change.change < 0 }">{{ signed(change.change) }}</span>,
-              was {{ dollarsWithCommas(change.previous) }}
+              <span class="recentChangeWas">{{ dollarsWithCommas(change.previous) }}</span>
+              <span class="recentChangeArrow" aria-label="to">→</span>
             </template>
-            <template v-else>{{ dollarsWithCommas(change.amount) }}</template>
+            <span class="recentChangeNow">{{ dollarsWithCommas(change.amount) }}</span>
           </div>
           <div class="recentChangeWho">{{ change.user }} · {{ when(change.at) }}</div>
         </div>
@@ -65,6 +70,10 @@ const title = computed(() => {
   const today = new Date(now.value).toDateString()
   return shown.value.some(change => new Date(change.at).toDateString() !== today) ? 'Recent changes' : "Today's changes"
 })
+
+// What to say about it: what the app did or was typed with it (a plain
+// "Changed" or "Added" left out: the amounts and the tile say so).
+const described = change => [['Changed', 'Added'].includes(change.what) ? '' : change.what, change.note ?? ''].filter(Boolean).join(': ')
 
 const signed = amount => (amount > 0 ? '+' : '') + dollarsWithCommas(amount)
 

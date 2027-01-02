@@ -1,34 +1,39 @@
 <template>
   <Head title="Reset Password" />
-  <div class="auth-container">
-    <h3 class="pb-5">Reset password for {{ props.email }}:</h3>
-
-    <form @submit.prevent="submit">
-      
-      <div>
-        <label class="auth-label">New password</label>
-        <input 
-          v-model="form.password" 
-          class="auth-input" 
-          :type="showPassword ? 'text' : 'password'" 
-          autocomplete="new-password"
-          @focus="clearError('password')"
-        />
-        <PasswordEye :show="showPassword" @toggle="showPassword = !showPassword" />
+  <AuthLayout title="Choose a new password">
+    <p class="authLead">For <strong>{{ props.email }}</strong></p>
+    <form novalidate @submit.prevent="submit">
+      <div class="authField">
+        <div class="authFieldHead">
+          <label for="reset-password">New password</label>
+          <span class="authHint authSmall">At least 8 characters</span>
+        </div>
+        <div class="authInputWrap">
+          <input
+            id="reset-password"
+            v-model="form.password"
+            :type="showPassword ? 'text' : 'password'"
+            autocomplete="new-password"
+            class="authInput"
+            data-eye
+            :class="{ authInvalid: errors.password || form.errors.password }"
+            @focus="clearError('password')"
+          />
+          <PasswordEye :show="showPassword" @toggle="showPassword = !showPassword" />
+        </div>
+        <div class="error">{{ errors.password }}{{ form.errors.password }}{{ form.errors.email }}</div>
       </div>
 
-      <div class="error pb-8">{{ errors.password }}{{ form.errors.password }}</div>
-
-      <button type="submit" class="button">Reset Password</button>
-
+      <button type="submit" class="authButton" :disabled="form.processing">Save new password</button>
     </form>
-  </div>
+  </AuthLayout>
 </template>
 
 <script setup>
 import { ref } from 'vue'
 import { Head, useForm } from '@inertiajs/vue3'
 import PasswordEye from './PasswordEye.vue'
+import AuthLayout from './AuthLayout.vue'
 import { useFormValidation } from '../../composables/validation'
 
 const props = defineProps({
@@ -52,8 +57,3 @@ function submit() {
 }
 </script>
 
-<style scoped>
-.auth-label {
-  width: 7vw;
-}
-</style>

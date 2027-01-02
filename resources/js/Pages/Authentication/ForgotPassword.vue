@@ -1,30 +1,32 @@
 <template>
   <Head title="Forgot Password" />
-  <div class="auth-container">
-    <form @submit.prevent="submit">
-      <h3 class="pb-5 text-center">Forgot Password</h3>
-      <div class="pb-1">
-        <label class="auth-label">Email</label>
-        <input 
-          v-model="form.email" 
-          class="auth-input" 
-          type="text" 
+  <AuthLayout title="Reset your password">
+    <p class="authLead">Type the email address you sign in with. We'll send you a link to choose a new password.</p>
+    <form novalidate @submit.prevent="submit">
+      <div class="authField">
+        <label for="forgot-email">Email address</label>
+        <input
+          id="forgot-email"
+          v-model="form.email"
+          type="email"
+          autocomplete="email"
+          class="authInput"
+          :class="{ authInvalid: errors.email || form.errors.email }"
           @focus="clearError('email')"
         />
+        <div class="error">{{ errors.email }}{{ form.errors.email }}</div>
       </div>
-      <div class="error pb-8">{{ errors.email }}</div>
 
-      <button class="button">Send Reset Link</button>
+      <button type="submit" class="authButton" :disabled="form.processing">Send reset link</button>
 
-      <div class="pt-5 pb-3 text-sm link">
-        <Link href="/login">Back to Sign In</Link>
-      </div>
+      <p class="authAside"><Link href="/login" class="authLink">Back to sign in</Link></p>
     </form>
-  </div>
+  </AuthLayout>
 </template>
 
 <script setup>
 import { Head, Link, useForm } from '@inertiajs/vue3'
+import AuthLayout from './AuthLayout.vue'
 import { useFormValidation } from '../../composables/validation'
 import { useAuthStore } from '../../stores/authentication'
 

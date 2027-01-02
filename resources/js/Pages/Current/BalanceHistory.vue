@@ -38,9 +38,8 @@
              owing, for a credit account), lit up on the right. (The + after
              it.) -->
         <label v-if="kind === 'budget' && payingAccounts.length" class="balanceAddFrom">
-          From
           <select v-model="newChange.from" :disabled="sign === '+'" :title="sign === '+' ? 'Only for an expense (−)' : 'The account it was paid from'" aria-label="From account">
-            <option value="">select account</option>
+            <option value="">Paid from</option>
             <option v-for="account in payingAccounts" :key="account.id" :value="account.id">{{ account.description }}</option>
           </select>
         </label>

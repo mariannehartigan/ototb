@@ -40,6 +40,9 @@ class BalanceHistory
                 // made it was kept).
                 'user' => $entry->by_name ?? $entry->user?->name
                     ?? ($entry->source === 'Weekly budget applied' || $entry->is_month_surplus ? 'Automatic' : 'Unknown'),
+                // (The name of the login it was made with, for Today's
+                // changes, whatever was typed in By.)
+                'login' => $entry->user?->name,
             ];
             $previous = $amount;
         }
@@ -98,7 +101,7 @@ class BalanceHistory
                 'change' => $row['change'],
                 'amount' => $row['amount'],
                 'previous' => $row['change'] === null ? null : round($row['amount'] - $row['change'], 2),
-                'user' => $row['user'],
+                'user' => $row['login'] ?? $row['user'],
                 'at' => $row['at'],
             ];
         }

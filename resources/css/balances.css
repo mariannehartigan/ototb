@@ -355,7 +355,7 @@
   display: grid;
   /* (The date wide enough for "Thu Dec 31, 2026" on one line; the change
      for the entry line's + − $ and amount; at the end, room for its +.) */
-  grid-template-columns: 6.6vw 5.2vw 1fr 4.3vw 4.4vw 1.4vw;
+  grid-template-columns: 6.6vw 5.2vw 1fr 5vw 4.4vw 1.4vw;
   column-gap: 0.3vw;
   align-items: start;
   padding: 0.25vh 0;
@@ -415,6 +415,11 @@
 /* The bottom line's how-it's-worked-out tooltips: hovered (or tabbed to),
    a little table above the amount, opening to the left (the amounts are at
    the right edge). */
+/* Balance after bills & budget below nothing: in red. */
+.bottomLineNegative > .moneyBox {
+  color: #A0362B;
+}
+
 .bottomLineTooltip {
   position: relative;
   cursor: help;
@@ -908,15 +913,31 @@ input.balanceAmount.negative,
   padding-bottom: 0.6vh;
   box-sizing: border-box;
 }
+/* (The description across the description column; From account in the
+   balance column: the changes' balance is worked out, not typed.) */
 .balanceAddMiddle {
-  grid-column: 3 / span 2;
-  display: flex;
-  align-items: center;
-  gap: 0.3vw;
-  min-width: 0;
+  display: contents;
 }
 .balanceAddMiddle > .balanceAddNote {
-  flex: 1 1 3em;
+  grid-column: 3;
+}
+.balanceAddMiddle > .balanceAddFrom {
+  grid-column: 4;
+}
+/* (Each change's $ under the entry line's, past its + and −.) */
+.balanceHistoryList .balanceHistoryRow > .moneyBox:nth-child(2) {
+  justify-self: stretch;
+  width: 100%;
+  box-sizing: border-box;
+  padding-left: calc(1.1vw + 0.3vw);
+}
+.balanceHistoryList .balanceHistoryRow > .moneyBox:nth-child(2) > .moneyNumber {
+  margin-left: auto;
+}
+/* (What the app did, e.g. "Weekly budget applied": onto a second line
+   when the column's too narrow, not cut off.) */
+.balanceHistoryList .balanceHistorySource {
+  white-space: normal;
 }
 .balanceHistoryAdd .balanceAddBy {
   grid-column: 5;
@@ -1018,7 +1039,9 @@ input.balanceAmount.negative,
 }
 
 .balanceAddFrom select {
-  max-width: 6vw;
+  width: 100%;
+  min-width: 0;
+  text-overflow: ellipsis;
   font: inherit;
   padding: 0.1vh 0.2vw;
   background-color: #ffffff;
@@ -1071,19 +1094,31 @@ input.balanceAmount.negative,
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
-  padding: 0 0.8vw;
+  padding: 0.7vw 0.7vw 0.4vw;
 }
 
+/* Each change: a tile, a coloured edge at its left (green up, red down,
+   the theme's for one just added). */
 .recentChange {
-  padding: 1vh 0;
+  --change-edge: var(--theme-500);
+  margin-bottom: 0.55vw;
+  padding: 0.55vw 0.7vw 0.6vw 0.8vw;
   line-height: 1.35;
   overflow: hidden;
+  background-color: var(--theme-f7faf4);
+  border-left: 3px solid var(--change-edge);
+  border-radius: 0.2vw 0.45vw 0.45vw 0.2vw;
 }
 
-.recentChange + .recentChange {
-  border-top: 1px solid var(--theme-dce8d2);
+.recentChange.up {
+  --change-edge: #2E7D32;
 }
 
+.recentChange.down {
+  --change-edge: #A0362B;
+}
+
+/* The line's name, and at its right how much it changed. */
 .recentChangeLine {
   display: flex;
   align-items: baseline;
@@ -1101,31 +1136,58 @@ input.balanceAmount.negative,
   color: var(--theme-900);
 }
 
-.recentChangeSection {
+.recentChangeBy {
   display: block;
-  flex: 0 0 auto;
-  font-size: 0.8em;
+  flex: none;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--change-edge);
+}
+
+.recentChange.added .recentChangeBy {
+  font-weight: 600;
+  font-size: 0.85em;
   color: var(--theme-700);
 }
 
 .recentChangeWhat {
+  margin-top: 0.1vw;
+  font-size: 0.9em;
   font-style: italic;
-  color: #555;
+  color: #666;
   overflow-wrap: anywhere;
 }
 
-.recentChangeBy {
-  display: inline;
-  color: var(--theme-800);
+/* Before → after: the new amount the one that stands out. */
+.recentChangeAmounts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.35vw;
+  margin-top: 0.25vw;
+  font-variant-numeric: tabular-nums;
 }
 
-.recentChangeBy.negative {
-  color: #A0362B;
+.recentChangeWas {
+  display: inline;
+  color: #777;
+}
+
+.recentChangeArrow {
+  display: inline;
+  color: var(--theme-400);
+}
+
+.recentChangeNow {
+  display: inline;
+  font-weight: 600;
+  color: var(--theme-900);
 }
 
 .recentChangeWho {
-  font-size: 0.8em;
-  color: #777;
+  margin-top: 0.3vw;
+  font-size: 0.78em;
+  color: #8A8A8A;
 }
 
 /* One whose time is up: it fades away, then closes up. */
@@ -1138,6 +1200,7 @@ input.balanceAmount.negative,
   opacity: 0;
   max-height: 0;
   padding-block: 0;
+  margin-bottom: 0;
 }
 
 /* The column: fading in or out, and opening or closing at the side (the

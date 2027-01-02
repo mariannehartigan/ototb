@@ -12,7 +12,8 @@
       <div>Balance after bills &amp; budget</div>
       <!-- Hovered: how it's worked out, with the amounts. (Always two
            decimal places, even at nothing: 0.00.) -->
-      <div class="bottomLineAmount bottomLineTooltip" tabindex="0">
+      <!-- (Red when it's below nothing.) -->
+      <div class="bottomLineAmount bottomLineTooltip" :class="{ bottomLineNegative: bottomLine.balanceAfterBillsAndBudget < 0 }" tabindex="0">
         <DollarAmount :amount="bottomLine.balanceAfterBillsAndBudget" exact />
         <span class="bottomLinePopup" role="tooltip">
           <template v-for="line in afterAllTip" :key="line.label">

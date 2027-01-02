@@ -29,7 +29,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 // A made-up family with about three years of history: the "Sample family"
-// account (sign in as sample@example.com, password "password"; the first user,
+// account, kept by the login Alex Sample (sign in as sample@example.com,
+// password "password"; the first user,
 // if there is one, can switch to it too).
 //
 // It sets up incomes, bills, budgets and bank and credit card accounts three
@@ -103,7 +104,9 @@ class SampleFamilySeeder extends Seeder
 
     private function setUp(Carbon $start): void
     {
-        $this->user = User::factory()->create(['name' => 'Sample family', 'email' => self::EMAIL]);
+        // (The login's name is a person's, Alex, one of the family; the
+        // account it keeps the family's money in is "Sample family".)
+        $this->user = User::factory()->create(['name' => 'Alex Sample', 'email' => self::EMAIL]);
         Auth::setUser($this->user);
 
         // Tithe on, weekly budget on Fridays, saving for 5-Friday months.

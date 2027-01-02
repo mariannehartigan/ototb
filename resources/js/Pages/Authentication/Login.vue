@@ -1,45 +1,50 @@
 <template>
   <Head title="Sign In" />
-  
-  <div class="auth-container">
-    <form @submit.prevent="login">
+  <AuthLayout title="Sign in">
+    <form novalidate @submit.prevent="login">
       <InvitationNote />
-      <div class="pb-3">
-        <label class="auth-label">Email</label>
-        <input 
-          v-model="form.email" 
-          type="text" 
-          class="auth-input"
+      <div class="authField">
+        <label for="login-email">Email address</label>
+        <input
+          id="login-email"
+          v-model="form.email"
+          type="email"
+          autocomplete="email"
+          class="authInput"
+          :class="{ authInvalid: errors.email || form.errors.email }"
           @focus="clearError('email')"
           @blur="validateField('email', form)"
         />
         <div class="error">{{ errors.email }}{{ form.errors.email }}</div>
       </div>
 
-      <div class="pb-3">
-        <label class="auth-label">Password</label>
-        <input 
-          v-model="form.password" 
-          :type="showPassword ? 'text' : 'password'" autocomplete="new-password" 
-          class="auth-input" 
-          @focus="clearError('password')"
-          @blur="validateField('password', form)"
-        />
-        <PasswordEye :show="showPassword" @toggle="showPassword = !showPassword" />
+      <div class="authField">
+        <div class="authFieldHead">
+          <label for="login-password">Password</label>
+          <Link href="/forgotpassword" class="authLink authSmall">Forgot your password?</Link>
+        </div>
+        <div class="authInputWrap">
+          <input
+            id="login-password"
+            v-model="form.password"
+            :type="showPassword ? 'text' : 'password'"
+            autocomplete="current-password"
+            class="authInput"
+            data-eye
+            :class="{ authInvalid: errors.password || form.errors.password }"
+            @focus="clearError('password')"
+            @blur="validateField('password', form)"
+          />
+          <PasswordEye :show="showPassword" @toggle="showPassword = !showPassword" />
+        </div>
         <div class="error">{{ errors.password }}{{ form.errors.password }}</div>
       </div>
 
-      <div class="pt-3 pb-3 text-sm link">
-        <Link href="/forgotpassword">Forgot Password?</Link>
-      </div>
+      <button type="submit" class="authButton" :disabled="form.processing">Sign in</button>
 
-      <button type="submit" class="button">Sign in</button>
-
-      <div class="pt-5 text-sm">
-        Haven't got an account? <Link href="/createaccount" class="link">Create Account</Link>
-      </div>
+      <p class="authAside">New here? <Link href="/createaccount" class="authLink">Create an account</Link></p>
     </form>
-  </div>
+  </AuthLayout>
 </template>
 
 <script setup>
@@ -47,6 +52,7 @@ import { ref, watch } from 'vue'
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3'
 import PasswordEye from './PasswordEye.vue';
 import InvitationNote from './InvitationNote.vue'
+import AuthLayout from './AuthLayout.vue'
 import { useFormValidation } from '../../composables/validation'
 import { useAuthStore } from '../../stores/authentication'
 
