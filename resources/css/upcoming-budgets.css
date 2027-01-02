@@ -106,34 +106,42 @@
 }
 
 /* In a column the table's columns share half the width. */
+/* (Each line on one line: From wide enough for "Joint Chequing"; at the
+   end, "+ Future change" and Delete side by side.) */
 .budgetColumn .upcomingBudgetRow {
     grid-template-columns:
-        minmax(0, 2fr)      /* Description */
-        minmax(0, 1.7fr)    /* Amount (room for its $ and the cents) */
-        minmax(0, 1.6fr)    /* Due */
-        minmax(0, 1.5fr)    /* From Account */
-        minmax(0, 1.5fr)    /* End Date */
+        minmax(0, 2.2fr)    /* Description */
+        minmax(0, 1.4fr)    /* Amount (room for its $ and the cents) */
+        minmax(0, 0.9fr)    /* Due */
+        minmax(0, 2fr)      /* From Account */
+        minmax(0, 1.3fr)    /* End Date */
         minmax(0, 0.8fr)    /* Tithe */
-        minmax(0, 1.3fr)    /* Notes */
-        9vw;                /* Delete / Add (fixed, so every line lines up; the two buttons stack) */
-    column-gap: 0.4vw;
+        minmax(0, 0.9fr)    /* Notes */
+        9.6vw;              /* + Future change / Delete (fixed, so every line lines up) */
+    column-gap: 0.35vw;
 }
 
 .budgetColumn .upcomingBudgetRow.noDueColumn {
     grid-template-columns:
-        minmax(0, 2fr)      /* Description */
-        minmax(0, 1.5fr)    /* Amount (room for its $ and the cents) */
-        minmax(0, 1.5fr)    /* End Date */
+        minmax(0, 2.2fr)    /* Description */
+        minmax(0, 1.4fr)    /* Amount (room for its $ and the cents) */
+        minmax(0, 1.3fr)    /* End Date */
         minmax(0, 0.8fr)    /* Tithe */
         minmax(0, 1.4fr)    /* Notes */
-        9vw;                /* Delete / Add (fixed, so every line lines up; the two buttons stack) */
+        9.6vw;              /* + Future change / Delete (fixed, so every line lines up) */
 }
 
-/* Narrow columns: Delete and "+ Add a future change" can stack. */
+/* "+ Future change" and Delete side by side, on one line. */
 .budgetColumn .rowEndActions {
-    flex-wrap: wrap;
-    white-space: normal;
-    row-gap: 0.3vh;
+    gap: 0.4vw;
+}
+
+/* The headings on one line each (cut off with "…" if need be; in full
+   when pointed at). */
+.budgetColumn .upcomingIncomeHeading > div {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 /* A weekly budget's name, day and account can wrap onto two lines. */

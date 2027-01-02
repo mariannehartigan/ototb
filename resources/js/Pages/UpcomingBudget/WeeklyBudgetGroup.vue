@@ -53,8 +53,8 @@
     <div class="upcomingBudgetRow noDueColumn upcomingIncomeHeading">
       <div>Description</div>
       <div>Amount</div>
-      <div>End Date (if known)</div>
-      <div>Is tithe?</div>
+      <div title="End date (if known)">End date</div>
+      <div title="Is tithe?">Tithe</div>
       <div>Notes</div>
       <div></div>
     </div>

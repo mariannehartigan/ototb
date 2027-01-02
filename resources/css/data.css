@@ -369,6 +369,9 @@
   position: absolute;
   right: -1vw;
   width: 1vw;
+  /* (The ▸ a little wider than its button, on a wide screen: the empty
+     edges of it trimmed, so it doesn't make the box scroll sideways.) */
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -580,4 +583,12 @@
   grid-column: 1 / -1;
   font-style: italic;
   opacity: 0.8;
+}
+
+/* Years: six months to a row, one row under the other, scrolling up and
+   down once there are more than fit. */
+.cashflowSummaryRow.budgetAvailableRow.byYear {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.8vw;
+  max-height: 60vh;
 }

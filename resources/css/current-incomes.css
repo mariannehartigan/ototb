@@ -111,6 +111,13 @@
   align-items: start;
 }
 
+/* An income's date has its month in full (e.g. "September 30, 2026"): its
+   date column wider, its description's narrower by as much, so its amount
+   stays over its bills' amounts. */
+.currentIncomeRow {
+  grid-template-columns: 8.9vw 7vw 5vw 6.4vw 6.8vw 4.5vw 1.5vw 2.4vw;
+}
+
 .currentIncomeRow input:not([type=checkbox]) {
   width: 100%;
   box-sizing: border-box;
@@ -147,6 +154,8 @@
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
+  /* (A little see-through, lighter still.) */
+  opacity: 0.7;
 }
 
 
@@ -633,6 +642,23 @@
 
 /* Spending more than it brings in: its Remaining in brick red. */
 .currentIncomeRow .remainingCol.shortfall {
+  color: #A0362B;
+}
+
+/* At the bottom of an income's card (Expanded), under its bills: what's
+   left of it, under Remaining's column; brick red below nothing. */
+.currentIncomeRemaining {
+  padding: 0.5vh 0 0.6vh;
+  border-top: 1px solid var(--theme-e8f0e0);
+  font-weight: 700;
+  color: var(--theme-900);
+}
+
+.currentIncomeRemainingLabel {
+  white-space: nowrap;
+}
+
+.currentIncomeRemainingAmount.shortfall {
   color: #A0362B;
 }
 

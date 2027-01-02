@@ -34,9 +34,9 @@
         >{{ rerunning === monthKey(income.date) ? 'Rerunning plan...' : `Rerun ${monthOnly(income.date)}'s plan` }}</button>
       </div>
       <!-- A card for each income: the income on a pale green band, its
-           expenses under it. -->
+           expenses under it, then what's left of it (Remaining). -->
       <div class="currentIncomeCard" :class="{ received: income.received }">
-      <CurrentIncomeReadUpdateDelete :income="income" class="currentIncomeRow" />
+      <CurrentIncomeReadUpdateDelete :income="income" :show-remaining="false" class="currentIncomeRow" />
       <Draggable 
         v-model="income.expenses" 
         item-key="id"
@@ -50,6 +50,14 @@
           <ExpenseReadUpdateDelete :expense="element" :income-received="!!income.received" />
         </template>
       </Draggable>
+      <div class="currentGrid currentIncomeRemaining">
+        <div></div>
+        <div class="currentIncomeRemainingLabel">Remaining</div>
+        <div></div>
+        <div></div>
+        <div></div>
+        <DollarAmount class="currentIncomeRemainingAmount" :class="{ shortfall: Number(income.remaining) < 0 }" :amount="income.remaining" />
+      </div>
       </div>
       <!-- After a month's last income: its incomes' Remainings added up. -->
       <div v-if="monthTotals.has(income.id)" class="currentGrid currentMonthTotal">

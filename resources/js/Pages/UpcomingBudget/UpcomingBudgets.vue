@@ -57,10 +57,10 @@
         <div class="upcomingBudgetRow upcomingIncomeHeading">
           <div>Description</div>
           <div>Amount</div>
-          <div>{{ section.dueLabel }}</div>
-          <div>From Account</div>
-          <div>{{ section.frequency === 'onetime' ? '' : 'End Date (if known)' }}</div>
-          <div>Is tithe?</div>
+          <div :title="section.dueTitle ?? section.dueLabel">{{ section.dueLabel }}</div>
+          <div title="From account">From</div>
+          <div :title="section.frequency === 'onetime' ? null : 'End date (if known)'">{{ section.frequency === 'onetime' ? '' : 'End date' }}</div>
+          <div title="Is tithe?">Tithe</div>
           <div>Notes</div>
           <div></div>
         </div>
@@ -92,8 +92,8 @@ import WeeklyBudgetGroup from './WeeklyBudgetGroup.vue'
 // The sections, in order, with the heading over each one's due column.
 const sections = [
   { frequency: 'weekly', title: 'Weekly', addLabel: 'weekly', dueLabel: 'Day' },
-  { frequency: 'monthly', title: 'Monthly', addLabel: 'monthly', dueLabel: 'Day of month' },
-  { frequency: 'quarterly', title: 'Quarterly', addLabel: 'quarterly', dueLabel: 'A recent due date' },
+  { frequency: 'monthly', title: 'Monthly', addLabel: 'monthly', dueLabel: 'Day', dueTitle: 'Day of month' },
+  { frequency: 'quarterly', title: 'Quarterly', addLabel: 'quarterly', dueLabel: 'Due date', dueTitle: 'A recent due date' },
   { frequency: 'yearly', title: 'Yearly', addLabel: 'yearly', dueLabel: 'Due date' },
   { frequency: 'onetime', title: 'One-time', addLabel: 'one-time', dueLabel: 'Date' },
 ]

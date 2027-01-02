@@ -81,10 +81,10 @@ class CashflowSummaryController extends Controller
     {
         abort_unless(activeAccountId(), 403);
         // From a month (this one to start), so many months (8 to start; up
-        // to two years).
+        // to ten years).
         $validated = $request->validate([
             'month' => ['nullable', 'date_format:Y-m'],
-            'months' => ['nullable', 'integer', 'min:1', 'max:24'],
+            'months' => ['nullable', 'integer', 'min:1', 'max:120'],
         ]);
         $month = isset($validated['month'])
             ? Carbon::createFromFormat('Y-m-d', $validated['month'] . '-01')->startOfDay()

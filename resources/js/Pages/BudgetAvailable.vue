@@ -3,7 +3,8 @@
        Income & Expenses (CashflowSummaryController::available). For a
        budget kept in cash, where money's there only once a pay has come in:
        month by month (as Income minus bills is on Income & Expenses, from
-       this month on, how many chosen in its title bar and remembered), each
+       this month on, how many months or years chosen in its title bar and
+       remembered; years: six months to a row, scrolling up and down), each
        day a pay comes in and what's there to budget then (that pay less its
        tithe, then the bills the Plan pays from it), the month's total at the
        bottom. Hovered (or focused), an amount shows how it's worked out. (A
@@ -14,14 +15,17 @@
       <h3>Amount available for budget</h3>
       <label class="cashflowSummaryHow">
         Show
-        <input v-model.number="count" type="number" min="1" max="24" class="cashflowSummaryCount" aria-label="How many months" />
-        {{ count === 1 ? 'month' : 'months' }}
+        <input v-model.number="count" type="number" min="1" :max="unit === 'years' ? 10 : 120" class="cashflowSummaryCount" aria-label="How many" />
+        <select v-model="unit" aria-label="Months or years">
+          <option value="months">{{ count === 1 ? 'month' : 'months' }}</option>
+          <option value="years">{{ count === 1 ? 'year' : 'years' }}</option>
+        </select>
       </label>
     </div>
     <div class="cashflowSummaryBody">
       <p v-if="failed" class="cashflowSummaryNote">Couldn't work it out just now.</p>
       <p v-else-if="!months.length" class="cashflowSummaryNote">Working it out...</p>
-      <div v-else class="cashflowSummaryRow budgetAvailableRow" :class="{ loading }">
+      <div v-else class="cashflowSummaryRow budgetAvailableRow" :class="{ loading, byYear: unit === 'years' }">
         <div v-for="month in months" :key="month.month" class="cashflowMonth budgetAvailableCard">
           <div class="cashflowMonthName">{{ monthName(month.month) }}</div>
           <div v-if="month.estimated" class="budgetAvailableEstimated" title="The Plan isn't made for this month yet: worked out from Income & Expenses">Estimated</div>
@@ -93,10 +97,24 @@ import { shortDate } from '../shortDate.js'
 
 const page = usePage()
 
-// How many months (8 to start; remembered on this computer).
-const KEPT = 'budgetAvailableMonths'
-const count = ref(Number(localStorage.getItem(KEPT)) || 8)
-const monthCount = computed(() => Math.min(24, Math.max(1, Math.floor(Number(count.value) || 1))))
+// How many months or years (8 months to start; remembered on this
+// computer), as Income minus bills does.
+const KEPT = 'budgetAvailableShown'
+const kept = (() => { try { return JSON.parse(localStorage.getItem(KEPT) ?? 'null') } catch { return null } })()
+const count = ref(kept?.count ?? 8)
+const unit = ref(kept?.unit === 'years' ? 'years' : 'months')
+// Months or years changed: the number made the same length, about (8
+// months -> 1 year; 2 years -> 24 months).
+watch(unit, (now, before) => {
+  const n = Math.max(1, Math.floor(Number(count.value) || 1))
+  if (now === 'years' && before === 'months') count.value = Math.min(10, Math.max(1, Math.round(n / 12)))
+  if (now === 'months' && before === 'years') count.value = Math.min(120, n * 12)
+})
+// (How many months that is: 1 to 120.)
+const monthCount = computed(() => {
+  const n = Math.max(1, Math.floor(Number(count.value) || 1))
+  return Math.min(120, unit.value === 'years' ? n * 12 : n)
+})
 
 const months = ref([])
 const tithing = ref(false)
@@ -124,8 +142,8 @@ async function load() {
 let timer = null
 const loadSoon = () => { clearTimeout(timer); timer = setTimeout(load, 350) }
 onBeforeUnmount(() => clearTimeout(timer))
-watch(monthCount, n => {
-  localStorage.setItem(KEPT, String(n))
+watch(monthCount, () => {
+  localStorage.setItem(KEPT, JSON.stringify({ count: count.value, unit: unit.value }))
   loadSoon()
 })
 // An income, bill or the tithe setting changed (or another account shown):

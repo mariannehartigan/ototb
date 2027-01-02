@@ -126,7 +126,8 @@
                     type="button"
                     class="futureChangeToggle"
                     @click="addingChange = !addingChange"
-                >{{ addingChange ? 'Cancel' : '+ Add a future change' }}</button>
+                    title="Add a future change"
+                >{{ addingChange ? 'Cancel' : '+ Future change' }}</button>
                 <button
                     type="button"
                     class="deleteIncomeButton"

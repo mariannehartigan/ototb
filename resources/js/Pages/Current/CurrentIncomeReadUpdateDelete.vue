@@ -12,7 +12,7 @@
       <div class="currentAmountCol">
         <MoneyInput v-model="form.amount" />
       </div>
-      <div class="remainingCol" :class="{ shortfall: Number(income.remaining) < 0 }">
+      <div v-if="showRemaining" class="remainingCol" :class="{ shortfall: Number(income.remaining) < 0 }">
         <DollarAmount :amount="income.remaining" />
       </div>
   </form>
@@ -24,7 +24,10 @@ import { computed, nextTick, ref } from 'vue'
 import { expandForReceived } from './planView.js'
 
 const { income } = defineProps({
-  income: Object
+  income: Object,
+  // Its Remaining at the right (Expanded: at the bottom of its card
+  // instead, under its bills).
+  showRemaining: { type: Boolean, default: true },
 })
 
 const formattedDate = computed({
@@ -33,7 +36,8 @@ const formattedDate = computed({
 
     const date = new Date(form.date + 'T00:00:00')
     const currentYear = new Date().getFullYear()
-    const month = date.toLocaleString('en-CA', { month: 'short' })
+    // (The month in full, e.g. "December 4"; its bills keep "Dec 4".)
+    const month = date.toLocaleString('en-CA', { month: 'long' })
     const day = date.getDate()
 
     if (date.getFullYear() !== currentYear) {
