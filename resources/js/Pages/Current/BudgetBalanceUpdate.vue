@@ -66,6 +66,7 @@
       :url="`/budgetbalance/${budgetBalance.id}/history`"
       :preview="budgetBalance.history_preview"
       kind="budget"
+      :line="budgetBalance.description"
       :refresh="saves"
       :add-url="`/balancechange/budget/${budgetBalance.id}`"
       hide-unchanged

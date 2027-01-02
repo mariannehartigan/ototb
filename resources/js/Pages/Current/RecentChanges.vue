@@ -17,11 +17,12 @@
              the app did or was typed with it (not just "Changed"); the
              amount before and after; who and when. -->
         <!-- (A weekly budget applied: one tile for all the lines it put money
-             into at once, "Weekly budget applied" at its top and who and
-             when once at its foot.) -->
+             into at once, "Weekly budget applied" at its top, who and
+             when once under it.) -->
         <template v-for="tile in tiles" :key="tile.key">
         <div v-if="tile.group" class="recentChange recentChangeGroup" :class="tile.direction">
           <div class="recentChangeGroupTitle">{{ tile.what }}</div>
+          <div class="recentChangeWho recentChangeGroupWho">{{ tile.user }} · {{ when(tile.at) }}</div>
           <div v-for="change in tile.items" :key="change.key" class="recentChangeItem">
             <div class="recentChangeLine">
               <span class="recentChangeName">{{ change.line }}</span>
@@ -33,7 +34,6 @@
               <span class="recentChangeNow">{{ dollarsWithCommas(change.amount) }}</span>
             </div>
           </div>
-          <div class="recentChangeWho">{{ tile.user }} · {{ when(tile.at) }}</div>
         </div>
         <div v-else v-for="change in [tile.change]" :key="change.key" class="recentChange" :class="change.change === null ? 'added' : good(change) ? 'up' : 'down'">
           <div class="recentChangeLine">

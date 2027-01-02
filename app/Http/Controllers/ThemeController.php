@@ -16,7 +16,7 @@ class ThemeController extends Controller
         'bubbles', 'rings', 'honeycomb', 'waves', 'triangles', 'diamonds', 'plus', 'bricks', 'argyle', 'quatrefoil',
         'herringbone', 'chevrons', 'tiles', 'pindots',
         'polka', 'confetti', 'grid', 'stripes', 'backstripes', 'pinstripes', 'checks', 'plaid',
-        'crosshatch', 'zigzag', 'scales', 'plain',
+        'crosshatch', 'zigzag', 'scales', 'plain', 'solid',
     ];
 
     public function update(Request $request)
@@ -27,7 +27,7 @@ class ThemeController extends Controller
         $validated = $request->validate([
             // Null: the default colour (Olive).
             'theme_color' => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
-            // Null: the default pattern (Honeycomb). (The names as in theme.js.)
+            // Null: the default pattern (Solid). (The names as in theme.js.)
             // (Or one of their own: custom-<id>.)
             'background_pattern' => ['nullable', 'string', 'max:20'],
             // Null: small (the size it always was).

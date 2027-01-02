@@ -21,7 +21,6 @@
           {{ showSkipped ? 'Back to the list' : `Show skipped (${skippedCount})` }}
         </button>
       </template>
-      <button v-else-if="list.length" type="button" class="toReconcileLink" @click="setClosed(false)">Show bank transactions ({{ list.length }})</button>
       <div class="toReconcileStatus" :class="{ problem: status.problem }">{{ status.text }}</div>
       <button v-if="!closed" type="button" class="sidePanelClose toReconcileClose" title="Close" aria-label="Close the bank transactions" @click="setClosed(true)">×</button>
     </div>
@@ -104,8 +103,7 @@ onActivated(refresh)
 
 const fileBox = ref(null)
 const importing = ref(false)
-// Closed with ×: only Import bank file (and Show bank transactions) left,
-// until shown again or a file's imported. (Remembered on this computer.)
+// Closed with ×: only Import bank file left, until a file's imported. (Remembered on this computer.)
 const CLOSED = 'toReconcileClosed'
 const closed = ref(localStorage.getItem(CLOSED) === '1')
 function setClosed(value) {

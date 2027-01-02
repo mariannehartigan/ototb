@@ -133,3 +133,11 @@
 .currentIncomeRow .moneyBox > input {
     padding-right: 0.8vw;
 }
+
+/* A description longer than its column: cut off with "…" (in full when
+   pointed at), a little room before the amount's $. */
+.currentExpenseRow form > input.currentExpenseDescription,
+.currentDescriptionCol > input {
+    width: calc(100% - 0.5vw) !important;
+    text-overflow: ellipsis;
+}

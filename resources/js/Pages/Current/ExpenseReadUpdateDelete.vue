@@ -13,7 +13,7 @@
       <input v-model="form.paid" type="checkbox" class="paidCheck" :title="form.paid ? 'Paid' : 'Mark as paid'" :aria-label="form.paid ? 'Paid' : 'Mark as paid'" />
     </div>
       <input v-model="formattedDate" />
-    <input v-model="form.description" />
+    <input v-model="form.description" class="currentExpenseDescription" :title="form.description || null" />
     <!-- A month's fifth weekly budget is paid from the 5-Friday savings. -->
     <input
       v-if="fromSavings"

@@ -7,7 +7,7 @@
         <input v-model="formattedDate" />
       </div>
       <div class="currentDescriptionCol">
-        <input v-model="form.description" />
+        <input v-model="form.description" :title="form.description || null" />
       </div>
       <div class="currentAmountCol">
         <MoneyInput v-model="form.amount" />

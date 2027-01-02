@@ -145,6 +145,15 @@ html[data-pattern="plain"] .header {
   background-image: none;
 }
 
+/* Solid: no pattern, the space around the boxes (and the header) all the
+   theme's pale colour. */
+html[data-pattern="solid"] .column2,
+html[data-pattern="solid"] .header,
+.patternTile.solid {
+  background-color: var(--theme-100);
+  background-image: none;
+}
+
 /* Tiny dots, close together. */
 html[data-pattern="pindots"] .column2,
 html[data-pattern="pindots"] .header,

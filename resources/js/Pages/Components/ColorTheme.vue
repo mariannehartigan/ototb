@@ -145,7 +145,7 @@
         <div class="themeButtons">
           <button type="button" class="themeApply" @click="apply">Apply</button>
           <button type="button" class="themeCancel" @click="cancel">Cancel</button>
-          <button type="button" class="themeRestore" title="Olive, with Honeycomb behind the boxes" @click="restoreDefault">Restore default</button>
+          <button type="button" class="themeRestore" title="Olive, with Solid behind the boxes" @click="restoreDefault">Restore default</button>
         </div>
       </div>
 
@@ -348,7 +348,7 @@ async function deleteOwn(own) {
   router.reload({ only: ['user'] })
 }
 
-// Restore default: the default colour and background (Olive, Honeycomb),
+// Restore default: the default colour and background (Olive, Solid),
 // kept straight away.
 function restoreDefault() {
   pick(DEFAULT_COLOR)

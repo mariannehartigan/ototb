@@ -105,9 +105,18 @@ export const dataRequest = reactive({ n: 0 })
 // Expense opens on the Current tab with that expense in it. (n: counts the
 // requests, for the tabs to open; receiptId: until the form has loaded it;
 // showing: the one in the form now, which a balance's changes mark Showing.)
-export const reconcileRequest = reactive({ receiptId: null, n: 0, showing: null })
+// (change: any other change in a balance's list, its details, until the tab
+// has taken it; showingChange: its key while it's shown there.)
+export const reconcileRequest = reactive({ receiptId: null, n: 0, showing: null, change: null, showingChange: null })
 
 export function investigate(receiptId) {
   reconcileRequest.receiptId = receiptId
+  reconcileRequest.n++
+}
+
+// A change that isn't a reconciled expense (e.g. a weekly budget applied, or
+// one typed in): its details shown in Reconcile Expense.
+export function showChange(details) {
+  reconcileRequest.change = details
   reconcileRequest.n++
 }

@@ -54,6 +54,7 @@
       :url="`/account/${account.id}/history`"
       :preview="account.history_preview"
       kind="account"
+      :line="account.description"
       :refresh="saves"
       :add-url="`/balancechange/account/${account.id}`"
       hide-unchanged

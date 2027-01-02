@@ -1,13 +1,44 @@
 <template>
   <!-- Same box (size and border) as Current.vue. -->
   <div v-more-below class="current-container">
-    <form ref="form" class="reconcile" @submit.prevent="save">
+    <!-- A change from a Budget or Credit line's list (←) that isn't a
+         reconciled expense: what it was, in place of the form; Close, back
+         to Cash Flow. -->
+    <div v-if="shownChange" class="reconcileChange">
+      <div class="reconcileFromBank">
+        <div class="reconcileChangeTitle">{{ shownChange.section }}: {{ shownChange.line }}</div>
+        <button type="button" class="toReconcileLink" @click="closeChange">Close</button>
+      </div>
+      <dl class="reconcileChangeDetails">
+        <dt>Date</dt>
+        <dd>{{ shownChange.date }}<template v-if="shownChange.time">, {{ shownChange.time }}</template></dd>
+        <template v-if="shownChange.change !== null">
+          <dt>Change</dt>
+          <dd :class="{ up: shownChange.change > 0, down: shownChange.change < 0 }">{{ signedDollars(shownChange.change) }}</dd>
+          <dt>Balance</dt>
+          <dd>{{ dollarsWithCommas(shownChange.previous) }} → {{ dollarsWithCommas(shownChange.amount) }}</dd>
+        </template>
+        <template v-else>
+          <dt>Balance</dt>
+          <dd>{{ dollarsWithCommas(shownChange.amount) }} (where it started)</dd>
+        </template>
+        <template v-if="shownChange.what">
+          <dt>What happened</dt>
+          <dd>{{ shownChange.what }}</dd>
+        </template>
+        <dt>Description</dt>
+        <dd :class="{ reconcileChangeNone: !shownChange.note }">{{ shownChange.note || 'None' }}</dd>
+        <dt>By</dt>
+        <dd>{{ shownChange.user || 'Unknown' }}</dd>
+      </dl>
+    </div>
+    <form v-show="!shownChange" ref="form" class="reconcile" @submit.prevent="save">
       <!-- Investigating an expense already reconciled (from its balance's
            changes in the column at the right): Update expense once anything
-           is changed; Cancel, a fresh form. -->
+           is changed; Close, a fresh form and back to Cash Flow. -->
       <div v-if="investigating" class="reconcileFromBank">
         <div>Originally entered {{ enteredOn(investigating) }}<template v-if="investigating.enteredBy"> by {{ investigating.enteredBy }}</template></div>
-        <button type="button" class="toReconcileLink" @click="clearForm">Cancel</button>
+        <button type="button" class="toReconcileLink" @click="closeInvestigating">Close</button>
       </div>
       <!-- Reconciling one from the "To reconcile" list (under the form). -->
       <div v-if="bankTransaction" class="reconcileFromBank">
@@ -122,7 +153,8 @@
 import { computed, nextTick, onActivated, onMounted, onUnmounted, ref, watch } from 'vue'
 import { router, usePage } from '@inertiajs/vue3'
 import { showJustChanged } from './justChanged.js'
-import { sidePanel, showInPanel, closePanel, reconcileRequest } from '../../sidePanel.js'
+import { sidePanel, showInPanel, closePanel, reconcileRequest, planRequest } from '../../sidePanel.js'
+import { dollarsWithCommas } from '../../money.js'
 import ChangeLog from '../ChangeLog.vue'
 
 import StorePicker from './StorePicker.vue'
@@ -331,12 +363,25 @@ async function investigateReceipt(id) {
   loaded.value = snapshot()
   form.value?.scrollIntoView({ block: 'nearest' })
 }
+// A change that isn't a reconciled expense, shown in place of the form.
+const shownChange = ref(null)
+
 // (Asked for before the form was showing, too.)
 watch(() => reconcileRequest.receiptId, id => {
   if (!id) return
   reconcileRequest.receiptId = null
+  shownChange.value = null
   investigateReceipt(id)
 }, { immediate: true })
+
+// A change that isn't a reconciled expense (← in a Budget or Credit line's
+// list): its details, in place of the form (cleared).
+watch(() => shownChange.value?.key ?? null, key => { reconcileRequest.showingChange = key })
+function closeChange() {
+  shownChange.value = null
+  planRequest.n++
+}
+const signedDollars = value => (value > 0 ? '+' : value < 0 ? '−' : '') + dollarsWithCommas(Math.abs(value))
 
 // The reconciled expense showing (Show) is kept through a
 // refresh, in this browser tab, for the account it's on. (What was changed
@@ -356,10 +401,18 @@ if (kept?.receipt && !investigating.value) {
   else sessionStorage.removeItem(SHOWING_KEY)
 }
 
-onUnmounted(() => { reconcileRequest.showing = null })
+onUnmounted(() => { reconcileRequest.showing = null; reconcileRequest.showingChange = null })
 
 // A fresh receipt (the tax rates kept).
+// Close (on an expense already reconciled, opened from a balance's changes):
+// the form cleared, and back to Cash Flow.
+function closeInvestigating() {
+  clearForm()
+  planRequest.n++
+}
+
 function clearForm() {
+  shownChange.value = null
   bankTransaction.value = null
   investigating.value = null
   receiptDate.value = today()
@@ -474,4 +527,13 @@ function save() {
     onFinish: () => { saving.value = false },
   })
 }
+
+// (Last, so everything clearForm clears is there already when Reconcile
+// Expense opens with a change asked for.)
+watch(() => reconcileRequest.change, details => {
+  if (!details) return
+  reconcileRequest.change = null
+  clearForm()
+  shownChange.value = details
+}, { immediate: true })
 </script>

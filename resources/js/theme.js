@@ -18,7 +18,7 @@ export const GREEN = {
 export const BASE = GREEN['500']
 
 // What everyone has until they pick something else in Colours (and what
-// Restore default goes back to): Olive, with Honeycomb behind the boxes.
+// Restore default goes back to): Olive, with Solid behind the boxes.
 export const DEFAULT_COLOR = '#827717'
 
 // Colours to pick from in the Colours window (any other colour can be
@@ -75,9 +75,12 @@ export const SUGGESTIONS = [
 // The patterns behind the boxes, in the Colours window. Some are drawn with
 // gradients (patterns.css); the rest (drawn: true) are little pictures,
 // DRAWN below, made in the theme's colours each time it changes. (Their
-// names are kept by ThemeController too.) The first is the one there is
-// until another is picked.
+// names are kept by ThemeController too.) First, the two with no pattern:
+// Solid (the theme's pale colour) and Plain (white). (DEFAULT_PATTERN: the
+// one there is until another is picked.)
 export const PATTERNS = [
+  { name: 'solid', label: 'Solid' },
+  { name: 'plain', label: 'Plain' },
   { name: 'leaves', label: 'Leaves', drawn: true },
   { name: 'flowers', label: 'Flowers', drawn: true },
   { name: 'hearts', label: 'Hearts', drawn: true },
@@ -124,9 +127,8 @@ export const PATTERNS = [
   { name: 'crosshatch', label: 'Crosshatch' },
   { name: 'zigzag', label: 'Zigzag' },
   { name: 'scales', label: 'Scales' },
-  { name: 'plain', label: 'Plain' },
 ]
-export const DEFAULT_PATTERN = 'honeycomb'
+export const DEFAULT_PATTERN = 'solid'
 
 // How big the pattern is drawn (Colours / Background): Small, the size it
 // always was, then Medium and Large. (Saved as null, 'medium', 'large'.)
@@ -531,7 +533,7 @@ function setFavicon(background) {
 export const themePreview = { on: false }
 
 // The person's theme, and pattern, on every page (the default, Olive and
-// Honeycomb, when signed out).
+// Solid, when signed out).
 export function followTheme(router, initialPage) {
   setCustomBackgrounds(initialPage.props.user?.custom_backgrounds ?? [])
   applyTheme(initialPage.props.user?.theme_color ?? null)

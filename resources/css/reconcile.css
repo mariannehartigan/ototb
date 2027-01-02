@@ -465,3 +465,41 @@
   border: 1px solid var(--theme-dce8d2);
   border-radius: 0.4vw;
 }
+
+/* A change shown from a Budget or Credit line's list: its line over what
+   it was, the labels in a column at the left. */
+.reconcileChangeTitle {
+  font-weight: 700;
+}
+
+.reconcileChangeDetails {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.6vh 1.5vw;
+  margin: 1.2vh 0.6vw 2vh;
+}
+
+.reconcileChangeDetails dt {
+  color: var(--theme-800);
+}
+
+.reconcileChangeDetails dd {
+  margin: 0;
+  color: #333;
+  font-variant-numeric: tabular-nums;
+}
+
+.reconcileChangeDetails dd.up {
+  color: var(--theme-900);
+  font-weight: 600;
+}
+
+.reconcileChangeDetails dd.down {
+  color: #A0362B;
+  font-weight: 600;
+}
+
+.reconcileChangeDetails dd.reconcileChangeNone {
+  color: #8A8A8A;
+  font-style: italic;
+}

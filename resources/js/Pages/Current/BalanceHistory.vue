@@ -98,10 +98,6 @@
             @keydown.enter.prevent="$event.target.blur()"
           />
           <span v-if="entry.source" class="balanceHistorySource" :title="sourceOf(entry)">{{ sourceOf(entry) }}</span>
-          <!-- A reconciled expense: opens it in Reconcile Expense, to see it
-               (and change it); just Showing while it's there. -->
-          <span v-if="entry.receipt_id && reconcileRequest.showing === entry.receipt_id" class="balanceShowing">Showing</span>
-          <button v-else-if="entry.receipt_id" type="button" class="balanceInvestigate" title="Open this expense in Reconcile Expense" @click="investigate(entry.receipt_id)">Show</button>
         </div>
         <DollarAmount :amount="entry.amount" />
         <div class="balanceHistoryWho" :title="entry.user || null">{{ entry.user || '' }}</div>
@@ -115,6 +111,18 @@
           @mousedown.prevent
           @click="saveNote(entry); $event.target.closest('.balanceHistoryRow')?.querySelector('.notesBox')?.blur()"
         >Done</button>
+        <!-- Otherwise ←: the change in Reconcile Expense, at the left (a
+             reconciled expense in its form, to see and change it; any other,
+             its details); lit up while it's the one there. -->
+        <button
+          v-else
+          type="button"
+          class="balanceShow"
+          :class="{ showing: isShowing(entry) }"
+          :title="entry.receipt_id ? 'Show this expense in Reconcile Expense' : 'Show this change in Reconcile Expense'"
+          :aria-label="entry.receipt_id ? 'Show this expense in Reconcile Expense' : 'Show this change in Reconcile Expense'"
+          @click="show(entry)"
+        >&#8592;</button>
       </div>
       </div>
     </template>
@@ -124,7 +132,7 @@
 <script setup>
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { router, usePage } from '@inertiajs/vue3'
-import { investigate, reconcileRequest } from '../../sidePanel.js'
+import { investigate, reconcileRequest, showChange } from '../../sidePanel.js'
 import { shortDate } from '../../shortDate.js'
 import { showJustChanged } from './justChanged.js'
 
@@ -137,6 +145,9 @@ const props = defineProps({
   // Where an entry's explanation is saved: "budget" or "account" (see
   // BalanceNoteController).
   kind: String,
+  // The line's name, e.g. Gas or Visa (for a change shown in Reconcile
+  // Expense).
+  line: { type: String, default: '' },
   // Changed when the balance was saved, so the list is fetched again.
   refresh: Number,
   // (Not the ones that changed nothing, e.g. where a balance started, at 0.)
@@ -282,6 +293,29 @@ function saveDate(entry, date) {
 // e.g. "Dec 27, 2026"
 // e.g. "Sat Dec 12" (the year only if it isn't this year).
 const niceDate = date => date ? shortDate(new Date(`${date}T00:00:00`)) : ''
+
+// ←: a reconciled expense into Reconcile Expense's form; any other change,
+// its details there.
+const changeKey = entry => `${props.kind}:${entry.id}`
+const isShowing = entry => entry.receipt_id
+  ? reconcileRequest.showing === entry.receipt_id
+  : reconcileRequest.showingChange === changeKey(entry)
+function show(entry) {
+  if (entry.receipt_id) return investigate(entry.receipt_id)
+  showChange({
+    key: changeKey(entry),
+    section: props.kind === 'account' ? 'Credit' : 'Budget',
+    line: props.line,
+    date: niceDate(entry.date),
+    time: entry.time,
+    change: entry.change,
+    previous: entry.change === null ? null : Math.round((entry.amount - entry.change) * 100) / 100,
+    amount: entry.amount,
+    note: notes[entry.id] || entry.note || '',
+    what: sourceOf(entry),
+    user: entry.user,
+  })
+}
 
 // The list as tall as its first ten changes (more scroll in it); none set
 // with ten or fewer.
