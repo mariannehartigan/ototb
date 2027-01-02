@@ -1,74 +1,91 @@
 <template>
-  <!-- The Budget tab, across the bottom: Amount available for budget, in a
-       month (this one to start; ‹ › for the one before or after), from
-       Income & Expenses (CashflowSummaryController::available). For a budget
-       kept in cash, where money's there only once a pay has come in: each
-       day a pay comes in, that pay less its tithe and the bills the Plan
-       pays from it, clicked open to show them; then the month's total. (A
+  <!-- The Budget tab, across the bottom: Amount available for budget, from
+       Income & Expenses (CashflowSummaryController::available). For a
+       budget kept in cash, where money's there only once a pay has come in:
+       month by month (as Income minus bills is on Income & Expenses, from
+       this month on, how many chosen in its title bar and remembered), each
+       day a pay comes in and what's there to budget then (that pay less its
+       tithe, then the bills the Plan pays from it), the month's total at the
+       bottom. Hovered (or focused), an amount shows how it's worked out. (A
        month the Plan isn't made for yet: estimated from Income & Expenses,
        and says so.) -->
   <section class="dataBox budgetAvailable">
     <div class="dataBoxTitle">
       <h3>Amount available for budget</h3>
-      <div class="budgetAvailableMonth">
-        <button type="button" class="budgetAvailableStep" title="The month before" aria-label="The month before" @click="step(-1)">‹</button>
-        <span class="budgetAvailableMonthName">{{ monthName }}</span>
-        <button type="button" class="budgetAvailableStep" title="The month after" aria-label="The month after" @click="step(1)">›</button>
-      </div>
+      <label class="cashflowSummaryHow">
+        Show
+        <input v-model.number="count" type="number" min="1" max="24" class="cashflowSummaryCount" aria-label="How many months" />
+        {{ count === 1 ? 'month' : 'months' }}
+      </label>
     </div>
-    <div class="budgetAvailableBody" :class="{ loading }">
+    <div class="cashflowSummaryBody">
       <p v-if="failed" class="cashflowSummaryNote">Couldn't work it out just now.</p>
-      <p v-else-if="!data" class="cashflowSummaryNote">Working it out...</p>
-      <p v-else-if="!data.days.length" class="cashflowSummaryNote">No pay comes in this month.</p>
-      <template v-else>
-        <p v-if="data.estimated" class="cashflowSummaryNote budgetAvailableEstimated">Estimated: the Plan isn't made for this month yet.</p>
-        <div v-for="day in data.days" :key="day.date" class="budgetAvailableDay">
-          <button
-            type="button"
-            class="budgetAvailableLine"
-            :aria-expanded="open.includes(day.date)"
-            @click="toggle(day.date)"
-          >
+      <p v-else-if="!months.length" class="cashflowSummaryNote">Working it out...</p>
+      <div v-else class="cashflowSummaryRow budgetAvailableRow" :class="{ loading }">
+        <div v-for="month in months" :key="month.month" class="cashflowMonth budgetAvailableCard">
+          <div class="cashflowMonthName">{{ monthName(month.month) }}</div>
+          <div v-if="month.estimated" class="budgetAvailableEstimated" title="The Plan isn't made for this month yet: worked out from Income & Expenses">Estimated</div>
+          <p v-if="!month.days.length" class="cashflowSummaryNote budgetAvailableNone">No pay comes in</p>
+          <!-- Each day a pay comes in: its date, and what's there to budget. -->
+          <div v-for="day in month.days" :key="day.date" class="budgetAvailableDay">
             <div class="budgetAvailableDate">{{ niceDate(day.date) }}</div>
-            <div class="budgetAvailableWhat">
-              {{ day.incomes.map(income => income.name).join(', ') }} {{ dollars(day.income) }}
-              <span class="budgetAvailableLess">− bills {{ dollars(day.billed) }}<template v-if="data.tithing"> − tithe {{ dollars(day.tithe) }}</template></span>
-            </div>
-            <div class="budgetAvailableAmount" :class="{ negative: day.available < 0 }">{{ dollars(day.available) }}</div>
-            <div class="budgetAvailableGlyph" aria-hidden="true">{{ open.includes(day.date) ? '▾' : '▸' }}</div>
-          </button>
-          <div v-if="open.includes(day.date)" class="budgetAvailableBills">
-            <div v-for="(income, i) in day.incomes" :key="'i' + i" class="budgetAvailableBill">
-              <div>{{ niceDate(day.date) }}</div>
-              <div>{{ income.name }}</div>
-              <div class="budgetAvailableBillAmount">{{ dollars(income.amount) }}</div>
-            </div>
-            <div v-if="data.tithing && day.tithe" class="budgetAvailableBill">
-              <div></div>
-              <div>Tithe</div>
-              <div class="budgetAvailableBillAmount">−{{ dollars(day.tithe) }}</div>
-            </div>
-            <div v-for="(bill, i) in day.bills" :key="'b' + i" class="budgetAvailableBill">
-              <div>{{ niceDate(bill.date) }}</div>
-              <div>{{ bill.name }}</div>
-              <div class="budgetAvailableBillAmount">−{{ dollars(bill.amount) }}</div>
-            </div>
-            <p v-if="!day.bills.length" class="cashflowSummaryNote">No bills paid from this pay.</p>
+            <div
+              class="budgetAvailableAmount"
+              :class="{ negative: day.available < 0 }"
+              tabindex="0"
+              @mouseenter="show({ day }, $event)"
+              @focus="show({ day }, $event)"
+              @mouseleave="hovered = null"
+              @blur="hovered = null"
+            >{{ dollars(day.available) }}</div>
+          </div>
+          <div class="budgetAvailableDay budgetAvailableTotal">
+            <div class="budgetAvailableDate">Total</div>
+            <div
+              class="budgetAvailableAmount"
+              :class="{ negative: month.total < 0 }"
+              tabindex="0"
+              @mouseenter="show({ month }, $event)"
+              @focus="show({ month }, $event)"
+              @mouseleave="hovered = null"
+              @blur="hovered = null"
+            >{{ dollars(month.total) }}</div>
           </div>
         </div>
-        <div class="budgetAvailableTotal">
-          <div class="budgetAvailableDate"></div>
-          <div class="budgetAvailableWhat">Total budget available</div>
-          <div class="budgetAvailableAmount" :class="{ negative: data.total < 0 }">{{ dollars(data.total) }}</div>
-          <div class="budgetAvailableGlyph"></div>
-        </div>
+      </div>
+    </div>
+    <!-- How it's worked out: over the page (so the row's scrolling doesn't
+         cut it off), above the amount. A day: its pay, less its tithe, then
+         each bill paid from it. The total: each day's added up. -->
+    <div v-if="hovered" class="cashflowWorking" role="tooltip" :style="hovered.place">
+      <template v-if="hovered.day">
+        <template v-for="(income, i) in hovered.day.incomes" :key="'i' + i">
+          <div>{{ income.name || 'Pay' }}</div><div>{{ dollars(income.amount) }}</div>
+        </template>
+        <template v-if="tithing && hovered.day.tithe">
+          <div>− Tithe</div><div>{{ dollars(hovered.day.tithe) }}</div>
+        </template>
+        <template v-for="(bill, b) in hovered.day.bills" :key="'b' + b">
+          <div>− {{ bill.name }} <span class="cashflowWorkingWhat">({{ niceDate(bill.date) }})</span></div><div>{{ dollars(bill.amount) }}</div>
+        </template>
+        <div v-if="!hovered.day.bills.length" class="budgetAvailableNoBills">No bills paid from this pay</div>
+        <div class="cashflowWorkingResult">=</div><div class="cashflowWorkingResult">{{ dollars(hovered.day.available) }}</div>
+      </template>
+      <template v-else>
+        <template v-for="day in hovered.month.days" :key="day.date">
+          <div>{{ niceDate(day.date) }}</div><div>{{ dollars(day.available) }}</div>
+        </template>
+        <template v-if="unpaid(hovered.month)">
+          <div>− Bills with no pay to come from</div><div>{{ dollars(unpaid(hovered.month)) }}</div>
+        </template>
+        <div class="cashflowWorkingResult">Total</div><div class="cashflowWorkingResult">{{ dollars(hovered.month.total) }}</div>
       </template>
     </div>
   </section>
 </template>
 
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { usePage } from '@inertiajs/vue3'
 import axios from 'axios'
 import { dollarsWithCommas } from '../money.js'
@@ -76,33 +93,25 @@ import { shortDate } from '../shortDate.js'
 
 const page = usePage()
 
-// The month shown: this one to start.
-const thisMonth = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}` }
-const month = ref(thisMonth())
-function step(by) {
-  const [y, m] = month.value.split('-').map(Number)
-  const d = new Date(y, m - 1 + by, 1)
-  month.value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
-}
-const monthName = computed(() => {
-  const [y, m] = month.value.split('-').map(Number)
-  return new Date(y, m - 1, 1).toLocaleDateString('en-CA', { month: 'long', year: 'numeric' })
-})
+// How many months (8 to start; remembered on this computer).
+const KEPT = 'budgetAvailableMonths'
+const count = ref(Number(localStorage.getItem(KEPT)) || 8)
+const monthCount = computed(() => Math.min(24, Math.max(1, Math.floor(Number(count.value) || 1))))
 
-const data = ref(null)
+const months = ref([])
+const tithing = ref(false)
 const loading = ref(false)
 const failed = ref(false)
-const open = ref([])
-const toggle = date => { open.value = open.value.includes(date) ? open.value.filter(d => d !== date) : [...open.value, date] }
 
 let asked = 0
 async function load() {
   const mine = ++asked
   loading.value = true
   try {
-    const { data: got } = await axios.get('/budgetavailable', { params: { month: month.value } })
+    const { data } = await axios.get('/budgetavailable', { params: { months: monthCount.value } })
     if (mine !== asked) return
-    data.value = got
+    months.value = data.months
+    tithing.value = data.tithing
     failed.value = false
   } catch {
     if (mine === asked) failed.value = true
@@ -110,16 +119,35 @@ async function load() {
     if (mine === asked) loading.value = false
   }
 }
-watch(month, () => { open.value = []; load() })
+
+// (Typed in: a moment after the last key.)
+let timer = null
+const loadSoon = () => { clearTimeout(timer); timer = setTimeout(load, 350) }
+onBeforeUnmount(() => clearTimeout(timer))
+watch(monthCount, n => {
+  localStorage.setItem(KEPT, String(n))
+  loadSoon()
+})
 // An income, bill or the tithe setting changed (or another account shown):
 // worked out again.
-let timer = null
-watch(() => [page.props.plannedIncomes, page.props.plannedFixedExpenses, page.props.settings, page.props.activeAccount?.id], () => {
-  clearTimeout(timer)
-  timer = setTimeout(load, 350)
-}, { deep: true })
+watch(() => [page.props.plannedIncomes, page.props.plannedFixedExpenses, page.props.settings, page.props.activeAccount?.id], loadSoon, { deep: true })
 load()
 
-const dollars = amount => dollarsWithCommas(amount)
+const dollars = amount => (amount < 0 ? '−' : '') + dollarsWithCommas(Math.abs(amount))
 const niceDate = date => shortDate(new Date(`${date}T00:00:00`))
+// "2027-01" -> "January" (this year), else "January 2028".
+const monthName = key => {
+  const [year, month] = key.split('-').map(Number)
+  const options = year === new Date().getFullYear() ? { month: 'long' } : { month: 'long', year: 'numeric' }
+  return new Date(year, month - 1, 1).toLocaleDateString('en-CA', options)
+}
+// (Bills in a month with no pay to come from: what the total is short by.)
+const unpaid = month => Math.round((month.days.reduce((sum, day) => sum + day.available, 0) - month.total) * 100) / 100
+
+// The amount hovered, and where its working goes: just above it.
+const hovered = ref(null)
+function show(what, event) {
+  const place = event.currentTarget.getBoundingClientRect()
+  hovered.value = { ...what, place: { left: place.left + place.width / 2 + 'px', top: place.top + 'px' } }
+}
 </script>

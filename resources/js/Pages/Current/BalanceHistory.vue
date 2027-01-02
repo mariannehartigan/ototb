@@ -62,7 +62,8 @@
         <div>Balance</div>
         <div>By</div>
       </div>
-      <!-- (Ten of them in sight; more: a scrollbar.) -->
+      <!-- (Five of them in sight to start; more: a scrollbar, and the bar
+           under it dragged down for more.) -->
       <div ref="list" class="balanceHistoryList" :style="listHeight ? { maxHeight: listHeight + 'px' } : null">
       <div v-for="entry in shownEntries" :key="entry.id" class="balanceHistoryRow">
         <!-- Clicked: a calendar to move it to another day (one from
@@ -125,6 +126,24 @@
         >&#8592;</button>
       </div>
       </div>
+      <!-- Under the list: a bar to drag down for more changes in sight (up
+           for fewer; or the arrow keys), kept for every line on this
+           computer. -->
+      <div
+        v-if="shownEntries.length > 1"
+        class="balanceHistoryGrip"
+        :class="{ dragging: draggingList }"
+        role="separator"
+        aria-orientation="horizontal"
+        aria-label="Drag down to show more changes, up for fewer"
+        title="Drag down to show more changes"
+        tabindex="0"
+        @pointerdown.stop="startListDrag"
+        @mousedown.stop
+        @touchstart.stop
+        @keydown.down.prevent="nudgeRows(1)"
+        @keydown.up.prevent="nudgeRows(-1)"
+      ><span class="balanceHistoryGripLine"></span></div>
     </template>
   </div>
 </template>
@@ -317,20 +336,71 @@ function show(entry) {
   })
 }
 
-// The list as tall as its first ten changes (more scroll in it); none set
-// with ten or fewer.
-const SHOWN = 10
+// The list as tall as its first five changes to start, or as many as the
+// bar under it was dragged to (kept on this computer); more scroll in it.
+// None set when they're all in sight.
+const ROWS_KEPT = 'balanceHistoryRows'
+const shownRows = ref(Number(localStorage.getItem(ROWS_KEPT)) || 5)
 const list = ref(null)
 const listHeight = ref(null)
 // (And how wide its scroll bar is, the entry line's right edge kept that
 // far in to match: none, e.g. with the Mac's scroll bars.)
 const gutter = ref(0)
-watch(() => shownEntries.value.length, async () => {
+// (How tall that many rows are, from the top of the first.)
+const heightFor = count => {
+  const rows = list.value?.children
+  const last = rows[Math.min(count, rows.length) - 1]
+  return Math.ceil(last.offsetTop + last.offsetHeight - rows[0].offsetTop)
+}
+async function fitList() {
   await nextTick()
   const rows = list.value?.children
-  if (!rows || rows.length <= SHOWN) listHeight.value = null
-  else listHeight.value = Math.ceil(rows[SHOWN - 1].offsetTop + rows[SHOWN - 1].offsetHeight - rows[0].offsetTop)
+  if (!rows?.length || rows.length <= shownRows.value) listHeight.value = null
+  else listHeight.value = heightFor(shownRows.value)
   await nextTick()
   gutter.value = list.value ? list.value.offsetWidth - list.value.clientWidth : 0
-}, { immediate: true })
+}
+watch(() => shownEntries.value.length, fitList, { immediate: true })
+watch(shownRows, fitList)
+
+// Dragged: as tall as the pointer goes (from one change to all of them);
+// let go, to the nearest whole change, and kept.
+const draggingList = ref(false)
+function startListDrag(event) {
+  const rows = list.value?.children
+  if (!rows?.length) return
+  event.preventDefault()
+  draggingList.value = true
+  const startY = event.clientY
+  const startHeight = list.value.offsetHeight
+  const most = heightFor(rows.length)
+  const least = heightFor(1)
+  const move = e => { listHeight.value = Math.round(Math.max(least, Math.min(most, startHeight + e.clientY - startY))) }
+  const stop = () => {
+    draggingList.value = false
+    window.removeEventListener('pointermove', move)
+    window.removeEventListener('pointerup', stop)
+    window.removeEventListener('pointercancel', stop)
+    // (The number of whole changes nearest what it was dragged to.)
+    const height = listHeight.value ?? most
+    let count = 1
+    for (let i = 1; i <= rows.length; i++) {
+      if (Math.abs(heightFor(i) - height) < Math.abs(heightFor(count) - height)) count = i
+    }
+    setRows(count)
+    fitList()
+  }
+  window.addEventListener('pointermove', move)
+  window.addEventListener('pointerup', stop)
+  window.addEventListener('pointercancel', stop)
+}
+function setRows(count) {
+  shownRows.value = Math.max(1, count)
+  localStorage.setItem(ROWS_KEPT, String(shownRows.value))
+}
+// (The arrow keys: a change at a time.)
+function nudgeRows(by) {
+  const total = list.value?.children.length ?? 0
+  setRows(Math.min(Math.max(total, 1), Math.min(shownRows.value, total) + by))
+}
 </script>

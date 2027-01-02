@@ -514,122 +514,70 @@
 }
 
 /* The Budget tab, across the bottom: Amount available for budget
-   (BudgetAvailable.vue): each day a pay comes in, what's there to budget
-   then (clicked: the pay, tithe and bills it's from), then the total. */
+   (BudgetAvailable.vue): month by month, as Income minus bills is (the
+   same cards), each with the days a pay comes in and what's there to
+   budget then, the month's total at the bottom. */
 .budgetAvailable {
   grid-column: 1 / -1;
 }
 
-.budgetAvailableMonth {
-  display: flex;
-  align-items: center;
-  gap: 0.5vw;
-  color: var(--theme-900);
+/* (Each card a list: the days at the left, their amounts at the right.) */
+.cashflowMonth.budgetAvailableCard {
+  text-align: left;
 }
 
-.budgetAvailableStep {
-  padding: 0 0.5vw;
-  font-size: 1.2em;
-  line-height: 1;
-  color: var(--theme-800);
-  border: 1px solid var(--theme-200);
-  border-radius: 0.3vw;
-  background-color: #ffffff;
-}
-
-.budgetAvailableStep:hover {
-  background-color: var(--theme-50);
-}
-
-.budgetAvailableMonthName {
-  display: inline-block;
-  min-width: 9em;
+.budgetAvailableCard > .cashflowMonthName {
+  margin-bottom: 0.4vh;
   text-align: center;
 }
 
-.budgetAvailableBody {
-  padding: 1vh 1vw 1.2vh;
-  transition: opacity 0.2s;
-}
-
-.budgetAvailableBody.loading {
-  opacity: 0.6;
-}
-
-.budgetAvailableLine,
-.budgetAvailableTotal {
-  display: grid;
-  grid-template-columns: 9em 1fr 8em 1.2em;
-  column-gap: 1vw;
-  align-items: baseline;
-  width: 100%;
-  padding: 0.5vh 0.4vw;
-  box-sizing: border-box;
-  text-align: left;
-  font: inherit;
-  color: inherit;
-  background: none;
-  border: none;
-  border-bottom: 1px solid var(--theme-e8f0e0);
-  cursor: pointer;
-}
-
-.budgetAvailableLine:hover {
-  background-color: var(--theme-f7faf4);
-}
-
-.budgetAvailableLess {
-  display: inline;
-  margin-left: 0.4vw;
+.budgetAvailableEstimated {
+  margin: -0.3vh 0 0.4vh;
+  text-align: center;
+  font-size: 0.85em;
+  font-style: italic;
   color: #757575;
+  cursor: help;
 }
 
+.budgetAvailableNone {
+  text-align: center;
+  font-size: 0.9em;
+}
+
+.budgetAvailableDay {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.6vw;
+  padding: 0.15vh 0;
+  white-space: nowrap;
+}
+
+.budgetAvailableDate {
+  color: var(--theme-900);
+}
+
+/* An amount: green, or brick red below nothing; hovered, how it's worked
+   out. */
 .budgetAvailableAmount {
-  text-align: right;
   color: #2E7D32;
+  cursor: help;
 }
 
 .budgetAvailableAmount.negative {
   color: #A0362B;
 }
 
-.budgetAvailableGlyph {
-  color: var(--theme-700);
-}
-
-.budgetAvailableBills {
-  padding: 0.3vh 0.4vw 0.8vh;
-  background-color: var(--theme-f7faf4);
-  border-bottom: 1px solid var(--theme-e8f0e0);
-}
-
-.budgetAvailableBill {
-  display: grid;
-  grid-template-columns: 9em 1fr 8em 1.2em;
-  column-gap: 1vw;
-  padding: 0.15vh 0;
-  color: var(--theme-900);
-}
-
-.budgetAvailableBillAmount {
-  text-align: right;
-}
-
-/* (Under the line opened: its pay, tithe and bills a little in from the
-   day and name above them.) */
-.budgetAvailableBill > :nth-child(-n+2) {
-  padding-left: 1em;
-  color: #616161;
-}
-
-.budgetAvailableEstimated {
-  margin-bottom: 0.6vh;
-  font-style: italic;
-}
-
 .budgetAvailableTotal {
-  font-weight: bold;
-  border-bottom: none;
-  border-top: 2px solid var(--theme-dce8d2);
-  cursor: default;
+  margin-top: 0.4vh;
+  padding-top: 0.4vh;
+  font-weight: 700;
+  border-top: 1px solid var(--theme-dce8d2);
+}
+
+.budgetAvailableNoBills {
+  grid-column: 1 / -1;
+  font-style: italic;
+  opacity: 0.8;
 }

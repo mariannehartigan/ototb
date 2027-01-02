@@ -422,7 +422,10 @@ function largest(box) {
     if (getComputedStyle(part).position === 'fixed') continue
     height += part === scroll ? scroll.scrollHeight : heightOf(part)
   }
-  return Math.ceil(height) + 2
+  // (And its border, top and bottom, which is thicker on a wider screen;
+  // a pixel over, so no scrollbar is left from rounding.)
+  const style = getComputedStyle(box)
+  return Math.ceil(height + parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth)) + 1
 }
 
 // The room left in the column under the boxes (each only as tall as its

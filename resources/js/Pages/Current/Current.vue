@@ -13,20 +13,6 @@
         <button type="button" :class="{ active: condensed }" :aria-pressed="condensed" @click="pickView(true)">Condensed</button>
       </div>
     </div>
-    <!-- One heading row for incomes and the expenses under them (they share
-         the columns; an expense has no Remaining, and its notes open on a
-         line below it; an income has no account or preauthorized or
-         manual). -->
-    <div class="currentHeading currentGrid">
-      <div>Date</div>
-      <div>Description</div>
-      <div>Amount</div>
-      <div>From Account</div>
-      <div title="Preauthorized or Manual">Preauth/Manual</div>
-      <div>Remaining</div>
-      <div></div>
-      <div class="currentHeadingPaid">Rec'd/Paid</div>
-    </div>
     </div>
 
     <!-- Expanded: each income with its expenses under it (they can be
@@ -37,7 +23,7 @@
       <!-- Each month starts with its name and e.g. "Rerun December's plan"
            (this month and later ones; not for a read-only account). -->
       <div v-if="monthStarts.has(income.id)" class="currentMonth">
-        <span class="currentMonthName">{{ monthName(income.date) }}</span>
+        <div class="currentMonthName">{{ monthName(income.date) }}</div>
         <button
           v-if="!readonly && monthKey(income.date) >= thisMonth"
           type="button"
@@ -77,13 +63,13 @@
     </div>
     </template>
 
-    <!-- Condensed: first "Current pending bills", what's not paid yet
+    <!-- Condensed: first "Bills to come out", what's not paid yet
          under the incomes already received (not shown), in date order. Then
          each month's incomes not received yet, each with
          all its expenses under it as in Expanded, with no gaps. (These are
          not dragged: drag in Expanded.) -->
     <template v-else>
-    <div class="currentStillToComeTitle" data-anchor="bills">Current pending bills</div>
+    <div class="currentStillToComeTitle" data-anchor="bills">Bills to come out</div>
     <!-- (Dragged into an order of its own; see stillToCome.) -->
     <Draggable
       v-model="orderedStillToCome"
@@ -102,14 +88,14 @@
     <p v-if="!stillToCome.length" class="currentStillToComeEmpty">Nothing to come out.</p>
     <!-- Under them: their amounts added up (in the Amount column). -->
     <div v-else class="currentGrid currentMonthTotal currentStillToComeTotal">
-      <div class="currentStillToComeTotalLabel">Current pending bills total</div>
+      <div class="currentStillToComeTotalLabel">Total</div>
       <DollarAmount class="currentMonthTotalAmount" :amount="stillToComeTotal" />
     </div>
 
 
     <div v-for="month in condensedMonths" :key="month.key" class="currentCondensedMonth">
       <div class="currentMonth">
-        <span class="currentMonthName">{{ monthName(month.first.date) }}</span>
+        <div class="currentMonthName">{{ monthName(month.first.date) }}</div>
         <button
           v-if="!readonly && monthKey(month.first.date) >= thisMonth"
           type="button"
@@ -151,7 +137,7 @@ import { condensed, chooseView, autoState, useSaved, onSwitchBack } from './plan
 // Where it starts (when the Plan opens, and when a view is chosen with the
 // buttons): Expanded with the first income with an expense not paid yet
 // just under the headings (none: at the top); Condensed at the top, with
-// "Current pending bills" first.
+// "Bills to come out" first.
 const box = ref(null)
 function scrollToStart() {
   nextTick(() => {
@@ -291,7 +277,7 @@ const byDate = rows => rows
   .map((row, index) => ({ ...row, index }))
   .sort((a, b) => a.day.localeCompare(b.day) || a.order - b.order || a.index - b.index)
 
-// Condensed, "Current pending bills": what's not paid yet under the
+// Condensed, "Bills to come out": what's not paid yet under the
 // incomes already received.
 const stillToCome = computed(() => byDate(incomesWithExpenses.value
   .filter(income => income.received)
@@ -360,8 +346,13 @@ const readonly = computed(() => !!usePage().props.activeAccount?.readonly)
 
 // "2026-12" for an income's date (as sent: "2026-12-15T00:00:00.000000Z").
 const monthKey = date => String(date ?? '').slice(0, 7)
-const monthName = date => new Date(`${monthKey(date)}-01T00:00:00`)
-  .toLocaleString('en-CA', { month: 'long', year: 'numeric' })
+// "January" (this year), else "January 2028".
+const monthName = date => {
+  const first = new Date(`${monthKey(date)}-01T00:00:00`)
+  return first.toLocaleString('en-CA', first.getFullYear() === new Date().getFullYear()
+    ? { month: 'long' }
+    : { month: 'long', year: 'numeric' })
+}
 // "December" for the Rerun button.
 const monthOnly = date => new Date(`${monthKey(date)}-01T00:00:00`)
   .toLocaleString('en-CA', { month: 'long' })

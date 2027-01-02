@@ -1122,13 +1122,6 @@ input.balanceAmount.negative,
   white-space: nowrap;
 }
 
-/* None: a quiet line saying so. */
-.recentChangesNone {
-  margin: 1vh 0.8vw;
-  color: var(--theme-8baa6e);
-  font-style: italic;
-}
-
 .recentChangesList {
   flex: 1 1 auto;
   min-height: 0;
@@ -1360,4 +1353,34 @@ input.balanceAmount.negative,
 .balanceShow:focus-visible {
   outline: 0.12vw solid var(--theme-900);
   outline-offset: 0.1vw;
+}
+
+/* Under a line's changes: the bar to drag down for more of them (up for
+   fewer), a short line in its middle to show it's there. */
+.balanceHistoryGrip {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 0.9vw;
+  margin-top: 0.1vw;
+  cursor: row-resize;
+  touch-action: none;
+  user-select: none;
+}
+
+.balanceHistoryGripLine {
+  display: block;
+  width: 2.6vw;
+  height: 0.22vw;
+  background-color: var(--theme-200);
+  border-radius: 0.2vw;
+}
+
+.balanceHistoryGrip:hover .balanceHistoryGripLine,
+.balanceHistoryGrip.dragging .balanceHistoryGripLine {
+  background-color: var(--theme-700);
+}
+
+.balanceHistoryGrip:focus-visible {
+  outline: 0.1vw dashed var(--theme-600);
 }

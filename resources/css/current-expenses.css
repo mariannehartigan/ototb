@@ -6,7 +6,7 @@
 
 .currentExpenseRow form {
     display: grid;
-    grid-template-columns: calc(6.9vw - 1vw) 7.2vw 5vw 6.4vw 6.8vw 4.5vw 1.5vw 4.2vw;
+    grid-template-columns: calc(6.9vw - 1vw) 9vw 5vw 6.4vw 6.8vw 4.5vw 1.5vw 2.4vw;
     align-items: start;
 }
 

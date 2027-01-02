@@ -65,15 +65,15 @@
   --fade-padding: 2vw;
 }
 
-/* The Plan's columns, shared by its one heading row, the incomes and the
+/* The Plan's columns, shared by the incomes and the
    expenses under them (see current-expenses.css): Rec'd/Paid, Date,
    Description, Amount, From Account, Preauthorized or Manual, Remaining,
    then a narrow one for an expense's show-details toggle. */
 .current-container {
   /* (Date wide enough for "Dec 10, 2026"; From Account for "Joint
-     Chequing" and Preauth/Manual for its heading, each with a little room
-     after it; Rec'd/Paid only its heading's width.) */
-  --current-columns: 6.9vw 7.2vw 5vw 6.4vw 6.8vw 4.5vw 1.5vw 4.2vw;
+     Chequing" and Preauthorized or Manual, each with a little room after
+     it; Rec'd/Paid only its circle's width; Description the rest.) */
+  --current-columns: 6.9vw 9vw 5vw 6.4vw 6.8vw 4.5vw 1.5vw 2.4vw;
 }
 
 /* An income has no account or preauthorized or manual: its Remaining goes
@@ -91,24 +91,18 @@
   padding-right: 1vw;
 }
 
-/* The buttons and the column headings stay at the top of the box while
-   the rest scrolls under them (covering the box's top padding too). */
+/* The Expanded / Condensed buttons stay at the top of the box while the
+   rest scrolls under them (covering the box's top padding too), no line
+   under them. */
 .currentTop {
   position: sticky;
   top: -2vw;
   z-index: 3;
-  /* (The gap under the headings is white too: a month's row scrolled
-     under them doesn't peek out.) */
+  /* (The gap under them is white too: a month's row scrolled under them
+     doesn't peek out.) */
   margin: -2vw -1vw 0;
   padding: 2vw 1vw 0.5vw;
   background-color: white;
-  border-bottom: 0.1vw solid var(--theme-100);
-}
-
-.currentHeading {
-  padding-bottom: 0.5vw;
-  color: var(--theme-800);
-  white-space: nowrap;
 }
 
 .currentGrid, .currentIncomeRow {
@@ -131,17 +125,30 @@
 }
 
 /* A month's name and "Rerun this month's plan", above its first income. */
+/* Each month's name: big, in capitals spaced out, in a light sweep of the
+   theme's colour (no taller than the plain name was: tight lines, less
+   room around it). */
 .currentMonth {
   display: flex;
   align-items: center;
   gap: 1vw;
-  margin: 0.5vh 0 1vh;
+  margin: 0.3vh 0 0.9vh;
 }
 
 .currentMonthName {
-  font-weight: bold;
-  color: var(--theme-800);
+  display: inline-block;
+  font-size: 1.7em;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--theme-400);
+  background-image: linear-gradient(100deg, var(--theme-600) 10%, var(--theme-400) 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
+
 
 .currentIncomeReceivedCol {
     width: 100%;
@@ -736,11 +743,6 @@ input[type="checkbox"].paidCheck:disabled {
 .currentCondensedMonth > .currentIncomeRow .moneyBox {
   font-weight: 700;
   color: var(--theme-900);
-}
-
-.currentHeadingPaid {
-  justify-self: end;
-  white-space: nowrap;
 }
 
 /* An income's circle (Received): bigger than a bill's, with no ring

@@ -80,18 +80,37 @@ class CashflowSummaryController extends Controller
     public function available(Request $request, GetIncomesService $incomes, GenerateBillsService $bills)
     {
         abort_unless(activeAccountId(), 403);
-        $validated = $request->validate(['month' => ['nullable', 'date_format:Y-m']]);
+        // From a month (this one to start), so many months (8 to start; up
+        // to two years).
+        $validated = $request->validate([
+            'month' => ['nullable', 'date_format:Y-m'],
+            'months' => ['nullable', 'integer', 'min:1', 'max:24'],
+        ]);
         $month = isset($validated['month'])
             ? Carbon::createFromFormat('Y-m-d', $validated['month'] . '-01')->startOfDay()
             : Carbon::today()->startOfMonth();
+        $count = (int) ($validated['months'] ?? 8);
 
         $setting = Setting::where('account_id', activeAccountId())->first();
         $tithing = (bool) $setting?->tithe;
         $titheAll = (bool) $setting?->tithe_all_incomes;
 
+        $months = [];
+        for ($i = 0; $i < $count; $i++) {
+            $months[] = $this->availableIn($month->copy()->addMonthsNoOverflow($i), $incomes, $bills, $tithing, $titheAll);
+        }
+
+        return response()->json(['tithing' => $tithing, 'months' => $months]);
+    }
+
+    // One month's amount available for budget: each day a pay comes in, and
+    // the total. As the Plan has it; a month it isn't made for yet,
+    // estimated from Income & Expenses.
+    private function availableIn(Carbon $month, GetIncomesService $incomes, GenerateBillsService $bills, bool $tithing, bool $titheAll): array
+    {
         $fromPlan = $this->availableFromPlan($month);
         if ($fromPlan !== null) {
-            return response()->json(['month' => $month->format('Y-m'), 'tithing' => $tithing, 'estimated' => false] + $fromPlan);
+            return ['month' => $month->format('Y-m'), 'estimated' => false] + $fromPlan;
         }
 
         $in = $incomes->getIncomes($month->copy());
@@ -161,13 +180,12 @@ class CashflowSummaryController extends Controller
         // (Bills with no pay in the month to come from.)
         $unpaid = $dates ? 0 : (int) round(array_sum(array_map(fn ($bill) => ((float) $bill['amount']) * 100, $due)));
 
-        return response()->json([
+        return [
             'month' => $month->format('Y-m'),
-            'tithing' => $tithing,
             'estimated' => true,
             'days' => $list,
             'total' => ($total - $unpaid) / 100,
-        ]);
+        ];
     }
 
     // The month's pays in the Plan, each day's with the tithe and bills

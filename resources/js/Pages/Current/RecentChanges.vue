@@ -1,6 +1,6 @@
 <template>
   <!-- Today's changes: a column at the far right of the Plan tab, always
-       there ("No changes yet today." when there are none), listing what
+       there (blank when there are none), listing what
        Budget or Credit has had added or changed (e.g. "Weekly budget
        applied", −$25.00, was $910.61), in the
        order their lines are in Budget, then Credit. Each stays until the
@@ -10,7 +10,6 @@
   <Transition name="recentColumn">
     <aside class="recentChanges" aria-label="Recent changes">
       <h3 class="balancesSectionTitle">{{ title }}</h3>
-      <p v-if="!shown.length" class="recentChangesNone">No changes yet today.</p>
       <TransitionGroup v-more-below tag="div" name="recentChange" class="recentChangesList">
         <!-- Each: a tile, its edge green for up, red for down (the theme's
              for one just added): the line and how much it changed; what
