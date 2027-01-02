@@ -105,6 +105,16 @@
         </div>
         <DollarAmount :amount="entry.amount" />
         <div class="balanceHistoryWho" :title="entry.user || null">{{ entry.user || '' }}</div>
+        <!-- A description typed where there wasn't one: Done at the row's
+             end, to save it (as Enter or clicking away do). (Pressed
+             without the box losing its place first, so it's saved once.) -->
+        <button
+          v-if="typingNew(entry)"
+          type="button"
+          class="balanceNoteDone"
+          @mousedown.prevent
+          @click="saveNote(entry); $event.target.closest('.balanceHistoryRow')?.querySelector('.notesBox')?.blur()"
+        >Done</button>
       </div>
       </div>
     </template>
@@ -234,12 +244,19 @@ function add() {
   })
 }
 
+// A description being typed in a box that had none (not saved yet).
+const typingNew = entry => !readonly.value && !entry.note && (notes[entry.id] ?? '') !== ''
+
 function saveNote(entry) {
   if (readonly.value || (notes[entry.id] ?? '') === (entry.note ?? '')) return
+  // (Taken as saved straight away, so Done goes at once; back as it was
+  // if it couldn't be.)
+  const before = entry.note
+  entry.note = notes[entry.id]
   router.put(`/balancenote/${props.kind}/${entry.id}`, { note: notes[entry.id] }, {
     preserveScroll: true,
     preserveState: true,
-    onSuccess: () => { entry.note = notes[entry.id] },
+    onError: () => { entry.note = before },
   })
 }
 

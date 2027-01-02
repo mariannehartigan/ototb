@@ -25,7 +25,7 @@
           <div v-for="change in tile.items" :key="change.key" class="recentChangeItem">
             <div class="recentChangeLine">
               <span class="recentChangeName">{{ change.line }}</span>
-              <span class="recentChangeBy" :class="{ negative: change.change < 0 }">{{ signed(change.change) }}</span>
+              <span class="recentChangeBy" :class="{ negative: !good(change) }">{{ signed(change.change) }}</span>
             </div>
             <div class="recentChangeAmounts">
               <span class="recentChangeWas">{{ dollarsWithCommas(change.previous) }}</span>
@@ -35,7 +35,7 @@
           </div>
           <div class="recentChangeWho">{{ tile.user }} · {{ when(tile.at) }}</div>
         </div>
-        <div v-else v-for="change in [tile.change]" :key="change.key" class="recentChange" :class="change.change === null ? 'added' : change.change < 0 ? 'down' : 'up'">
+        <div v-else v-for="change in [tile.change]" :key="change.key" class="recentChange" :class="change.change === null ? 'added' : good(change) ? 'up' : 'down'">
           <div class="recentChangeLine">
             <span class="recentChangeName">{{ change.line }}</span>
             <span v-if="change.change !== null" class="recentChangeBy">{{ signed(change.change) }}</span>
@@ -84,6 +84,10 @@ const shown = computed(() => (page.props.recentChanges ?? [])
   .slice()
   .sort((a, b) => place(a) - place(b) || (a.at < b.at ? 1 : a.at > b.at ? -1 : 0)))
 
+// Green for a change for the better: more money on a Budget line, less
+// owed on a Credit one (its amount being what's owed).
+const good = change => change.section === 'Credit' ? change.change < 0 : change.change > 0
+
 // The tiles: each change on its own, but those of one weekly budget
 // applied (the same minute, by the same) in one, where the first of them
 // is. Its edge: green if they all went up.
@@ -104,7 +108,7 @@ const tiles = computed(() => {
     }
   }
   for (const tile of list) {
-    if (tile.group) tile.direction = tile.items.every(change => change.change > 0) ? 'up' : tile.items.every(change => change.change < 0) ? 'down' : 'added'
+    if (tile.group) tile.direction = tile.items.every(good) ? 'up' : tile.items.every(change => !good(change)) ? 'down' : 'added'
   }
   return list
 })

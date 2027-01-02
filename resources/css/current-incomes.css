@@ -70,7 +70,10 @@
    Description, Amount, From Account, Preauthorized or Manual, Remaining,
    then a narrow one for an expense's show-details toggle. */
 .current-container {
-  --current-columns: 6vw 9.5vw 5vw 6vw 5.5vw 5vw 1.5vw 5vw;
+  /* (Date wide enough for "Dec 10, 2026"; From Account for "Joint
+     Chequing" and Preauth/Manual for its heading, each with a little room
+     after it; Rec'd/Paid only its heading's width.) */
+  --current-columns: 6.9vw 7.2vw 5vw 6.4vw 6.8vw 4.5vw 1.5vw 4.2vw;
 }
 
 /* An income has no account or preauthorized or manual: its Remaining goes
