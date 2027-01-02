@@ -4,7 +4,7 @@
        after just its bills. -->
   <div class="bottomLine">
     <form class="budgetBalanceRow" :class="{ justChanged: justChanged.accounts.includes(bottomLine.accountId) }" @change="updateBalance" @submit.prevent="updateBalance">
-      <div>{{ bottomLine.description }} Balance</div>
+      <div>{{ bottomLine.description }} balance</div>
       <MoneyInput type="text" v-model="form.amount" class="balanceAmount" />
       <div v-if="form.errors.amount" class="error">{{ form.errors.amount }}</div>
     </form>

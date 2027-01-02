@@ -341,6 +341,18 @@
   font-size: 0.75vw;
 }
 
+/* (Closed: just its top line, no gap or line above it.) */
+.toReconcile.toReconcileClosed .toReconcileTop {
+  margin-bottom: 0;
+}
+
+/* × at the right of its top line. */
+.toReconcile .toReconcileTop > .toReconcileClose {
+  margin-left: auto;
+  font-size: 1.4vw;
+  line-height: 1;
+}
+
 .toReconcileTop {
   display: flex;
   align-items: center;

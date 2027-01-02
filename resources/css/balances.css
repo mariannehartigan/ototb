@@ -395,6 +395,12 @@
   flex: 0 1 auto;
 }
 
+/* (A change with no description yet: its empty box the colour around it,
+   not white; its outline still shows where to type one.) */
+.balanceHistoryNote input.notesBox.notesEmpty {
+  background-color: transparent !important;
+}
+
 .balanceHistorySource {
   display: inline;
   flex: 0 1 auto;

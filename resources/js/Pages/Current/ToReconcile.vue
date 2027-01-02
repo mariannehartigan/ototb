@@ -3,8 +3,9 @@
        file (a CSV, e.g. from RBC's website), oldest first. Reconcile puts one
        in the form above; once it's saved it comes off the list. Skip takes
        one off without reconciling it (e.g. a transfer, a pay, a bill ticked
-       paid on the Plan). -->
-  <div class="toReconcile">
+       paid on the Plan). × at the right closes it (remembered), leaving
+       just Import bank file and a way to show it again. -->
+  <div class="toReconcile" :class="{ toReconcileClosed: closed }">
     <div class="toReconcileTop">
       <!-- (A title only on the skipped ones, to tell them from the list.) -->
       <div v-if="showSkipped" class="toReconcileTitle">
@@ -13,13 +14,19 @@
       <template v-if="!readonly">
         <button type="button" class="toReconcileImport" :disabled="importing" @click="fileBox?.click()">Import bank file</button>
         <input ref="fileBox" type="file" accept=".csv,text/csv" class="toReconcileFile" @change="importFile" />
-        <button v-if="list.length && !showSkipped" type="button" class="toReconcileLink" @click="skipAll">Skip all</button>
+        <button v-if="list.length && !showSkipped && !closed" type="button" class="toReconcileLink" @click="skipAll">Skip all</button>
       </template>
-      <button v-if="skippedCount || showSkipped" type="button" class="toReconcileLink" @click="toggleSkipped">
-        {{ showSkipped ? 'Back to the list' : `Show skipped (${skippedCount})` }}
-      </button>
+      <template v-if="!closed">
+        <button v-if="skippedCount || showSkipped" type="button" class="toReconcileLink" @click="toggleSkipped">
+          {{ showSkipped ? 'Back to the list' : `Show skipped (${skippedCount})` }}
+        </button>
+      </template>
+      <button v-else-if="list.length" type="button" class="toReconcileLink" @click="setClosed(false)">Show bank transactions ({{ list.length }})</button>
       <div class="toReconcileStatus" :class="{ problem: status.problem }">{{ status.text }}</div>
+      <button v-if="!closed" type="button" class="sidePanelClose toReconcileClose" title="Close" aria-label="Close the bank transactions" @click="setClosed(true)">×</button>
     </div>
+
+    <template v-if="!closed">
 
     <!-- Which of the bank and credit card accounts each account in the
          files is (asked once; can be changed). -->
@@ -55,6 +62,7 @@
         </div>
       </div>
     </div>
+    </template>
   </div>
 </template>
 
@@ -96,10 +104,21 @@ onActivated(refresh)
 
 const fileBox = ref(null)
 const importing = ref(false)
+// Closed with ×: only Import bank file (and Show bank transactions) left,
+// until shown again or a file's imported. (Remembered on this computer.)
+const CLOSED = 'toReconcileClosed'
+const closed = ref(localStorage.getItem(CLOSED) === '1')
+function setClosed(value) {
+  closed.value = value
+  if (value) localStorage.setItem(CLOSED, '1')
+  else localStorage.removeItem(CLOSED)
+}
+
 async function importFile(event) {
   const file = event.target.files?.[0]
   event.target.value = ''
   if (!file) return
+  setClosed(false)
   importing.value = true
   say('Importing…')
   try {
