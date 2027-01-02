@@ -257,3 +257,14 @@
 .account-menu-toggle[aria-expanded="true"] .account-avatar-back {
   fill: var(--theme-200);
 }
+
+/* (On the Solid background, which is its colour: a step darker, so it
+   shows; darker again pointed at or open.) */
+html[data-pattern="solid"] .account-avatar-back {
+  fill: var(--theme-200);
+}
+
+html[data-pattern="solid"] .account-menu-toggle:hover .account-avatar-back,
+html[data-pattern="solid"] .account-menu-toggle[aria-expanded="true"] .account-avatar-back {
+  fill: var(--theme-400);
+}
