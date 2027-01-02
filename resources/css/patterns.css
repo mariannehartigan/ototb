@@ -5,6 +5,10 @@
    (theme.js applyPattern, which always sets one). Each one is also a tile in the
    Colours window (.patternTile.<name>). The boxes themselves stay white. */
 
+/* (How strong their colours are, Light, Medium or Strong: --pattern-100,
+   --pattern-200 and --pattern-eef5e6, set by theme.js paintPatterns from
+   the theme's.) */
+
 /* (How big they're drawn, Colours / Background's Small, Medium, Large:
    --pattern-scale, set by theme.js applyPatternSize; the window's tiles
    too, so they show the size picked.) */
@@ -25,8 +29,8 @@ html[data-pattern="grid"] .header,
 .patternTile.grid {
   background-color: var(--theme-fafdf6);
   background-image:
-    linear-gradient(var(--theme-100) calc(0.07vw * var(--pattern-scale, 1)), transparent calc(0.07vw * var(--pattern-scale, 1))),
-    linear-gradient(90deg, var(--theme-100) calc(0.07vw * var(--pattern-scale, 1)), transparent calc(0.07vw * var(--pattern-scale, 1)));
+    linear-gradient(var(--pattern-100, var(--theme-100)) calc(0.07vw * var(--pattern-scale, 1)), transparent calc(0.07vw * var(--pattern-scale, 1))),
+    linear-gradient(90deg, var(--pattern-100, var(--theme-100)) calc(0.07vw * var(--pattern-scale, 1)), transparent calc(0.07vw * var(--pattern-scale, 1)));
   background-size: calc(1.2vw * var(--pattern-scale, 1)) calc(1.2vw * var(--pattern-scale, 1));
 }
 
@@ -36,7 +40,7 @@ html[data-pattern="stripes"] .header,
   background-color: var(--theme-fafdf6);
   background-image: repeating-linear-gradient(
     45deg,
-    var(--theme-eef5e6) 0 calc(0.35vw * var(--pattern-scale, 1)),
+    var(--pattern-eef5e6, var(--theme-eef5e6)) 0 calc(0.35vw * var(--pattern-scale, 1)),
     transparent calc(0.35vw * var(--pattern-scale, 1)) calc(1vw * var(--pattern-scale, 1))
   );
 }
@@ -47,7 +51,7 @@ html[data-pattern="backstripes"] .header,
   background-color: var(--theme-fafdf6);
   background-image: repeating-linear-gradient(
     -45deg,
-    var(--theme-eef5e6) 0 calc(0.35vw * var(--pattern-scale, 1)),
+    var(--pattern-eef5e6, var(--theme-eef5e6)) 0 calc(0.35vw * var(--pattern-scale, 1)),
     transparent calc(0.35vw * var(--pattern-scale, 1)) calc(1vw * var(--pattern-scale, 1))
   );
 }
@@ -59,7 +63,7 @@ html[data-pattern="pinstripes"] .header,
   background-color: var(--theme-fafdf6);
   background-image: repeating-linear-gradient(
     90deg,
-    var(--theme-100) 0 calc(0.07vw * var(--pattern-scale, 1)),
+    var(--pattern-100, var(--theme-100)) 0 calc(0.07vw * var(--pattern-scale, 1)),
     transparent calc(0.07vw * var(--pattern-scale, 1)) calc(0.5vw * var(--pattern-scale, 1))
   );
 }
@@ -70,8 +74,8 @@ html[data-pattern="polka"] .header,
 .patternTile.polka {
   background-color: var(--theme-fafdf6);
   background-image:
-    radial-gradient(circle, var(--theme-100) calc(0.24vw * var(--pattern-scale, 1)), transparent calc(0.28vw * var(--pattern-scale, 1))),
-    radial-gradient(circle, var(--theme-100) calc(0.24vw * var(--pattern-scale, 1)), transparent calc(0.28vw * var(--pattern-scale, 1)));
+    radial-gradient(circle, var(--pattern-100, var(--theme-100)) calc(0.24vw * var(--pattern-scale, 1)), transparent calc(0.28vw * var(--pattern-scale, 1))),
+    radial-gradient(circle, var(--pattern-100, var(--theme-100)) calc(0.24vw * var(--pattern-scale, 1)), transparent calc(0.28vw * var(--pattern-scale, 1)));
   background-position: 0 0, calc(0.8vw * var(--pattern-scale, 1)) calc(0.8vw * var(--pattern-scale, 1));
   background-size: calc(1.6vw * var(--pattern-scale, 1)) calc(1.6vw * var(--pattern-scale, 1));
 }
@@ -92,8 +96,8 @@ html[data-pattern="crosshatch"] .header,
 .patternTile.crosshatch {
   background-color: var(--theme-fafdf6);
   background-image:
-    repeating-linear-gradient(45deg, var(--theme-100) 0 calc(0.07vw * var(--pattern-scale, 1)), transparent calc(0.07vw * var(--pattern-scale, 1)) calc(0.65vw * var(--pattern-scale, 1))),
-    repeating-linear-gradient(-45deg, var(--theme-100) 0 calc(0.07vw * var(--pattern-scale, 1)), transparent calc(0.07vw * var(--pattern-scale, 1)) calc(0.65vw * var(--pattern-scale, 1)));
+    repeating-linear-gradient(45deg, var(--pattern-100, var(--theme-100)) 0 calc(0.07vw * var(--pattern-scale, 1)), transparent calc(0.07vw * var(--pattern-scale, 1)) calc(0.65vw * var(--pattern-scale, 1))),
+    repeating-linear-gradient(-45deg, var(--pattern-100, var(--theme-100)) 0 calc(0.07vw * var(--pattern-scale, 1)), transparent calc(0.07vw * var(--pattern-scale, 1)) calc(0.65vw * var(--pattern-scale, 1)));
 }
 
 /* Gingham: see-through bands of the theme's colour, across and down, a
@@ -113,10 +117,10 @@ html[data-pattern="zigzag"] .header,
 .patternTile.zigzag {
   background-color: var(--theme-fafdf6);
   background-image:
-    linear-gradient(135deg, var(--theme-eef5e6) 25%, transparent 25%),
-    linear-gradient(225deg, var(--theme-eef5e6) 25%, transparent 25%),
-    linear-gradient(315deg, var(--theme-eef5e6) 25%, transparent 25%),
-    linear-gradient(45deg, var(--theme-eef5e6) 25%, transparent 25%);
+    linear-gradient(135deg, var(--pattern-eef5e6, var(--theme-eef5e6)) 25%, transparent 25%),
+    linear-gradient(225deg, var(--pattern-eef5e6, var(--theme-eef5e6)) 25%, transparent 25%),
+    linear-gradient(315deg, var(--pattern-eef5e6, var(--theme-eef5e6)) 25%, transparent 25%),
+    linear-gradient(45deg, var(--pattern-eef5e6, var(--theme-eef5e6)) 25%, transparent 25%);
   background-position: -calc(0.6vw * var(--pattern-scale, 1)) 0, -calc(0.6vw * var(--pattern-scale, 1)) 0, 0 0, 0 0;
   background-size: calc(1.2vw * var(--pattern-scale, 1)) calc(1.2vw * var(--pattern-scale, 1));
 }
@@ -127,8 +131,8 @@ html[data-pattern="scales"] .header,
 .patternTile.scales {
   background-color: var(--theme-fafdf6);
   background-image:
-    radial-gradient(circle at 50% 0, transparent calc(0.47vw * var(--pattern-scale, 1)), var(--theme-200) calc(0.49vw * var(--pattern-scale, 1)) calc(0.55vw * var(--pattern-scale, 1)), transparent calc(0.57vw * var(--pattern-scale, 1))),
-    radial-gradient(circle at 50% 0, transparent calc(0.47vw * var(--pattern-scale, 1)), var(--theme-200) calc(0.49vw * var(--pattern-scale, 1)) calc(0.55vw * var(--pattern-scale, 1)), transparent calc(0.57vw * var(--pattern-scale, 1)));
+    radial-gradient(circle at 50% 0, transparent calc(0.47vw * var(--pattern-scale, 1)), var(--pattern-200, var(--theme-200)) calc(0.49vw * var(--pattern-scale, 1)) calc(0.55vw * var(--pattern-scale, 1)), transparent calc(0.57vw * var(--pattern-scale, 1))),
+    radial-gradient(circle at 50% 0, transparent calc(0.47vw * var(--pattern-scale, 1)), var(--pattern-200, var(--theme-200)) calc(0.49vw * var(--pattern-scale, 1)) calc(0.55vw * var(--pattern-scale, 1)), transparent calc(0.57vw * var(--pattern-scale, 1)));
   background-position: 0 0, calc(0.525vw * var(--pattern-scale, 1)) calc(0.525vw * var(--pattern-scale, 1));
   background-size: calc(1.05vw * var(--pattern-scale, 1)) calc(1.05vw * var(--pattern-scale, 1));
 }
@@ -150,7 +154,7 @@ html[data-pattern="plain"] .header {
 html[data-pattern="solid"] .column2,
 html[data-pattern="solid"] .header,
 .patternTile.solid {
-  background-color: var(--theme-100);
+  background-color: var(--pattern-100, var(--theme-100));
   background-image: none;
 }
 
@@ -159,7 +163,7 @@ html[data-pattern="pindots"] .column2,
 html[data-pattern="pindots"] .header,
 .patternTile.pindots {
   background-color: var(--theme-fafdf6);
-  background-image: radial-gradient(circle, var(--theme-200) calc(0.07vw * var(--pattern-scale, 1)), transparent calc(0.09vw * var(--pattern-scale, 1)));
+  background-image: radial-gradient(circle, var(--pattern-200, var(--theme-200)) calc(0.07vw * var(--pattern-scale, 1)), transparent calc(0.09vw * var(--pattern-scale, 1)));
   background-size: calc(0.6vw * var(--pattern-scale, 1)) calc(0.6vw * var(--pattern-scale, 1));
 }
 

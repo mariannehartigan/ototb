@@ -139,6 +139,47 @@ export const PATTERN_SIZES = [
   { name: 'xlarge', label: 'Extra large', scale: 3.6 },
 ]
 export const DEFAULT_PATTERN_SIZE = 'small'
+
+// How strong the pattern's colours are (Colours / Background): Light (faded
+// toward the page's colour), Medium (as they always were) and Strong
+// (darker). (Saved as 'light', null, 'strong'.) Solid's colour too.
+export const PATTERN_INTENSITIES = [
+  { name: 'light', label: 'Light' },
+  { name: 'medium', label: 'Medium' },
+  { name: 'strong', label: 'Strong' },
+]
+export const DEFAULT_PATTERN_INTENSITY = 'medium'
+let shownIntensity = DEFAULT_PATTERN_INTENSITY
+
+// Two colours mixed: t of the way from a to b.
+function mixHex(a, b, t) {
+  const at = i => parseInt(a.slice(i, i + 2), 16)
+  const bt = i => parseInt(b.slice(i, i + 2), 16)
+  return '#' + [1, 3, 5].map(i => Math.round(at(i) + (bt(i) - at(i)) * t).toString(16).padStart(2, '0')).join('')
+}
+
+// A pattern's colour at an intensity: Light, most of the way to the
+// page's colour; Strong, some of the way to the theme's dark.
+export function patternColour(hex, theme, intensity = shownIntensity) {
+  if (intensity === 'light') return mixHex(hex, theme.fafdf6, 0.55)
+  if (intensity === 'strong') return mixHex(hex, theme['700'], 0.3)
+  return hex
+}
+
+// The pattern colours on the page, as strong as picked: the patterns drawn
+// in CSS through --pattern-100, --pattern-200 and --pattern-eef5e6
+// (patterns.css), the little pictures drawn again.
+function paintPatterns(theme) {
+  const root = document.documentElement.style
+  for (const name of ['50', '100', '200', 'eef5e6']) root.setProperty('--pattern-' + name, patternColour(theme[name], theme))
+  for (const name of Object.keys(DRAWN)) root.setProperty(`--pattern-${name}`, drawnImage(name, theme))
+}
+
+// Puts an intensity on the page (null: medium).
+export function applyPatternIntensity(intensity) {
+  shownIntensity = PATTERN_INTENSITIES.some(i => i.name === intensity) ? intensity : DEFAULT_PATTERN_INTENSITY
+  paintPatterns(shownTheme)
+}
 export const scaleOf = size => (PATTERN_SIZES.find(s => s.name === size) ?? PATTERN_SIZES[0]).scale
 let shownScale = 1
 
@@ -383,7 +424,8 @@ const DRAWN = {
 // A little picture's tile as a background image, in a theme's colours.
 function drawnImage(name, theme) {
   const { tile, wide = tile, high = tile, draw, defs } = DRAWN[name]
-  const colours = { light: theme['100'], mid: theme['200'], strong: theme['400'], pale: theme['50'], paper: theme.fafdf6 }
+  const at = hex => patternColour(hex, theme)
+  const colours = { light: at(theme['100']), mid: at(theme['200']), strong: at(theme['400']), pale: at(theme['50']), paper: theme.fafdf6 }
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${wide}" height="${high}" viewBox="0 0 ${wide} ${high}">` +
     (defs ? `<defs>${defs(colours)}</defs>` : '') + draw(colours) + '</svg>'
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`
@@ -483,7 +525,7 @@ export function applyTheme(color) {
   for (const [name, hex] of Object.entries(theme)) root.setProperty('--theme-' + name, hex)
   root.setProperty('--theme-400-rgb', rgbOf(theme['400']))
   root.setProperty('--theme-900-rgb', rgbOf(theme['900']))
-  for (const name of Object.keys(DRAWN)) root.setProperty(`--pattern-${name}`, drawnImage(name, theme))
+  paintPatterns(theme)
   setFavicon(theme['100'])
 }
 
@@ -538,12 +580,14 @@ export function followTheme(router, initialPage) {
   setCustomBackgrounds(initialPage.props.user?.custom_backgrounds ?? [])
   applyTheme(initialPage.props.user?.theme_color ?? null)
   applyPatternSize(initialPage.props.user?.background_size ?? null)
+  applyPatternIntensity(initialPage.props.user?.background_intensity ?? null)
   applyPattern(initialPage.props.user?.background_pattern ?? null)
   router.on('navigate', event => {
     setCustomBackgrounds(event.detail.page.props.user?.custom_backgrounds ?? [])
     if (themePreview.on) return
     applyTheme(event.detail.page.props.user?.theme_color ?? null)
     applyPatternSize(event.detail.page.props.user?.background_size ?? null)
+    applyPatternIntensity(event.detail.page.props.user?.background_intensity ?? null)
     applyPattern(event.detail.page.props.user?.background_pattern ?? null)
   })
 }

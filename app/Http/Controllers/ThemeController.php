@@ -32,6 +32,8 @@ class ThemeController extends Controller
             'background_pattern' => ['nullable', 'string', 'max:20'],
             // Null: small (the size it always was).
             'background_size' => ['nullable', 'in:medium,large,xlarge'],
+            // Null: medium (the colours as they always were).
+            'background_intensity' => ['nullable', 'in:light,strong'],
         ]);
         $pattern = $validated['background_pattern'] ?? null;
         if ($pattern !== null && !in_array($pattern, self::PATTERNS, true)) {
@@ -45,6 +47,7 @@ class ThemeController extends Controller
                 'theme_color' => $validated['theme_color'] ? strtoupper($validated['theme_color']) : null,
                 'background_pattern' => $pattern,
                 'background_size' => $validated['background_size'] ?? null,
+                'background_intensity' => $validated['background_intensity'] ?? null,
             ])
             ->saveQuietly();
 

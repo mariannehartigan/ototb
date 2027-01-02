@@ -62,6 +62,19 @@
               @click="pickSize(size.name)"
             >{{ size.label }}</button>
           </div>
+          <!-- How strong its colours are: Light, Medium (as they always
+               were), Strong, each showing its colours. -->
+          <div class="themeSizes" role="group" aria-label="Background colour intensity">
+            <button
+              v-for="intensity in PATTERN_INTENSITIES"
+              :key="intensity.name"
+              type="button"
+              class="themeSize themeIntensity"
+              :class="{ picked: pickedIntensity === intensity.name }"
+              :aria-pressed="pickedIntensity === intensity.name"
+              @click="pickIntensity(intensity.name)"
+            ><span class="themeIntensitySwatch" aria-hidden="true"><span v-for="step in ['100', '200', '400']" :key="step" :style="{ backgroundColor: swatch(step, intensity.name) }"></span></span>{{ intensity.label }}</button>
+          </div>
         </div>
         <div class="themePatterns">
           <button
@@ -164,7 +177,7 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { router, usePage } from '@inertiajs/vue3'
-import { DEFAULT_COLOR, DEFAULT_PATTERN, DEFAULT_PATTERN_SIZE, PATTERN_SIZES, PATTERNS, applyPatternSize, scaleOf, SUGGESTIONS, applyPattern, applyTheme, customTileStyle, drawnSize, makeTheme, setCustomBackgrounds, setPreviewBackground, themePreview } from '../../theme.js'
+import { DEFAULT_COLOR, DEFAULT_PATTERN, DEFAULT_PATTERN_SIZE, PATTERN_SIZES, PATTERNS, applyPatternSize, DEFAULT_PATTERN_INTENSITY, PATTERN_INTENSITIES, applyPatternIntensity, patternColour, scaleOf, SUGGESTIONS, applyPattern, applyTheme, customTileStyle, drawnSize, makeTheme, setCustomBackgrounds, setPreviewBackground, themePreview } from '../../theme.js'
 import { findEmoji } from '../../emojiSearch.js'
 import OwnColorPicker from './OwnColorPicker.vue'
 
@@ -223,17 +236,32 @@ function pickSize(name) {
   applyPatternSize(name)
 }
 
+// How strong its colours are: shown straight away (not yet kept).
+const savedIntensity = page.props.user?.background_intensity ?? DEFAULT_PATTERN_INTENSITY
+const pickedIntensity = ref(savedIntensity)
+function pickIntensity(name) {
+  pickedIntensity.value = name
+  themePreview.on = true
+  applyPatternIntensity(name)
+}
+// (A button's colours: the theme picked, at that intensity.)
+const swatch = (step, intensity) => {
+  const theme = makeTheme(picked.value ?? DEFAULT_COLOR)
+  return patternColour(theme[step], theme, intensity)
+}
+
 // What's kept, put back on the page.
 function showKept() {
   applyTheme(page.props.user?.theme_color ?? null)
   applyPatternSize(page.props.user?.background_size ?? null)
+  applyPatternIntensity(page.props.user?.background_intensity ?? null)
   applyPattern(page.props.user?.background_pattern ?? null)
 }
 
 // Kept: the window closes straight away (the page already shows it), and
 // only the person's details come back (not the whole page).
 async function apply() {
-  if (same(picked.value, saved) && pickedPattern.value === savedPattern && pickedSize.value === savedSize) return close()
+  if (same(picked.value, saved) && pickedPattern.value === savedPattern && pickedSize.value === savedSize && pickedIntensity.value === savedIntensity) return close()
   const color = picked.value
   let pattern = pickedPattern.value
   // (One of their own being tried: kept as one of theirs first.)
@@ -252,6 +280,7 @@ async function apply() {
     theme_color: same(color, DEFAULT_COLOR) ? null : color,
     background_pattern: pattern === DEFAULT_PATTERN ? null : pattern,
     background_size: pickedSize.value === DEFAULT_PATTERN_SIZE ? null : pickedSize.value,
+    background_intensity: pickedIntensity.value === DEFAULT_PATTERN_INTENSITY ? null : pickedIntensity.value,
   }, {
     only: ['user'],
     preserveScroll: true,
@@ -354,6 +383,7 @@ function restoreDefault() {
   pick(DEFAULT_COLOR)
   pickPattern(DEFAULT_PATTERN)
   pickSize(DEFAULT_PATTERN_SIZE)
+  pickIntensity(DEFAULT_PATTERN_INTENSITY)
   apply()
 }
 
@@ -554,6 +584,30 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey, true))
 
 .themeSize:hover {
   background-color: var(--theme-50);
+}
+
+/* Light / Medium / Strong: each with its three colours before its name. */
+.themeBackgroundHead {
+  flex-wrap: wrap;
+}
+
+.themeIntensity {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.themeIntensitySwatch {
+  display: inline-flex;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 0.2rem;
+  overflow: hidden;
+}
+
+.themeIntensitySwatch > span {
+  display: block;
+  width: 0.55rem;
+  height: 0.9rem;
 }
 
 .themeSize.picked {
